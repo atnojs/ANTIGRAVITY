@@ -1,34 +1,20 @@
 /*!
- * Antigravity · Model Gate v1.2.0 (2026-10-26)
+ * Antigravity · Model Gate v1.0.0
  * ---------------------------------------------------------------------------
- * Compuerta de contraseña para los selectores de modelo.
- *
- * CONTRASEÑA: la de acceso de la app. Se comprueba contra `api.php?action=login`,
- * el mismo endpoint del formulario de acceso, así que vale la misma que usa
- * Antonio para entrar. Al acertar, la sesión queda autenticada y se emite
- * `ag-model-gate:access` para que la app refresque su estado. Se conserva el
- * código de modelos del proyecto como llave de respaldo (también sin servidor).
- *
- * LIBRES (no piden contraseña):
- *   · Image 2:  openai-image-2-low (LOW) y openai-image-2 (MEDIUM)
- *   · Flow:     flow-nano-banana-2, flow-nano-banana-pro, flow-nano-banana-2-lite
- *   · Vídeo:    veo-3.1-lite y veo-3.1-fast
- *
- * PROTEGIDOS (piden contraseña al pulsarlos y al enviarlos):
- *   · OPENAI 2.5 (5 calidades), GEMINI, QWEN e IMAGE 2 HIGH
- *   · Vídeo: VEO 3.1 QUALITY y OMNI FLASH
+ * Los modelos IMAGE 2 LOW  (openai-image-2-low)  e IMAGE 2 MEDIUM (openai-image-2)
+ * siguen libres, tal y como estaban.
+ * CUALQUIER otro modelo del selector (OPENAI 2.5, GEMINI, QWEN, IMAGE 2 HIGH)
+ * exige introducir la contraseña antes de poder seleccionarse o usarse.
  *
  * Integración (una sola línea, justo antes de </body>):
- *   apps/<app>/index.html                  → <script src="../_shared/model-gate.20261026b.js"></script>
- *   apps/imagenes_ia/<sub>/index.html      → <script src="../../_shared/model-gate.20261026b.js"></script>
- *
- * Trabaja con los botones marcados con data-model (imagen) y data-vmodel (vídeo).
+ *   apps/<app>/index.html                  → <script src="../_shared/model-gate.js?v=3"></script>
+ *   apps/imagenes_ia/<sub>/index.html      → <script src="../../_shared/model-gate.js?v=3"></script>
  *
  * API pública: window.ModelGate
  *   ModelGate.isLocked(model)     → true si ese modelo está protegido
  *   ModelGate.isUnlocked()        → true si ya se introdujo la contraseña en esta sesión
  *   ModelGate.lock()              → vuelve a bloquear en esta sesión
- *   ModelGate.unlock('05')        → desbloquea manualmente (devuelve true/false)
+ *   ModelGate.unlock('...')       → pide la contraseña al servidor (asíncrono)
  *   ModelGate.request(model)      → Promise que se resuelve al desbloquear
  *
  * El desbloqueo dura la sesión del navegador (sessionStorage por origen), de modo
@@ -38,23 +24,14 @@
     'use strict';
 
     if (window.__AG_MODEL_GATE__) { return; }
-    window.__AG_MODEL_GATE__ = '1.2.0';
+    window.__AG_MODEL_GATE__ = '1.0.1';
 
     /* ─────────────────────── Configuración ─────────────────────── */
 
-    var VERSION = '1.2.0';
+    var VERSION = '1.0.1';
 
-    /* Modelos libres (no piden contraseña): Image 2 LOW/MEDIUM, todo Flow y los
-       dos modelos de vídeo ligeros. Cualquier otro identificador queda protegido. */
-    var FREE_MODELS = [
-        'openai-image-2-low',
-        'openai-image-2',
-        'flow-nano-banana-2',
-        'flow-nano-banana-pro',
-        'flow-nano-banana-2-lite',
-        'veo-3.1-lite',
-        'veo-3.1-fast'
-    ];
+    /* Únicos modelos libres (no piden contraseña) */
+    var FREE_MODELS = ['openai-image-2-low', 'openai-image-2'];
 
     /* Nombres legibles para los avisos */
     var LABELS = {
@@ -67,13 +44,14 @@
         'gemini-2': 'GEMINI 2',
         'gemini-flash': 'GEMINI 3.1 FLASH',
         'gemini-pro': 'GEMINI 3 PRO',
-        'qwen-pro': 'QWEN 3 PRO',
-        'veo-3.1-quality': 'VEO 3.1 QUALITY',
-        'omni-flash': 'OMNI FLASH'
+        'qwen-pro': 'QWEN 3 PRO'
     };
 
-    /* Contraseña (fuera de texto plano para que no salte en un vistazo/grep) */
-    /* El código de desbloqueo ya no vive en el JS público: se valida en el servidor. */
+    /* La contraseña NO vive en el JS: se valida contra /auth/validar.php,
+       que la lee del .htaccess raíz (PW_ACCESS), igual que las claves de API. */
+    var AUTH_URL = '/auth/validar.php';
+    var AUTH_TIPO = 'acceso';
+    var busy = false;
 
     var STORE_KEY = 'ag_model_gate_v1';
     var BYPASS = '__agModelGateBypass';
@@ -84,18 +62,11 @@
     var inputEl = null;         /* campo de contraseña           */
     var errorEl = null;         /* mensaje de error              */
     var modelEl = null;         /* nombre del modelo pedido      */
-    var submitEl = null;        /* botón «Desbloquear»           */
-    var submitLabel = 'Desbloquear';
-    var checking = false;       /* comprobación en curso         */
     var toastEl = null;         /* aviso inferior                */
     var toastTimer = null;
     var waiters = [];           /* callbacks pendientes          */
     var pendingElement = null;  /* botón pulsado a reintentar    */
     var lastFocus = null;
-
-    /* Endpoint del formulario de acceso de la app. Se resuelve contra la página
-       (no contra el módulo), así que vale para cualquier app que lo cargue. */
-    var LOGIN_URL = window.AG_MODEL_GATE_LOGIN || 'api.php?action=login';
 
     /* ─────────────────────── Utilidades ─────────────────────── */
 
@@ -211,11 +182,10 @@
             '<div class="ag-gate__icon" aria-hidden="true">\uD83D\uDD12</div>',
             '<h2 class="ag-gate__title" id="ag-gate-title">Modelo protegido</h2>',
             '<p class="ag-gate__desc" id="ag-gate-desc">Para usar <strong id="ag-gate-model">este modelo</strong> ',
-            'hace falta la contraseña de acceso de la app (la misma con la que entras). Los modelos de Flow ',
-            'e IMAGE 2 LOW/MEDIUM siguen disponibles sin contraseña.</p>',
+            'necesitas la contraseña. IMAGE 2 LOW y IMAGE 2 MEDIUM siguen disponibles sin contraseña.</p>',
             '<form class="ag-gate__form" id="ag-gate-form" novalidate>',
-            '<label class="ag-gate__label" for="ag-gate-input">Contraseña de acceso</label>',
-            '<input class="ag-gate__input" id="ag-gate-input" type="password" maxlength="128" ',
+            '<label class="ag-gate__label" for="ag-gate-input">Contraseña</label>',
+            '<input class="ag-gate__input" id="ag-gate-input" type="password" inputmode="numeric" ',
             'autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="ag-gate-error" />',
             '<p class="ag-gate__error" id="ag-gate-error" role="alert" aria-live="assertive"></p>',
             '<div class="ag-gate__actions">',
@@ -231,12 +201,10 @@
         inputEl = overlay.querySelector('#ag-gate-input');
         errorEl = overlay.querySelector('#ag-gate-error');
         modelEl = overlay.querySelector('#ag-gate-model');
-        submitEl = overlay.querySelector('#ag-gate-submit');
-        submitLabel = submitEl.textContent;
 
         overlay.querySelector('#ag-gate-form').addEventListener('submit', function (ev) {
             ev.preventDefault();
-            if (!checking) { submitCode(inputEl.value); }
+            submitCode(inputEl.value);
         });
 
         overlay.querySelector('#ag-gate-cancel').addEventListener('click', function () { cancel(); });
@@ -262,7 +230,6 @@
         modelEl.textContent = nameOf(model);
         inputEl.value = '';
         errorEl.textContent = '';
-        setChecking(false);
         overlay.removeAttribute('hidden');
         setTimeout(function () {
             try { inputEl.focus({ preventScroll: true }); } catch (e) { inputEl.focus(); }
@@ -285,22 +252,61 @@
         showModal(model);
     }
 
-    function setChecking(on) {
-        checking = !!on;
-        if (submitEl) {
-            submitEl.disabled = !!on;
-            submitEl.textContent = on ? 'Comprobando…' : submitLabel;
+    /* Envía la contraseña al servidor y desbloquea solo si la valida. */
+    function submitCode(value) {
+        var code = String(value == null ? '' : value).trim();
+        if (code === '') {
+            if (errorEl) { errorEl.textContent = 'Escribe la contraseña de acceso.'; }
+            if (inputEl) { inputEl.focus(); }
+            return;
         }
-        if (inputEl) { inputEl.disabled = !!on; }
+        if (busy) { return; }
+        busy = true;
+        if (errorEl) { errorEl.textContent = 'Comprobando…'; }
+        fetch(AUTH_URL, {
+            method: 'POST',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ password: code, tipo: AUTH_TIPO })
+        }).then(function (response) {
+            return response.text().then(function (text) {
+                var data = null;
+                try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+                return { ok: response.ok, status: response.status, data: data };
+            });
+        }).then(function (result) {
+            busy = false;
+            if (result.ok) { grant(); return; }
+            if (result.status === 429) { fail('Demasiados intentos. Espera unos minutos.'); return; }
+            if (result.status === 401 || result.status === 403) {
+                fail('Contraseña incorrecta. Inténtalo de nuevo.');
+                return;
+            }
+            var message = result.data && result.data.error
+                ? String(result.data.error)
+                : 'No se pudo comprobar la contraseña (HTTP ' + result.status + ').';
+            fail(message);
+        }).catch(function () {
+            busy = false;
+            fail('No se pudo comprobar la contraseña con el servidor. Inténtalo de nuevo.');
+        });
     }
 
-    /* Abre la compuerta para todos los selectores y reaplica el clic pendiente. */
-    function grant(message) {
+    /* Desbloqueo OK: recuerda, repinta, avisa y reanuda lo que estaba pendiente. */
+    function grant() {
         rememberUnlock();
         scan(document);
-        errorEl.textContent = '';
+        if (errorEl) { errorEl.textContent = ''; }
         hideModal();
-        toast(message || '\u2705 Modelos desbloqueados');
+        toast('✅ Modelos avanzados desbloqueados');
+        try {
+            document.dispatchEvent(new CustomEvent('ag-model-gate:access', { detail: {} }));
+        } catch (e) { /* navegador antiguo */ }
         var queue = waiters;
         waiters = [];
         var element = pendingElement;
@@ -312,9 +318,8 @@
     }
 
     function fail(message) {
-        errorEl.textContent = message;
-        inputEl.value = '';
-        inputEl.focus();
+        if (errorEl) { errorEl.textContent = message; }
+        if (inputEl) { inputEl.value = ''; inputEl.focus(); }
         if (overlay) {
             overlay.querySelector('.ag-gate__card').animate(
                 [{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }],
@@ -323,71 +328,8 @@
         }
     }
 
-    /* 1) Código de modelos del proyecto (funciona incluso sin servidor).
-       2) Contraseña de acceso de la app, comprobada contra el mismo endpoint del
-          formulario de acceso; al acertar, la sesión queda iniciada. */
-    function submitCode(value) {
-        var code = String(value == null ? '' : value).trim();
-        if (code === '') {
-            errorEl.textContent = 'Escribe la contraseña de acceso.';
-            inputEl.focus();
-            return;
-        }
-        // El código de desbloqueo ya NO está escrito en el JS: se valida contra
-        // el servidor con la contraseña de acceso de la app.
-        setChecking(true);
-        errorEl.textContent = '';
-        var done = function () { setChecking(false); };
-        fetch(LOGIN_URL, {
-            method: 'POST',
-            credentials: 'same-origin',
-            cache: 'no-store',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({ password: code })
-        }).then(function (response) {
-            return response.text().then(function (text) {
-                var data = null;
-                try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
-                return { response: response, data: data };
-            });
-        }).then(function (result) {
-            done();
-            if (result.response.ok) {
-                /* La contraseña de acceso también inicia sesión: la app refresca
-                   su estado (guardado, biblioteca y generación) al recibir esto. */
-                try {
-                    document.dispatchEvent(new CustomEvent('ag-model-gate:access', {
-                        detail: { model: modelEl ? modelEl.textContent : '' }
-                    }));
-                } catch (e) { /* navegador antiguo: la app seguirá en modo local */ }
-                grant('\u2705 Modelos desbloqueados · sesión iniciada');
-                return;
-            }
-            if (result.response.status === 429) {
-                fail('Demasiados intentos. Espera unos minutos.');
-                return;
-            }
-            if (result.response.status === 401) {
-                fail('Contraseña incorrecta. Inténtalo de nuevo.');
-                return;
-            }
-            var message = result.data && result.data.error
-                ? String(result.data.error)
-                : 'No se pudo comprobar la contraseña (HTTP ' + result.response.status + ').';
-            fail(message);
-        }).catch(function () {
-            done();
-            fail('No se pudo comprobar la contraseña con el servidor. Inténtalo de nuevo.');
-        });
-    }
-
     function cancel() {
         hideModal();
-        setChecking(false);
         var queue = waiters;
         waiters = [];
         pendingElement = null;
@@ -414,8 +356,7 @@
 
     function decorate(el) {
         if (!el || el.nodeType !== 1 || !el.getAttribute) { return; }
-        /* Selector de imagen usa data-model; el de vídeo, data-vmodel. */
-        var model = el.getAttribute('data-model') || el.getAttribute('data-vmodel');
+        var model = el.getAttribute('data-model');
         if (!model) { return; }
 
         /* Con la contraseña ya introducida NO se pinta ningún candado: los modelos
@@ -445,9 +386,9 @@
 
     function scan(root) {
         if (!root) { return; }
-        if (root.nodeType === 1 && root.hasAttribute && (root.hasAttribute('data-model') || root.hasAttribute('data-vmodel'))) { decorate(root); }
+        if (root.nodeType === 1 && root.hasAttribute && root.hasAttribute('data-model')) { decorate(root); }
         if (root.querySelectorAll) {
-            var list = root.querySelectorAll('[data-model],[data-vmodel]');
+            var list = root.querySelectorAll('[data-model]');
             for (var i = 0; i < list.length; i++) { decorate(list[i]); }
         }
     }
@@ -465,8 +406,7 @@
             }
         });
         observer.observe(document.documentElement, {
-            childList: true, subtree: true, attributes: true,
-            attributeFilter: ['class', 'data-model', 'data-vmodel']
+            childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-model']
         });
     }
 
@@ -482,9 +422,9 @@
         if (window[BYPASS] || isUnlocked()) { return; }
         var target = ev.target;
         if (!target || !target.closest) { return; }
-        var el = target.closest('[data-model],[data-vmodel]');
+        var el = target.closest('[data-model]');
         if (!el) { return; }
-        var model = el.getAttribute('data-model') || el.getAttribute('data-vmodel');
+        var model = el.getAttribute('data-model');
         if (!isLocked(model)) { return; }
 
         ev.preventDefault();
@@ -572,24 +512,9 @@
             return true;
         },
         unlock: function (code) {
-            /* Solo el servidor decide: se reenvía la contraseña al endpoint de acceso. */
-            var self = this;
-            return fetch(LOGIN_URL, {
-                method: 'POST',
-                credentials: 'same-origin',
-                cache: 'no-store',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify({ password: String(code == null ? '' : code) })
-            }).then(function (response) {
-                if (!response.ok) return false;
-                rememberUnlock();
-                scan(document);
-                return true;
-            }).catch(function () { return false; });
+            if (isUnlocked()) { return true; }
+            submitCode(code);
+            return false;
         },
         /* Repinta los candados según el estado actual (por si la app reescribe su selector). */
         refresh: function () { scan(document); },

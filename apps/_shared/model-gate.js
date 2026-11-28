@@ -14,7 +14,7 @@
  *   ModelGate.isLocked(model)     → true si ese modelo está protegido
  *   ModelGate.isUnlocked()        → true si ya se introdujo la contraseña en esta sesión
  *   ModelGate.lock()              → vuelve a bloquear en esta sesión
- *   ModelGate.unlock('05')        → desbloquea manualmente (devuelve true/false)
+ *   ModelGate.unlock('...')       → pide la contraseña al servidor (asíncrono)
  *   ModelGate.request(model)      → Promise que se resuelve al desbloquear
  *
  * El desbloqueo dura la sesión del navegador (sessionStorage por origen), de modo
@@ -47,8 +47,11 @@
         'qwen-pro': 'QWEN 3 PRO'
     };
 
-    /* Contraseña (fuera de texto plano para que no salte en un vistazo/grep) */
-    var PASS_CODE = String.fromCharCode(48, 53);
+    /* La contraseña NO vive en el JS: se valida contra /auth/validar.php,
+       que la lee del .htaccess raíz (PW_ACCESS), igual que las claves de API. */
+    var AUTH_URL = '/auth/validar.php';
+    var AUTH_TIPO = 'acceso';
+    var busy = false;
 
     var STORE_KEY = 'ag_model_gate_v1';
     var BYPASS = '__agModelGateBypass';
@@ -249,27 +252,74 @@
         showModal(model);
     }
 
+    /* Envía la contraseña al servidor y desbloquea solo si la valida. */
     function submitCode(value) {
-        if (String(value) === PASS_CODE) {
-            rememberUnlock();
-            /* Fuera los candados de todos los selectores de la página. */
-            scan(document);
-            errorEl.textContent = '';
-            hideModal();
-            toast('\u2705 Modelos avanzados desbloqueados');
-            var queue = waiters;
-            waiters = [];
-            var element = pendingElement;
-            pendingElement = null;
-            queue.forEach(function (w) {
-                try { if (w.ok) { w.ok(); } } catch (e) { console.error('[ModelGate]', e); }
-            });
-            if (element) { replayClick(element); }
+        var code = String(value == null ? '' : value).trim();
+        if (code === '') {
+            if (errorEl) { errorEl.textContent = 'Escribe la contraseña de acceso.'; }
+            if (inputEl) { inputEl.focus(); }
             return;
         }
-        errorEl.textContent = 'Contraseña incorrecta. Inténtalo de nuevo.';
-        inputEl.value = '';
-        inputEl.focus();
+        if (busy) { return; }
+        busy = true;
+        if (errorEl) { errorEl.textContent = 'Comprobando…'; }
+        fetch(AUTH_URL, {
+            method: 'POST',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ password: code, tipo: AUTH_TIPO })
+        }).then(function (response) {
+            return response.text().then(function (text) {
+                var data = null;
+                try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+                return { ok: response.ok, status: response.status, data: data };
+            });
+        }).then(function (result) {
+            busy = false;
+            if (result.ok) { grant(); return; }
+            if (result.status === 429) { fail('Demasiados intentos. Espera unos minutos.'); return; }
+            if (result.status === 401 || result.status === 403) {
+                fail('Contraseña incorrecta. Inténtalo de nuevo.');
+                return;
+            }
+            var message = result.data && result.data.error
+                ? String(result.data.error)
+                : 'No se pudo comprobar la contraseña (HTTP ' + result.status + ').';
+            fail(message);
+        }).catch(function () {
+            busy = false;
+            fail('No se pudo comprobar la contraseña con el servidor. Inténtalo de nuevo.');
+        });
+    }
+
+    /* Desbloqueo OK: recuerda, repinta, avisa y reanuda lo que estaba pendiente. */
+    function grant() {
+        rememberUnlock();
+        scan(document);
+        if (errorEl) { errorEl.textContent = ''; }
+        hideModal();
+        toast('✅ Modelos avanzados desbloqueados');
+        try {
+            document.dispatchEvent(new CustomEvent('ag-model-gate:access', { detail: {} }));
+        } catch (e) { /* navegador antiguo */ }
+        var queue = waiters;
+        waiters = [];
+        var element = pendingElement;
+        pendingElement = null;
+        queue.forEach(function (w) {
+            try { if (w.ok) { w.ok(); } } catch (e) { console.error('[ModelGate]', e); }
+        });
+        if (element) { replayClick(element); }
+    }
+
+    function fail(message) {
+        if (errorEl) { errorEl.textContent = message; }
+        if (inputEl) { inputEl.value = ''; inputEl.focus(); }
         if (overlay) {
             overlay.querySelector('.ag-gate__card').animate(
                 [{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }],
@@ -462,11 +512,8 @@
             return true;
         },
         unlock: function (code) {
-            if (String(code) === PASS_CODE) {
-                rememberUnlock();
-                scan(document);
-                return true;
-            }
+            if (isUnlocked()) { return true; }
+            submitCode(code);
             return false;
         },
         /* Repinta los candados según el estado actual (por si la app reescribe su selector). */
