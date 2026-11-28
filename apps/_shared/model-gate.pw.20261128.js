@@ -31,7 +31,17 @@
     var VERSION = '1.0.1';
 
     /* Únicos modelos libres (no piden contraseña) */
-    var FREE_MODELS = ['openai-image-2-low', 'openai-image-2'];
+    /* Libres: IMAGE 2 LOW/MEDIUM y TODOS los modelos de Google Flow (imagen). */
+    var FREE_MODELS = [
+        'openai-image-2-low',
+        'openai-image-2',
+        'flow-nano-banana-2',
+        'flow-nano-banana-pro',
+        'flow-nano-banana-2-lite',
+        'nano banana 2',
+        'nano banana pro',
+        'nano banana 2 lite'
+    ];
 
     /* Nombres legibles para los avisos */
     var LABELS = {
@@ -71,7 +81,10 @@
     /* ─────────────────────── Utilidades ─────────────────────── */
 
     function isFree(model) {
-        return FREE_MODELS.indexOf(String(model == null ? '' : model)) !== -1;
+        var m = String(model == null ? '' : model).trim().toLowerCase();
+        if (FREE_MODELS.indexOf(m) !== -1) { return true; }
+        /* Los modelos de Google Flow corren en el PC: no gastan clave, van libres. */
+        return m.indexOf('flow-') === 0;
     }
 
     function isLocked(model) {
