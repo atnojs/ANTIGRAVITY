@@ -444,4 +444,130 @@ if (isset($qwenCatalog[$qwenRequested]) && $qwenCatalog[$qwenRequested]['backend
     $qwenRespond($qwenData);
 }
 
+// ====================================================================
+// MODELOS LENTOS: respuesta inmediata + generación en segundo plano
+// --------------------------------------------------------------------
+// nginx corta la petición a los ~55-60 s, pero los modelos de calidad
+// alta (y Gemini 3 Pro) tardan más: el navegador recibía la página de
+// error 504 y la imagen se perdía aunque el proveedor la cobrara.
+//
+// Ahora se contesta 202 {"status":"processing"} al momento, se cierra la
+// respuesta (PHP-FPM) y la generación sigue por detrás. El resultado se
+// guarda en qwen_cache/ y el siguiente sondeo idéntico del frontend lo
+// recoge. Mismo patrón que ya usa QWEN 3 PRO.
+// ====================================================================
+$modeloSolicitado = (string)($data['model'] ?? '');
+$esLento = false;
+try {
+    $seleccionLenta = ag_image_selected($modeloSolicitado);
+    $calidadLenta = strtolower((string)($seleccionLenta['quality'] ?? ''));
+    $esLento = in_array($calidadLenta, ['high', 'xhigh', 'max'], true)
+        || in_array((string)($seleccionLenta['id'] ?? ''), ['gemini-pro'], true);
+} catch (Throwable $modeloIgnorado) {
+    // Modelo inválido: que ag_image_response devuelva el error correcto.
+    $esLento = false;
+}
+
+if ($esLento) {
+    $slowDir = __DIR__ . DIRECTORY_SEPARATOR . 'qwen_cache';
+    if (!is_dir($slowDir)) {
+        @mkdir($slowDir, 0755, true);
+    }
+
+    // Limpieza oportunista: los resultados caducan a las 24 h.
+    foreach (glob($slowDir . DIRECTORY_SEPARATOR . 'slow_*.json') ?: [] as $slowViejo) {
+        if (time() - (int)@filemtime($slowViejo) > 86400) {
+            @unlink($slowViejo);
+        }
+    }
+
+    $slowKey = hash('sha256', json_encode([
+        $modeloSolicitado,
+        $data['prompt'] ?? '',
+        $data['image'] ?? null,
+        $data['images'] ?? null,
+        $data['contents'] ?? null,
+        $data['aspectRatio'] ?? null,
+        $data['resolution'] ?? null,
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    $slowCache = $slowDir . DIRECTORY_SEPARATOR . 'slow_' . $slowKey . '.json';
+    $slowLock = $slowCache . '.lock';
+
+    // 1) Resultado ya guardado (generación terminada en un sondeo anterior).
+    if (is_file($slowCache)) {
+        $slowGuardado = json_decode((string)@file_get_contents($slowCache), true);
+        if (is_array($slowGuardado) && isset($slowGuardado['code'], $slowGuardado['body'])) {
+            http_response_code((int)$slowGuardado['code']);
+            echo $slowGuardado['body'];
+            if ((int)$slowGuardado['code'] >= 400) {
+                @unlink($slowCache); // un error no se repite para siempre
+            }
+            exit;
+        }
+        @unlink($slowCache); // fichero dañado: se vuelve a generar
+    }
+
+    // 2) ¿Hay ya una generación en curso? (lock atómico con fopen 'x').
+    if (is_file($slowLock) && (time() - (int)@filemtime($slowLock)) > 300) {
+        @unlink($slowLock); // lock huérfano de un proceso que murió
+    }
+    $slowHandle = @fopen($slowLock, 'x');
+    if ($slowHandle === false) {
+        http_response_code(202);
+        echo json_encode(['status' => 'processing']);
+        exit;
+    }
+    fwrite($slowHandle, (string)time());
+    fclose($slowHandle);
+
+    ignore_user_abort(true);
+    @set_time_limit(300);
+    register_shutdown_function(static function () use ($slowLock, $slowCache): void {
+        if (is_file($slowLock) && !is_file($slowCache)) {
+            @unlink($slowLock);
+        }
+    });
+
+    // 3) Contesta ya: el navegador deja de esperar y el script sigue vivo.
+    http_response_code(202);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['status' => 'processing']);
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    } else {
+        while (ob_get_level() > 0) { @ob_end_flush(); }
+        @flush();
+    }
+
+    // 4) Genera sin prisa y deja el resultado listo para el siguiente sondeo.
+    try {
+        $slowResultado = ag_image_generate($data, __DIR__);
+        $slowGuardar = [
+            'code' => 200,
+            'body' => json_encode($slowResultado, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ];
+    } catch (Throwable $slowFallo) {
+        $slowCodigo = (int)$slowFallo->getCode();
+        if ($slowCodigo < 400 || $slowCodigo > 599) {
+            $slowCodigo = 500;
+        }
+        $slowGuardar = [
+            'code' => $slowCodigo,
+            'body' => json_encode(
+                ['success' => false, 'error' => $slowFallo->getMessage()],
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+            ),
+        ];
+    }
+    // Escritura atómica: un sondeo no debe leer el JSON a medias.
+    $slowTmp = $slowCache . '.tmp';
+    if (@file_put_contents($slowTmp, json_encode($slowGuardar)) !== false) {
+        @rename($slowTmp, $slowCache);
+    } else {
+        @unlink($slowTmp);
+    }
+    @unlink($slowLock);
+    exit;
+}
+
 ag_image_response($data, __DIR__);

@@ -772,10 +772,14 @@ const callProxy = async (model, contents, config = {}, promptText = '') => {
         contents, 
         ...config 
     };
-    // qwen-pro tarda más que el timeout de nginx (~55s): el proxy guarda el
-    // resultado en qwen_cache/ y responde 'processing' hasta que termina.
-    const slowModel = payload.model === 'qwen-pro';
-    const maxAttempts = slowModel ? 36 : 1;
+    // Los modelos de calidad alta tardan más que el corte de nginx (~60 s): el
+    // proxy contesta 202 'processing', genera por detrás y guarda el resultado
+    // en qwen_cache/; el siguiente sondeo idéntico lo recoge.
+    const SLOW_MODELS = ['qwen-pro', 'openai-high', 'openai-xhigh', 'openai-max-flare',
+        'openai-max-sunburst', 'openai-image-2-high', 'gemini-pro'];
+    const slowModel = SLOW_MODELS.indexOf(payload.model) !== -1;
+    let maxAttempts = slowModel ? 48 : 1;
+    let sondeo = slowModel;
     let lastError = 'Sin respuesta del modelo.';
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
         try {
@@ -788,15 +792,23 @@ const callProxy = async (model, contents, config = {}, promptText = '') => {
             let json = null;
             try { json = JSON.parse(raw); } catch (e) {}
             if (json && json.status === 'processing') {
+                // El proxy lo está generando por detrás: seguir sondeando aunque
+                // el modelo no estuviera en la lista (así no se queda en 202).
                 lastError = 'Generando...';
+                sondeo = true;
+                if (maxAttempts < 48) maxAttempts = 48;
             } else if (response.ok) {
                 return json;
             } else {
+                // Un error del modelo no se reintenta: repetirlo volvería a
+                // generar (y a cobrar) la misma imagen una y otra vez.
                 lastError = `Error ${response.status}: ${raw}`;
-                if (!slowModel || response.status < 500) throw new Error(lastError);
+                const fatal = new Error(lastError);
+                fatal.noRetry = true;
+                throw fatal;
             }
         } catch (e) {
-            if (!slowModel) throw e;
+            if (!sondeo || (e && e.noRetry)) throw e;
             lastError = (e && e.message) || lastError;
         }
         if (attempt < maxAttempts - 1) await new Promise(res => setTimeout(res, 5000));
