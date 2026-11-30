@@ -809,7 +809,7 @@ const callProxy = async (model, contents, config = {}, promptText = '') => {
         try {
             const options = pollUrl
                 ? { timeout: 15000 }
-                : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), timeout: 30000 };
+                : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), timeout: slowModel ? 240000 : 30000 };
             const response = await xhrPeticion(pollUrl || PROXY_URL, options);
             const raw = response.text;
             let json = null;

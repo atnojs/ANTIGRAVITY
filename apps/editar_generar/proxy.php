@@ -563,51 +563,201 @@ if ($esLento) {
         }
     });
 
-    // 3) Contesta ya: el navegador deja de esperar y el script sigue vivo.
-    // Content-Length es imprescindible: sin él nginx no sabe dónde acaba el
-    // cuerpo (el script sigue trabajando) y Chrome se queda esperando.
-    $slowAviso = json_encode(['status' => 'processing', 'poll' => $slowKey]);
-    http_response_code(202);
-    header('Content-Type: application/json; charset=utf-8');
-    header('Content-Length: ' . strlen($slowAviso));
-    header('X-Accel-Buffering: no');
-    header('Connection: close');
-    echo $slowAviso;
-    if (function_exists('fastcgi_finish_request')) {
-        fastcgi_finish_request();
-    } else {
-        while (ob_get_level() > 0) { @ob_end_flush(); }
-        @flush();
+    // 3) Genera MANTENIENDO la conexión abierta (mismo truco que QWEN 3 PRO).
+    // Con el patrón 202 + segundo plano, PHP muere al desconectar el navegador
+    // y el trabajo se pierde a los ~12 s. Con espacios cada 3 s nginx no corta
+    // y el cliente sigue esperando hasta recibir el JSON final.
+    $selLenta = ag_image_selected($modeloSolicitado);
+    $proveedorLento = (string)($selLenta['provider'] ?? '');
+    $promptLento = trim((string)($data['prompt'] ?? ''));
+    if ($promptLento === '' && isset($data['contents'][0]['parts'])) {
+        foreach ($data['contents'][0]['parts'] as $parteTexto) {
+            if (!empty($parteTexto['text'])) { $promptLento = trim((string)$parteTexto['text']); break; }
+        }
     }
 
-    // 4) Genera sin prisa y deja el resultado listo para el siguiente sondeo.
-    try {
-        $slowResultado = ag_image_generate($data, __DIR__);
-        $slowGuardar = [
-            'code' => 200,
-            'body' => json_encode($slowResultado, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-        ];
-    } catch (Throwable $slowFallo) {
-        $slowCodigo = (int)$slowFallo->getCode();
-        if ($slowCodigo < 400 || $slowCodigo > 599) {
-            $slowCodigo = 500;
+    // Imágenes de referencia (mismo contrato que el catálogo).
+    $imagenesLentas = [];
+    foreach (['image', 'imagen', 'imageData', 'subject', 'referenceImage'] as $claveImagen) {
+        if (isset($data[$claveImagen]) && is_string($data[$claveImagen]) && trim($data[$claveImagen]) !== '') {
+            $imagenesLentas[] = $data[$claveImagen];
         }
-        $slowGuardar = [
-            'code' => $slowCodigo,
-            'body' => json_encode(
-                ['success' => false, 'error' => $slowFallo->getMessage()],
-                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
-            ),
+    }
+    if (isset($data['images']) && is_array($data['images'])) {
+        foreach ($data['images'] as $imagenSuelta) {
+            if (is_string($imagenSuelta) && trim($imagenSuelta) !== '') {
+                $imagenesLentas[] = $imagenSuelta;
+            } elseif (is_array($imagenSuelta) && !empty($imagenSuelta['data'])) {
+                $imagenesLentas[] = 'data:' . ($imagenSuelta['mimeType'] ?? 'image/jpeg') . ';base64,' . $imagenSuelta['data'];
+            }
+        }
+    }
+    if (isset($data['contents'][0]['parts']) && is_array($data['contents'][0]['parts'])) {
+        foreach ($data['contents'][0]['parts'] as $parteImagen) {
+            if (!empty($parteImagen['inlineData']['data'])) {
+                $imagenesLentas[] = 'data:' . ($parteImagen['inlineData']['mimeType'] ?? 'image/jpeg')
+                    . ';base64,' . $parteImagen['inlineData']['data'];
+            }
+        }
+    }
+    $imagenesLentas = array_slice($imagenesLentas, 0, 8);
+
+    $slowUrl = '';
+    $slowCabeceras = [];
+    $slowCuerpo = '';
+    $slowTemporal = null;
+    if ($proveedorLento === 'openai') {
+        $claveOpenAI = ag_image_key(__DIR__, 'OPENAI_API_KEY', 'O');
+        if ($claveOpenAI === '') {
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => ['message' => 'La clave de OpenAI no está configurada.']]);
+            @unlink($slowLock);
+            exit;
+        }
+        $camposLentos = [
+            'model' => $selLenta['model'],
+            'prompt' => $promptLento,
+            'quality' => $selLenta['quality'],
+            'size' => ag_image_size($data),
         ];
-    }
-    // Escritura atómica: un sondeo no debe leer el JSON a medias.
-    $slowTmp = $slowCache . '.tmp';
-    if (@file_put_contents($slowTmp, json_encode($slowGuardar)) !== false) {
-        @rename($slowTmp, $slowCache);
+        $slowUrl = 'https://api.openai.com/v1/images/generations';
+        $slowCabeceras = ['Authorization: Bearer ' . $claveOpenAI, 'Content-Type: application/json'];
+        $slowCuerpo = json_encode($camposLentos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($imagenesLentas !== []) {
+            $referenciasLentas = [];
+            foreach ($imagenesLentas as $posicionLenta => $imagenLenta) {
+                [$binarioLento, $mimeLento] = ag_image_input($imagenLenta);
+                $extLenta = str_contains($mimeLento, 'png') ? 'png' : (str_contains($mimeLento, 'webp') ? 'webp' : 'jpg');
+                $referenciasLentas[] = [
+                    'binary' => $binarioLento,
+                    'mime' => $mimeLento,
+                    'filename' => 'referencia_' . ($posicionLenta + 1) . '.' . $extLenta,
+                ];
+            }
+            $slowUrl = 'https://api.openai.com/v1/images/edits';
+            $slowCabeceras = ['Authorization: Bearer ' . $claveOpenAI];
+            if (count($referenciasLentas) === 1) {
+                $slowTemporal = tempnam(sys_get_temp_dir(), 'ag_slow_');
+                if ($slowTemporal === false || file_put_contents($slowTemporal, $referenciasLentas[0]['binary']) === false) {
+                    http_response_code(500);
+                    echo json_encode(['success' => false, 'error' => ['message' => 'No se pudo preparar la imagen.']]);
+                    @unlink($slowLock);
+                    exit;
+                }
+                $camposLentos['image[]'] = new CURLFile(
+                    $slowTemporal,
+                    $referenciasLentas[0]['mime'],
+                    $referenciasLentas[0]['filename']
+                );
+                $slowCuerpo = $camposLentos;
+            } else {
+                [$slowCuerpo, $tipoMultipart] = ag_image_multipart($camposLentos, $referenciasLentas);
+                $slowCabeceras[] = 'Content-Type: ' . $tipoMultipart;
+            }
+        }
     } else {
-        @unlink($slowTmp);
+        // Gemini vía OpenRouter (chat/completions con modalidad de imagen).
+        $claveOR = ag_image_key(__DIR__, 'R');
+        if ($claveOR === '') {
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => ['message' => 'La clave de OpenRouter no está configurada.']]);
+            @unlink($slowLock);
+            exit;
+        }
+        $contenidoLento = [['type' => 'text', 'text' => $promptLento]];
+        foreach ($imagenesLentas as $imagenLenta) {
+            [, $mimeLento] = ag_image_input($imagenLenta);
+            $puroLento = preg_replace('#^data:[^;]+;base64,#i', '', trim($imagenLenta));
+            $contenidoLento[] = [
+                'type' => 'image_url',
+                'image_url' => ['url' => 'data:' . $mimeLento . ';base64,' . $puroLento],
+            ];
+        }
+        $payloadLento = [
+            'model' => $selLenta['model'],
+            'modalities' => ['image', 'text'],
+            'messages' => [['role' => 'user', 'content' => $contenidoLento]],
+            'max_tokens' => 8000,
+            'image_config' => ['aspect_ratio' => ag_image_aspect((string)($data['aspectRatio'] ?? '1:1'))],
+        ];
+        $slowUrl = 'https://openrouter.ai/api/v1/chat/completions';
+        $slowCabeceras = ['Authorization: Bearer ' . $claveOR, 'Content-Type: application/json'];
+        $slowCuerpo = json_encode($payloadLento, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
+
+    // Llamada con keepalive: espacios cada 3 s para que nginx no corte a los 60 s.
+    while (ob_get_level() > 0) { @ob_end_flush(); }
+    @ob_implicit_flush(true);
+
+    $chLento = curl_init($slowUrl);
+    curl_setopt_array($chLento, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => $slowCuerpo,
+        CURLOPT_HTTPHEADER => $slowCabeceras,
+        CURLOPT_CONNECTTIMEOUT => 20,
+        CURLOPT_TIMEOUT => 200,
+    ]);
+    $mhLento = curl_multi_init();
+    curl_multi_add_handle($mhLento, $chLento);
+    do {
+        $estadoLento = curl_multi_exec($mhLento, $activoLento);
+        if ($activoLento) {
+            curl_multi_select($mhLento, 3.0);
+            echo str_repeat(' ', 64) . "\n";
+            @flush();
+        }
+    } while ($activoLento && $estadoLento === CURLM_OK);
+    $respuestaLenta = (string)curl_multi_getcontent($chLento);
+    $codigoLento = (int)curl_getinfo($chLento, CURLINFO_HTTP_CODE);
+    $errorLento = curl_error($chLento);
+    curl_multi_remove_handle($mhLento, $chLento);
+    curl_multi_close($mhLento);
+    curl_close($chLento);
+    if ($slowTemporal !== null) {
+        @unlink($slowTemporal);
+    }
+
+    if ($errorLento !== '') {
+        @unlink($slowLock);
+        echo json_encode(['success' => false, 'error' => 'Error de conexión con el proveedor: ' . $errorLento]);
+        exit;
+    }
+    $jsonLento = json_decode($respuestaLenta, true);
+    if ($codigoLento >= 400 || !is_array($jsonLento)) {
+        $mensajeLento = is_array($jsonLento)
+            ? (string)($jsonLento['error']['message'] ?? 'El proveedor no completó la solicitud.')
+            : 'El proveedor no completó la solicitud.';
+        @unlink($slowLock);
+        echo json_encode(['success' => false, 'error' => $mensajeLento], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        exit;
+    }
+
+    if ($proveedorLento === 'openai') {
+        $b64Lento = (string)($jsonLento['data'][0]['b64_json'] ?? '');
+        if ($b64Lento === '') {
+            @unlink($slowLock);
+            echo json_encode(['success' => false, 'error' => 'OpenAI no devolvió ninguna imagen.']);
+            exit;
+        }
+        $resultadoLento = ag_image_result($b64Lento, 'image/png', $selLenta, 'openai');
+    } else {
+        $urlImagenLenta = (string)($jsonLento['choices'][0]['message']['images'][0]['image_url']['url'] ?? '');
+        if (strpos($urlImagenLenta, 'data:') !== 0) {
+            @unlink($slowLock);
+            echo json_encode(['success' => false, 'error' => 'Gemini no devolvió una imagen.']);
+            exit;
+        }
+        $b64Lento = substr($urlImagenLenta, strpos($urlImagenLenta, ',') + 1);
+        $mimeSalida = 'image/png';
+        if (preg_match('#^data:(image/[^;]+);#i', $urlImagenLenta, $coincidenciaMime) === 1) {
+            $mimeSalida = strtolower($coincidenciaMime[1]);
+        }
+        $resultadoLento = ag_image_result($b64Lento, $mimeSalida, $selLenta, 'gemini');
+    }
+
     @unlink($slowLock);
+    echo json_encode($resultadoLento, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
 
