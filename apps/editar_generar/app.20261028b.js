@@ -1,4 +1,4 @@
-﻿const ReactObj = window.React || {};
+const ReactObj = window.React || {};
 const { useState, useRef, useEffect, useLayoutEffect, Fragment } = ReactObj;
 const ReactDOM = window.ReactDOM || {};
 
@@ -743,7 +743,7 @@ const clearHistoryFromDb = async (mode) => {
 };
 
 // --- SERVICES CORREGIDOS ---
-const PROXY_URL = './api.php';
+const PROXY_URL = './proxy.php';
 
 // Textos de popup por modelo (kit canónico dibujo_lineas_copia)
 window.MODEL_TOOLTIP_TEXTS = {
@@ -764,23 +764,26 @@ window.MODEL_TOOLTIP_TEXTS = {
     'flow-nano-banana-2-lite': 'Flow · Nano Banana 2 Lite · el más rápido de los tres. Gratis en el PC.'
 };
 
-// fetch con límite de tiempo: el anti-bot del hosting puede retener una petición
-// sin responder, y sin esto la app se quedaría esperando para siempre.
-const fetchConTiempo = async (url, options, ms) => {
-    let controller = null;
-    let timer = null;
-    const opts = Object.assign({}, options || {});
-    if (typeof AbortController === 'function') {
-        controller = new AbortController();
-        opts.signal = controller.signal;
-        timer = setTimeout(() => { try { controller.abort(); } catch (e) { /* ya terminó */ } }, ms);
+// Petición con XMLHttpRequest: con fetch, el CDN del hosting (hcdn, HTTP/3)
+// deja sin respuesta los POST a proxy.php; el mismo POST por XHR responde al
+// instante. Devuelve {status, text} y nunca se queda colgado (timeout).
+const xhrPeticion = (url, options) => new Promise((resolve, reject) => {
+    const opts = options || {};
+    const x = new XMLHttpRequest();
+    x.open(opts.method || 'GET', url, true);
+    x.timeout = opts.timeout || 30000;
+    if (opts.headers) {
+        for (const cabecera in opts.headers) {
+            if (Object.prototype.hasOwnProperty.call(opts.headers, cabecera)) {
+                x.setRequestHeader(cabecera, opts.headers[cabecera]);
+            }
+        }
     }
-    try {
-        return await fetch(url, opts);
-    } finally {
-        if (timer) clearTimeout(timer);
-    }
-};
+    x.onload = () => resolve({ status: x.status, text: x.responseText || '' });
+    x.onerror = () => reject(new Error('No se pudo conectar con el servidor.'));
+    x.ontimeout = () => reject(new Error('El servidor tardó demasiado en responder.'));
+    x.send(opts.body || null);
+});
 
 const callProxy = async (model, contents, config = {}, promptText = '') => {
     // Garantizamos que el objeto enviado siempre lleve parametro 'prompt'
@@ -805,12 +808,13 @@ const callProxy = async (model, contents, config = {}, promptText = '') => {
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
         try {
             const options = pollUrl
-                ? { cache: 'no-store' }
-                : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) };
-            const response = await fetchConTiempo(pollUrl || PROXY_URL, options, pollUrl ? 15000 : 30000);
-            const raw = await response.text();
+                ? { timeout: 15000 }
+                : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), timeout: 30000 };
+            const response = await xhrPeticion(pollUrl || PROXY_URL, options);
+            const raw = response.text;
             let json = null;
             try { json = JSON.parse(raw); } catch (e) {}
+            const ok = response.status >= 200 && response.status < 300;
             if (json && json.status === 'processing') {
                 // El proxy lo está generando por detrás: seguir sondeando aunque
                 // el modelo no estuviera en la lista (así no se queda en 202).
@@ -824,7 +828,7 @@ const callProxy = async (model, contents, config = {}, promptText = '') => {
                 const perdido = new Error('La generación se perdió en el servidor. Vuelve a intentarlo.');
                 perdido.noRetry = true;
                 throw perdido;
-            } else if (response.ok) {
+            } else if (ok) {
                 return json;
             } else if (response.status === 403 && !pollUrl) {
                 // Reto anti-bot del hosting: se reintenta el POST; si el trabajo
