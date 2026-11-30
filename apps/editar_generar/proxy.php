@@ -529,9 +529,15 @@ if ($esLento) {
     });
 
     // 3) Contesta ya: el navegador deja de esperar y el script sigue vivo.
+    // Content-Length es imprescindible: sin él nginx no sabe dónde acaba el
+    // cuerpo (el script sigue trabajando) y Chrome se queda esperando.
+    $slowAviso = json_encode(['status' => 'processing']);
     http_response_code(202);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['status' => 'processing']);
+    header('Content-Length: ' . strlen($slowAviso));
+    header('X-Accel-Buffering: no');
+    header('Connection: close');
+    echo $slowAviso;
     if (function_exists('fastcgi_finish_request')) {
         fastcgi_finish_request();
     } else {
