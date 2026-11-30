@@ -499,9 +499,9 @@ if ($esLento) {
         if (is_array($slowGuardado) && isset($slowGuardado['code'], $slowGuardado['body'])) {
             http_response_code((int)$slowGuardado['code']);
             echo $slowGuardado['body'];
-            if ((int)$slowGuardado['code'] >= 400) {
-                @unlink($slowCache); // un error no se repite para siempre
-            }
+            // Se entrega una sola vez: si el usuario repite el mismo prompt,
+            // quiere una imagen nueva, no la misma de hace un rato.
+            @unlink($slowCache);
             exit;
         }
         @unlink($slowCache); // fichero dañado: se vuelve a generar
