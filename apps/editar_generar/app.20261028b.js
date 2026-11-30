@@ -764,6 +764,24 @@ window.MODEL_TOOLTIP_TEXTS = {
     'flow-nano-banana-2-lite': 'Flow · Nano Banana 2 Lite · el más rápido de los tres. Gratis en el PC.'
 };
 
+// fetch con límite de tiempo: el anti-bot del hosting puede retener una petición
+// sin responder, y sin esto la app se quedaría esperando para siempre.
+const fetchConTiempo = async (url, options, ms) => {
+    let controller = null;
+    let timer = null;
+    const opts = Object.assign({}, options || {});
+    if (typeof AbortController === 'function') {
+        controller = new AbortController();
+        opts.signal = controller.signal;
+        timer = setTimeout(() => { try { controller.abort(); } catch (e) { /* ya terminó */ } }, ms);
+    }
+    try {
+        return await fetch(url, opts);
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+};
+
 const callProxy = async (model, contents, config = {}, promptText = '') => {
     // Garantizamos que el objeto enviado siempre lleve parametro 'prompt'
     const payload = { 
@@ -773,32 +791,53 @@ const callProxy = async (model, contents, config = {}, promptText = '') => {
         ...config 
     };
     // Los modelos de calidad alta tardan más que el corte de nginx (~60 s): el
-    // proxy contesta 202 'processing', genera por detrás y guarda el resultado
-    // en qwen_cache/; el siguiente sondeo idéntico lo recoge.
+    // proxy contesta 202 'processing' con una clave, genera por detrás y guarda
+    // el resultado. Se sondea con GET (pequeño): las rafagas de POST disparan el
+    // anti-bot del hosting y devuelven 403.
     const SLOW_MODELS = ['qwen-pro', 'openai-high', 'openai-xhigh', 'openai-max-flare',
         'openai-max-sunburst', 'openai-image-2-high', 'gemini-pro'];
     const slowModel = SLOW_MODELS.indexOf(payload.model) !== -1;
-    let maxAttempts = slowModel ? 48 : 1;
+    let maxAttempts = slowModel ? 60 : 1;
     let sondeo = slowModel;
+    let pollUrl = '';
+    let retos = 0;
     let lastError = 'Sin respuesta del modelo.';
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
         try {
-            const response = await fetch(PROXY_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
+            const options = pollUrl
+                ? { cache: 'no-store' }
+                : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) };
+            const response = await fetchConTiempo(pollUrl || PROXY_URL, options, pollUrl ? 15000 : 30000);
             const raw = await response.text();
             let json = null;
             try { json = JSON.parse(raw); } catch (e) {}
             if (json && json.status === 'processing') {
                 // El proxy lo está generando por detrás: seguir sondeando aunque
                 // el modelo no estuviera en la lista (así no se queda en 202).
+                if (json.poll) {
+                    pollUrl = PROXY_URL + '?slow=' + encodeURIComponent(json.poll) + '&_=' + Date.now();
+                }
                 lastError = 'Generando...';
                 sondeo = true;
-                if (maxAttempts < 48) maxAttempts = 48;
+                if (maxAttempts < 60) maxAttempts = 60;
+            } else if (json && json.status === 'missing') {
+                const perdido = new Error('La generación se perdió en el servidor. Vuelve a intentarlo.');
+                perdido.noRetry = true;
+                throw perdido;
             } else if (response.ok) {
                 return json;
+            } else if (response.status === 403 && !pollUrl) {
+                // Reto anti-bot del hosting: se reintenta el POST; si el trabajo
+                // ya estaba creado, la clave hace que no se genere dos veces.
+                retos += 1;
+                if (retos >= 4) {
+                    const reto = new Error('El hosting pidió verificación anti-bots. Recarga la página (F5) y vuelve a intentarlo.');
+                    reto.noRetry = true;
+                    throw reto;
+                }
+                lastError = 'El servidor pidió verificación; reintentando…';
+                sondeo = true;
+                if (maxAttempts < 60) maxAttempts = 60;
             } else {
                 // Un error del modelo no se reintenta: repetirlo volvería a
                 // generar (y a cobrar) la misma imagen una y otra vez.
@@ -811,7 +850,7 @@ const callProxy = async (model, contents, config = {}, promptText = '') => {
             if (!sondeo || (e && e.noRetry)) throw e;
             lastError = (e && e.message) || lastError;
         }
-        if (attempt < maxAttempts - 1) await new Promise(res => setTimeout(res, 5000));
+        if (attempt < maxAttempts - 1) await new Promise(res => setTimeout(res, pollUrl ? 4000 : 5000));
     }
     throw new Error(lastError);
 };

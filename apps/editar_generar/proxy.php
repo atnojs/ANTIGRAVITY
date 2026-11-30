@@ -18,6 +18,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
+// ===== SONDO DE UN TRABAJO LENTO (GET) =====
+// El anti-bot del hosting (hcdn) devuelve 403 o retiene las rafagas de POST;
+// los GET pequenos pasan siempre. Por eso la app consulta por aqui en vez de
+// repetir el POST de generacion.
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['slow'])) {
+    header('Cache-Control: no-store');
+    $slowKeyGet = strtolower((string)$_GET['slow']);
+    if (preg_match('/^[a-f0-9]{64}$/', $slowKeyGet) !== 1) {
+        http_response_code(400);
+        echo json_encode(['status' => 'missing']);
+        exit;
+    }
+    $slowDirGet = __DIR__ . DIRECTORY_SEPARATOR . 'qwen_cache';
+    $slowCacheGet = $slowDirGet . DIRECTORY_SEPARATOR . 'slow_' . $slowKeyGet . '.json';
+    $slowLockGet = $slowCacheGet . '.lock';
+    if (is_file($slowCacheGet)) {
+        $slowGuardadoGet = json_decode((string)@file_get_contents($slowCacheGet), true);
+        if (is_array($slowGuardadoGet) && isset($slowGuardadoGet['code'], $slowGuardadoGet['body'])) {
+            http_response_code((int)$slowGuardadoGet['code']);
+            echo $slowGuardadoGet['body'];
+            @unlink($slowCacheGet); // se entrega una sola vez
+            exit;
+        }
+        @unlink($slowCacheGet);
+    }
+    if (is_file($slowLockGet) && (time() - (int)@filemtime($slowLockGet)) < 300) {
+        http_response_code(202);
+        echo json_encode(['status' => 'processing']);
+        exit;
+    }
+    http_response_code(404);
+    echo json_encode(['status' => 'missing']);
+    exit;
+}
+
 // ===== ESTADÍSTICAS POR MODELO (GET) =====
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $statsFile = __DIR__ . '/stats.json';
@@ -514,7 +549,7 @@ if ($esLento) {
     $slowHandle = @fopen($slowLock, 'x');
     if ($slowHandle === false) {
         http_response_code(202);
-        echo json_encode(['status' => 'processing']);
+        echo json_encode(['status' => 'processing', 'poll' => $slowKey]);
         exit;
     }
     fwrite($slowHandle, (string)time());
@@ -531,7 +566,7 @@ if ($esLento) {
     // 3) Contesta ya: el navegador deja de esperar y el script sigue vivo.
     // Content-Length es imprescindible: sin él nginx no sabe dónde acaba el
     // cuerpo (el script sigue trabajando) y Chrome se queda esperando.
-    $slowAviso = json_encode(['status' => 'processing']);
+    $slowAviso = json_encode(['status' => 'processing', 'poll' => $slowKey]);
     http_response_code(202);
     header('Content-Type: application/json; charset=utf-8');
     header('Content-Length: ' . strlen($slowAviso));
