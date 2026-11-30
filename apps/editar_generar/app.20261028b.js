@@ -1,4 +1,4 @@
-const ReactObj = window.React || {};
+﻿const ReactObj = window.React || {};
 const { useState, useRef, useEffect, useLayoutEffect, Fragment } = ReactObj;
 const ReactDOM = window.ReactDOM || {};
 
@@ -743,7 +743,7 @@ const clearHistoryFromDb = async (mode) => {
 };
 
 // --- SERVICES CORREGIDOS ---
-const PROXY_URL = './proxy.php';
+const PROXY_URL = './api.php';
 
 // Textos de popup por modelo (kit canónico dibujo_lineas_copia)
 window.MODEL_TOOLTIP_TEXTS = {
