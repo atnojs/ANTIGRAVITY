@@ -19,7 +19,7 @@ verdad el formato de los audios en el navegador.
 
 | Sección | Qué incluye |
 |---|---|
-| **Inicio** | Zona de suelta compacta, **perfil activo** (Predeterminado, Imágenes, Documentos, Vídeo y **Audio**; eliges el perfil y marcas los formatos que salen en el círculo, y se guardan entre visitas), **menú circular integrado** y lista de «Preparados» con miniatura ampliable (rueda del ratón para acercar, arrastrar para mover, doble clic para el tamaño normal; el audio muestra su onda). Con el perfil Audio aparecen además calidad, frecuencia, canales y «igualar el volumen». Nada se toca hasta que eliges formato. Después, «Conversiones recientes» con búsqueda y acciones Abrir con / Abrir carpeta / Deshacer. |
+| **Inicio** | Zona de suelta compacta, **perfil activo** (Predeterminado, Imágenes, Documentos, Vídeo y **Audio**; eliges el perfil y marcas los formatos que salen en el círculo, y se guardan entre visitas), **menú circular integrado** y lista de «Preparados» con miniatura ampliable (rueda del ratón para acercar, arrastrar para mover, doble clic para el tamaño normal; el audio muestra su onda). El perfil **Predeterminado** lleva un catálogo con **todos los formatos** de la app, agrupados (imágenes, documentos, vídeo y audio): marcas los que quieras, hasta 12 en el círculo. Con el perfil Audio aparecen además calidad, frecuencia, canales y «igualar el volumen». Nada se toca hasta que eliges formato. Después, «Conversiones recientes» con búsqueda y acciones Abrir con / Abrir carpeta / Deshacer. |
 | **General** | Idioma, inicio de sesión, al cerrar la ventana, menú contextual, carpeta de guardado, fechas originales, arrastre desde el navegador, proxy, historial, exportar/importar y carpeta de ajustes. |
 | **Atajos** | Gestos (Ctrl + Left, Ctrl + Alt + Space, Ctrl + Alt + Left), tecla de giro y apps excluidas. |
 | **Ajustes preestablecidos** | Lista de ajustes y editor: nombre, formato, nombre corto, opciones de imagen y salida. |
@@ -55,6 +55,10 @@ verdad el formato de los audios en el navegador.
   (PDF), `docx-preview` + `html2canvas` (DOCX) y `fflate` (ZIP), cargados solo
   cuando hacen falta; el audio carga `lamejs` o el módulo de WebCodecs solo al
   convertir. Nada se sube a ningún servidor.
+- **Perfil Predeterminado a tu gusto**: su lista muestra los 22 formatos de la
+  réplica agrupados (imágenes, documentos, vídeo y audio) y puedes marcar cualquiera
+  de ellos; el círculo dibuja hasta 12. El resto de perfiles conservan su lista
+  propia. Lo marcado se guarda en `localStorage`.
 - **Ajustes persistentes**: interruptores, idioma, acento, redondeo, opacidad,
   escala, tema, carpetas supervisadas, el perfil activo y **los formatos marcados de
   cada perfil** (lo que aparece en el menú circular) se guardan en `localStorage` y
@@ -76,6 +80,8 @@ verdad el formato de los audios en el navegador.
 - El audio se genera entero en el navegador: MP3, WAV, AIFF y FLAC funcionan en
   cualquier navegador; **OGG, M4A y AAC** dependen de WebCodecs (Chrome o Edge
   actualizados) y, si el navegador no lo trae, avisan en vez de fallar en silencio.
+- El círculo admite **12 porciones** (más se solapan las etiquetas). Si marcas una
+  decimotercera en Predeterminado, la app avisa y no la añade hasta que quites otra.
 - Los audios de más de 100 MB no dibujan la onda (para no cargar el archivo entero);
   se convierten igual, aunque un audio de horas pedirá mucha memoria al navegador.
   El vídeo no se admite: el perfil es solo de audio.
@@ -132,15 +138,17 @@ Y se copia `fuente/dist/*` a la raíz de esta carpeta.
   convertir a PDF, JPG y DOCX: **OK**, sin avisos de error.
 - Los PDF generados se comprueban con Ghostscript (sin errores ni reparaciones) y
   el DOCX generado con `python-docx`.
-- Audio (Chrome headless): **23/23 OK** — tipos admitidos, textos de duración y
-  frecuencia, decodificar WAV, onda y volumen, WAV→WAV, WAV→AIFF (cabecera
+- Audio y perfiles (Chrome headless): **27/27 OK** — tipos admitidos, textos de
+  duración y frecuencia, decodificar WAV, onda y volumen, WAV→WAV, WAV→AIFF (cabecera
   FORM/COMM/SSND y frecuencia de 80 bits), WAV→FLAC (se vuelve a leer y las muestras
   coinciden; 23 % del tamaño del WAV), WAV→MP3, WAV→OGG (Opus), WAV→M4A (AAC),
   WAV→AAC (ADTS), remuestreo y mono, MP3 mono, FLAC de 30 s en 0,2 s, normalizar
-  (pico 0,98), y la app real: Audio en el desplegable y no en el menú, el perfil
-  Audio con sus 7 formatos y 3 opciones, soltar un WAV con su onda, convertir a los
-  siete formatos desde el círculo, y al soltar una imagen el perfil vuelve solo y
-  el audio se salta con un aviso.
+  (pico 0,98); y la app real: el catálogo del Predeterminado con 22 formatos en 4
+  grupos, el tope de 12 con aviso al intentar el 13.º, que los marcados se recuerden
+  al recargar, Audio en el desplegable y no en el menú, el perfil Audio con sus 7
+  formatos y 3 opciones, soltar un WAV con su onda, convertir a los siete formatos
+  desde el círculo, y al soltar una imagen el perfil vuelve solo y el audio se salta
+  con un aviso.
 - Prueba con audios reales (no sintéticos): un MP3 de 1:17 y 48 kHz → WAV en 1 s
   (14,8 MB, cabecera correcta) y → MP3 de 320 kbps en 4–5 s (3,08 MB); muestras FLAC,
   M4A y OGG leídas con su frecuencia real y pasadas a WAV.

@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    Filee 2.5 · réplica web de la app de escritorio
    Estética de la casa: cian + verde, Electrolize, vidrio azulado.
    ============================================================ */
@@ -2601,4 +2601,50 @@ code {
 
 .lightbox-wave .audio-wave-big {
   height: min(38vh, 260px);
+}
+/* Catálogo de formatos del perfil «Predeterminado» */
+.format-list.is-catalog {
+  max-height: 424px;
+  overflow-y: scroll;
+  padding-right: 6px;
+  margin-bottom: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--acc) 55%, transparent) transparent;
+}
+
+.format-list.is-catalog::-webkit-scrollbar {
+  width: 7px;
+}
+
+.format-list.is-catalog::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--acc) 45%, transparent);
+  border-radius: 6px;
+}
+
+.format-group {
+  display: grid;
+  gap: 2px;
+}
+
+.format-group + .format-group {
+  margin-top: 6px;
+}
+
+.format-group-title {
+  margin: 6px 0 2px;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--acc);
+  opacity: 0.85;
+}
+
+.format-row.is-blocked {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.format-row.is-blocked:hover {
+  background: transparent;
+  color: var(--muted);
 }

@@ -318,11 +318,57 @@ async function run() {
     return 'pico ' + peak.toFixed(3);
   });
 
-  await step('Inicio: Audio en el desplegable y no en el menú', async () => {
+  await step('la app arranca en Inicio', async () => {
     localStorage.clear();
-    const root = createRoot(document.getElementById('root'));
-    root.render(React.createElement(App));
+    window.__root = createRoot(document.getElementById('root'));
+    window.__root.render(React.createElement(App));
     await waitFor('Inicio', () => document.querySelector('.page-title')?.textContent === 'Inicio');
+    return 'Inicio';
+  });
+
+  await step('Predeterminado: catálogo completo y hasta 12 formatos', async () => {
+    const rows = [...document.querySelectorAll('.format-list .format-row')];
+    const groups = [...document.querySelectorAll('.format-group-title')].map((e) => e.textContent);
+    if (rows.length !== 22) throw new Error('filas: ' + rows.length);
+    if (groups.join(',') !== 'Imágenes,Documentos,Vídeo,Audio') throw new Error('grupos: ' + groups.join(','));
+    const marcados = rows.filter((r) => r.classList.contains('is-on')).length;
+    if (marcados !== 7) throw new Error('marcados de fábrica: ' + marcados);
+    for (const extra of ['EPUB', 'MP3', 'FLAC', 'WAV', 'OGG']) {
+      const row = rows.find((r) => r.textContent.trim() === extra);
+      row.click();
+      await sleep(80);
+    }
+    await waitFor('EPUB en el círculo', () => [...document.querySelectorAll('.menu-seg text')].some((t) => t.textContent === 'EPUB'));
+    const porciones = document.querySelectorAll('.menu-seg').length;
+    if (porciones !== 12) throw new Error('porciones: ' + porciones);
+    return `${rows.length} formatos en ${groups.length} grupos · ${porciones} en el círculo`;
+  });
+
+  await step('el 13.º formato avisa y no se añade', async () => {
+    const rows = [...document.querySelectorAll('.format-list .format-row')];
+    const libre = rows.find((r) => !r.classList.contains('is-on'));
+    if (!libre) throw new Error('no hay ninguno libre');
+    toasts.length = 0;
+    libre.click();
+    await sleep(200);
+    const aviso = toasts.find((t) => /admite 12 formatos/.test(t));
+    if (!aviso) throw new Error('sin aviso: ' + toasts.join(' | '));
+    if (document.querySelectorAll('.menu-seg').length !== 12) throw new Error('se añadió igualmente');
+    return aviso;
+  });
+
+  await step('los formatos del Predeterminado se recuerdan al recargar', async () => {
+    window.__root.unmount();
+    window.__root = createRoot(document.getElementById('root'));
+    window.__root.render(React.createElement(App));
+    await waitFor('Inicio', () => document.querySelector('.page-title')?.textContent === 'Inicio');
+    await waitFor('círculo de 12', () => document.querySelectorAll('.menu-seg').length === 12);
+    const etiquetas = [...document.querySelectorAll('.menu-seg text')].map((t) => t.textContent);
+    if (!etiquetas.includes('EPUB')) throw new Error('sin EPUB: ' + etiquetas.join(','));
+    return etiquetas.join(' · ');
+  });
+
+  await step('Inicio: Audio en el desplegable y no en el menú', async () => {
     const nav = [...document.querySelectorAll('.nav-item')].map((b) => b.textContent.trim());
     if (nav.includes('Audio')) throw new Error('sigue en el menú: ' + nav.join(', '));
     const profiles = [...document.querySelectorAll('#home-profile option')].map((o) => o.textContent);

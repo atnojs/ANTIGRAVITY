@@ -1,10 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { PROFILES } from './profiles.js';
+import { MAX_SEGMENTS, PROFILES } from './profiles.js';
 
 const KEY = 'filee-app-settings-v1';
 
-/** Formatos marcados por defecto: los de cada perfil. */
-const DEFAULT_PROFILE_FORMATS = Object.fromEntries(PROFILES.map((p) => [p.id, [...p.formats]]));
+/** Formatos marcados por defecto: los de fábrica de cada perfil. */
+const DEFAULT_PROFILE_FORMATS = Object.fromEntries(
+  PROFILES.map((p) => [p.id, [...(p.initial || p.formats)].slice(0, MAX_SEGMENTS)]),
+);
 
 export const DEFAULTS = {
   page: 'inicio',
@@ -80,7 +82,8 @@ function loadSettings() {
   const profileFormats = {};
   for (const p of PROFILES) {
     const saved = savedFormats[p.id];
-    profileFormats[p.id] = Array.isArray(saved) ? p.formats.filter((f) => saved.includes(f)) : [...p.formats];
+    const base = Array.isArray(saved) ? p.formats.filter((f) => saved.includes(f)) : [...(p.initial || p.formats)];
+    profileFormats[p.id] = base.slice(0, MAX_SEGMENTS);
   }
   merged.profileFormats = profileFormats;
 
@@ -112,8 +115,9 @@ export function SettingsProvider({ children }) {
       if (!base || !base.formats.includes(format)) return s;
       const current = new Set(s.profileFormats?.[profileId] ?? base.formats);
       if (current.has(format)) current.delete(format);
-      else current.add(format);
-      const next = base.formats.filter((f) => current.has(f));
+      else if (current.size < MAX_SEGMENTS) current.add(format);
+      else return s;
+      const next = base.formats.filter((f) => current.has(f)).slice(0, MAX_SEGMENTS);
       return { ...s, profileFormats: { ...s.profileFormats, [profileId]: next } };
     });
   }, []);

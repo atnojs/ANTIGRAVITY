@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../icons.jsx';
 import { Button, Empty, Select } from '../ui.jsx';
 import { useSettings } from '../state.jsx';
-import { CONVERTIBLE, PROFILES } from '../profiles.js';
+import { CONVERTIBLE, FORMAT_GROUPS, MAX_SEGMENTS, PROFILES } from '../profiles.js';
 import {
   AUDIO_ACCEPT,
   AUDIO_FORMAT_IDS,
@@ -142,7 +142,38 @@ export default function Home() {
   const profile = PROFILES.find((p) => p.id === settings.profile) || PROFILES[0];
   // Sólo los formatos marcados en «Perfil» llegan al círculo, y en el orden del perfil.
   const checked = settings.profileFormats?.[profile.id] ?? profile.formats;
-  const formats = useMemo(() => profile.formats.filter((f) => checked.includes(f)).slice(0, 8), [profile, checked]);
+  const formats = useMemo(() => profile.formats.filter((f) => checked.includes(f)).slice(0, MAX_SEGMENTS), [profile, checked]);
+  const full = formats.length >= MAX_SEGMENTS;
+
+  /** Una fila de formato con su interruptor; en «Predeterminado» hay muchas. */
+  const renderFormatRow = (f) => {
+    const on = formats.includes(f);
+    const blocked = !on && full;
+    return (
+      <button
+        key={f}
+        type="button"
+        className={`format-row${on ? ' is-on' : ''}${blocked ? ' is-blocked' : ''}`}
+        aria-pressed={on}
+        aria-disabled={blocked || undefined}
+        title={blocked ? `El círculo admite ${MAX_SEGMENTS} formatos: quita uno para añadir este` : undefined}
+        onClick={() => {
+          if (blocked) {
+            toast(`El círculo admite ${MAX_SEGMENTS} formatos: quita uno para añadir «${f}».`);
+            return;
+          }
+          toggleFormat(profile.id, f);
+        }}
+      >
+        <span>{f}</span>
+        <span className={`switch${on ? ' is-on' : ''}`} aria-hidden="true">
+          <span className="switch-track">
+            <span className="switch-knob" />
+          </span>
+        </span>
+      </button>
+    );
+  };
 
   const segments = useMemo(() => {
     const step = 360 / Math.max(formats.length, 1);
@@ -286,9 +317,12 @@ export default function Home() {
     }
     if (rejected) toast(`${rejected} archivo(s) con formato no admitido se han omitido.`);
 
-    // Si todo lo que llega es audio (o nada lo es), el perfil se ajusta solo.
+    // Si todo lo que llega es audio (o nada lo es), el perfil se ajusta solo,
+    // salvo que el perfil activo ya tenga formatos de ese tipo marcados.
     const audios = accepted.filter((x) => x.kind === 'audio').length;
-    if (audios === accepted.length && settings.profile !== 'audio') {
+    const marcados = settings.profileFormats?.[settings.profile] ?? [];
+    const tieneAudio = marcados.some((f) => AUDIO_FORMATS.has(String(f).toLowerCase()));
+    if (audios === accepted.length && settings.profile !== 'audio' && !tieneAudio) {
       set({ profile: 'audio' });
       toast('Perfil cambiado a «Audio»: elige el formato en el círculo.');
     } else if (!audios && settings.profile === 'audio') {
@@ -547,27 +581,16 @@ export default function Home() {
             Perfil activo
           </label>
           <Select id="home-profile" value={profile.id} onChange={(v) => set({ profile: v })} options={PROFILES.map((p) => ({ value: p.id, label: p.label }))} width="100%" />
-          <div className="format-list" role="group" aria-label="Formatos del menú circular">
+          <div className={`format-list${profile.id === 'default' ? ' is-catalog' : ''}`} role="group" aria-label="Formatos del menú circular">
             <p className="field-label">Formatos del menú circular</p>
-            {profile.formats.map((f) => {
-              const on = formats.includes(f);
-              return (
-                <button
-                  key={f}
-                  type="button"
-                  className={`format-row${on ? ' is-on' : ''}`}
-                  aria-pressed={on}
-                  onClick={() => toggleFormat(profile.id, f)}
-                >
-                  <span>{f}</span>
-                  <span className={`switch${on ? ' is-on' : ''}`} aria-hidden="true">
-                    <span className="switch-track">
-                      <span className="switch-knob" />
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
+            {profile.id === 'default'
+              ? FORMAT_GROUPS.map((group) => (
+                  <div className="format-group" key={group.id}>
+                    <p className="format-group-title">{group.label}</p>
+                    {group.formats.map(renderFormatRow)}
+                  </div>
+                ))
+              : profile.formats.map(renderFormatRow)}
           </div>
           {profile.id === 'audio' ? (
             <div className="audio-options" role="group" aria-label="Opciones del audio">
@@ -602,9 +625,14 @@ export default function Home() {
           ) : null}
           <p className="home-col-note">
             {formats.length
-              ? `${formats.length === 1 ? '1 formato marcado' : `${formats.length} formatos marcados`} · el círculo de la derecha los muestra. Pulsa uno para convertir.`
+              ? profile.id === 'default'
+                ? `${formats.length} de ${MAX_SEGMENTS} en el círculo · hay ${FORMAT_GROUPS.reduce((n, g) => n + g.formats.length, 0)} formatos: desliza la lista.`
+                : `${formats.length === 1 ? '1 formato marcado' : `${formats.length} formatos marcados`} · el círculo de la derecha los muestra. Pulsa uno para convertir.`
               : 'Ningún formato marcado: el círculo está vacío. Marca en la lista los formatos que quieras ver.'}
           </p>
+          {profile.id === 'default' && full ? (
+            <p className="home-col-note muted">El círculo admite {MAX_SEGMENTS}: quita uno para añadir otro.</p>
+          ) : null}
           <p className="home-col-note muted">
             {pending.length ? `${pending.length} archivo(s) listos.` : 'Sin archivos preparados.'}
           </p>
