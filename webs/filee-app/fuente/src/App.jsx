@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { SettingsProvider, useApplyTheme, useSettings } from './state.jsx';
 import { Sidebar, TitleBar } from './shell.jsx';
 import Home from './pages/Home.jsx';
-import Audio from './pages/Audio.jsx';
 import General from './pages/General.jsx';
 import Shortcuts from './pages/Shortcuts.jsx';
 import Presets from './pages/Presets.jsx';
@@ -14,7 +13,6 @@ import About from './pages/About.jsx';
 
 const PAGES = {
   inicio: Home,
-  audio: Audio,
   general: General,
   atajos: Shortcuts,
   presets: Presets,

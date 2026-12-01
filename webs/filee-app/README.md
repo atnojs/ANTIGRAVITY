@@ -11,17 +11,15 @@ de vidrio azulado y bordes de 2 px.
 ## Qué es
 
 Una maqueta navegable de la ventana de Filee: barra de título, barra lateral con
-las diez secciones (las nueve de la app original y **Audio**), y cada página con sus
-controles reales. Se reconstruyó a partir
+las nueve secciones, y cada página con sus controles reales. Se reconstruyó a partir
 de la app instalada en este equipo: se capturaron sus pantallas y se extrajeron
 sus textos con UI Automation, así que los rótulos son los que muestra la app en español.
-Además lleva una sección **Audio** propia (no está en la app original): cambia de
+Además, en Inicio hay un perfil **Audio** (no está en la app original) que cambia de
 verdad el formato de los audios en el navegador.
 
 | Sección | Qué incluye |
 |---|---|
-| **Inicio** | Zona de suelta compacta, **perfil activo** (eliges el perfil y marcas los formatos que salen en el círculo; se guardan entre visitas), **menú circular integrado** y lista de «Preparados» con miniatura ampliable (rueda del ratón para acercar, arrastrar para mover, doble clic para el tamaño normal). Nada se toca hasta que eliges formato. Después, «Conversiones recientes» con búsqueda y acciones Abrir con / Abrir carpeta / Deshacer. |
-| **Audio** | Sección propia: suelta MP3, WAV, OGG, FLAC, M4A, AAC o AIFF, mira duración, frecuencia, canales y la onda, elige salida MP3 (96–320 kbps) o WAV, frecuencia y canales, normaliza el volumen y descarga. Un audio soltado en Inicio se abre aquí solo. |
+| **Inicio** | Zona de suelta compacta, **perfil activo** (Predeterminado, Imágenes, Documentos, Vídeo y **Audio**; eliges el perfil y marcas los formatos que salen en el círculo, y se guardan entre visitas), **menú circular integrado** y lista de «Preparados» con miniatura ampliable (rueda del ratón para acercar, arrastrar para mover, doble clic para el tamaño normal; el audio muestra su onda). Con el perfil Audio aparecen además calidad, frecuencia, canales y «igualar el volumen». Nada se toca hasta que eliges formato. Después, «Conversiones recientes» con búsqueda y acciones Abrir con / Abrir carpeta / Deshacer. |
 | **General** | Idioma, inicio de sesión, al cerrar la ventana, menú contextual, carpeta de guardado, fechas originales, arrastre desde el navegador, proxy, historial, exportar/importar y carpeta de ajustes. |
 | **Atajos** | Gestos (Ctrl + Left, Ctrl + Alt + Space, Ctrl + Alt + Left), tecla de giro y apps excluidas. |
 | **Ajustes preestablecidos** | Lista de ajustes y editor: nombre, formato, nombre corto, opciones de imagen y salida. |
@@ -47,14 +45,16 @@ verdad el formato de los audios en el navegador.
 - **DOCX**: salida PDF (una página por hoja), JPG, PNG, WEBP e ICO (primera página
   o ZIP con todas) y DOCX (copia).
 - **Audio** (MP3, WAV, OGG, FLAC, M4A/AAC, AIFF): se decodifica con `Web Audio` y se
-  vuelve a codificar como **MP3** (96, 128, 192, 256 o 320 kbps) o **WAV** (PCM 16
-  bits). Se puede cambiar la frecuencia (48, 44,1, 32, 22,05 o 16 kHz), pasar a mono
-  o estéreo y normalizar el volumen. Varios audios a la vez se descargan en un ZIP.
-  El MP3 usa `lamejs`, que se carga solo al convertir; la onda, la duración y la
-  frecuencia se leen del propio archivo.
+  vuelve a codificar en **MP3** (96–320 kbps, `lamejs`), **WAV** y **AIFF** (PCM 16
+  bits), **FLAC** (predictores fijos + Rice, sin pérdida; los 30 s de prueba ocupan el
+  23 % del WAV), **OGG** (Opus), **M4A** (AAC) y **AAC** suelto (ADTS), estos tres con
+  `WebCodecs`. Se puede cambiar la frecuencia (48, 44,1, 32, 22,05 o 16 kHz), pasar a
+  mono o estéreo y normalizar el volumen. Varios archivos a la vez se descargan en un
+  ZIP. La onda, la duración y la frecuencia se leen del propio archivo.
 - **Todo en el navegador**: las conversiones de documentos usan `pdfjs-dist`
   (PDF), `docx-preview` + `html2canvas` (DOCX) y `fflate` (ZIP), cargados solo
-  cuando hacen falta. Nada se sube a ningún servidor.
+  cuando hacen falta; el audio carga `lamejs` o el módulo de WebCodecs solo al
+  convertir. Nada se sube a ningún servidor.
 - **Ajustes persistentes**: interruptores, idioma, acento, redondeo, opacidad,
   escala, tema, carpetas supervisadas, el perfil activo y **los formatos marcados de
   cada perfil** (lo que aparece en el menú circular) se guardan en `localStorage` y
@@ -73,12 +73,12 @@ verdad el formato de los audios en el navegador.
   navegador**: el resultado se parece mucho, pero no es idéntico al de Word.
 - Las macros, los documentos protegidos y los formatos `.doc` antiguos no se
   admiten.
-- En audio solo se **generan** MP3 y WAV. FLAC, OGG, M4A y AAC se pueden **leer**
-  (se convierten a MP3 o WAV), pero no escribir: necesitan motores que el navegador
-  no trae.
+- El audio se genera entero en el navegador: MP3, WAV, AIFF y FLAC funcionan en
+  cualquier navegador; **OGG, M4A y AAC** dependen de WebCodecs (Chrome o Edge
+  actualizados) y, si el navegador no lo trae, avisan en vez de fallar en silencio.
 - Los audios de más de 100 MB no dibujan la onda (para no cargar el archivo entero);
   se convierten igual, aunque un audio de horas pedirá mucha memoria al navegador.
-  El vídeo no se admite: esta sección es solo de audio.
+  El vídeo no se admite: el perfil es solo de audio.
 
 ## Qué está representado y no ejecutado
 
@@ -92,22 +92,22 @@ interfaz lo advierte en los pies de página correspondientes.
 ```
 filee-app/
 ├── index.html              ← página compilada (esto es lo que se sirve)
-├── assets/                 ← JS y CSS con hash (incluye el worker de pdf.js y lamejs)
+├── assets/                 ← JS y CSS con hash (worker de pdf.js, lamejs y WebCodecs)
 ├── favicon.svg
 └── fuente/                 ← proyecto Vite (React 18)
     ├── src/
     │   ├── App.jsx  shell.jsx  state.jsx  ui.jsx  icons.jsx  styles.css
     │   ├── convert.js      ← imágenes y PDF de una página
     │   ├── docs.js         ← PDF y DOCX (pdf.js, docx-preview, html2canvas, fflate)
-    │   ├── audio.js        ← audio: decodificar, WAV, MP3 (lamejs) y onda
-    │   ├── audioInbox.js   ← paso de un audio de Inicio a la sección Audio
+    │   ├── audio.js        ← audio: decodificar, WAV/AIFF/FLAC/MP3 y onda
+    │   ├── audioWebCodecs.js ← OGG (Opus), M4A y AAC con WebCodecs
     │   ├── pdf.worker.min.js  ← worker de pdf.js (se sirve como archivo aparte)
-    │   ├── components/Logo.jsx
-    │   └── pages/  (Home, Audio, General, Shortcuts, Presets, Areas, Watched, Theme, Engines, About)
+    │   ├── components/Logo.jsx  Waveform.jsx
+    │   └── pages/  (Home, General, Shortcuts, Presets, Areas, Watched, Theme, Engines, About)
     └── test/               ← pruebas automáticas (no se publican)
         ├── index.html  main.js   ← conversiones con archivos reales
         ├── app.html    app.js    ← integración: suelta PDF + DOCX y convierte
-        ├── audio.html  audio.js  ← audio: WAV/MP3, remuestreo, normalizar y la app
+        ├── audio.html  audio.js  ← audio: 7 formatos, onda, perfil Audio de Inicio
         └── fixtures/  informe.docx, texto.pdf
 ```
 
@@ -132,12 +132,15 @@ Y se copia `fuente/dist/*` a la raíz de esta carpeta.
   convertir a PDF, JPG y DOCX: **OK**, sin avisos de error.
 - Los PDF generados se comprueban con Ghostscript (sin errores ni reparaciones) y
   el DOCX generado con `python-docx`.
-- Audio (Chrome headless): **18/18 OK** — tipos admitidos, textos de duración y
-  frecuencia, decodificar WAV, onda y volumen, WAV→WAV (cabecera RIFF, tamaño y
-  frecuencia), WAV→MP3 128 kbps (se vuelve a decodificar y dura lo mismo), MP3→WAV,
-  remuestreo a 22.050 Hz y mono, MP3 a 48 kHz estéreo, MP3 mono, normalizar (pico
-  0,98), app real: soltar un audio en Inicio → se abre Audio, convertir a WAV y a
-  MP3, dos audios en ZIP y sin avisos de error.
+- Audio (Chrome headless): **23/23 OK** — tipos admitidos, textos de duración y
+  frecuencia, decodificar WAV, onda y volumen, WAV→WAV, WAV→AIFF (cabecera
+  FORM/COMM/SSND y frecuencia de 80 bits), WAV→FLAC (se vuelve a leer y las muestras
+  coinciden; 23 % del tamaño del WAV), WAV→MP3, WAV→OGG (Opus), WAV→M4A (AAC),
+  WAV→AAC (ADTS), remuestreo y mono, MP3 mono, FLAC de 30 s en 0,2 s, normalizar
+  (pico 0,98), y la app real: Audio en el desplegable y no en el menú, el perfil
+  Audio con sus 7 formatos y 3 opciones, soltar un WAV con su onda, convertir a los
+  siete formatos desde el círculo, y al soltar una imagen el perfil vuelve solo y
+  el audio se salta con un aviso.
 - Prueba con audios reales (no sintéticos): un MP3 de 1:17 y 48 kHz → WAV en 1 s
   (14,8 MB, cabecera correcta) y → MP3 de 320 kbps en 4–5 s (3,08 MB); muestras FLAC,
   M4A y OGG leídas con su frecuencia real y pasadas a WAV.

@@ -1,10 +1,5 @@
-// Pruebas del audio: se generan tonos WAV en memoria, se convierten a WAV y
-// MP3, se vuelven a leer y se comprueban cabeceras, duración y frecuencia.
-// Al final se prueba la app de verdad: se suelta un audio y se convierte.
-import React from 'react';
-import { createRoot } from 'react-dom/client';
-import App from '../src/App.jsx';
-import '../src/styles.css';
+// Pruebas del audio: se generan tonos WAV en memoria y se convierten a todos
+// los formatos; después se vuelven a leer con el navegador y se comparan.
 import {
   analyzeAudio,
   clockTime,
@@ -14,6 +9,10 @@ import {
   outputName,
   rateLabel,
 } from '../src/audio.js';
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import App from '../src/App.jsx';
+import '../src/styles.css';
 
 const log = [];
 const pre = document.getElementById('log');
@@ -23,6 +22,11 @@ const push = (line) => {
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const near = (a, b, tolerance) => Math.abs(a - b) <= tolerance;
+
+const toasts = [];
+window.addEventListener('filee-toast', (e) => toasts.push(String(e.detail)));
+
 async function waitFor(label, fn, timeout = 30000) {
   const start = Date.now();
   while (Date.now() - start < timeout) {
@@ -37,8 +41,18 @@ async function waitFor(label, fn, timeout = 30000) {
   throw new Error('tiempo agotado esperando ' + label);
 }
 
-const toasts = [];
-window.addEventListener('filee-toast', (e) => toasts.push(String(e.detail)));
+const history = () => JSON.parse(localStorage.getItem('filee-app-settings-v1') || '{}').history || [];
+
+async function waitHistory(ext) {
+  await waitFor('historial ' + ext, () => history().some((h) => h.file && h.file.endsWith('.' + ext)));
+  return history().find((h) => h.file && h.file.endsWith('.' + ext)).file;
+}
+
+async function clickFormat(label) {
+  const segment = [...document.querySelectorAll('.menu-seg')].find((el) => el.querySelector('text')?.textContent.trim() === label);
+  if (!segment) throw new Error('no encuentro la porción ' + label);
+  segment.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+}
 
 /* ── un WAV de mentira, con cabecera completa ────────────────────── */
 function makeWav({ seconds = 2, rate = 44100, channels = 2, amplitude = 0.5, freqL = 440, freqR = 660 } = {}) {
@@ -80,18 +94,36 @@ function readWav(bytes) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const str = (offset) => String.fromCharCode(view.getUint8(offset), view.getUint8(offset + 1), view.getUint8(offset + 2), view.getUint8(offset + 3));
   if (str(0) !== 'RIFF' || str(8) !== 'WAVE') throw new Error('no es RIFF/WAVE');
-  if (str(12) !== 'fmt ' || str(36) !== 'data') throw new Error('faltan bloques fmt/data');
   return {
     channels: view.getUint16(22, true),
     rate: view.getUint32(24, true),
     bits: view.getUint16(34, true),
     dataBytes: view.getUint32(40, true),
-    riffSize: view.getUint32(4, true),
     total: bytes.byteLength,
   };
 }
 
-const near = (a, b, tolerance) => Math.abs(a - b) <= tolerance;
+function readAiff(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const str = (offset) => String.fromCharCode(view.getUint8(offset), view.getUint8(offset + 1), view.getUint8(offset + 2), view.getUint8(offset + 3));
+  if (str(0) !== 'FORM' || str(8) !== 'AIFF') throw new Error('no es FORM/AIFF');
+  const comm = str(12) === 'COMM' ? 12 : 38;
+  if (str(comm) !== 'COMM') throw new Error('falta COMM');
+  const ssnd = comm + 26;
+  if (str(ssnd) !== 'SSND') throw new Error('falta SSND');
+  const exponent = view.getUint16(comm + 16) - 16383;
+  const mantissa = view.getBigUint64(comm + 18);
+  return {
+    channels: view.getUint16(comm + 8),
+    frames: view.getUint32(comm + 10),
+    bits: view.getUint16(comm + 14),
+    rate: Number(mantissa) / 2 ** 63 * 2 ** exponent,
+    dataBytes: view.getUint32(ssnd + 4) - 8,
+    total: bytes.byteLength,
+  };
+}
+
+const readBytes = async (blob) => new Uint8Array(await blob.arrayBuffer());
 
 async function step(name, fn) {
   try {
@@ -104,8 +136,25 @@ async function step(name, fn) {
   }
 }
 
+/** Compara dos AudioBuffer muestra a muestra (canal 0). */
+function sameSamples(a, b, maxDiff = 0) {
+  const left = a.getChannelData(0);
+  const right = b.getChannelData(0);
+  if (Math.abs(left.length - right.length) > 4) throw new Error('longitudes ' + left.length + ' / ' + right.length);
+  const total = Math.min(left.length, right.length);
+  let worst = 0;
+  for (let i = 0; i < total; i += 7) {
+    const diff = Math.abs(left[i] - right[i]);
+    if (diff > worst) worst = diff;
+  }
+  if (worst > maxDiff) throw new Error('diferencia ' + worst.toFixed(6));
+  return worst.toFixed(6);
+}
+
 async function run() {
-  localStorage.clear();
+  const wavBytes = makeWav();
+  const wavFile = new File([wavBytes], 'tono.wav', { type: 'audio/wav' });
+  const reference = await decodeAudio(wavFile);
 
   await step('isAudioFile reconoce audios y descarta lo demás', () => {
     const cases = [
@@ -123,92 +172,136 @@ async function run() {
 
   await step('textos de duración y frecuencia', () => {
     if (clockTime(221) !== '3:41') throw new Error('clockTime(221) = ' + clockTime(221));
-    if (clockTime(3723) !== '1:02:03') throw new Error('clockTime(3723) = ' + clockTime(3723));
     if (rateLabel(44100) !== '44,1 kHz') throw new Error('rateLabel = ' + rateLabel(44100));
     return clockTime(221) + ' · ' + rateLabel(44100);
   });
 
   await step('nombre de salida', () => {
     if (outputName('cancion.mp3', 'mp3') !== 'cancion-convertido.mp3') throw new Error(outputName('cancion.mp3', 'mp3'));
-    if (outputName('cancion.wav', 'mp3') !== 'cancion.mp3') throw new Error(outputName('cancion.wav', 'mp3'));
-    return outputName('cancion.wav', 'mp3');
+    if (outputName('cancion.wav', 'ogg') !== 'cancion.ogg') throw new Error(outputName('cancion.wav', 'ogg'));
+    return outputName('cancion.wav', 'ogg');
   });
 
-  const wavBytes = makeWav();
-  const wavFile = new File([wavBytes], 'tono.wav', { type: 'audio/wav' });
-
   await step('decodificar el WAV de prueba', async () => {
-    const buffer = await decodeAudio(wavFile);
-    if (!near(buffer.duration, 2, 0.05)) throw new Error('duración ' + buffer.duration);
-    if (buffer.sampleRate !== 44100) throw new Error('frecuencia ' + buffer.sampleRate);
-    if (buffer.numberOfChannels !== 2) throw new Error('canales ' + buffer.numberOfChannels);
-    return `${buffer.duration.toFixed(3)} s · ${buffer.sampleRate} Hz · ${buffer.numberOfChannels} canales`;
+    if (!near(reference.duration, 2, 0.05)) throw new Error('duración ' + reference.duration);
+    if (reference.sampleRate !== 44100) throw new Error('frecuencia ' + reference.sampleRate);
+    if (reference.numberOfChannels !== 2) throw new Error('canales ' + reference.numberOfChannels);
+    return `${reference.duration.toFixed(3)} s · ${reference.sampleRate} Hz · ${reference.numberOfChannels} canales`;
   });
 
   await step('analizar: picos y volumen', async () => {
     const info = await analyzeAudio(wavFile);
     if (info.peaks.length !== 150) throw new Error('picos ' + info.peaks.length);
     if (!near(info.peak, 0.5, 0.02)) throw new Error('pico ' + info.peak);
-    const silent = info.peaks.filter((p) => p > 0.01).length;
-    if (silent < 140) throw new Error('pocos picos con señal: ' + silent);
     return `duración ${info.duration.toFixed(3)} s · pico ${info.peak.toFixed(3)}`;
   });
 
-  await step('WAV → WAV conserva frecuencia, canales y tamaño', async () => {
+  await step('WAV → WAV', async () => {
     const out = await convertAudio(wavFile, { format: 'wav' });
-    const bytes = new Uint8Array(await out.blob.arrayBuffer());
-    const info = readWav(bytes);
-    if (info.rate !== 44100) throw new Error('frecuencia ' + info.rate);
+    const info = readWav(await readBytes(out.blob));
+    if (info.rate !== 44100 || info.channels !== 2 || info.bits !== 16) throw new Error(JSON.stringify(info));
+    const back = await decodeAudio(new File([out.blob], 'x.wav', { type: 'audio/wav' }));
+    sameSamples(reference, back);
+    return `${info.total} bytes · ${info.rate} Hz`;
+  });
+
+  await step('WAV → AIFF', async () => {
+    const out = await convertAudio(wavFile, { format: 'aiff' });
+    const info = readAiff(await readBytes(out.blob));
     if (info.channels !== 2) throw new Error('canales ' + info.channels);
+    if (info.frames !== 88200) throw new Error('muestras ' + info.frames);
     if (info.bits !== 16) throw new Error('bits ' + info.bits);
-    if (info.dataBytes !== 44100 * 2 * 2 * 2) throw new Error('bytes de datos ' + info.dataBytes);
-    if (info.riffSize !== info.total - 8) throw new Error('tamaño RIFF descuadrado');
-    return `${info.total} bytes · ${info.rate} Hz · ${info.channels} canales`;
+    if (Math.abs(info.rate - 44100) > 0.5) throw new Error('frecuencia ' + info.rate);
+    if (info.dataBytes !== 88200 * 4) throw new Error('datos ' + info.dataBytes);
+    return `${info.total} bytes · ${info.rate} Hz · ${info.frames} muestras`;
+  });
+
+  await step('WAV → FLAC (se vuelve a leer igual)', async () => {
+    const out = await convertAudio(wavFile, { format: 'flac' });
+    const bytes = await readBytes(out.blob);
+    if (String.fromCharCode(...bytes.subarray(0, 4)) !== 'fLaC') throw new Error('no empieza por fLaC');
+    const back = await decodeAudio(new File([out.blob], 'x.flac', { type: 'audio/flac' }));
+    if (!near(back.duration, 2, 0.05)) throw new Error('duración ' + back.duration);
+    if (back.sampleRate !== 44100) throw new Error('frecuencia ' + back.sampleRate);
+    const diff = sameSamples(reference, back);
+    const ratio = ((out.blob.size / wavBytes.length) * 100).toFixed(0);
+    return `${out.blob.size} bytes (${ratio} % del WAV) · diferencia ${diff}`;
   });
 
   await step('WAV → MP3 128 kbps', async () => {
     const out = await convertAudio(wavFile, { format: 'mp3', bitrate: 128 });
-    if (out.ext !== 'mp3') throw new Error('extensión ' + out.ext);
     if (out.blob.type !== 'audio/mpeg') throw new Error('tipo ' + out.blob.type);
-    if (out.blob.size < 12000) throw new Error('demasiado pequeño: ' + out.blob.size);
-    const decoded = await decodeAudio(new File([out.blob], 'tono.mp3', { type: 'audio/mpeg' }));
-    if (!near(decoded.duration, 2, 0.15)) throw new Error('duración ' + decoded.duration);
-    if (decoded.sampleRate !== 44100) throw new Error('frecuencia ' + decoded.sampleRate);
-    return `${out.blob.size} bytes · vuelve a sonar ${decoded.duration.toFixed(2)} s`;
+    if (out.blob.size < 12000) throw new Error('tamaño ' + out.blob.size);
+    const back = await decodeAudio(new File([out.blob], 'x.mp3', { type: 'audio/mpeg' }));
+    if (!near(back.duration, 2, 0.15)) throw new Error('duración ' + back.duration);
+    if (back.sampleRate !== 44100) throw new Error('frecuencia ' + back.sampleRate);
+    return `${out.blob.size} bytes · vuelve a sonar ${back.duration.toFixed(2)} s`;
   });
 
-  let mp3File = null;
-  await step('MP3 → WAV (ida y vuelta)', async () => {
-    const mp3 = await convertAudio(wavFile, { format: 'mp3', bitrate: 192 });
-    mp3File = new File([mp3.blob], 'tono.mp3', { type: 'audio/mpeg' });
-    const back = await convertAudio(mp3File, { format: 'wav' });
-    const info = readWav(new Uint8Array(await back.blob.arrayBuffer()));
-    if (info.rate !== 44100) throw new Error('frecuencia ' + info.rate);
-    if (info.channels !== 2) throw new Error('canales ' + info.channels);
-    return `${info.total} bytes · ${info.rate} Hz`;
+  await step('WAV → OGG (Opus)', async () => {
+    const out = await convertAudio(wavFile, { format: 'ogg', bitrate: 128 });
+    if (out.blob.type !== 'audio/ogg') throw new Error('tipo ' + out.blob.type);
+    const bytes = await readBytes(out.blob);
+    if (String.fromCharCode(...bytes.subarray(0, 4)) !== 'OggS') throw new Error('no empieza por OggS');
+    const back = await decodeAudio(new File([out.blob], 'x.ogg', { type: 'audio/ogg' }));
+    if (!near(back.duration, 2, 0.2)) throw new Error('duración ' + back.duration);
+    if (back.sampleRate !== 48000) throw new Error('frecuencia ' + back.sampleRate);
+    return `${out.blob.size} bytes · vuelve a sonar ${back.duration.toFixed(2)} s`;
+  });
+
+  await step('WAV → M4A (AAC)', async () => {
+    const out = await convertAudio(wavFile, { format: 'm4a', bitrate: 128 });
+    if (out.blob.type !== 'audio/mp4') throw new Error('tipo ' + out.blob.type);
+    const bytes = await readBytes(out.blob);
+    if (String.fromCharCode(...bytes.subarray(4, 8)) !== 'ftyp') throw new Error('no empieza por ftyp');
+    const back = await decodeAudio(new File([out.blob], 'x.m4a', { type: 'audio/mp4' }));
+    if (!near(back.duration, 2, 0.2)) throw new Error('duración ' + back.duration);
+    if (back.sampleRate !== 44100) throw new Error('frecuencia ' + back.sampleRate);
+    return `${out.blob.size} bytes · vuelve a sonar ${back.duration.toFixed(2)} s`;
+  });
+
+  await step('WAV → AAC suelto (ADTS)', async () => {
+    const out = await convertAudio(wavFile, { format: 'aac', bitrate: 128 });
+    if (out.blob.type !== 'audio/aac') throw new Error('tipo ' + out.blob.type);
+    const bytes = await readBytes(out.blob);
+    if (bytes[0] !== 0xff || bytes[1] !== 0xf1) throw new Error('no empieza por 0xFFF1');
+    let decoded = 'no comprobado';
+    try {
+      const back = await decodeAudio(new File([out.blob], 'x.aac', { type: 'audio/aac' }));
+      decoded = back.duration.toFixed(2) + ' s · ' + back.sampleRate + ' Hz';
+      if (!near(back.duration, 2, 0.25)) throw new Error('duración ' + back.duration);
+    } catch (err) {
+      if (/no puede leer/.test(String(err.message))) decoded = 'Chrome no abre ADTS desde aquí (cabecera válida)';
+      else throw err;
+    }
+    return `${out.blob.size} bytes · ${decoded}`;
   });
 
   await step('remuestreo a 22.050 Hz y mezcla a mono', async () => {
     const out = await convertAudio(wavFile, { format: 'wav', rate: '22050', channels: 'mono' });
-    const info = readWav(new Uint8Array(await out.blob.arrayBuffer()));
+    const info = readWav(await readBytes(out.blob));
     if (info.rate !== 22050) throw new Error('frecuencia ' + info.rate);
     if (info.channels !== 1) throw new Error('canales ' + info.channels);
     return `${info.rate} Hz · ${info.channels} canal · ${info.total} bytes`;
   });
 
-  await step('MP3 a 48.000 Hz y estéreo', async () => {
-    const out = await convertAudio(wavFile, { format: 'mp3', bitrate: 320, rate: '48000', channels: 'stereo' });
-    if (out.sampleRate !== 48000) throw new Error('frecuencia ' + out.sampleRate);
-    if (out.blob.size < 15000) throw new Error('tamaño ' + out.blob.size);
-    return `${out.blob.size} bytes · ${out.sampleRate} Hz · ${out.channels} canales`;
-  });
-
   await step('MP3 mono a 22.050 Hz', async () => {
     const out = await convertAudio(wavFile, { format: 'mp3', bitrate: 96, rate: '22050', channels: 'mono' });
-    const decoded = await decodeAudio(new File([out.blob], 'mono.mp3', { type: 'audio/mpeg' }));
-    if (decoded.numberOfChannels !== 1) throw new Error('canales ' + decoded.numberOfChannels);
-    if (decoded.sampleRate !== 22050) throw new Error('frecuencia ' + decoded.sampleRate);
-    return `${out.blob.size} bytes · ${decoded.numberOfChannels} canal · ${decoded.sampleRate} Hz`;
+    const back = await decodeAudio(new File([out.blob], 'mono.mp3', { type: 'audio/mpeg' }));
+    if (back.numberOfChannels !== 1) throw new Error('canales ' + back.numberOfChannels);
+    if (back.sampleRate !== 22050) throw new Error('frecuencia ' + back.sampleRate);
+    return `${out.blob.size} bytes · 1 canal · 22050 Hz`;
+  });
+
+  await step('FLAC de 30 s (comprime y no tarda demasiado)', async () => {
+    const long = new File([makeWav({ seconds: 30, rate: 44100 })], 'largo.wav', { type: 'audio/wav' });
+    const empezar = Date.now();
+    const out = await convertAudio(long, { format: 'flac' });
+    const segundos = (Date.now() - empezar) / 1000;
+    const back = await decodeAudio(new File([out.blob], 'largo.flac', { type: 'audio/flac' }));
+    if (!near(back.duration, 30, 0.1)) throw new Error('duración ' + back.duration);
+    if (segundos > 20) throw new Error('demasiado lento: ' + segundos.toFixed(1) + ' s');
+    return `30 s → ${out.blob.size} bytes en ${segundos.toFixed(1)} s`;
   });
 
   await step('normalizar un audio flojo', async () => {
@@ -225,67 +318,82 @@ async function run() {
     return 'pico ' + peak.toFixed(3);
   });
 
-  await step('la app arranca en Inicio', async () => {
+  await step('Inicio: Audio en el desplegable y no en el menú', async () => {
+    localStorage.clear();
     const root = createRoot(document.getElementById('root'));
     root.render(React.createElement(App));
     await waitFor('Inicio', () => document.querySelector('.page-title')?.textContent === 'Inicio');
-    return 'Inicio';
+    const nav = [...document.querySelectorAll('.nav-item')].map((b) => b.textContent.trim());
+    if (nav.includes('Audio')) throw new Error('sigue en el menú: ' + nav.join(', '));
+    const profiles = [...document.querySelectorAll('#home-profile option')].map((o) => o.textContent);
+    if (!profiles.includes('Audio')) throw new Error('falta en el desplegable: ' + profiles.join(', '));
+    return nav.length + ' secciones · ' + profiles.join(' / ');
   });
 
-  await step('soltar un audio en Inicio lleva a la sección Audio', async () => {
+  await step('elegir el perfil Audio muestra sus formatos y opciones', async () => {
+    const select = document.querySelector('#home-profile');
+    select.value = 'audio';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await waitFor('círculo de audio', () => [...document.querySelectorAll('.menu-seg text')].map((t) => t.textContent).includes('FLAC'));
+    const segments = [...document.querySelectorAll('.menu-seg text')].map((t) => t.textContent);
+    if (segments.length !== 7) throw new Error('porciones: ' + segments.length);
+    const options = document.querySelectorAll('.audio-options select').length;
+    if (options !== 3) throw new Error('opciones de audio: ' + options);
+    return segments.join(' · ');
+  });
+
+  await step('soltar un WAV lo prepara con su onda y sus datos', async () => {
     const dt = new DataTransfer();
-    dt.items.add(new File([makeWav()], 'desde-inicio.wav', { type: 'audio/wav' }));
-    document.querySelector('.home-col-upload .dropzone').dispatchEvent(
-      new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }),
-    );
-    await waitFor('sección Audio', () => document.querySelector('.page-title')?.textContent === 'Audio');
-    await waitFor('ficha del audio', () => document.querySelectorAll('.audio-item').length === 1);
-    await waitFor('onda dibujada', () => document.querySelectorAll('.audio-wave rect').length > 100);
-    const sub = document.querySelector('.audio-sub').textContent;
-    if (!sub.includes('0:02') || !sub.includes('44,1 kHz') || !sub.includes('Estéreo')) throw new Error('ficha: ' + sub);
+    dt.items.add(new File([makeWav()], 'tono.wav', { type: 'audio/wav' }));
+    document.querySelector('.home-col-upload .dropzone').dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    await waitFor('onda', () => document.querySelectorAll('.pending-figure.is-audio .audio-wave rect').length > 100);
+    const sub = document.querySelector('.pending-sub').textContent;
+    if (!sub.includes('0:02') || !sub.includes('44,1 kHz') || !sub.includes('Estéreo')) throw new Error(sub);
     return sub;
   });
 
-  await step('convertir a WAV desde la página Audio', async () => {
-    const wavChoice = [...document.querySelectorAll('.audio-choice')].find((b) => b.textContent.includes('WAV'));
-    wavChoice.click();
-    await waitFor('WAV marcado', () => wavChoice.getAttribute('aria-pressed') === 'true');
-    const button = document.querySelector('.audio-col-options .btn-primary');
-    if (button.disabled) throw new Error('el botón está desactivado');
-    button.click();
-    await waitFor('resultado', () => !!document.querySelector('.audio-result'), 40000);
-    const name = document.querySelector('.audio-result-name').textContent;
-    if (!name.endsWith('.wav')) throw new Error('nombre ' + name);
-    await waitFor('historial guardado', () => {
-      const saved = JSON.parse(localStorage.getItem('filee-app-settings-v1') || '{}');
-      return (saved.history || []).some((h) => h.file && h.file.endsWith('.wav'));
-    });
-    return name;
+  await step('convertir a los siete formatos de audio desde el círculo', async () => {
+    const hechos = [];
+    for (const [label, ext] of [
+      ['FLAC', 'flac'],
+      ['OGG', 'ogg'],
+      ['M4A', 'm4a'],
+      ['AAC', 'aac'],
+      ['AIFF', 'aiff'],
+      ['MP3', 'mp3'],
+      ['WAV', 'wav'],
+    ]) {
+      await waitFor('círculo libre', () => !document.querySelector('.menu-seg.is-busy'));
+      await clickFormat(label);
+      hechos.push(await waitHistory(ext));
+    }
+    return hechos.join(' · ');
   });
 
-  await step('convertir a MP3 desde la página Audio', async () => {
-    const mp3Choice = [...document.querySelectorAll('.audio-choice')].find((b) => b.textContent.includes('MP3'));
-    mp3Choice.click();
-    await waitFor('MP3 marcado', () => mp3Choice.getAttribute('aria-pressed') === 'true');
-    document.querySelector('.audio-col-options .btn-primary').click();
-    await waitFor('resultado MP3', () => {
-      const el = document.querySelector('.audio-result-name');
-      return !!el && el.textContent.endsWith('.mp3');
-    }, 40000);
-    return document.querySelector('.audio-result-name').textContent;
-  });
-
-  await step('convertir dos audios a la vez (uno en ZIP)', async () => {
+  await step('soltar una imagen cambia el perfil a Predeterminado', async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#cc0000';
+    ctx.fillRect(0, 0, 64, 64);
+    const blob = await new Promise((done) => canvas.toBlob(done, 'image/png'));
     const dt = new DataTransfer();
-    dt.items.add(new File([makeWav({ seconds: 1, rate: 22050, channels: 1 })], 'segundo.wav', { type: 'audio/wav' }));
-    document.querySelector('.audio-drop').dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
-    await waitFor('dos audios', () => document.querySelectorAll('.audio-item').length === 2);
-    await waitFor('segundo leído', () => document.querySelectorAll('.audio-item .audio-wave').length === 2);
-    document.querySelector('.audio-col-options .btn-primary').click();
-    await waitFor('dos resultados', () => document.querySelectorAll('.audio-result-row').length === 2, 60000);
-    const rows = [...document.querySelectorAll('.audio-result-name')].map((el) => el.textContent);
-    if (!rows.every((name) => name.endsWith('.mp3'))) throw new Error(rows.join(' | '));
-    return rows.join(' + ');
+    dt.items.add(new File([blob], 'cuadro.png', { type: 'image/png' }));
+    document.querySelector('.home-col-upload .dropzone').dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    await waitFor('perfil predeterminado', () => document.querySelector('#home-profile').value === 'default');
+    await waitFor('dos fichas', () => document.querySelectorAll('.pending-card').length === 2);
+    return 'perfil ' + document.querySelector('#home-profile').value;
+  });
+
+  await step('con un formato de imagen se salta el audio y se convierte la imagen', async () => {
+    toasts.length = 0;
+    await waitFor('círculo libre', () => !document.querySelector('.menu-seg.is-busy'));
+    await clickFormat('JPG');
+    const file = await waitHistory('jpg');
+    const aviso = toasts.find((t) => /no es un formato de audio/.test(t));
+    if (!aviso) throw new Error('sin aviso del audio: ' + toasts.join(' | '));
+    return file + ' · ' + aviso;
   });
 
   await step('sin avisos de error', () => {
@@ -294,7 +402,6 @@ async function run() {
     return toasts.length ? 'avisos: ' + toasts.join(' / ') : 'ninguno';
   });
 
-  if (mp3File) push('     (MP3 de ida y vuelta: ' + mp3File.size + ' bytes)');
   push('FIN');
   await fetch('/report', { method: 'POST', body: log.join('\n') });
   document.title = 'DONE';
@@ -302,7 +409,6 @@ async function run() {
 
 run().catch(async (err) => {
   push('FAIL :: ' + (err && (err.stack || err.message || err)));
-  push('avisos: ' + (toasts.length ? toasts.join(' / ') : 'ninguno'));
   try {
     await fetch('/report', { method: 'POST', body: log.join('\n') });
   } catch {

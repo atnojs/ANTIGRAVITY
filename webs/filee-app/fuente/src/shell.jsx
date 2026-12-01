@@ -4,7 +4,6 @@ import { useSettings } from './state.jsx';
 
 export const NAV = [
   { id: 'inicio', label: 'Inicio', icon: 'home' },
-  { id: 'audio', label: 'Audio', icon: 'music' },
   { id: 'general', label: 'General', icon: 'cog' },
   { id: 'atajos', label: 'Atajos', icon: 'keyboard' },
   { id: 'presets', label: 'Ajustes preestablecidos', icon: 'presets' },

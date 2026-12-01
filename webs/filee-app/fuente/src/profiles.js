@@ -4,6 +4,7 @@ export const PROFILES = [
   { id: 'image', label: 'Imágenes', formats: ['PNG', 'JPG', 'WEBP', 'AVIF', 'ICO', 'PDF'] },
   { id: 'doc', label: 'Documentos', formats: ['PDF', 'DOCX', 'TXT', 'MD', 'HTML', 'EPUB'] },
   { id: 'video', label: 'Vídeo', formats: ['MP4', 'WEBM', 'MKV', 'GIF', 'MP3'] },
+  { id: 'audio', label: 'Audio', formats: ['MP3', 'WAV', 'AIFF', 'FLAC', 'OGG', 'M4A', 'AAC'] },
 ];
 
 /** Formatos que esta réplica puede generar de verdad en el navegador. */

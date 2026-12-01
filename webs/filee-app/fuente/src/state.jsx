@@ -35,8 +35,7 @@ export const DEFAULTS = {
   profile: 'default',
   /** Formatos marcados en la tarjeta «Perfil» de Inicio, por perfil. */
   profileFormats: DEFAULT_PROFILE_FORMATS,
-  /** Sección Audio: salida, calidad y retoques que se recuerdan entre visitas. */
-  audioFormat: 'mp3',
+  /** Perfil Audio: calidad, frecuencia, canales y retoque que se recuerdan entre visitas. */
   audioBitrate: 192,
   audioRate: 'auto',
   audioChannels: 'auto',

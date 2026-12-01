@@ -3,8 +3,18 @@ import Icon from '../icons.jsx';
 import { Button, Empty, Select } from '../ui.jsx';
 import { useSettings } from '../state.jsx';
 import { CONVERTIBLE, PROFILES } from '../profiles.js';
-import { isAudioFile } from '../audio.js';
-import { putAudioFiles } from '../audioInbox.js';
+import {
+  AUDIO_ACCEPT,
+  AUDIO_FORMAT_IDS,
+  analyzeAudio,
+  channelLabel,
+  clockTime,
+  convertAudio,
+  isAudioFile,
+  outputName,
+  rateLabel,
+} from '../audio.js';
+import Waveform from '../components/Waveform.jsx';
 import {
   canvasBlobOf,
   convertImage,
@@ -39,10 +49,41 @@ const TYPE_LABEL = {
   docx: 'DOCX',
   mp3: 'MP3',
   wav: 'WAV',
+  aiff: 'AIFF',
+  flac: 'FLAC',
+  ogg: 'OGG',
+  m4a: 'M4A',
+  aac: 'AAC',
   error: 'ERR',
 };
 
-const KIND_LABEL = { image: 'Imagen', pdf: 'PDF', docx: 'DOCX' };
+const KIND_LABEL = { image: 'Imagen', pdf: 'PDF', docx: 'DOCX', audio: 'Audio' };
+
+/** Formatos de audio que se generan en el navegador (en minúsculas). */
+const AUDIO_FORMATS = new Set(AUDIO_FORMAT_IDS);
+
+const BITRATES = [
+  { value: '96', label: '96 kbps' },
+  { value: '128', label: '128 kbps' },
+  { value: '192', label: '192 kbps' },
+  { value: '256', label: '256 kbps' },
+  { value: '320', label: '320 kbps' },
+];
+
+const AUDIO_RATES = [
+  { value: 'auto', label: 'Como el archivo' },
+  { value: '48000', label: '48.000 Hz' },
+  { value: '44100', label: '44.100 Hz' },
+  { value: '32000', label: '32.000 Hz' },
+  { value: '22050', label: '22.050 Hz' },
+  { value: '16000', label: '16.000 Hz' },
+];
+
+const AUDIO_CHANNELS = [
+  { value: 'auto', label: 'Como el archivo' },
+  { value: 'stereo', label: 'Estéreo (2 canales)' },
+  { value: 'mono', label: 'Mono (1 canal)' },
+];
 
 const point = (r, deg) => [r * Math.sin((deg * Math.PI) / 180), -r * Math.cos((deg * Math.PI) / 180)];
 
@@ -177,6 +218,18 @@ export default function Home() {
     panStart.current = null;
   }, [preview]);
 
+  // Si la ficha cambia (por ejemplo, al terminar de leer el audio), la vista
+  // previa abierta se actualiza; y si la quitan de la lista, se cierra.
+  useEffect(() => {
+    if (!preview) return;
+    const current = pending.find((item) => item.id === preview.id);
+    if (!current) {
+      setPreview(null);
+      return;
+    }
+    if (current !== preview) setPreview(current);
+  }, [pending, preview]);
+
   useEffect(() => {
     const el = lightbox.current;
     if (!preview || !el) return;
@@ -222,24 +275,27 @@ export default function Home() {
   const addFiles = (fileList) => {
     const files = Array.from(fileList || []);
     if (!files.length) return;
-    // El audio tiene su propia sección: al soltarlo aquí se abre «Audio».
-    const audios = files.filter(isAudioFile);
-    if (audios.length) {
-      putAudioFiles(audios);
-      set({ page: 'audio' });
-      toast(audios.length === 1 ? 'El audio se abre en «Audio» para cambiarle el formato.' : `${audios.length} audios se abren en «Audio» para cambiarles el formato.`);
-    }
-    const rest = files.filter((f) => !isAudioFile(f));
-    if (!rest.length) return;
 
-    const accepted = rest
-      .map((f) => ({ file: f, kind: fileKind(f) }))
+    const accepted = files
+      .map((f) => ({ file: f, kind: isAudioFile(f) ? 'audio' : fileKind(f) }))
       .filter((x) => x.kind !== 'other');
-    const rejected = rest.length - accepted.length;
+    const rejected = files.length - accepted.length;
     if (!accepted.length) {
-      toast('Formatos admitidos: imágenes (JPG, PNG, WEBP, AVIF, ICO…), PDF y DOCX. Los audios van a la sección «Audio».');
+      toast('Formatos admitidos: imágenes (JPG, PNG, WEBP, AVIF, ICO…), PDF, DOCX y audio.');
       return;
     }
+    if (rejected) toast(`${rejected} archivo(s) con formato no admitido se han omitido.`);
+
+    // Si todo lo que llega es audio (o nada lo es), el perfil se ajusta solo.
+    const audios = accepted.filter((x) => x.kind === 'audio').length;
+    if (audios === accepted.length && settings.profile !== 'audio') {
+      set({ profile: 'audio' });
+      toast('Perfil cambiado a «Audio»: elige el formato en el círculo.');
+    } else if (!audios && settings.profile === 'audio') {
+      set({ profile: 'default' });
+      toast('Perfil cambiado a «Predeterminado».');
+    }
+
     setLastDone(null);
     setPending((list) => [
       ...list,
@@ -252,12 +308,12 @@ export default function Home() {
         pages: null,
         dims: null,
         preview: null,
+        audio: null,
       })),
     ]);
 
     accepted.forEach(async ({ file: f, kind }) => {
-      const patch = (data) =>
-        setPending((list) => list.map((it) => (it.file === f ? { ...it, ...data } : it)));
+      const patch = (data) => setPending((list) => list.map((it) => (it.file === f ? { ...it, ...data } : it)));
       try {
         if (kind === 'image') {
           const { dataUrl, width, height } = await makePreview(f);
@@ -268,21 +324,30 @@ export default function Home() {
         } else if (kind === 'docx') {
           const { dataUrl, width, height, pages } = await docxPreview(await f.arrayBuffer());
           patch({ preview: dataUrl, dims: `${width}×${height}`, pages: pages || 1 });
+        } else if (kind === 'audio') {
+          patch({ audio: await analyzeAudio(f) });
         }
       } catch (err) {
         toast(`No se pudo leer ${f.name}: ${err?.message || err}`);
       }
     });
-
-    if (rejected) {
-      toast(`${rejected} archivo(s) con formato no admitido se han omitido.`);
-    }
   };
 
   /** Convierte un elemento preparado al formato pedido. */
   const convertItem = async (item, format) => {
     const fmt = format.toLowerCase();
     const base = baseName(item.name);
+
+    if (item.kind === 'audio') {
+      const out = await convertAudio(item.file, {
+        format: fmt,
+        bitrate: settings.audioBitrate,
+        rate: settings.audioRate,
+        channels: settings.audioChannels,
+        normalize: settings.audioNormalize,
+      });
+      return [{ blob: out.blob, name: outputName(item.name, out.ext), type: out.ext }];
+    }
 
     if (item.kind === 'image') {
       if (fmt === 'docx') {
@@ -323,7 +388,9 @@ export default function Home() {
   /* ── Convertir al elegir formato en el menú ───────────────────── */
   const convertAll = async (format) => {
     if (!pending.length || converting || !formats.length) return;
-    if (!CONVERTIBLE.has(format)) {
+    const fmt = format.toLowerCase();
+    const audioTarget = AUDIO_FORMATS.has(fmt);
+    if (!audioTarget && !CONVERTIBLE.has(format)) {
       toast(`${format} lo convierte la app de escritorio; en el navegador no está disponible.`);
       return;
     }
@@ -331,6 +398,14 @@ export default function Home() {
     setLastDone(null);
     const results = [];
     for (const item of pending) {
+      if (item.kind === 'audio' && !audioTarget) {
+        toast(`${item.name}: «${format}» no es un formato de audio.`);
+        continue;
+      }
+      if (item.kind !== 'audio' && audioTarget) {
+        toast(`${item.name}: «${format}» es un formato de audio.`);
+        continue;
+      }
       try {
         const out = await convertItem(item, format);
         for (const r of out) {
@@ -358,8 +433,15 @@ export default function Home() {
       }),
     );
 
-    if (results.length === 1) downloadBlob(blobs.current.get(results[0].name), results[0].name);
-    toast(results.length === 1 ? `Listo: ${results[0].name}` : `${results.length} archivos convertidos a ${format}`);
+    if (results.length === 1) {
+      downloadBlob(blobs.current.get(results[0].name), results[0].name);
+      toast(`Listo: ${results[0].name}`);
+    } else {
+      const zip = await zipFiles(results.map((r) => ({ name: r.name, blob: blobs.current.get(r.name) })));
+      const zipName = `filee-${fmt}.zip`;
+      downloadBlob(zip, zipName);
+      toast(`${results.length} archivos convertidos a ${format}: ${zipName}`);
+    }
   };
 
   return (
@@ -395,7 +477,7 @@ export default function Home() {
             <input
               ref={input}
               type="file"
-              accept="image/*,.pdf,.docx,audio/*,.mp3,.wav,.ogg,.flac,.m4a,.aac,.opus,.aiff,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              accept={`image/*,.pdf,.docx,${AUDIO_ACCEPT},application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document`}
               multiple
               hidden
               onChange={(e) => {
@@ -405,20 +487,30 @@ export default function Home() {
             />
           </div>
 
-          <button type="button" className="link-btn audio-shortcut" onClick={() => set({ page: 'audio' })}>
-            Cambiar el formato de un audio
-          </button>
-
           {pending.length === 0 ? (
             <p className="pending-empty">
-              El archivo que sueltes aparecerá aquí y no se tocará hasta que elijas un formato. Se admiten imágenes, PDF y DOCX; los audios pasan a la sección «Audio».
+              El archivo que sueltes aparecerá aquí y no se tocará hasta que elijas un formato. Se admiten imágenes, PDF, DOCX y audio.
             </p>
           ) : (
             <ul className="pending-list">
               {pending.map((p) => (
                 <li key={p.id} className="pending-card">
-                  <button type="button" className="pending-figure" onClick={() => setPreview(p)} aria-label={`Ver ${p.name} en grande`}>
-                    {p.preview ? <img src={p.preview} alt={p.name} /> : <span className="pending-loading">Preparando vista previa…</span>}
+                  <button type="button" className={`pending-figure${p.kind === 'audio' ? ' is-audio' : ''}`} onClick={() => setPreview(p)} aria-label={`Ver ${p.name} en grande`}>
+                    {p.kind === 'audio' ? (
+                      p.audio ? (
+                        p.audio.skipped ? (
+                          <span className="pending-loading">Audio largo: no se dibuja la onda</span>
+                        ) : (
+                          <Waveform peaks={p.audio.peaks} label={`Onda de ${p.name}`} />
+                        )
+                      ) : (
+                        <span className="pending-loading">Leyendo el audio…</span>
+                      )
+                    ) : p.preview ? (
+                      <img src={p.preview} alt={p.name} />
+                    ) : (
+                      <span className="pending-loading">Preparando vista previa…</span>
+                    )}
                   </button>
                   <div className="pending-bar">
                     <div className="pending-meta">
@@ -427,7 +519,8 @@ export default function Home() {
                       </span>
                       <span className="pending-sub">
                         {KIND_LABEL[p.kind] || 'Archivo'}
-                        {p.pages && p.pages > 1 ? ` · ${p.pages} pág.` : ''} · {humanSize(p.size)}
+                        {p.pages && p.pages > 1 ? ` · ${p.pages} pág.` : ''}
+                        {p.kind === 'audio' && p.audio && p.audio.duration ? ` · ${clockTime(p.audio.duration)} · ${rateLabel(p.audio.sampleRate)} · ${channelLabel(p.audio.channels)}` : ''} · {humanSize(p.size)}
                         {p.dims ? ` · ${p.dims}` : ''}
                       </span>
                     </div>
@@ -476,6 +569,37 @@ export default function Home() {
               );
             })}
           </div>
+          {profile.id === 'audio' ? (
+            <div className="audio-options" role="group" aria-label="Opciones del audio">
+              <p className="field-label">Opciones del audio</p>
+              <label className="audio-option-label" htmlFor="home-audio-bitrate">
+                Calidad
+              </label>
+              <Select id="home-audio-bitrate" value={String(settings.audioBitrate)} onChange={(v) => set({ audioBitrate: Number(v) })} options={BITRATES} width="100%" />
+              <label className="audio-option-label" htmlFor="home-audio-rate">
+                Frecuencia
+              </label>
+              <Select id="home-audio-rate" value={String(settings.audioRate)} onChange={(v) => set({ audioRate: v })} options={AUDIO_RATES} width="100%" />
+              <label className="audio-option-label" htmlFor="home-audio-channels">
+                Canales
+              </label>
+              <Select id="home-audio-channels" value={String(settings.audioChannels)} onChange={(v) => set({ audioChannels: v })} options={AUDIO_CHANNELS} width="100%" />
+              <button
+                type="button"
+                className={`format-row audio-normalize${settings.audioNormalize ? ' is-on' : ''}`}
+                aria-pressed={!!settings.audioNormalize}
+                onClick={() => set({ audioNormalize: !settings.audioNormalize })}
+              >
+                <span>Igualar el volumen</span>
+                <span className={`switch${settings.audioNormalize ? ' is-on' : ''}`} aria-hidden="true">
+                  <span className="switch-track">
+                    <span className="switch-knob" />
+                  </span>
+                </span>
+              </button>
+              <p className="home-col-note muted audio-note">OGG, M4A y AAC necesitan WebCodecs (Chrome o Edge).</p>
+            </div>
+          ) : null}
           <p className="home-col-note">
             {formats.length
               ? `${formats.length === 1 ? '1 formato marcado' : `${formats.length} formatos marcados`} · el círculo de la derecha los muestra. Pulsa uno para convertir.`
@@ -622,7 +746,19 @@ export default function Home() {
             onPointerUp={endPan}
             onPointerCancel={endPan}
           >
-            {preview.preview ? (
+            {preview.kind === 'audio' ? (
+              <div
+                ref={lightboxImg}
+                className={`lightbox-wave${zoom.scale > 1 ? ' is-zoomed' : ''}`}
+                style={{ transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})` }}
+              >
+                {preview.audio && preview.audio.peaks ? (
+                  <Waveform peaks={preview.audio.peaks} label={`Onda de ${preview.name}`} className="audio-wave audio-wave-big" />
+                ) : (
+                  <span className="pending-loading">{preview.audio?.skipped ? 'Audio largo: no se dibuja la onda' : 'Leyendo el audio…'}</span>
+                )}
+              </div>
+            ) : preview.preview ? (
               <img
                 ref={lightboxImg}
                 className={`lightbox-img${zoom.scale > 1 ? ' is-zoomed' : ''}`}
@@ -636,6 +772,9 @@ export default function Home() {
               <span>
                 {preview.name}
                 {preview.pages && preview.pages > 1 ? ` · ${preview.pages} páginas` : ''}
+                {preview.kind === 'audio' && preview.audio && preview.audio.duration
+                  ? ` · ${clockTime(preview.audio.duration)} · ${rateLabel(preview.audio.sampleRate)} · ${channelLabel(preview.audio.channels)}`
+                  : ''}
                 {preview.dims ? ` · ${preview.dims}` : ''}
               </span>
               <div className="lightbox-tools">
