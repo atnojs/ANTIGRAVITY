@@ -3,6 +3,8 @@ import Icon from '../icons.jsx';
 import { Button, Empty, Select } from '../ui.jsx';
 import { useSettings } from '../state.jsx';
 import { CONVERTIBLE, PROFILES } from '../profiles.js';
+import { isAudioFile } from '../audio.js';
+import { putAudioFiles } from '../audioInbox.js';
 import {
   canvasBlobOf,
   convertImage,
@@ -35,6 +37,8 @@ const TYPE_LABEL = {
   avif: 'AVIF',
   ico: 'ICO',
   docx: 'DOCX',
+  mp3: 'MP3',
+  wav: 'WAV',
   error: 'ERR',
 };
 
@@ -218,12 +222,22 @@ export default function Home() {
   const addFiles = (fileList) => {
     const files = Array.from(fileList || []);
     if (!files.length) return;
-    const accepted = files
+    // El audio tiene su propia sección: al soltarlo aquí se abre «Audio».
+    const audios = files.filter(isAudioFile);
+    if (audios.length) {
+      putAudioFiles(audios);
+      set({ page: 'audio' });
+      toast(audios.length === 1 ? 'El audio se abre en «Audio» para cambiarle el formato.' : `${audios.length} audios se abren en «Audio» para cambiarles el formato.`);
+    }
+    const rest = files.filter((f) => !isAudioFile(f));
+    if (!rest.length) return;
+
+    const accepted = rest
       .map((f) => ({ file: f, kind: fileKind(f) }))
       .filter((x) => x.kind !== 'other');
-    const rejected = files.length - accepted.length;
+    const rejected = rest.length - accepted.length;
     if (!accepted.length) {
-      toast('Formatos admitidos: imágenes (JPG, PNG, WEBP, AVIF, ICO…), PDF y DOCX.');
+      toast('Formatos admitidos: imágenes (JPG, PNG, WEBP, AVIF, ICO…), PDF y DOCX. Los audios van a la sección «Audio».');
       return;
     }
     setLastDone(null);
@@ -373,7 +387,7 @@ export default function Home() {
             </span>
             <div className="drop-copy">
               <p className="drop-title">Suelta archivos aquí</p>
-              <p className="drop-sub">Imágenes, PDF y DOCX · o mantén Ctrl mientras arrastras en el Explorador</p>
+              <p className="drop-sub">Imágenes, PDF, DOCX y audio · o mantén Ctrl mientras arrastras en el Explorador</p>
             </div>
             <button type="button" className="drop-link" onClick={() => input.current?.click()}>
               Elegir archivo
@@ -381,7 +395,7 @@ export default function Home() {
             <input
               ref={input}
               type="file"
-              accept="image/*,.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              accept="image/*,.pdf,.docx,audio/*,.mp3,.wav,.ogg,.flac,.m4a,.aac,.opus,.aiff,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               multiple
               hidden
               onChange={(e) => {
@@ -391,9 +405,13 @@ export default function Home() {
             />
           </div>
 
+          <button type="button" className="link-btn audio-shortcut" onClick={() => set({ page: 'audio' })}>
+            Cambiar el formato de un audio
+          </button>
+
           {pending.length === 0 ? (
             <p className="pending-empty">
-              El archivo que sueltes aparecerá aquí y no se tocará hasta que elijas un formato. Se admiten imágenes, PDF y DOCX.
+              El archivo que sueltes aparecerá aquí y no se tocará hasta que elijas un formato. Se admiten imágenes, PDF y DOCX; los audios pasan a la sección «Audio».
             </p>
           ) : (
             <ul className="pending-list">

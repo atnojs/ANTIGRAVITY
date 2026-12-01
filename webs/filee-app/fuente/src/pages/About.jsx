@@ -11,6 +11,7 @@ const LIBS = [
   ['PDFium', 'BSD-3-Clause / Apache-2.0', 'https://pdfium.googlesource.com/pdfium'],
   ['SkiaSharp', 'MIT', 'https://github.com/mono/SkiaSharp'],
   ['Svg.Skia', 'MIT', 'https://github.com/wieslawsoltes/Svg.Skia'],
+  ['lamejs (MP3 en el navegador)', 'LGPL-3.0', 'https://github.com/shijinyu/lamejs'],
 ];
 
 export default function About() {
@@ -46,8 +47,8 @@ export default function About() {
       <Card title="Esta réplica">
         <p className="hint">
           Es una reproducción web de la interfaz de Filee 2.5 con la estética de la casa, hecha para estudiar la app. No es oficial: el producto, sus textos y las capturas son de su
-          autor. La conversión de imágenes que prueba aquí sí se ejecuta en el navegador; el resto de funciones de escritorio (gestos globales, motores, carpeta de ajustes) están
-          representadas.
+          autor. La conversión de imágenes, documentos y audio que prueba aquí sí se ejecuta en el navegador; el resto de funciones de escritorio (gestos globales, motores, carpeta de
+          ajustes) están representadas.
         </p>
       </Card>
 

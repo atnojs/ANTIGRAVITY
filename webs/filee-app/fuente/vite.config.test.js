@@ -15,6 +15,7 @@ export default defineConfig({
         main: resolve(process.cwd(), 'index.html'),
         test: resolve(process.cwd(), 'test/index.html'),
         app: resolve(process.cwd(), 'test/app.html'),
+        audio: resolve(process.cwd(), 'test/audio.html'),
       },
     },
   },
