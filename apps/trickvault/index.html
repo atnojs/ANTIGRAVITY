@@ -4209,17 +4209,20 @@ function tvUltimoPush(lista) {
    ═══════════════════════════════════════════════ */
 function uid() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 9); }
 function formatDate(ts) { return new Date(ts).toLocaleDateString('es-ES', { day:'numeric', month:'short', year:'numeric' }); }
+// Favoritos va SIEMPRE en el primer puesto: es la carpeta de entrada de la app
+// y no depende de ningún orden guardado (ni del que llega publicado).
 function getOrderedFolderCards(folders, savedOrder) {
-    const cards = [...folders, FAVORITES_FOLDER];
-    if (!Array.isArray(savedOrder)) return cards;
-    const byId = new Map(cards.map(folder => [folder.id, folder]));
+    const others = (folders || []).filter(folder => folder && folder.id !== 'favorites');
+    if (!Array.isArray(savedOrder)) return [FAVORITES_FOLDER, ...others];
+    const byId = new Map(others.map(folder => [folder.id, folder]));
     const ordered = [];
     for (const id of savedOrder) {
+        if (id === 'favorites') continue;
         if (byId.has(id)) { ordered.push(byId.get(id)); byId.delete(id); }
     }
     // Las carpetas recién creadas también aparecen sin perder el orden guardado.
-    for (const folder of cards) if (byId.has(folder.id)) ordered.push(folder);
-    return ordered;
+    for (const folder of others) if (byId.has(folder.id)) ordered.push(folder);
+    return [FAVORITES_FOLDER, ...ordered];
 }
 
 function getCat(id, folders) {
@@ -7198,7 +7201,7 @@ function CategoryGrid({ tricks, folders, onSelectCategory, canEdit, onDeleteFold
     };
 
     const handleFolderDragStart = (event, cat) => {
-        if (!canEdit) { event.preventDefault(); return; }
+        if (!canEdit || cat.id === 'favorites') { event.preventDefault(); return; }
         if (event.target.closest('button')) { event.preventDefault(); return; }
         draggingFolderRef.current = cat.id;
         suppressClickRef.current = true;
@@ -7233,8 +7236,8 @@ function CategoryGrid({ tricks, folders, onSelectCategory, canEdit, onDeleteFold
                     role="button"
                     tabIndex="0"
                     aria-label={`${cat.label}: ${cat.id === 'favorites' ? favCount : (counts[cat.id] || 0)} trucos`}
-                    draggable={canEdit}
-                    title={canEdit ? "Arrastra esta carpeta sobre otra para cambiar su posición" : undefined}
+                    draggable={canEdit && cat.id !== 'favorites'}
+                    title={canEdit ? (cat.id === 'favorites' ? 'Favoritos siempre va primero' : "Arrastra esta carpeta sobre otra para cambiar su posición") : undefined}
                     onDragStart={(e) => handleFolderDragStart(e, cat)}
                     onDragOver={(e) => handleFolderDragOver(e, cat)}
                     onDrop={(e) => handleFolderDrop(e, cat)}
@@ -7262,7 +7265,7 @@ function CategoryGrid({ tricks, folders, onSelectCategory, canEdit, onDeleteFold
                             title="Eliminar carpeta"
                         >✕</button>
                     )}
-                    {canEdit && <span className="folder-drag-handle" aria-hidden="true">⠿</span>}
+                    {canEdit && cat.id !== 'favorites' && <span className="folder-drag-handle" aria-hidden="true">⠿</span>}
                     <div className="bg-icon">{cat.bgIcon}</div>
                     <div className={`cat-icon ${cat.color}`}>{cat.icon}</div>
                     <h3>{cat.label}</h3>
@@ -7954,14 +7957,20 @@ function App() {
 
     const reorderFolders = useCallback((sourceId, targetId) => {
         if (!editUnlocked) return;
-        const sourceIndex = orderedFolderCards.findIndex(f => f.id === sourceId);
-        const targetIndex = orderedFolderCards.findIndex(f => f.id === targetId);
+        // Favoritos está fijo arriba: no se mueve, pero se puede soltar encima
+        // otra carpeta para dejar esa en el primer puesto de las demás.
+        if (sourceId === 'favorites') return;
+        const others = orderedFolderCards.filter(f => f.id !== 'favorites');
+        const sourceIndex = others.findIndex(f => f.id === sourceId);
+        const targetIndex = targetId === 'favorites' ? 0 : others.findIndex(f => f.id === targetId);
         if (sourceIndex < 0 || targetIndex < 0 || sourceIndex === targetIndex) return;
-        const next = [...orderedFolderCards];
+        const next = [...others];
         const [moved] = next.splice(sourceIndex, 1);
         next.splice(targetIndex, 0, moved);
-        setFolderCardOrder(next.map(f => f.id));
-        setFolders(next.filter(f => f.id !== 'favorites'));
+        // Se guarda el orden completo (con Favoritos delante) para que la
+        // recarga lo respete tal cual.
+        setFolderCardOrder(['favorites', ...next.map(f => f.id)]);
+        setFolders(next);
         addToast('📂 Carpetas reordenadas');
     }, [editUnlocked, orderedFolderCards, setFolders]);
 
@@ -8335,8 +8344,16 @@ function App() {
                 // cualquier otro) enseñe la misma lista y en el mismo orden.
                 const carpetas = applyPublishedFolders(loadFolders(), capa);
                 setFolders(carpetas);
+                // Orden de carpetas: manda el que ya tiene este navegador (si no,
+                // cada recarga deshacía el arrastre del usuario). De lo publicado
+                // solo se añaden las carpetas nuevas que aquí aún no había.
                 if (Array.isArray(capa.ordenCarpetas) && capa.ordenCarpetas.length) {
-                    setFolderCardOrder(capa.ordenCarpetas);
+                    setFolderCardOrder(prev => {
+                        if (!Array.isArray(prev) || !prev.length) return capa.ordenCarpetas;
+                        const conocidas = new Set(prev.map(String));
+                        const nuevas = capa.ordenCarpetas.map(String).filter(id => !conocidas.has(id));
+                        return nuevas.length ? [...prev, ...nuevas] : prev;
+                    });
                 }
                 setTricks(prev => normalizeTrickOrder(refolderOrphanTricks(
                     applyPublishedCatalogue(prev, capa), carpetas)));
