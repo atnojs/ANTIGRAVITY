@@ -51,6 +51,9 @@ verdad el formato de los audios en el navegador.
   `WebCodecs`. Se puede cambiar la frecuencia (48, 44,1, 32, 22,05 o 16 kHz), pasar a
   mono o estéreo y normalizar el volumen. Varios archivos a la vez se descargan en un
   ZIP. La onda, la duración y la frecuencia se leen del propio archivo.
+- **Vídeo, solo para sacarle el audio** (MOV, MP4, M4V, MKV, WEBM, AVI, WMV…): se
+  acepta el archivo, se decodifica su pista de audio y se convierte a cualquiera de
+  los formatos de audio. El vídeo en sí no se recodifica.
 - **Todo en el navegador**: las conversiones de documentos usan `pdfjs-dist`
   (PDF), `docx-preview` + `html2canvas` (DOCX) y `fflate` (ZIP), cargados solo
   cuando hacen falta; el audio carga `lamejs` o el módulo de WebCodecs solo al
@@ -82,9 +85,13 @@ verdad el formato de los audios en el navegador.
   actualizados) y, si el navegador no lo trae, avisan en vez de fallar en silencio.
 - El círculo admite **12 porciones** (más se solapan las etiquetas). Si marcas una
   decimotercera en Predeterminado, la app avisa y no la añade hasta que quites otra.
+- El vídeo se acepta solo para **sacar el audio** (MOV, MP4, AVI…): el navegador
+  decodifica la pista de audio, no el vídeo. Si el códec de audio del vídeo no está
+  soportado (algunos MOV antiguos o con códecs raros), la app lo dice en vez de
+  quedarse colgada; convertirlo a MP4 (H.264 + AAC) suele arreglarlo.
 - Los audios de más de 100 MB no dibujan la onda (para no cargar el archivo entero);
-  se convierten igual, aunque un audio de horas pedirá mucha memoria al navegador.
-  El vídeo no se admite: el perfil es solo de audio.
+  se convierten igual, aunque un audio o vídeo de horas pedirá mucha memoria al
+  navegador.
 
 ## Qué está representado y no ejecutado
 
@@ -138,7 +145,7 @@ Y se copia `fuente/dist/*` a la raíz de esta carpeta.
   convertir a PDF, JPG y DOCX: **OK**, sin avisos de error.
 - Los PDF generados se comprueban con Ghostscript (sin errores ni reparaciones) y
   el DOCX generado con `python-docx`.
-- Audio y perfiles (Chrome headless): **27/27 OK** — tipos admitidos, textos de
+- Audio y perfiles (Chrome headless): **28/28 OK** — tipos admitidos, textos de
   duración y frecuencia, decodificar WAV, onda y volumen, WAV→WAV, WAV→AIFF (cabecera
   FORM/COMM/SSND y frecuencia de 80 bits), WAV→FLAC (se vuelve a leer y las muestras
   coinciden; 23 % del tamaño del WAV), WAV→MP3, WAV→OGG (Opus), WAV→M4A (AAC),
@@ -147,8 +154,10 @@ Y se copia `fuente/dist/*` a la raíz de esta carpeta.
   grupos, el tope de 12 con aviso al intentar el 13.º, que los marcados se recuerden
   al recargar, Audio en el desplegable y no en el menú, el perfil Audio con sus 7
   formatos y 3 opciones, soltar un WAV con su onda, convertir a los siete formatos
-  desde el círculo, y al soltar una imagen el perfil vuelve solo y el audio se salta
-  con un aviso.
+  desde el círculo, que al soltar una imagen el perfil vuelve solo y el audio se
+  salta con un aviso, y que un .mov se acepta y se le saca el audio.
+- Prueba con un .mov real (WhatsApp, 30 s): se prepara como «Vídeo», se convierte a
+  MP3 (722 KB) y el perfil Vídeo mantiene su círculo con MP3 disponible.
 - Prueba con audios reales (no sintéticos): un MP3 de 1:17 y 48 kHz → WAV en 1 s
   (14,8 MB, cabecera correcta) y → MP3 de 320 kbps en 4–5 s (3,08 MB); muestras FLAC,
   M4A y OGG leídas con su frecuencia real y pasadas a WAV.

@@ -13,6 +13,9 @@ export const AUDIO_OUTPUTS = [
 
 export const AUDIO_ACCEPT = 'audio/*,.mp3,.wav,.ogg,.oga,.opus,.m4a,.aac,.flac,.aif,.aiff';
 
+/** Lo que se puede soltar para sacar audio: audios y vídeos. */
+export const MEDIA_ACCEPT = 'audio/*,video/*,.mp3,.wav,.ogg,.oga,.opus,.m4a,.aac,.flac,.aif,.aiff,.mov,.mp4,.m4v,.mkv,.webm,.avi,.wmv,.flv,.3gp,.mts,.m2ts';
+
 /** Frecuencias que admite el codificador MP3. */
 const MP3_RATES = [8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000];
 
@@ -23,13 +26,22 @@ const AAC_RATES = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000
 const FLAC_RATES = { 88200: 1, 176400: 2, 192000: 3, 8000: 4, 16000: 5, 22050: 6, 24000: 7, 32000: 8, 44100: 9, 48000: 10, 96000: 11 };
 
 const AUDIO_EXT = /\.(mp3|mp2|wav|wave|ogg|oga|opus|m4a|m4b|aac|flac|aif|aiff|weba|mka)$/i;
+const VIDEO_EXT = /\.(mov|qt|mp4|m4v|mkv|webm|avi|wmv|flv|mpg|mpeg|3gp|3g2|ogv|mts|m2ts|vob)$/i;
 
-/** ¿Es un archivo de audio? (los vídeos no cuentan). */
-export function isAudioFile(file) {
+/** Qué es el archivo: «audio», «video» o nada (los vídeos valen para sacarles el audio). */
+export function mediaKind(file) {
   const type = String(file?.type || '').toLowerCase();
-  if (type.startsWith('audio/')) return true;
-  if (type.startsWith('video/') || type.startsWith('image/')) return false;
-  return AUDIO_EXT.test(String(file?.name || ''));
+  const name = String(file?.name || '');
+  if (type.startsWith('audio/')) return 'audio';
+  if (type.startsWith('video/')) return 'video';
+  if (AUDIO_EXT.test(name)) return 'audio';
+  if (VIDEO_EXT.test(name)) return 'video';
+  return null;
+}
+
+/** ¿Es un archivo de audio? */
+export function isAudioFile(file) {
+  return mediaKind(file) === 'audio';
 }
 
 /* ── decodificar ─────────────────────────────────────────────────── */
@@ -123,7 +135,7 @@ export async function decodeAudio(file) {
     return buffer;
   } catch (err) {
     if (err && (err.name === 'EncodingError' || err.name === 'NotSupportedError')) {
-      throw new Error('El navegador no puede leer este audio. Prueba con MP3, WAV, OGG, FLAC o M4A.');
+      throw new Error('El navegador no puede leer el audio de este archivo. Si es un vídeo, prueba a convertirlo a MP4 (H.264) o usa la app de escritorio.');
     }
     throw err;
   } finally {

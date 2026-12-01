@@ -442,6 +442,17 @@ async function run() {
     return file + ' · ' + aviso;
   });
 
+  await step('un .mov se acepta y se le saca el audio', async () => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([makeWav({ seconds: 1 })], 'grabacion.mov', { type: 'video/quicktime' }));
+    document.querySelector('.home-col-upload .dropzone').dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    await waitFor('ficha de vídeo', () => [...document.querySelectorAll('.pending-sub')].some((el) => el.textContent.startsWith('Vídeo ·')), 30000);
+    await waitFor('círculo libre', () => !document.querySelector('.menu-seg.is-busy'));
+    await clickFormat('MP3');
+    await waitFor('historial grabacion.mp3', () => (JSON.parse(localStorage.getItem('filee-app-settings-v1') || '{}').history || []).some((h) => h.file === 'grabacion.mp3'), 60000);
+    return 'grabacion.mp3';
+  });
+
   await step('sin avisos de error', () => {
     const bad = toasts.filter((t) => /no puede|error|fall|no soport/i.test(t));
     if (bad.length) throw new Error(bad.join(' / '));
