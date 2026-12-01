@@ -96,12 +96,10 @@ export async function decodeAudio(file) {
   }
 
   let ctx = null;
-  let own = false;
   try {
     if (rate) {
       try {
         ctx = new Ctor({ sampleRate: rate });
-        own = true;
       } catch {
         ctx = null;
       }
@@ -123,7 +121,9 @@ export async function decodeAudio(file) {
     }
     throw err;
   } finally {
-    if (own && ctx) {
+    // El contexto se cierra siempre: Chrome solo deja unos pocos abiertos a la vez
+    // y el AudioBuffer sigue siendo válido después de cerrarlo.
+    if (ctx) {
       try {
         await ctx.close();
       } catch {

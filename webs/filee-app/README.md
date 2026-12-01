@@ -132,14 +132,14 @@ Y se copia `fuente/dist/*` a la raíz de esta carpeta.
   convertir a PDF, JPG y DOCX: **OK**, sin avisos de error.
 - Los PDF generados se comprueban con Ghostscript (sin errores ni reparaciones) y
   el DOCX generado con `python-docx`.
-- Audio (Chrome headless): **17/17 OK** — tipos admitidos, textos de duración y
+- Audio (Chrome headless): **18/18 OK** — tipos admitidos, textos de duración y
   frecuencia, decodificar WAV, onda y volumen, WAV→WAV (cabecera RIFF, tamaño y
   frecuencia), WAV→MP3 128 kbps (se vuelve a decodificar y dura lo mismo), MP3→WAV,
   remuestreo a 22.050 Hz y mono, MP3 a 48 kHz estéreo, MP3 mono, normalizar (pico
   0,98), app real: soltar un audio en Inicio → se abre Audio, convertir a WAV y a
   MP3, dos audios en ZIP y sin avisos de error.
 - Prueba con audios reales (no sintéticos): un MP3 de 1:17 y 48 kHz → WAV en 1 s
-  (14,8 MB, cabecera correcta) y → MP3 de 320 kbps en 5 s (3,08 MB); muestras FLAC,
+  (14,8 MB, cabecera correcta) y → MP3 de 320 kbps en 4–5 s (3,08 MB); muestras FLAC,
   M4A y OGG leídas con su frecuencia real y pasadas a WAV.
 
 Para repetir las pruebas:
