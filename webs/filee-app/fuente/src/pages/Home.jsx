@@ -14,6 +14,7 @@ import {
   outputName,
   rateLabel,
 } from '../audio.js';
+import { TEXT_FORMATS, docxTextPages, isTextFile, pdfTextPages, textFromFile, textKindOf, textPreview, textTo } from '../text.js';
 import Waveform from '../components/Waveform.jsx';
 import {
   canvasBlobOf,
@@ -57,10 +58,14 @@ const TYPE_LABEL = {
   error: 'ERR',
 };
 
-const KIND_LABEL = { image: 'Imagen', pdf: 'PDF', docx: 'DOCX', audio: 'Audio', video: 'Vídeo' };
+const KIND_LABEL = { image: 'Imagen', pdf: 'PDF', docx: 'DOCX', audio: 'Audio', video: 'Vídeo', text: 'Texto' };
 
 /** Formatos de audio que se generan en el navegador (en minúsculas). */
 const AUDIO_FORMATS = new Set(AUDIO_FORMAT_IDS);
+
+/** Familia de cada formato, para cambiar de perfil al soltar un archivo. */
+const DOC_FORMATS = new Set(['PDF', 'DOCX', 'TXT', 'MD', 'HTML', 'EPUB']);
+const IMAGE_FORMATS = new Set(['JPG', 'PNG', 'WEBP', 'AVIF', 'ICO']);
 
 const BITRATES = [
   { value: '96', label: '96 kbps' },
@@ -308,27 +313,32 @@ export default function Home() {
     if (!files.length) return;
 
     const accepted = files
-      .map((f) => ({ file: f, kind: mediaKind(f) || fileKind(f) }))
+      .map((f) => ({ file: f, kind: mediaKind(f) || (isTextFile(f) ? 'text' : fileKind(f)) }))
       .filter((x) => x.kind !== 'other');
     const rejected = files.length - accepted.length;
     if (!accepted.length) {
-      toast('Formatos admitidos: imágenes (JPG, PNG, WEBP, AVIF, ICO…), PDF, DOCX, audio y vídeo (del vídeo se saca el audio).');
+      toast('Formatos admitidos: imágenes (JPG, PNG, WEBP, AVIF, ICO…), PDF, DOCX, TXT, MD, HTML, EPUB, audio y vídeo (del vídeo se saca el audio).');
       return;
     }
     if (rejected) toast(`${rejected} archivo(s) con formato no admitido se han omitido.`);
 
-    // Si todo lo que llega es audio o vídeo (o nada lo es), el perfil se ajusta solo,
-    // salvo que el perfil activo ya tenga formatos de audio marcados.
+    // El perfil se ajusta solo si el activo no tiene ningún formato de la familia
+    // de lo que acabas de soltar (audio/vídeo, documentos o imágenes).
     const audios = accepted.filter((x) => x.kind === 'audio' || x.kind === 'video').length;
+    const docs = accepted.filter((x) => x.kind === 'pdf' || x.kind === 'docx' || x.kind === 'text').length;
+    const imagenes = accepted.filter((x) => x.kind === 'image').length;
     const hayVideo = accepted.some((x) => x.kind === 'video');
-    const marcados = settings.profileFormats?.[settings.profile] ?? [];
-    const tieneAudio = marcados.some((f) => AUDIO_FORMATS.has(String(f).toLowerCase()));
-    if (audios === accepted.length && settings.profile !== 'audio' && !tieneAudio) {
+    const marcados = (settings.profileFormats?.[settings.profile] ?? []).map((f) => String(f).toUpperCase());
+    const familia = (set) => marcados.some((f) => set.has(f));
+    if (audios === accepted.length && settings.profile !== 'audio' && !familia(AUDIO_FORMATS)) {
       set({ profile: 'audio' });
       toast(hayVideo ? 'Perfil cambiado a «Audio»: del vídeo se saca el audio.' : 'Perfil cambiado a «Audio»: elige el formato en el círculo.');
-    } else if (!audios && settings.profile === 'audio') {
-      set({ profile: 'default' });
-      toast('Perfil cambiado a «Predeterminado».');
+    } else if (docs === accepted.length && settings.profile !== 'doc' && !familia(DOC_FORMATS)) {
+      set({ profile: 'doc' });
+      toast('Perfil cambiado a «Documentos»: elige el formato en el círculo.');
+    } else if (imagenes === accepted.length && settings.profile !== 'image' && !familia(IMAGE_FORMATS)) {
+      set({ profile: 'image' });
+      toast('Perfil cambiado a «Imágenes».');
     }
 
     setLastDone(null);
@@ -344,6 +354,7 @@ export default function Home() {
         dims: null,
         preview: null,
         audio: null,
+        doc: null,
       })),
     ]);
 
@@ -361,6 +372,10 @@ export default function Home() {
           patch({ preview: dataUrl, dims: `${width}×${height}`, pages: pages || 1 });
         } else if (kind === 'audio' || kind === 'video') {
           patch({ audio: await analyzeAudio(f) });
+        } else if (kind === 'text') {
+          const docKind = textKindOf(f);
+          const { pages, title } = await textFromFile(f, docKind);
+          patch({ doc: { kind: docKind, title, preview: textPreview(pages) }, pages: pages.length });
         }
       } catch (err) {
         toast(`No se pudo leer ${f.name}: ${err?.message || err}`);
@@ -393,12 +408,24 @@ export default function Home() {
       return [{ blob, name: `${base}.${ext}`, type: ext }];
     }
 
+    if (item.kind === 'text') {
+      const docKind = item.doc?.kind || textKindOf(item.file);
+      const { pages, title } = await textFromFile(item.file, docKind);
+      const blob = await textTo(pages, title, fmt);
+      return [{ blob, name: `${base}.${fmt}`, type: fmt }];
+    }
+
     if (item.kind === 'pdf') {
       if (fmt === 'pdf') return [{ blob: item.file, name: `${base}.pdf`, type: 'pdf' }];
       const doc = await openPdf(item.file);
       try {
         if (fmt === 'docx') {
           return [{ blob: await pdfToDocx(doc), name: `${base}.docx`, type: 'docx' }];
+        }
+        if (TEXT_FORMATS.has(fmt)) {
+          const pages = await pdfTextPages(doc);
+          if (!pages.flat().join('').trim()) throw new Error('Este PDF no tiene texto seleccionable (parece escaneado).');
+          return [{ blob: await textTo(pages, base, fmt), name: `${base}.${fmt}`, type: fmt }];
         }
         const canvases = await pdfToCanvases(doc, 2200);
         return await imageOutputs(canvases, base, fmt);
@@ -409,6 +436,12 @@ export default function Home() {
           /* nada */
         }
       }
+    }
+
+    if (TEXT_FORMATS.has(fmt)) {
+      const pages = await docxTextPages(await item.file.arrayBuffer());
+      if (!pages.flat().join('').trim()) throw new Error('El .docx no tiene texto.');
+      return [{ blob: await textTo(pages, base, fmt), name: `${base}.${fmt}`, type: fmt }];
     }
 
     // .docx
@@ -425,6 +458,7 @@ export default function Home() {
     if (!pending.length || converting || !formats.length) return;
     const fmt = format.toLowerCase();
     const audioTarget = AUDIO_FORMATS.has(fmt);
+    const textTarget = TEXT_FORMATS.has(fmt);
     if (!audioTarget && !CONVERTIBLE.has(format)) {
       toast(`${format} lo convierte la app de escritorio; en el navegador no está disponible.`);
       return;
@@ -434,12 +468,21 @@ export default function Home() {
     const results = [];
     for (const item of pending) {
       const esAudio = item.kind === 'audio' || item.kind === 'video';
+      const esTexto = item.kind === 'text' || item.kind === 'pdf' || item.kind === 'docx';
       if (esAudio && !audioTarget) {
         toast(item.kind === 'video' ? `${item.name}: del vídeo solo se puede sacar el audio en el navegador.` : `${item.name}: «${format}» no es un formato de audio.`);
         continue;
       }
       if (!esAudio && audioTarget) {
         toast(`${item.name}: «${format}» es un formato de audio.`);
+        continue;
+      }
+      if (item.kind === 'image' && textTarget) {
+        toast(`${item.name}: de una imagen no se puede sacar texto (haría falta OCR).`);
+        continue;
+      }
+      if (esTexto && !textTarget && fmt !== 'pdf' && fmt !== 'docx') {
+        toast(`${item.name}: «${format}» no es un formato de documento.`);
         continue;
       }
       try {
@@ -505,7 +548,7 @@ export default function Home() {
             </span>
             <div className="drop-copy">
               <p className="drop-title">Suelta archivos aquí</p>
-              <p className="drop-sub">Imágenes, PDF, DOCX, audio y vídeo (del vídeo se saca el audio) · o mantén Ctrl mientras arrastras en el Explorador</p>
+              <p className="drop-sub">Imágenes, PDF, DOCX, TXT/MD/HTML/EPUB, audio y vídeo (del vídeo se saca el audio) · o mantén Ctrl mientras arrastras</p>
             </div>
             <button type="button" className="drop-link" onClick={() => input.current?.click()}>
               Elegir archivo
@@ -513,7 +556,7 @@ export default function Home() {
             <input
               ref={input}
               type="file"
-              accept={`image/*,.pdf,.docx,${MEDIA_ACCEPT},application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document`}
+              accept={`image/*,.pdf,.docx,.txt,.md,.markdown,.html,.htm,.epub,text/plain,text/markdown,text/html,application/epub+zip,${MEDIA_ACCEPT},application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document`}
               multiple
               hidden
               onChange={(e) => {
@@ -525,14 +568,20 @@ export default function Home() {
 
           {pending.length === 0 ? (
             <p className="pending-empty">
-              El archivo que sueltes aparecerá aquí y no se tocará hasta que elijas un formato. Se admiten imágenes, PDF, DOCX, audio y vídeo (del vídeo se saca el audio).
+              El archivo que sueltes aparecerá aquí y no se tocará hasta que elijas un formato. Se admiten imágenes, PDF, DOCX, TXT, MD, HTML, EPUB, audio y vídeo (del vídeo se saca el audio).
             </p>
           ) : (
             <ul className="pending-list">
               {pending.map((p) => (
                 <li key={p.id} className="pending-card">
-                  <button type="button" className={`pending-figure${p.kind === 'audio' || p.kind === 'video' ? ' is-audio' : ''}`} onClick={() => setPreview(p)} aria-label={`Ver ${p.name} en grande`}>
-                    {p.kind === 'audio' || p.kind === 'video' ? (
+                  <button type="button" className={`pending-figure${p.kind === 'audio' || p.kind === 'video' ? ' is-audio' : ''}${p.kind === 'text' ? ' is-text' : ''}`} onClick={() => setPreview(p)} aria-label={`Ver ${p.name} en grande`}>
+                    {p.kind === 'text' ? (
+                      p.doc && p.doc.preview ? (
+                        <pre className="pending-text">{p.doc.preview}</pre>
+                      ) : (
+                        <span className="pending-loading">Leyendo el texto…</span>
+                      )
+                    ) : p.kind === 'audio' || p.kind === 'video' ? (
                       p.audio ? (
                         p.audio.skipped ? (
                           <span className="pending-loading">Audio largo: no se dibuja la onda</span>
@@ -554,8 +603,8 @@ export default function Home() {
                         {p.name}
                       </span>
                       <span className="pending-sub">
-                        {KIND_LABEL[p.kind] || 'Archivo'}
-                        {p.pages && p.pages > 1 ? ` · ${p.pages} pág.` : ''}
+                        {p.doc?.kind ? p.doc.kind.toUpperCase() : KIND_LABEL[p.kind] || 'Archivo'}
+                        {p.pages && p.pages > 1 ? ` · ${p.pages} páginas` : ''}
                         {p.kind === 'audio' || p.kind === 'video'
                           ? p.audio && p.audio.duration
                             ? ` · ${clockTime(p.audio.duration)} · ${rateLabel(p.audio.sampleRate)} · ${channelLabel(p.audio.channels)}`
@@ -781,7 +830,13 @@ export default function Home() {
             onPointerUp={endPan}
             onPointerCancel={endPan}
           >
-            {preview.kind === 'audio' || preview.kind === 'video' ? (
+            {preview.kind === 'text' ? (
+              preview.doc?.preview ? (
+                <pre className="lightbox-text">{preview.doc.preview}</pre>
+              ) : (
+                <span className="pending-loading">Leyendo el texto…</span>
+              )
+            ) : preview.kind === 'audio' || preview.kind === 'video' ? (
               <div
                 ref={lightboxImg}
                 className={`lightbox-wave${zoom.scale > 1 ? ' is-zoomed' : ''}`}
@@ -807,6 +862,7 @@ export default function Home() {
               <span>
                 {preview.name}
                 {preview.pages && preview.pages > 1 ? ` · ${preview.pages} páginas` : ''}
+                {preview.kind === 'text' && preview.doc ? ` · ${preview.doc.kind.toUpperCase()}` : ''}
                 {preview.kind === 'audio' || preview.kind === 'video' ? (
                   preview.audio && preview.audio.duration
                     ? ` · ${clockTime(preview.audio.duration)} · ${rateLabel(preview.audio.sampleRate)} · ${channelLabel(preview.audio.channels)}`

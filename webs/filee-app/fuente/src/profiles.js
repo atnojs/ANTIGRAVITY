@@ -1,4 +1,4 @@
-﻿// Catálogo de formatos y perfiles del menú circular.
+// Catálogo de formatos y perfiles del menú circular.
 // El perfil «Predeterminado» puede llevar cualquier formato de los demás perfiles.
 
 /** Todos los formatos de la réplica, agrupados para poder elegirlos. */
@@ -27,4 +27,4 @@ export const PROFILES = [
 ];
 
 /** Formatos que esta réplica puede generar de verdad en el navegador. */
-export const CONVERTIBLE = new Set(['JPG', 'PNG', 'WEBP', 'PDF', 'ICO', 'AVIF', 'DOCX']);
+export const CONVERTIBLE = new Set(['JPG', 'PNG', 'WEBP', 'PDF', 'ICO', 'AVIF', 'DOCX', 'TXT', 'MD', 'HTML', 'EPUB']);

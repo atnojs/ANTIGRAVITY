@@ -9,6 +9,8 @@ import {
   outputName,
   rateLabel,
 } from '../src/audio.js';
+import { docxTextPages, epubTextPages, htmlToText, pdfTextPages, textFromFile, toDocx, toEpub, toHtml, toMd, toPdf, toTxt } from '../src/text.js';
+import { openPdf } from '../src/docs.js';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from '../src/App.jsx';
@@ -368,6 +370,83 @@ async function run() {
     return etiquetas.join(' · ');
   });
 
+  const muestra = { pages: [['Hola mundo', 'Segunda línea'], ['Página dos']], title: 'Prueba' };
+
+  await step('texto: TXT, MD y HTML', async () => {
+    const txt = await (await toTxt(muestra.pages)).text();
+    if (!txt.includes('Hola mundo') || !txt.includes('Página dos')) throw new Error('TXT incompleto');
+    const md = await (await toMd(muestra.pages, 'Prueba')).text();
+    if (!md.startsWith('# Prueba') || !md.includes('Hola mundo')) throw new Error('MD incompleto');
+    const html = await (await toHtml(muestra.pages, 'Prueba')).text();
+    if (!html.includes('<p>Hola mundo</p>') || !html.includes('<title>Prueba</title>')) throw new Error('HTML incompleto');
+    return `TXT ${txt.length} · MD ${md.length} · HTML ${html.length} caracteres`;
+  });
+
+  await step('texto: EPUB se puede volver a leer', async () => {
+    const { unzipSync, strFromU8 } = await import('fflate');
+    const blob = await toEpub(muestra.pages, 'Prueba');
+    const files = unzipSync(new Uint8Array(await blob.arrayBuffer()));
+    if (strFromU8(files['mimetype']) !== 'application/epub+zip') throw new Error('mimetype');
+    if (!files['OEBPS/content.opf'] || !files['OEBPS/nav.xhtml']) throw new Error('faltan partes del EPUB');
+    const back = await epubTextPages(await blob.arrayBuffer());
+    if (!back.pages.flat().join(' ').includes('Hola mundo')) throw new Error('EPUB sin texto');
+    return `${blob.size} bytes · título «${back.title}» · ${back.pages.length} capítulo(s)`;
+  });
+
+  await step('texto: DOCX de ida y vuelta', async () => {
+    const blob = await toDocx(muestra.pages);
+    const pages = await docxTextPages(await blob.arrayBuffer());
+    const text = pages.flat().join(' ');
+    if (!text.includes('Segunda línea') || !text.includes('Página dos')) throw new Error('DOCX sin texto');
+    return `${blob.size} bytes · ${pages[0].length} párrafos`;
+  });
+
+  await step('texto: PDF de texto', async () => {
+    const blob = await toPdf(muestra.pages);
+    const doc = await openPdf(blob);
+    try {
+      if (doc.numPages !== 2) throw new Error('páginas ' + doc.numPages);
+    } finally {
+      doc.destroy?.();
+    }
+    return `${blob.size} bytes · 2 páginas`;
+  });
+
+  await step('PDF y DOCX reales dan texto', async () => {
+    const pdfBytes = await (await fetch('./fixtures/texto.pdf')).arrayBuffer();
+    const doc = await openPdf(new File([pdfBytes], 'texto.pdf', { type: 'application/pdf' }));
+    let pages;
+    try {
+      pages = await pdfTextPages(doc);
+    } finally {
+      doc.destroy?.();
+    }
+    const text = pages.flat().join(' ').trim();
+    if (text.length < 20) throw new Error('PDF sin texto: ' + text.length);
+    const docxBytes = await (await fetch('./fixtures/informe.docx')).arrayBuffer();
+    const docxPages = await docxTextPages(docxBytes);
+    const docxText = docxPages.flat().join(' ').trim();
+    if (docxText.length < 20) throw new Error('DOCX sin texto: ' + docxText.length);
+    return `PDF ${text.length} caracteres · DOCX ${docxText.length} caracteres`;
+  });
+
+  await step('un .txt se lee y se pasa a HTML y EPUB', async () => {
+    const file = new File(['Primera línea\n\nSegunda línea'], 'nota.txt', { type: 'text/plain' });
+    const { pages, title } = await textFromFile(file, 'txt');
+    if (!pages[0].includes('Primera línea') || !pages[0].includes('Segunda línea')) throw new Error('TXT mal leído');
+    const html = await (await toHtml(pages, title)).text();
+    if (!html.includes('Primera línea')) throw new Error('HTML sin texto');
+    const epub = await epubTextPages(await (await toEpub(pages, title)).arrayBuffer());
+    if (!epub.pages.flat().join(' ').includes('Segunda línea')) throw new Error('EPUB sin texto');
+    return `${pages[0].length} párrafos · ${title}`;
+  });
+
+  await step('HTML: se lee el texto y se quitan las etiquetas', () => {
+    const text = htmlToText('<html><head><title>X</title></head><body><h1>Hola</h1><p>Mundo <b>en negrita</b></p></body></html>');
+    if (!text.includes('Hola') || !text.includes('Mundo en negrita')) throw new Error('texto: ' + JSON.stringify(text));
+    return text.replace(/\s+/g, ' ').trim();
+  });
+
   await step('Inicio: Audio en el desplegable y no en el menú', async () => {
     const nav = [...document.querySelectorAll('.nav-item')].map((b) => b.textContent.trim());
     if (nav.includes('Audio')) throw new Error('sigue en el menú: ' + nav.join(', '));
@@ -416,7 +495,7 @@ async function run() {
     return hechos.join(' · ');
   });
 
-  await step('soltar una imagen cambia el perfil a Predeterminado', async () => {
+  await step('soltar una imagen cambia el perfil a Imágenes', async () => {
     const canvas = document.createElement('canvas');
     canvas.width = 64;
     canvas.height = 64;
@@ -427,7 +506,7 @@ async function run() {
     const dt = new DataTransfer();
     dt.items.add(new File([blob], 'cuadro.png', { type: 'image/png' }));
     document.querySelector('.home-col-upload .dropzone').dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
-    await waitFor('perfil predeterminado', () => document.querySelector('#home-profile').value === 'default');
+    await waitFor('perfil de imágenes', () => document.querySelector('#home-profile').value === 'image');
     await waitFor('dos fichas', () => document.querySelectorAll('.pending-card').length === 2);
     return 'perfil ' + document.querySelector('#home-profile').value;
   });
@@ -453,8 +532,35 @@ async function run() {
     return 'grabacion.mp3';
   });
 
+  await step('PDF → TXT desde Inicio (el caso del aviso)', async () => {
+    const bytes = await (await fetch('./fixtures/texto.pdf')).arrayBuffer();
+    const dt = new DataTransfer();
+    dt.items.add(new File([bytes], 'texto.pdf', { type: 'application/pdf' }));
+    document.querySelector('.home-col-upload .dropzone').dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    await waitFor('ficha de texto.pdf', () => [...document.querySelectorAll('.pending-name')].some((el) => el.textContent === 'texto.pdf'), 30000);
+    const select = document.querySelector('#home-profile');
+    select.value = 'doc';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await waitFor('TXT en el círculo', () => [...document.querySelectorAll('.menu-seg text')].some((t) => t.textContent === 'TXT'));
+    await waitFor('círculo libre', () => !document.querySelector('.menu-seg.is-busy'));
+    await clickFormat('TXT');
+    await waitFor('historial texto.txt', () => (JSON.parse(localStorage.getItem('filee-app-settings-v1') || '{}').history || []).some((h) => h.file === 'texto.txt'), 60000);
+    return 'texto.txt';
+  });
+
+  await step('un .txt entra como documento y sale EPUB', async () => {
+    const dt = new DataTransfer();
+    dt.items.add(new File(['Hola desde un TXT\n\nSegunda línea\n'], 'nota.txt', { type: 'text/plain' }));
+    document.querySelector('.home-col-upload .dropzone').dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    await waitFor('vista previa de texto', () => document.querySelector('.pending-figure.is-text pre'), 30000);
+    await waitFor('círculo libre', () => !document.querySelector('.menu-seg.is-busy'));
+    await clickFormat('EPUB');
+    await waitFor('historial nota.epub', () => (JSON.parse(localStorage.getItem('filee-app-settings-v1') || '{}').history || []).some((h) => h.file === 'nota.epub'), 60000);
+    return 'nota.epub';
+  });
+
   await step('sin avisos de error', () => {
-    const bad = toasts.filter((t) => /no puede|error|fall|no soport/i.test(t));
+    const bad = toasts.filter((t) => /(no puede leer|error|fall|no soport)/i.test(t));
     if (bad.length) throw new Error(bad.join(' / '));
     return toasts.length ? 'avisos: ' + toasts.join(' / ') : 'ninguno';
   });

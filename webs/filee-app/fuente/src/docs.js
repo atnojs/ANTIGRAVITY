@@ -191,7 +191,7 @@ function sectPr() {
 }
 
 /** Crea un .docx con los párrafos indicados. pages: array de arrays de párrafos. */
-async function buildDocx(pages, { imagePart } = {}) {
+export async function buildDocx(pages, { imagePart } = {}) {
   const { zipSync } = await import('fflate');
   const body = [];
   pages.forEach((paragraphs, index) => {
