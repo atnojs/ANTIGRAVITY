@@ -7,7 +7,7 @@
  */
 declare(strict_types=1);
 header('Content-Type: application/json; charset=utf-8');
-require_once __DIR__ . '/../dibujo_lineas_copia/canonical-image-model.php';
+require_once __DIR__ . '/image-models.php';
 
 // CORS y OPTIONS
 header('Access-Control-Allow-Origin: *');
@@ -496,8 +496,9 @@ $esLento = false;
 try {
     $seleccionLenta = ag_image_selected($modeloSolicitado);
     $calidadLenta = strtolower((string)($seleccionLenta['quality'] ?? ''));
-    $esLento = in_array($calidadLenta, ['high', 'xhigh', 'max'], true)
-        || in_array((string)($seleccionLenta['id'] ?? ''), ['gemini-pro'], true);
+    $esLento = (($seleccionLenta['provider'] ?? '') !== 'openrouter_image')
+        && (in_array($calidadLenta, ['high', 'xhigh', 'max'], true)
+            || in_array((string)($seleccionLenta['id'] ?? ''), ['gemini-pro'], true));
 } catch (Throwable $modeloIgnorado) {
     // Modelo inválido: que ag_image_response devuelva el error correcto.
     $esLento = false;

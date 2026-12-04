@@ -57,22 +57,29 @@ const Check = (p) => <Icon name="check" {...p} />;
 const AspectRatio = { SQUARE: '1:1', PORTRAIT: '3:4', WIDE: '16:9', TALL: '9:16', ULTRAWIDE: '21:9' };
 
 const MODEL_LABELS = {
-    'openai-medium': 'MEDIUM',
-    'openai-high': 'HIGH',
-    'openai-xhigh': 'XHIGH',
-    'openai-max-flare': 'MAX FLARE',
-    'openai-max-sunburst': 'MAX SUNBURST',
-    'openai-image-2-low': 'LOW',
-    'openai-image-2': 'IMAGE 2',
-    'openai-image-2-high': 'IMAGE 2 HIGH',
-    'gemini-2': 'GEMINI 2',
-    'gemini-flash': '3.1 FLASH',
-    'gemini-pro': '3 PRO',
-    'qwen-pro': 'QWEN 3 PRO',
+    'openai-image-2-low': 'IMAGE 2 LOW',
+    'mai-flash': 'MAI 2.7 FLASH',
+    'flux-fast': 'FLUX 3.1 FAST',
+    'mai-pro': 'MAI 2.7',
+    'flux-quality': 'FLUX 3.1 QUALITY',
+    'openai-image-2-6-sunburst': 'GPT 2.6 SUNBURST',
+    'openai-image-2-6-flare': 'GPT 2.6 FLARE',
     'flow-nano-banana-2': 'NANO BANANA 2',
     'flow-nano-banana-pro': 'NANO BANANA PRO',
     'flow-nano-banana-2-lite': 'NANO BANANA 2 LITE',
-    'upscaler': 'UPSCALER'
+    'upscaler': 'UPSCALER',
+    // Etiquetas de historial antiguo (el proxy los resuelve como alias).
+    'openai-medium': 'GPT 2.6 FLARE',
+    'openai-high': 'GPT 2.6 FLARE',
+    'openai-xhigh': 'GPT 2.6 SUNBURST',
+    'openai-max-flare': 'GPT 2.6 FLARE',
+    'openai-max-sunburst': 'GPT 2.6 SUNBURST',
+    'openai-image-2': 'IMAGE 2 MEDIUM',
+    'openai-image-2-high': 'IMAGE 2 HIGH',
+    'gemini-2': 'MAI 2.7 FLASH',
+    'gemini-flash': 'MAI 2.7 FLASH',
+    'gemini-pro': 'MAI 2.7',
+    'qwen-pro': 'QWEN 3 PRO'
 };
 const getModelLabel = (m) => MODEL_LABELS[m] || m || '—';
 
@@ -582,10 +589,10 @@ const normalizePromptVariants = (raw, types, basePrompt, mode) => {
 };
 
 
-// El contrato canónico solo traduce 'resolution' a tamaño real en los modelos
-// OpenAI (size en píxeles). Gemini y Qwen fijan 1K internamente, así que el
-// selector se desactiva con ellos para no dar una falsa sensación de control.
-const supportsResolution = (modelId) => /^openai-/.test(String(modelId || ''));
+// El contrato canónico traduce 'resolution' a tamaño real en OpenAI y FLUX.
+// MAI fija 1K y Flow usa su resolución nativa, así que el selector se
+// desactiva con ellos para no dar una falsa sensación de control.
+const supportsResolution = (modelId) => /^(openai-|flux-)/.test(String(modelId || ''));
 
 // ── Google Flow: cola del PC (apps/flow_studio/flow_queue.php) ──
 // Los modelos `flow-nano-banana-*` NO pasan por proxy.php: se encolan en el PC
@@ -747,21 +754,28 @@ const PROXY_URL = './proxy.php';
 
 // Textos de popup por modelo (kit canónico dibujo_lineas_copia)
 window.MODEL_TOOLTIP_TEXTS = {
-    'openai-medium': 'Fondo transparente, Muy rápido',
-    'openai-high': 'Fondo transparente',
-    'openai-xhigh': 'Precisión en edición, Consistencia (Rostros y Cara).',
-    'openai-max-flare': 'Más barato que Sunburst',
-    'openai-max-sunburst': 'Precisión en edición, Consistencia (Rostros y Cara).',
-    'openai-image-2-low': 'OpenAI image 2 (gpt-image-2) en calidad baja. La opción más rápida y económica; menos detalle.',
-    'openai-image-2': 'OpenAI image 2 (gpt-image-2) en calidad media. Modelo base, rápido y económico.',
-    'openai-image-2-high': 'OpenAI image 2 (gpt-image-2) en calidad alta. Más detalle y coste superior a MEDIUM.',
-    'gemini-2': 'Gemini 2.5 Flash Image: edición rápida y económica.',
-    'gemini-flash': 'Texto en imágenes, Rápido.',
-    'gemini-pro': 'Máxima calidad, Perfecto para texto',
-    'qwen-pro': 'Texto nítido 10px y 12 idiomas, Layouts densos, El más barato, Seed reproducible',
+    'openai-image-2-low': 'OpenAI Image 2 low. La opción más barata; borradores y volumen.',
+    'mai-flash': 'Microsoft MAI-Image-2.7 Flash. Edición 1180 Elo; el mejor valor por imagen (~$0,010).',
+    'flux-fast': 'FLUX 3.1 Fast. Rápido y barato para volumen (~$0,015 a 1K).',
+    'mai-pro': 'Microsoft MAI-Image-2.7. Nº1 en edición (1218 Elo); producción de calidad (~$0,035).',
+    'flux-quality': 'FLUX 3.1 Quality. Tipografía y detalle fino a 1K/2K/4K (~$0,03 a 1K).',
+    'openai-image-2-6-sunburst': 'GPT Image 2.6 Sunburst max. El techo de calidad; para la imagen final.',
+    'openai-image-2-6-flare': 'GPT Image 2.6 Flare max. Casi la calidad de Sunburst, ~50% más rápido.',
     'flow-nano-banana-2': 'Flow · Nano Banana 2 · gratis en el PC. Usa tu imagen como referencia y no gasta clave de API.',
     'flow-nano-banana-pro': 'Flow · Nano Banana Pro · más detalle y consistencia, algo más lento. Gratis en el PC.',
-    'flow-nano-banana-2-lite': 'Flow · Nano Banana 2 Lite · el más rápido de los tres. Gratis en el PC.'
+    'flow-nano-banana-2-lite': 'Flow · Nano Banana 2 Lite · el más rápido de los tres. Gratis en el PC.',
+    // Historial antiguo.
+    'openai-medium': 'GPT Image 2.6 Flare en calidad media (alias del historial).',
+    'openai-high': 'GPT Image 2.6 Flare en calidad alta (alias del historial).',
+    'openai-xhigh': 'GPT Image 2.6 Sunburst en calidad xhigh (alias del historial).',
+    'openai-max-flare': 'GPT Image 2.6 Flare max (alias del historial).',
+    'openai-max-sunburst': 'GPT Image 2.6 Sunburst max (alias del historial).',
+    'openai-image-2': 'OpenAI Image 2 medium (alias del historial).',
+    'openai-image-2-high': 'OpenAI Image 2 high (alias del historial).',
+    'gemini-2': 'MAI-Image-2.7 Flash (alias del historial).',
+    'gemini-flash': 'MAI-Image-2.7 Flash (alias del historial).',
+    'gemini-pro': 'MAI-Image-2.7 (alias del historial).',
+    'qwen-pro': 'Qwen Image 3 Pro (solo historial; ya no está en el selector).'
 };
 
 // Petición con XMLHttpRequest: con fetch, el CDN del hosting (hcdn, HTTP/3)
@@ -798,7 +812,8 @@ const callProxy = async (model, contents, config = {}, promptText = '') => {
     // el resultado. Se sondea con GET (pequeño): las rafagas de POST disparan el
     // anti-bot del hosting y devuelven 403.
     const SLOW_MODELS = ['qwen-pro', 'openai-high', 'openai-xhigh', 'openai-max-flare',
-        'openai-max-sunburst', 'openai-image-2-high', 'gemini-pro'];
+        'openai-max-sunburst', 'openai-image-2-high', 'gemini-pro',
+        'openai-image-2-6-sunburst', 'openai-image-2-6-flare'];
     const slowModel = SLOW_MODELS.indexOf(payload.model) !== -1;
     let maxAttempts = slowModel ? 60 : 1;
     let sondeo = slowModel;
@@ -2160,8 +2175,10 @@ const App = () => {
                                 </div>
                                 <span className="model-quality-hint">
                                     {resolutionApplies
-                                        ? 'Lado largo · OpenAI ajusta a 1-4 MP'
-                                        : (isFlowModel(selectedModel) ? 'No aplica: Flow genera a su resolución nativa (~1K)' : 'No aplica: Gemini y Qwen fijan 1K')}
+                                        ? (String(selectedModel).indexOf('flux-') === 0
+                                            ? 'Lado largo · FLUX ajusta a 1K/2K/4K'
+                                            : 'Lado largo · OpenAI ajusta a 1-4 MP')
+                                        : (isFlowModel(selectedModel) ? 'No aplica: Flow genera a su resolución nativa (~1K)' : 'No aplica: MAI fija 1K')}
                                 </span>
                             </div>
 
@@ -2192,11 +2209,10 @@ const App = () => {
                               <span className="model-selector-label">Modelo IA</span>
                               <div className="model-provider-layout" role="group" aria-label="Seleccionar modelo">
                                 {[
-                                  [{ provider: 'OPENAI 2.5', models: [{ id: 'openai-medium', name: 'MEDIUM' }, { id: 'openai-high', name: 'HIGH' }, { id: 'openai-xhigh', name: 'XHIGH' }, { id: 'openai-max-flare', name: 'MAX FLARE' }, { id: 'openai-max-sunburst', name: 'MAX SUNBURST' }] }],
                                   [
-                                    { provider: 'GEMINI', models: [{ id: 'gemini-2', name: 'GEMINI 2' }, { id: 'gemini-flash', name: '3.1 FLASH' }, { id: 'gemini-pro', name: '3 PRO' }] },
-                                    { provider: 'QWEN', models: [{ id: 'qwen-pro', name: 'QWEN 3 PRO' }] },
-                                    { provider: 'IMAGE 2', models: [{ id: 'openai-image-2-low', name: 'LOW' }, { id: 'openai-image-2', name: 'MEDIUM' }, { id: 'openai-image-2-high', name: 'HIGH' }] }
+                                    { provider: 'OPENAI', models: [{ id: 'openai-image-2-low', name: 'IMAGE 2 LOW' }, { id: 'openai-image-2-6-sunburst', name: 'GPT 2.6 SUNBURST' }, { id: 'openai-image-2-6-flare', name: 'GPT 2.6 FLARE' }] },
+                                    { provider: 'MICROSOFT', models: [{ id: 'mai-flash', name: 'MAI 2.7 FLASH' }, { id: 'mai-pro', name: 'MAI 2.7' }] },
+                                    { provider: 'FLUX', models: [{ id: 'flux-fast', name: 'FLUX 3.1 FAST' }, { id: 'flux-quality', name: 'FLUX 3.1 QUALITY' }] }
                                   ],
                                   [
                                     { provider: 'FLOW', models: [{ id: 'flow-nano-banana-2', name: 'NANO BANANA 2' }, { id: 'flow-nano-banana-pro', name: 'NANO BANANA PRO' }, { id: 'flow-nano-banana-2-lite', name: 'NANO BANANA 2 LITE' }] }
@@ -2206,7 +2222,7 @@ const App = () => {
                                     {row.map(group => (
                                       <div className="model-provider-column" key={group.provider}>
                                         <span className="model-provider-title btn-canon">{group.provider}</span>
-                                        {group.provider === 'OPENAI 2.5' && <span className="model-quality-hint">De Menor a Mayor Calidad</span>}
+                                        {group.provider === 'OPENAI' && <span className="model-quality-hint">Calidad / precio</span>}
                                         <div className="model-toggle-group">
                                           {group.models.map(m => (
                                             <button
