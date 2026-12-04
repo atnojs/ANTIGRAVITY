@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     imageWidth: 0,
     imageHeight: 0,
     // Modelo por defecto de la app: IMAGE 2 LOW (openai-image-2-low, gpt-image-2 low).
-    selectedModel: 'openai-image-2-low',
+    selectedModel: 'gemini-flash',
     aspectRatio: '1:1',
     resolution: 1024,
     isAdapted: false,
