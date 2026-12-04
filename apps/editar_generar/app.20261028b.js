@@ -58,27 +58,27 @@ const AspectRatio = { SQUARE: '1:1', PORTRAIT: '3:4', WIDE: '16:9', TALL: '9:16'
 
 const MODEL_LABELS = {
     'openai-image-2-low': 'IMAGE 2 LOW',
-    'mai-flash': 'MAI 2.7 FLASH',
-    'flux-fast': 'FLUX 3.1 FAST',
-    'mai-pro': 'MAI 2.7',
-    'flux-quality': 'FLUX 3.1 QUALITY',
-    'openai-image-2-6-sunburst': 'GPT 2.6 SUNBURST',
-    'openai-image-2-6-flare': 'GPT 2.6 FLARE',
+    'mai-flash': 'MAI FLASH',
+    'flux-fast': 'FLUX FAST',
+    'mai-pro': 'MAI PRO',
+    'flux-quality': 'FLUX QUALITY',
+    'openai-image-2-6-sunburst': '2.6 SUNBURST',
+    'openai-image-2-6-flare': '2.6 FLARE',
     'flow-nano-banana-2': 'NANO BANANA 2',
     'flow-nano-banana-pro': 'NANO BANANA PRO',
     'flow-nano-banana-2-lite': 'NANO BANANA 2 LITE',
     'upscaler': 'UPSCALER',
     // Etiquetas de historial antiguo (el proxy los resuelve como alias).
-    'openai-medium': 'GPT 2.6 FLARE',
-    'openai-high': 'GPT 2.6 FLARE',
-    'openai-xhigh': 'GPT 2.6 SUNBURST',
-    'openai-max-flare': 'GPT 2.6 FLARE',
-    'openai-max-sunburst': 'GPT 2.6 SUNBURST',
+    'openai-medium': '2.6 FLARE',
+    'openai-high': '2.6 FLARE',
+    'openai-xhigh': '2.6 SUNBURST',
+    'openai-max-flare': '2.6 FLARE',
+    'openai-max-sunburst': '2.6 SUNBURST',
     'openai-image-2': 'IMAGE 2 MEDIUM',
     'openai-image-2-high': 'IMAGE 2 HIGH',
-    'gemini-2': 'MAI 2.7 FLASH',
-    'gemini-flash': 'MAI 2.7 FLASH',
-    'gemini-pro': 'MAI 2.7',
+    'gemini-2': 'MAI FLASH',
+    'gemini-flash': 'MAI FLASH',
+    'gemini-pro': 'MAI PRO',
     'qwen-pro': 'QWEN 3 PRO'
 };
 const getModelLabel = (m) => MODEL_LABELS[m] || m || '—';
@@ -2210,9 +2210,9 @@ const App = () => {
                               <div className="model-provider-layout" role="group" aria-label="Seleccionar modelo">
                                 {[
                                   [
-                                    { provider: 'OPENAI', models: [{ id: 'openai-image-2-low', name: 'IMAGE 2 LOW' }, { id: 'openai-image-2-6-sunburst', name: 'GPT 2.6 SUNBURST' }, { id: 'openai-image-2-6-flare', name: 'GPT 2.6 FLARE' }] },
-                                    { provider: 'MICROSOFT', models: [{ id: 'mai-flash', name: 'MAI 2.7 FLASH' }, { id: 'mai-pro', name: 'MAI 2.7' }] },
-                                    { provider: 'FLUX', models: [{ id: 'flux-fast', name: 'FLUX 3.1 FAST' }, { id: 'flux-quality', name: 'FLUX 3.1 QUALITY' }] }
+                                    { provider: 'OPENAI', models: [{ id: 'openai-image-2-low', name: 'IMAGE 2 LOW' }, { id: 'openai-image-2-6-sunburst', name: 'SUNBURST' }, { id: 'openai-image-2-6-flare', name: 'FLARE' }] },
+                                    { provider: 'MICROSOFT', models: [{ id: 'mai-flash', name: 'FLASH' }, { id: 'mai-pro', name: 'PRO' }] },
+                                    { provider: 'FLUX', models: [{ id: 'flux-fast', name: 'FAST' }, { id: 'flux-quality', name: 'QUALITY' }] }
                                   ],
                                   [
                                     { provider: 'FLOW', models: [{ id: 'flow-nano-banana-2', name: 'NANO BANANA 2' }, { id: 'flow-nano-banana-pro', name: 'NANO BANANA PRO' }, { id: 'flow-nano-banana-2-lite', name: 'NANO BANANA 2 LITE' }] }

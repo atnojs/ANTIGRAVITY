@@ -761,6 +761,11 @@ textarea:focus-visible {
 .model-selector .model-toggle{
   font-size:.64rem;letter-spacing:.02em;padding:.38rem .4rem;
 }
+/* El candado del model-gate se pinta en la esquina superior derecha: deja
+   sitio para que no tape la última letra de las etiquetas nuevas. */
+.model-selector .model-toggle.ag-model-locked{
+  padding-right:1.15rem;
+}
 
 /* === Tooltip de modelos (popup hover hoola, estilo de los botones del selector) === */
 .model-tooltip{
