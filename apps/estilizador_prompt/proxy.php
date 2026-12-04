@@ -463,7 +463,7 @@ function compileTransferableStylePrompt(array $style): string {
         $sections[] = 'PALETA: ' . implode(', ', $palette) . ' (solo grading; no recolorees piel, pelo, ropa ni objetos).';
     }
     $compiled = implode(' ', $sections);
-    if (mb_strlen($compiled) > 1200) $compiled = mb_substr($compiled, 0, 1197) . '...';
+    if (mb_strlen($compiled) > 1800) $compiled = mb_substr($compiled, 0, 1797) . '...';
     return $compiled;
 }
 
