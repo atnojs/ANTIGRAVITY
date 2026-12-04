@@ -15,6 +15,10 @@
        ignora la query string, así que al cambiar el CSS hay que RENOMBRAR el
        fichero con una fecha nueva (ver SKILL_MAESTRA, caché de estáticos). -->
   <link rel="stylesheet" href="app.20261006.css">
+  <style>
+    .force-illustration{display:flex;align-items:center;gap:.5rem;margin:.35rem 0 .1rem;font-size:.72rem;color:var(--muted);cursor:pointer}
+    .force-illustration input{accent-color:var(--acc);width:14px;height:14px}
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#workspace">Saltar a la herramienta</a>
@@ -65,6 +69,10 @@
                 </div>
                 <button id="remove-style-image-btn" class="remove-style-image-btn" type="button" aria-label="Quitar imagen de estilo">×</button>
               </div>
+              <label class="force-illustration">
+                <input type="checkbox" id="force-illustration">
+                <span>Forzar acabado ilustrado (cómic)</span>
+              </label>
               <div class="field-footer">
                 <span id="source-counter">0 / 12000</span>
                 <button id="adapt-btn" class="btn btn-action-neon" type="button">

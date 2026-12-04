@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     styleImageName: $('style-image-name'),
     styleImageInfo: $('style-image-info'),
     removeStyleImageBtn: $('remove-style-image-btn'),
+    forceIllustration: $('force-illustration'),
     imageInput: $('image-input'),
     uploadZone: $('upload-zone'),
     imagePreviewCard: $('image-preview-card'),
@@ -62,6 +63,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     styleImageFile: null,
     styleImageWidth: 0,
     styleImageHeight: 0,
+    forceIllustration: false,
     adaptedFormat: 'text',
     analysisJson: '',
     transferMode: '',
@@ -181,7 +183,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         body: JSON.stringify({
           action: 'adapt',
           prompt: source,
-          styleImage: state.styleImageData
+          styleImage: state.styleImageData,
+          forceIllustration: state.forceIllustration
         })
       }, 130000);
       const adapted = String(data.adaptedPrompt || data.text || '').trim();
@@ -680,6 +683,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   els.styleUploadZone.addEventListener('drop', (event) => loadStyleImageFile(event.dataTransfer?.files?.[0]));
   els.removeStyleImageBtn.addEventListener('click', clearStyleImage);
   els.styleImagePreview.addEventListener('click', () => openLightbox(state.styleImageData));
+  els.forceIllustration?.addEventListener('change', () => {
+    state.forceIllustration = !!els.forceIllustration.checked;
+    if (state.styleImageData && !state.isBusy) {
+      adaptPrompt();
+    } else {
+      markAdaptationStale();
+    }
+  });
 
   els.imageInput.addEventListener('change', () => loadImageFile(els.imageInput.files?.[0]));
   els.uploadZone.addEventListener('keydown', (event) => {
