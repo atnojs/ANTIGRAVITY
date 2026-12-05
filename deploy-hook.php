@@ -82,7 +82,11 @@ function deploy_normalize(string $path): ?string
 function deploy_skip(string $path): bool
 {
     $base = strtolower(basename($path));
-    if (in_array($base, ['.htaccess', '.env', '.env.local', '.user.ini', '.deploy-secret', '.deploy.log'], true)) {
+    if ($base === '.htaccess' || $base === '.user.ini' || $base === '.deploy-secret' || $base === '.deploy.log') {
+        return true;
+    }
+    // Cualquier variante de entorno: .env, .env.local, .env.production...
+    if (str_starts_with($base, '.env')) {
         return true;
     }
     if (!str_contains($path, '/')) {
@@ -127,6 +131,10 @@ function deploy_skip(string $path): bool
         'apps/movi-transfer/',
         'history_data/',
         'history_store/',
+        'skills/',
+        'cli/',
+        'agent/',
+        'docs/',
     ] as $skipPrefix) {
         if (str_starts_with($path, $skipPrefix)) {
             return true;
@@ -178,6 +186,7 @@ function deploy_allowed(string $path, string $action): bool
         'varios/',
         'Reforma/',
         'video-app/',
+        'auth/',
     ] as $allowedPrefix) {
         if (str_starts_with($path, $allowedPrefix)) {
             return true;
