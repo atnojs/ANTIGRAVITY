@@ -1,3 +1,23 @@
+## 2026-12-05 — `git commit --allow-empty -- .` no es un commit vacío: commitea el árbol de trabajo
+
+- **Síntoma:** al re-disparar el despliegue de Hostinger con
+  `git commit --allow-empty -m "..." -- .`, el commit `d43e8695` incluyó **8 archivos de
+  `apps/movi-transfer`** que otra sesión tenía modificados sin commitear. El commit se publicó y
+  arrastró trabajo ajeno.
+- **Causa:** el pathspec `.` hace que `git commit` tome el contenido del **árbol de trabajo** de
+  todas las rutas bajo `.`, no solo el índice. `--allow-empty` solo permite que no haya cambios en
+  esas rutas; no limita el commit a un cambio vacío.
+- **Solución:** revertir solo esas rutas en un commit nuevo (`git checkout <padre> -- <rutas>` +
+  `git commit -m "revert..." -- <rutas>`), restaurar después las versiones ajenas en el árbol de
+  trabajo para que la otra sesión no pierda su trabajo y **no** reescribir `main` con force.
+  Para un commit realmente vacío: `git commit --allow-empty -m "..."` **sin pathspec**, tras
+  comprobar que `git diff --cached --name-only` está vacío.
+- **Verificación:** `git show --stat d43e8695` listaba solo movi-transfer; `b369f616` lo revirtió;
+  `git status` volvió a mostrar los 8 archivos como modificados sin commitear; el árbol final no
+  contiene cambios de movi-transfer.
+- **Lección:** antes de cualquier commit, revisar `git status --porcelain` y `git diff --cached`;
+  el índice es compartido entre sesiones. Nunca usar `.` como pathspec para "no commitear nada".
+
 ## 2026-11-03 — El Chrome del móvil no abría los servicios del servidor: era el perfil, no la red
 
 - **Síntoma (usuario):** desde el móvil no cargaba ninguno de los tres servicios del servidor
