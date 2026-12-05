@@ -123,6 +123,7 @@ function deploy_skip(string $path): bool
         'tools/',
         '.github/',
         '.git/',
+        '.claude/',
         '.private/',
         'keys/',
         'node_modules/',
