@@ -55,6 +55,26 @@ function makeHistoryId(style) {
   return sanitizeId('dh_' + style + '_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4));
 }
 
+// Fecha a milisegundos. El servidor devuelve createdAt en ISO ("2026-12-05T21:34:12Z")
+// y las imágenes nuevas usan Date.now(). Sin normalizar, restar dos ISO da NaN y el
+// historial pierde el orden por lo último generado.
+function toTs(value) {
+  if (value instanceof Date) return value.getTime();
+  if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+  if (typeof value === 'string') {
+    const parsed = Date.parse(value);
+    if (!Number.isNaN(parsed)) return parsed;
+    const numeric = Number(value);
+    if (Number.isFinite(numeric)) return numeric;
+  }
+  return 0;
+}
+
+// Fecha del item más reciente de un estilo: con ella se pone arriba lo último generado.
+function latestTs(items) {
+  return (items || []).reduce((max, item) => Math.max(max, toTs(item && item.ts)), 0);
+}
+
 /* ==================== CONFIGURACIÓN DE ESTANCIAS Y ESTILOS ==================== */
 const ROOM_CONFIG = {
   salon: {
@@ -609,20 +629,24 @@ function App() {
       .then(items => {
         if (items && items.length > 0) {
           const rebuilt = {};
-          items.forEach(item => {
-            const style = (item.style && item.style.name) || 'Personalizado';
-            if (!rebuilt[style]) rebuilt[style] = [];
-            // URL pública de la imagen (para búsqueda por imagen con Google Lens).
-            const pub = toAbsUrl(item.imageUrl) || (item.id ? publicUrlFor(item.id, item.url || item.imageUrl) : '');
-            rebuilt[style].push({
-              id: item.id || '',
-              uri: item.url,
-              pubUrl: pub,
-              ts: item.createdAt || Date.now(),
-              objects: item.objects || [],
-              style: style
+          // Del más reciente al más antiguo: lo último generado queda primero en cada estilo.
+          items
+            .slice()
+            .sort((a, b) => toTs(b.createdAt) - toTs(a.createdAt))
+            .forEach(item => {
+              const style = (item.style && item.style.name) || 'Personalizado';
+              if (!rebuilt[style]) rebuilt[style] = [];
+              // URL pública de la imagen (para búsqueda por imagen con Google Lens).
+              const pub = toAbsUrl(item.imageUrl) || (item.id ? publicUrlFor(item.id, item.url || item.imageUrl) : '');
+              rebuilt[style].push({
+                id: item.id || '',
+                uri: item.url,
+                pubUrl: pub,
+                ts: toTs(item.createdAt),
+                objects: item.objects || [],
+                style: style
+              });
             });
-          });
           setResults(rebuilt);
         }
       })
@@ -992,7 +1016,8 @@ function App() {
   const stylesWithResults = selectedRoom ?
     allStyleKeys
       .filter(style => results[style]?.length > 0)
-      .sort((a, b) => results[b][0].ts - results[a][0].ts)
+      // Orden por lo último generado: arriba el estilo con la imagen más reciente.
+      .sort((a, b) => latestTs(results[b]) - latestTs(results[a]))
     : [];
 
   if (!selectedRoom) {
