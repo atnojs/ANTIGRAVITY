@@ -84,6 +84,12 @@ function deploy_skip(string $path): bool
     if (in_array($path, ['estado_sitio.json', 'estado_sitio1.json'], true)) {
         return true;
     }
+    if (preg_match('/^estado_[^\/]*\.json$/', $base) === 1) {
+        return true;
+    }
+    if (str_contains($path, '/history_data/') || str_contains($path, '/history_store/')) {
+        return true;
+    }
     if (str_ends_with($base, '.log')) {
         return true;
     }
