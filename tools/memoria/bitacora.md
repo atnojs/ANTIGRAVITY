@@ -11,7 +11,7 @@ Una entrada por sesión de trabajo relevante.
 - `index.html`: QUALITY activo/true, Lite inactivo/false; `app.20261205g.js` con
   `selectedModel='flux-quality'`; proxy fallback a `flux-quality`.
 - Skills: excepción documentada en `POLITICA` y `SKILL_MAESTRA`; el resto de apps sigue en Lite.
-- **Pendiente:** verificación independiente del cambio.
+- **Verificación:** PASS 91,1/100 sobre `2d41046f`; activo/pressed `flux-quality`, consola 0/0, 393 limpio.
 
 ## 2026-12-05 (15) — PASS del default Flow Lite
 

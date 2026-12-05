@@ -177,7 +177,7 @@ encoding UTF-8 correcto; 33 apps alcanzadas. Residuales menores aceptados: `estu
   `fusion_triple`**, que arranca con `flux-quality` por petición expresa.
 - Apps con puente: `flow-models-bridge.20261205l.js` aplica el default y lo reaplica mientras no
   haya interacción; también marca los dos selectores de `generar_ai_studio`.
-- Apps con Flow propio: `fusion_triple` (`app.20261205f.js`), `dibujo_lineas_copia`
+- Apps con Flow propio: `fusion_triple` (`app.20261205g.js`), `dibujo_lineas_copia`
   (`app.20261205.js`), `combinar_imagenes` (`web.20261205.js`), `unified-image-studio` y
   `-hoola` (`core.20261205.js` + migración de estado guardado), `flow_studio_hoola` y
   `flow_studio` (`app.20261205.js`).
@@ -198,7 +198,7 @@ encoding UTF-8 correcto; 33 apps alcanzadas. Residuales menores aceptados: `estu
 
 ### Verificación final del default Lite
 
-**PASS 91,4/100** sobre `16c25b9c`. `flow_studio_hoola` con Lite `is-active` y `aria-pressed="true"`;
+**PASS 91,4/100** sobre `16c25b9c`; **PASS 91,1/100** sobre `2d41046f` para la excepción de `fusion_triple` con `flux-quality`. `flow_studio_hoola` con Lite `is-active` y `aria-pressed="true"`;
 las 4 skills alineadas; 27 apps del puente + 4 React + 5 nativas + `flow_studio` con Lite activo;
 `generar_ai_studio` con Lite en sus dos selectores; `unified-*` migra el estado guardado.
 `decorar_habitacion` con Bohemio: Flow Lite activo, **0 alertas**, 1376×768.
