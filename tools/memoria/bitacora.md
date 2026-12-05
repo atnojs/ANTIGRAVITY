@@ -31,7 +31,9 @@ Una entrada por sesión de trabajo relevante.
   después `["Ecológico","Rústico"]`; generar en Rústico lo sube al primer puesto y persiste al recargar;
   0 errores de consola). En producción: DOM `["Bohemio","Ecológico","Rústico"]`, que coincide con el
   orden real de `createdAt` (Bohemio 21:41 generado por el usuario, Ecológico 21:34, Rústico 3 oct);
-  1280/768/393 sin scroll horizontal; JS servido idéntico al repo en LF (SHA-256 `cf9c8dc2…3150`).
+  1280/768/393 sin scroll horizontal; JS servido idéntico al repo en LF (SHA-256 `cf9c8dc2…3150`;
+  tras el cambio ajeno de Flow Lite por defecto quedó `3acecff9…45b`, con el arreglo intacto y
+  addendum PASS del verificador).
 - **Gate:** verificador independiente **PASS 97,0** sobre `49f9e42f`; 0 defectos. Limitación declarada y
   preexistente: el título se solapa con «Cambiar estancia» a 768/393 (el diff no toca CSS ni el header).
 - **Commits:** `49f9e42f` (app). Evidencias en `tools/evidencias/2026-12-05-decorar-habitacion-orden/`.
