@@ -5,6 +5,20 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-05 (13) — Flow gratis en todas las apps y `.claude` aceptado por el deploy
+
+- **Deploy:** `deploy-hook.php` omite `.claude/`; actualizado con un actualizador de una vez
+  (`76050d66`), retirado después (`4f39e6ed`). Payload de prueba `.claude/skills/foo.md` → **200
+  skipped**. El push de skills `dfeabd78` ya entrega **200**.
+- **Flow:** puente compartido `apps/_shared/flow-models-bridge.20261205f.js` +
+  `flow-client.20261205.js`; inyecta los 3 Flow en 26 apps API-only, incluidas las 4 React y Fotos
+  (chat), y devuelve la imagen en todas las formas que usan los frontends. 6 apps ya tenían Flow
+  propio → **32 apps con Flow**; `flow_studio` es solo Flow.
+- **Pruebas:** `estudio_imagenes` texto → imagen data URL; `clonador` 2 referencias → 1376×768;
+  `fotos_antonio` chat Flow → imagen y texto «Imagen generada con Flow»; inyección 10/3 en 22 apps
+  estáticas; React 10/6 tras la interacción.
+- **Skills:** Flow obligatorio en todas las apps y puente documentado (`dfeabd78`), 22 punteros.
+
 ## 2026-12-05 (12) — Fusión Triple arranca con FLUX QUALITY
 
 - **Petición:** modelo `flux-quality` por defecto en `apps/fusion_triple`.

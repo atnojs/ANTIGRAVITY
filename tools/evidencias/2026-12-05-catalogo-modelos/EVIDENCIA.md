@@ -134,6 +134,23 @@ encoding UTF-8 correcto; 33 apps alcanzadas. Residuales menores aceptados: `estu
 409 px, `vestir_modelo` 418 px, badge cosmético de `generar_ai_studio`, y los preexistentes
 `prompts_predeterminados` 404, `unified-*` 401, `crear_historias` 404 y `generar_ai_studio` 1536.
 
+## Flow en todas las apps
+
+- **Puente compartido:** `apps/_shared/flow-models-bridge.20261205f.js` + `flow-client.20261205.js`
+  (cola central `/apps/flow_studio/flow_queue.php`). Inyecta el grupo FLOW en selectores API-only,
+  intercepta `proxy.php` y devuelve `image`/`imageUrl`/`dataUrl`/`candidates`; en
+  `api.php?action=chat` (Fotos) devuelve `respuesta`/`imagen_url`.
+- **Cobertura:** 26 apps con el puente (22 estáticas + 4 React + Fotos), más las 6 que ya tenían
+  Flow propio = **32 apps con los 3 Flow**; `flow_studio` es solo Flow y no tiene API.
+- **React:** `editar_generar`, `editar_generar_1`, `decorar_habitacion` y `banco_de_imagenes`
+  llevan el grupo FLOW en su JSX (10/6 tras la interacción necesaria).
+- **Generación real:** `estudio_imagenes` (texto, imagen data URL), `clonador` (2 referencias,
+  1376×768) y `fotos_antonio` (chat Flow, imagen mostrada) — sin coste de API.
+- **Deploy-hook `.claude`:** `76050d66` añade `.claude/` a la omisión; payload con
+  `.claude/skills/foo.md` → **200 skipped**; actualizador retirado (`4f39e6ed`, 404).
+- **Skills:** `dfeabd78`, Flow obligatorio en todas las apps y puente documentado; webhook **200**
+  (antes daba 500 por `.claude`).
+
 ### Excepciones declaradas
 
 - `editar_generar` no tiene conector Flow: mantiene los 7 API (decisión original del usuario).
