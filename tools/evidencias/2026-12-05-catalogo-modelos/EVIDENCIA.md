@@ -164,6 +164,13 @@ encoding UTF-8 correcto; 33 apps alcanzadas. Residuales menores aceptados: `estu
 - **N3 documentación:** `SKILL_GOOGLE_FLOW` corregida (sin “7 API”, gate
   `model-gate.pw.20261128.js`, puente i); evidencia con **27** apps de puente y **33** con Flow.
 
+### Verificación final Flow
+
+**PASS 90,5/100** sobre `33f9efe6`. N1–N3 cerrados: 27/27 apps del puente con 10/3; 4 React
+10/6 con JS versionado; 6 apps con Flow propio; **33 apps con Flow**. A 393:
+`outfit`/`dibujo_lineas`/`clonador` en 393, y `estudio`/`vestir` en sus residuales 409/418.
+`.claude` entregado con **200** y skills sin contradicciones.
+
 ### Excepciones declaradas
 
 - `editar_generar` tiene Flow desde el 2026-12-05 (10 modelos); su JSX y su script están
