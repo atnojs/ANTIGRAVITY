@@ -173,7 +173,8 @@ encoding UTF-8 correcto; 33 apps alcanzadas. Residuales menores aceptados: `estu
 
 ## Default FLOW NANO BANANA 2 LITE
 
-- **Todas las apps** arrancan con `flow-nano-banana-2-lite` activo (2026-12-05).
+- **Todas las apps** arrancan con `flow-nano-banana-2-lite` activo (2026-12-05), **salvo
+  `fusion_triple`**, que arranca con `flux-quality` por petición expresa.
 - Apps con puente: `flow-models-bridge.20261205l.js` aplica el default y lo reaplica mientras no
   haya interacción; también marca los dos selectores de `generar_ai_studio`.
 - Apps con Flow propio: `fusion_triple` (`app.20261205f.js`), `dibujo_lineas_copia`

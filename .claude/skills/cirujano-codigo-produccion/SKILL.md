@@ -9,7 +9,8 @@ description: "Activa este skill para aplicar correcciones de errores, añadir ca
 
 **Modelo por defecto: Flow Nano Banana 2 Lite = `flow-nano-banana-2-lite`** (gratis en el PC).
 Todas las apps arrancan con ese botón activo; el resto del catálogo queda disponible sin cambiar
-el defecto.
+el defecto. **Excepción:** `apps/fusion_triple` arranca con **`flux-quality`** por petición expresa
+del usuario (2026-12-05).
 
 ### 7 modelos de API (proxy)
 

@@ -614,7 +614,8 @@ La referencia vigente para el **catálogo y su orden** es `apps/dibujo_lineas_co
 4. Grupo `FLOW` (obligatorio en todas las apps, gratis): `NANO BANANA 2` — `flow-nano-banana-2`; `NANO BANANA PRO` — `flow-nano-banana-pro`; `NANO BANANA 2 LITE` — `flow-nano-banana-2-lite`. Si no hay conector propio, usar el puente `/apps/_shared/flow-models-bridge.20261205l.js`.
 
 Estado inicial: **`flow-nano-banana-2-lite` (FLOW · NANO BANANA 2 LITE) seleccionado en todas
-las apps** por petición expresa del usuario (2026-12-05). No cambiar ids, etiquetas ni el estado
+las apps** por petición expresa del usuario (2026-12-05), **salvo `apps/fusion_triple`**, que
+arranca con **`flux-quality`** por petición expresa. No cambiar ids, etiquetas ni el estado
 inicial sin petición expresa.
 
 ### Marcado HTML

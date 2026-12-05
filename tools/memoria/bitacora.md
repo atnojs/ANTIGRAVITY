@@ -5,6 +5,14 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-05 (16) — Fusion Triple vuelve a FLUX QUALITY por defecto
+
+- Petición expresa: `apps/fusion_triple` arranca con **`flux-quality`**, no con Flow Lite.
+- `index.html`: QUALITY activo/true, Lite inactivo/false; `app.20261205g.js` con
+  `selectedModel='flux-quality'`; proxy fallback a `flux-quality`.
+- Skills: excepción documentada en `POLITICA` y `SKILL_MAESTRA`; el resto de apps sigue en Lite.
+- **Pendiente:** verificación independiente del cambio.
+
 ## 2026-12-05 (15) — PASS del default Flow Lite
 
 - **PASS 91,4/100** (`16c25b9c`). `flow_studio_hoola` corregido a Lite activo/aria y script
