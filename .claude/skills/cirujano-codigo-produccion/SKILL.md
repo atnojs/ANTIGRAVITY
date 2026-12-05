@@ -49,6 +49,8 @@ description: "Activa este skill para aplicar correcciones de errores, añadir ca
 - Referencias vivas: `apps/fusion_triple/` (10 modelos y Flow) y
   `apps/editar_generar/image-models.php` (catálogo API de 7). El catálogo compartido
   `apps/dibujo_lineas_copia/canonical-image-model.php` debe seguir esta misma tabla.
+- **Excepción de app:** `apps/fusion_triple` arranca con **`flux-quality`** por petición expresa
+  del usuario (2026-12-05); el resto de apps mantiene `openai-image-2-low`.
 - **No cambies el modelo por defecto, las etiquetas ni el catálogo sin petición expresa del
   usuario.**
 

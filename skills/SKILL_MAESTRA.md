@@ -613,7 +613,7 @@ La referencia vigente para el **catálogo y su orden** es `apps/dibujo_lineas_co
 3. Grupo `FLUX`: `FAST` — `flux-fast` — `black-forest-labs/flux-3-1-image` / `low`; `QUALITY` — `flux-quality` — `black-forest-labs/flux-3-1-image` / `high`.
 4. Grupo `FLOW` (solo con conector Flow, gratis): `NANO BANANA 2` — `flow-nano-banana-2`; `NANO BANANA PRO` — `flow-nano-banana-pro`; `NANO BANANA 2 LITE` — `flow-nano-banana-2-lite`.
 
-Estado inicial: **`openai-image-2-low` (IMAGE 2 LOW) seleccionado**, en todas las apps por petición expresa del usuario. No cambiar ids, etiquetas ni el estado inicial sin petición expresa.
+Estado inicial: **`openai-image-2-low` (IMAGE 2 LOW) seleccionado** en todas las apps por petición expresa del usuario, **salvo `apps/fusion_triple`**, que arranca con **`flux-quality`** por petición expresa (2026-12-05). No cambiar ids, etiquetas ni el estado inicial sin petición expresa.
 
 ### Marcado HTML
 
