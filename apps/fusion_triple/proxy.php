@@ -452,7 +452,7 @@ if ($imageA === '' || $imageB === '') {
 try {
     [$binA] = ag_image_input($imageA);
     ag_image_input($imageB);
-    $selected = ag_image_selected((string)($req['model'] ?? 'openai-image-2-low'));
+    $selected = ag_image_selected((string)($req['model'] ?? 'flux-quality'));
 } catch (Throwable $e) {
     $status = (int)$e->getCode();
     if ($status < 400 || $status > 599) {
