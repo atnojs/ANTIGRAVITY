@@ -98,7 +98,22 @@ pero **Flow ya no aparece como modelo seleccionable**.
 - **Interacción Flow:** al pulsar `NANO BANANA 2`, se activa, el estado muestra «Flow conectado»,
   resolución desactivada y cantidad 1-4 activa.
 - **Generación Flow real:** con Imagen A/B de prueba, `FLOW NANO BANANA 2` → tarjeta
-  **1376×768 px**, 90 s, sin coste de API; la tarjeta de prueba se borró después y el historial
-  vuelve a las **6** tarjetas originales (04:28, 04:25, 04:19, 04:18, 04:18, 04:15).
+  **1376×768 px**, 163 s en la segunda pasada, sin coste de API.
+- **Fix AR del resultado Flow (`097fe69b`):** `generateViaFlow` guarda ahora
+  `closestRatio(jpg.width, jpg.height)` en vez del ratio pedido. La tarjeta de `1376×768` muestra
+  **16:9** (antes decía 3:4) y el historial guarda el AR real. Captura
+  `29-fusion-flow-resultado-ar.png`.
+- **Historial limpio:** se borraron por API las 9 tarjetas de prueba (6 Flux y 3 IMAGE 2 LOW);
+  quedan exactamente las **6 originales** (04:28, 04:25, 04:19, 04:18, 04:18, 04:15).
 
-**Decisión:** ENTREGO — pendiente de re-verificación independiente sobre `e6b5c839`.
+### Autoevaluación del delta (10 modelos + Flow + AR)
+
+| A1 | A2 | A3 | A4 | A5 | A6 | A7 | A8 | A9 | A10 | Total |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 9,5 | 9,5 | 9,5 | 9,5 | 9,5 | 9,0 | 9,5 | 9,5 | 9,5 | 9,5 | **94,5** |
+
+- A2 9,5: Flow real 1376×768 con AR corregido a 16:9; API low/MAI/FLUX probados.
+- A5 9,5: historial verificado por API (6 originales), AR real persistido y captura del resultado.
+- A6 9,0: quedan el bloque «Cantidad» heredado y los copys del gate compartido.
+
+**Decisión:** ENTREGO — pendiente de re-verificación independiente sobre `097fe69b`.
