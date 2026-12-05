@@ -25,8 +25,16 @@ Una entrada por sesión de trabajo relevante.
 - **Límites:** >12 MB o >60 archivos desplegables se rechazan (media grande por File Manager); si el
   repo pasa a privado hay que añadir token de lectura; el hook Git de Hostinger sigue fallando y
   conviene desactivarlo en hPanel.
+- **Cierre:** se añadieron a la lista blanca los ficheros raíz que usa producción (`script.js`,
+  `responsive.css`, `validar_password.php`, `estado_comun.php`, `load_state.php`,
+  `guardar_cambios.php`, `db_ping.php`, `require_active_subscription.php`, etc.) y `auth/`;
+  `.env*`, `skills/`, `cli/`, `agent/` y `docs/` se omiten. El segundo actualizador de una vez se
+  retiró con un payload firmado y da 404 en las 4 IPs live. Gate independiente: **PASS 94,0**,
+  evidencia versionada en `tools/evidencias/2026-12-05-deploy-hook/`.
 - **Commits:** `86e82da7` (endpoint + borrado de deploy.php), `03b4be20` (auto-skip),
-  `94a475f7` (rutas no públicas), `c3493ef1`/`4df25399` (prueba de alta/baja).
+  `94a475f7` (rutas no públicas), `c3493ef1`/`4df25399` (prueba de alta/baja),
+  `f718631e` (historial/estados), `505a4a34` (raíz), `6752cc7c` (auth/.env/skills),
+  `0ba57da8` (evidencia final).
 
 ## 2026-12-05 (2) — Fusión Triple IA (`apps/fusion_triple`): transferencia de estilo, identidad y pose
 
