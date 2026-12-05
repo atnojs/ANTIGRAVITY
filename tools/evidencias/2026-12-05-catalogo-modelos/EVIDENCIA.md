@@ -49,7 +49,15 @@ contrato de respuesta y sí está entregada.
   preexistentes (`/index.css`, `/favicon.ico`); `generar_ai_studio` conserva el desbordamiento
   horizontal de 1536 px que ya tenía.
 
+## Cuarta tanda: 27 apps
+
+- `editar_generar_1` (`3fd7caed`): JSX con 7 modelos (OPENAI/MICROSOFT/FLUX), etiqueta
+  `Modelo IA · Calidad / Precio`, 6 candados; sin errores de consola. La app abre el selector de
+  archivo al cargar, pero tras aportar una imagen el selector queda operativo.
+- `decorar_habitacion` (`bee45be4`): JSX con 7 modelos y etiqueta; el selector aparece al elegir
+  estancia; 6 candados. `mai-flash` → 200, 14,8 s, imagen de 2.142.704 caracteres.
+
 ## Pendiente
 
-`flow_studio_hoola`, `unified-image-studio`, `unified-image-studio-hoola`, `banco_de_imagenes`,
-`decorar_habitacion`, `editar_imagen`, `editar_generar_1` y webs de imágenes.
+`editar_imagen`, `flow_studio_hoola`, `unified-image-studio`, `unified-image-studio-hoola`,
+`banco_de_imagenes` y webs de imágenes.
