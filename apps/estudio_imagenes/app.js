@@ -60,7 +60,7 @@
   function moneyEur(n) { return '(~' + ((Number(n) || 0) * EUR).toFixed(3) + ' €)'; }
 
   // ── Selector de modelo (12 botones, IMAGE 2 LOW activo por defecto) ──
-  var DEFAULT_MODEL = 'openai-image-2-low';
+  var DEFAULT_MODEL = 'flow-nano-banana-2-lite';
   var selectedModel = DEFAULT_MODEL;
   var MODEL_LABELS = {
     'openai-image-2-6-sunburst': '2.6 SUNBURST',
@@ -69,6 +69,9 @@
     'mai-pro': 'MAI PRO',
     'flux-fast': 'FLUX FAST',
     'flux-quality': 'FLUX QUALITY',
+    'flow-nano-banana-2': 'FLOW NANO BANANA 2',
+    'flow-nano-banana-pro': 'FLOW NANO BANANA PRO',
+    'flow-nano-banana-2-lite': 'FLOW NANO BANANA 2 LITE',
     'gemini-2': 'GEMINI 2',
     'gemini-flash': '3.1 FLASH',
     'gemini-pro': '3 PRO',
