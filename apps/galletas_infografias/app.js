@@ -77,6 +77,12 @@
 
   // Etiquetas legibles de los modelos del selector (data-model -> texto)
   const MODEL_LABELS = {
+    'openai-image-2-6-sunburst': '2.6 SUNBURST',
+    'openai-image-2-6-flare': '2.6 FLARE',
+    'mai-flash': 'MAI FLASH',
+    'mai-pro': 'MAI PRO',
+    'flux-fast': 'FLUX FAST',
+    'flux-quality': 'FLUX QUALITY',
     'openai-medium': 'OPENAI MEDIUM',
     'openai-high': 'OPENAI HIGH',
     'openai-max-flare': 'OPENAI MAX FLARE',
