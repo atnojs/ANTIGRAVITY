@@ -16,6 +16,14 @@ referencia es `apps/flow_studio/` (cola propia, historial, lightbox y descarga) 
 con `claim`, genera con Flow y sube con `complete` (o `fail`). Publicada en
 `https://atnojs.es/apps/flow_studio/`.
 
+**Puente compartido para apps sin conector Flow:** `apps/_shared/flow-models-bridge.20261205f.js`
+(y `flow-client.20261205.js`, que apunta a `/apps/flow_studio/flow_queue.php`). Se carga con una
+sola etiqueta `<script src="/apps/_shared/flow-models-bridge.20261205f.js?v=1"></script>` antes de
+`</body>`; inyecta el grupo FLOW en el selector, envía a Flow cuando se elige uno de sus modelos e
+intercepta `proxy.php` (o `api.php?action=chat`) devolviendo `image`/`imageUrl`/`dataUrl`/
+`candidates` o `respuesta`/`imagen_url`. No cargarlo en apps con Flow propio: detecta los botones
+`flow-*` y no duplica. Sirve para las apps que se quedaron en 7 API.
+
 ## Implantación del modelo Flow en una app (patrón obligatorio)
 
 Patrón ya implantado en `apps/fusion_triple`, `apps/editar_generar` y en

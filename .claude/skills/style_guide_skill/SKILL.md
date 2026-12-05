@@ -22,7 +22,7 @@ description: "Sistema de diseño Neon Glassmorphism completo. Activar al crear o
 | `flux-fast` | FLUX · FAST | `black-forest-labs/flux-3-1-image` (OpenRouter) | `low` | 1K/2K/4K |
 | `flux-quality` | FLUX · QUALITY | `black-forest-labs/flux-3-1-image` (OpenRouter) | `high` | 1K/2K/4K |
 
-### 3 modelos Flow gratis (solo apps con conector Flow)
+### 3 modelos Flow gratis (obligatorios en todas las apps con selector)
 
 | Identificador (payload `model`) | Grupo · botón | Nombre en la cola | Coste |
 |---|---|---|---|
@@ -35,6 +35,13 @@ description: "Sistema de diseño Neon Glassmorphism completo. Activar al crear o
   MICROSOFT (2), FLUX (2). Segunda fila: FLOW (3). Mínimo dos líneas, sin scroll horizontal.
 - **Compuerta:** los 6 modelos API de pago llevan candado; `openai-image-2-low` y los 3 Flow
   son libres. Los Flow **no pasan por proxy**: usan la cola del PC y permiten 1-4 imágenes.
+- **Todas las apps con selector deben mostrar los 3 Flow.** Si la app no tiene conector Flow
+  propio, cargar el puente compartido
+  `/apps/_shared/flow-models-bridge.20261205f.js` (y su cliente
+  `/apps/_shared/flow-client.20261205.js`): inyecta el grupo FLOW, intercepta `proxy.php` y
+  devuelve la imagen en las formas `image`/`imageUrl`/`dataUrl`/`candidates`. En apps de chat que
+  usan `api.php?action=chat` devuelve `respuesta`/`imagen_url`. No lo cargues en apps que ya
+  tienen su propio Flow: el puente lo detecta y no duplica.
 - **Orden:** de izquierda a derecha, de menor a mayor capacidad dentro de cada grupo:
   `IMAGE 2 LOW` → `SUNBURST` → `FLARE`; `FLASH` → `PRO`; `FAST` → `QUALITY`;
   `NANO BANANA 2` → `PRO` → `LITE`.

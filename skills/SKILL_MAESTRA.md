@@ -523,7 +523,7 @@ Al clonar el historial en una app nueva o existente:
    | `flux-fast` | FLUX · FAST | `black-forest-labs/flux-3-1-image` (OpenRouter) | `low` | 1K/2K/4K |
    | `flux-quality` | FLUX · QUALITY | `black-forest-labs/flux-3-1-image` (OpenRouter) | `high` | 1K/2K/4K |
 
-   **Flow gratis** (solo apps con conector Flow; no pasan por proxy):
+   **Flow gratis** (obligatorios en todas las apps con selector; no pasan por proxy):
 
    | Identificador | Grupo · botón | Nombre en la cola | Coste |
    |---|---|---|---|
@@ -531,7 +531,7 @@ Al clonar el historial en una app nueva o existente:
    | `flow-nano-banana-pro` | FLOW · NANO BANANA PRO | `Nano Banana Pro` | gratis (PC) |
    | `flow-nano-banana-2-lite` | FLOW · NANO BANANA 2 LITE | `Nano Banana 2 Lite` | gratis (PC) |
 
-   `openai-image-2-low` es el modelo por defecto de todas las apps (coste bajo). Los 6 API de pago van tras la compuerta; `openai-image-2-low` y los 3 Flow son libres. Aliases de historial (`openai-image-2`, `openai-medium`, `gemini-*`, `qwen-pro`, etc.) se resuelven a los modelos nuevos, pero **no se muestran** en el selector.
+   `openai-image-2-low` es el modelo por defecto de todas las apps (coste bajo). Los 6 API de pago van tras la compuerta; `openai-image-2-low` y los 3 Flow son libres. **Todas las apps con selector deben mostrar los 3 Flow**; si no tienen conector propio, cargar `/apps/_shared/flow-models-bridge.20261205f.js` (ver `SKILL_GOOGLE_FLOW.md`). Aliases de historial (`openai-image-2`, `openai-medium`, `gemini-*`, `qwen-pro`, etc.) se resuelven a los modelos nuevos, pero **no se muestran** en el selector.
 
    Esta política está incrustada (sin saltos de lectura) en los 12 punteros de `.claude/skills/*/SKILL.md`. Su fuente única es `skills/POLITICA_modelos-imagen.md`: si cambia el catálogo, edítala ahí y ejecuta `php tools/generar-punteros-skills.php` para regenerar todos los punteros de una vez.
 4. La foto de referencia se edita SIEMPRE por `https://api.openai.com/v1/images/edits` (multipart) en los modelos de OpenAI. No enviar el parámetro `response_format`: la API actual lo rechaza con `400 Unknown parameter`. Si la respuesta trae una URL temporal en vez de `b64_json`, descargarla en el servidor antes de responder.
@@ -611,7 +611,7 @@ La referencia vigente para el **catálogo y su orden** es `apps/dibujo_lineas_co
 1. Grupo `OPENAI`: `IMAGE 2 LOW` — `openai-image-2-low` — `gpt-image-2` / `low`; `SUNBURST` — `openai-image-2-6-sunburst` — `gpt-image-2.6-sunburst` / `max`; `FLARE` — `openai-image-2-6-flare` — `gpt-image-2.6-flare` / `max`.
 2. Grupo `MICROSOFT`: `FLASH` — `mai-flash` — `microsoft/mai-image-2.7-flash`; `PRO` — `mai-pro` — `microsoft/mai-image-2.7`.
 3. Grupo `FLUX`: `FAST` — `flux-fast` — `black-forest-labs/flux-3-1-image` / `low`; `QUALITY` — `flux-quality` — `black-forest-labs/flux-3-1-image` / `high`.
-4. Grupo `FLOW` (solo con conector Flow, gratis): `NANO BANANA 2` — `flow-nano-banana-2`; `NANO BANANA PRO` — `flow-nano-banana-pro`; `NANO BANANA 2 LITE` — `flow-nano-banana-2-lite`.
+4. Grupo `FLOW` (obligatorio en todas las apps, gratis): `NANO BANANA 2` — `flow-nano-banana-2`; `NANO BANANA PRO` — `flow-nano-banana-pro`; `NANO BANANA 2 LITE` — `flow-nano-banana-2-lite`. Si no hay conector propio, usar el puente `/apps/_shared/flow-models-bridge.20261205f.js`.
 
 Estado inicial: **`openai-image-2-low` (IMAGE 2 LOW) seleccionado** en todas las apps por petición expresa del usuario, **salvo `apps/fusion_triple`**, que arranca con **`flux-quality`** por petición expresa (2026-12-05). No cambiar ids, etiquetas ni el estado inicial sin petición expresa.
 
