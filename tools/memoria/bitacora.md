@@ -5,6 +5,16 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-05 (8) — Cuarta tanda: editar_generar_1 y decorar_habitacion (27 apps)
+
+- **`editar_generar_1`** (`3fd7caed`): JSX de 7 modelos, etiqueta `Modelo IA · Calidad / Precio`,
+  6 candados, consola 0 errores. El selector de archivo se abre al cargar; tras subir una imagen
+  el selector de modelos queda operativo.
+- **`decorar_habitacion`** (`bee45be4`): JSX de 7 modelos; el selector aparece al elegir estancia;
+  `mai-flash` → 200, 14,8 s, imagen de 2,14 MB.
+- **Total: 27 apps**. Pendiente: `editar_imagen`, `flow_studio_hoola`,
+  `unified-image-studio(-hoola)`, `banco_de_imagenes` y webs.
+
 ## 2026-12-05 (7) — Tercera tanda: crear_historias y estudio_imagenes (25 apps)
 
 - **`crear_historias`** (`82e17522`): selector fijo de 7, sin Flow, MAI/FLUX al contrato;
