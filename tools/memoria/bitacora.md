@@ -16,6 +16,26 @@ Una entrada por sesión de trabajo relevante.
 - **Verificado:** activo Lite en 27 apps del puente, React, nativas y `flow_studio`; dos selectores
   de `generar_ai_studio` en Lite.
 
+## 2026-12-05 (14) — Decorar habitación: lo último generado, primero en el historial
+
+- **Encargo:** «Quiero que lo último generado sea lo primero en el historial» en `apps/decorar_habitacion/`.
+- **Causa:** `history.php` devuelve `createdAt` en ISO y la app lo guardaba como texto; el comparador
+  `results[b][0].ts - results[a][0].ts` restaba cadenas → `NaN` y los grupos quedaban en el orden fijo
+  de `ROOM_CONFIG` (el `Rústico` del 3 de octubre por delante del `Ecológico` de las 21:34). Una imagen
+  nueva tampoco lo corregía al mezclar `ts` numérico con ISO.
+- **Solución:** `toTs()` normaliza fecha ISO/número a milisegundos; al cargar se ordenan los items por
+  `createdAt` descendente y `latestTs()` ordena los grupos por la imagen más reciente. Nuevo
+  `app.20261205b.js` (copia exacta de `app.js`) cargado desde `index.html`; el `app.20261205.js` anterior
+  se deja publicado para el HTML ya cacheado.
+- **Verificación:** banco local con `history.php` y `proxy.php` simulados (antes `["Rústico","Ecológico"]`,
+  después `["Ecológico","Rústico"]`; generar en Rústico lo sube al primer puesto y persiste al recargar;
+  0 errores de consola). En producción: DOM `["Bohemio","Ecológico","Rústico"]`, que coincide con el
+  orden real de `createdAt` (Bohemio 21:41 generado por el usuario, Ecológico 21:34, Rústico 3 oct);
+  1280/768/393 sin scroll horizontal; JS servido idéntico al repo en LF (SHA-256 `cf9c8dc2…3150`).
+- **Gate:** verificador independiente **PASS 97,0** sobre `49f9e42f`; 0 defectos. Limitación declarada y
+  preexistente: el título se solapa con «Cambiar estancia» a 768/393 (el diff no toca CSS ni el header).
+- **Commits:** `49f9e42f` (app). Evidencias en `tools/evidencias/2026-12-05-decorar-habitacion-orden/`.
+
 ## 2026-12-05 (13) — Flow gratis en todas las apps y `.claude` aceptado por el deploy
 
 - **Deploy:** `deploy-hook.php` omite `.claude/`; actualizado con un actualizador de una vez

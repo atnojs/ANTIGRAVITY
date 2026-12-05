@@ -1,3 +1,10 @@
+## 2026-12-05 — Historial de Decorar Habitación: orden por fecha real, no por orden de estilo
+
+- **Decisión:** el historial de `apps/decorar_habitacion` se ordena por la imagen más reciente de cada estilo (`latestTs()`) y, dentro de cada estilo, de más nueva a más antigua; no por el orden fijo de `ROOM_CONFIG` ni por el primer elemento del array.
+- **Por qué:** el usuario pidió «que lo último generado sea lo primero en el historial». El servidor devuelve `createdAt` ISO y el comparador anterior restaba cadenas (`NaN`), así que el orden no cambiaba.
+- **Contrapartida:** un estilo con una imagen vieja pero muchas nuevas sube por la más reciente; es el comportamiento pedido. Las fechas inválidas se tratan como `0` (van al final), no como «ahora».
+- **Verificación:** `tools/evidencias/2026-12-05-decorar-habitacion-orden/` (banco local con antes/después, DOM de producción contra la API y PASS 97,0 del verificador).
+
 ## 2026-11-21 — Movi Transfer: servidor Node local, no app PHP/Hostinger
 
 - **Decisión:** la app para pasar archivos móvil ↔ PC es un servidor **Node local** en `apps/movi-transfer/` (página servida en `:8099`, bandeja en `_inbox/`). No lleva `proxy.php`, `history.php` ni `history_store/` porque Node no se ejecuta en Hostinger: el backend tiene que correr en el PC del usuario.

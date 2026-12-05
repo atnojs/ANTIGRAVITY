@@ -1,3 +1,31 @@
+## 2026-12-05 — Ordenar por una fecha ISO restada da NaN y el historial se queda en el orden de estilo
+
+- **Síntoma:** en `apps/decorar_habitacion` el historial abría con estilos antiguos y dejaba abajo lo
+  recién generado; tras generar, el grupo nuevo no subía siempre al primer puesto.
+- **Causa:** `history.php` devuelve `createdAt` en ISO (`"2026-12-05T21:34:12.583Z"`); la app lo guardaba
+  en `ts` tal cual y ordenaba con `results[b][0].ts - results[a][0].ts`. Restar dos cadenas ISO da
+  `NaN`, el comparador no ordena y los grupos se quedan en el orden fijo de `ROOM_CONFIG`. Al mezclar un
+  `ts` numérico recién generado con uno ISO cargado del servidor, el comparador también da `NaN`.
+- **Solución:** normalizar siempre a milisegundos con `toTs()` (`Date.parse` + `Number.isFinite`) y
+  ordenar items y grupos por el **máximo** de fecha (`latestTs()`), no por el primer elemento.
+- **Cómo comprobarlo:** `node -e "console.log('2026-12-05T21:34:12.583Z' - '2026-10-03T22:11:36.203Z')"`
+  → `NaN`; y en la app, comparar el orden de los `h3` con el orden de `createdAt` de
+  `history.php?action=list`.
+- **Regla:** cualquier fecha que venga del servidor se normaliza antes de ordenar; no se resta texto.
+
+## 2026-12-05 — Otra sesión revirtió el `index.html` recién editado y borró el JS nuevo del árbol
+
+- **Síntoma:** el commit aislado falló con `fatal: cannot lock ref 'HEAD'`; minutos después
+  `index.html` volvía a cargar el JS viejo y `app.20261205b.js` había desaparecido del árbol de trabajo.
+- **Causa:** `main` y el `.git/index` son compartidos y otra sesión commiteó mientras trabajábamos
+  (`7eb7650c` arrastró el `index.html` con la referencia al fichero aún no versionado y `93234d4a` la
+  revirtió); el mismo `checkout`/limpieza se llevó el fichero no rastreado.
+- **Solución:** recrear el fichero nuevo y el `index.html` y commitearlos **en el mismo commit**
+  (`49f9e42f`) con `commit-aislado.ps1`, reintentando tras el fallo de lock.
+- **Regla:** un asset con nombre nuevo y el HTML que lo referencia van juntos en el mismo commit y push.
+  Si otro agente commitea en paralelo, re-verificar `git status`, el `index.html` servido y el hash del
+  JS antes de dar nada por terminado.
+
 ## 2026-12-05 — Un fallback canónico con otra forma de respuesta rompe el frontend
 
 - **Síntoma:** al migrar seis apps con proxy propio, el selector mostraba los 7 modelos y el
