@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fusión Triple IA · Estilo, Identidad y Pose | atnojs.es</title>
+  <meta name="description" content="Combina dos imágenes con IA en 3 modos: transferir estilo artístico, integrar identidad en escena o transferir pose y expresión facial.">
+  <meta name="theme-color" content="#001018">
+  <link rel="icon" href="https://atnojs.es/iconos/favicon1.ico" type="image/x-icon">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Electrolize&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="app.20261205.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+  <div class="page-shell">
+    <header class="app-header">
+      <div class="header-top">
+        <h1 class="app-title">Fusión Triple IA</h1>
+        <button type="button" class="flow-status is-checking" id="flow-status" title="Comprobando la conexión con el PC de Flow…">
+          <span class="flow-status-dot" aria-hidden="true"></span>
+          <span id="flow-status-text" role="status" aria-live="polite">Conectando con Flow…</span>
+        </button>
+      </div>
+      <p class="app-subtitle">Sube tu foto base (Imagen A) y tu referencia (Imagen B) para transferir estilo, identidad o pose y expresión.</p>
+    </header>
+
+    <div class="main-layout">
+      <main id="main-content" class="main-col">
+
+        <!-- PASO 1: IMÁGENES A Y B -->
+        <section class="glass-panel" aria-labelledby="step-images-title">
+          <div class="panel-header">
+            <h2 id="step-images-title" class="section-title">1. Imágenes de entrada (A + B)</h2>
+            <p class="section-hint">Haz clic, arrastra o pega con Ctrl+V. Admitido: JPG, PNG o WebP (máx. 20 MB).</p>
+          </div>
+
+          <div class="inputs-stage">
+            <!-- Slot Imagen A -->
+            <div class="upload-slot" id="slot-a" data-slot="a">
+              <div class="slot-header">
+                <span class="slot-badge slot-badge-a">Imagen A</span>
+                <span class="slot-role">Sujeto / Foto base</span>
+              </div>
+              <input type="file" id="input-image-a" accept="image/jpeg,image/png,image/webp" class="sr-only">
+              <label for="input-image-a" class="dropzone" id="dropzone-a">
+                <span class="dropzone-empty" id="empty-a">
+                  <svg class="dropzone-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" x2="12" y1="3" y2="15"/>
+                  </svg>
+                  <span class="dropzone-cta">Subir Imagen A</span>
+                  <span class="dropzone-sub">Persona, escena u objeto base</span>
+                </span>
+                <span class="dropzone-preview hidden" id="preview-wrap-a">
+                  <img id="preview-a" src="" alt="Vista previa de la Imagen A (sujeto o foto base)" width="320" height="320">
+                  <span class="dims-chip" id="dims-a"></span>
+                </span>
+              </label>
+              <button type="button" class="slot-remove hidden" id="remove-a" aria-label="Quitar Imagen A" title="Quitar Imagen A">✕</button>
+            </div>
+
+            <!-- Conector + Intercambiar -->
+            <div class="stage-connector">
+              <span class="connector-plus" aria-hidden="true">+</span>
+              <button type="button" class="btn-swap" id="btn-swap" aria-label="Intercambiar Imagen A e Imagen B" title="Intercambiar Imagen A e Imagen B">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m17 2 4 4-4 4"/>
+                  <path d="M3 6h18"/>
+                  <path d="m7 22-4-4 4-4"/>
+                  <path d="M21 18H3"/>
+                </svg>
+                <span>A ↔ B</span>
+              </button>
+            </div>
+
+            <!-- Slot Imagen B -->
+            <div class="upload-slot" id="slot-b" data-slot="b">
+              <div class="slot-header">
+                <span class="slot-badge slot-badge-b">Imagen B</span>
+                <span class="slot-role">Referencia (estilo / escena / pose)</span>
+              </div>
+              <input type="file" id="input-image-b" accept="image/jpeg,image/png,image/webp" class="sr-only">
+              <label for="input-image-b" class="dropzone" id="dropzone-b">
+                <span class="dropzone-empty" id="empty-b">
+                  <svg class="dropzone-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" x2="12" y1="3" y2="15"/>
+                  </svg>
+                  <span class="dropzone-cta">Subir Imagen B</span>
+                  <span class="dropzone-sub">Estilo artístico, escena o pose</span>
+                </span>
+                <span class="dropzone-preview hidden" id="preview-wrap-b">
+                  <img id="preview-b" src="" alt="Vista previa de la Imagen B (referencia)" width="320" height="320">
+                  <span class="dims-chip" id="dims-b"></span>
+                </span>
+              </label>
+              <button type="button" class="slot-remove hidden" id="remove-b" aria-label="Quitar Imagen B" title="Quitar Imagen B">✕</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PASO 2: LOS 3 TIPOS DE GENERACIÓN -->
+        <section class="glass-panel" aria-labelledby="step-mode-title">
+          <div class="panel-header">
+            <h2 id="step-mode-title" class="section-title">2. Tipo de generación</h2>
+            <p class="section-hint">Elige cuál de los 3 resultados quieres generar o genera los 3 a la vez para compararlos.</p>
+          </div>
+
+          <div class="modes-grid" role="radiogroup" aria-label="Tipo de transformación entre Imagen A e Imagen B">
+            <!-- Modo 1: Transferir Estilo -->
+            <button type="button" class="mode-card active" data-mode="estilo" role="radio" aria-checked="true">
+              <span class="mode-top">
+                <span class="mode-num">Tipo 1</span>
+                <span class="mode-visual" aria-hidden="true">
+                  <svg width="78" height="32" viewBox="0 0 78 32" fill="none">
+                    <rect x="1" y="2" width="20" height="28" rx="4" stroke="#00D0D0" stroke-width="1.5" fill="rgba(0,208,208,0.12)"/>
+                    <circle cx="11" cy="11" r="3.5" fill="#00D0D0"/>
+                    <path d="M5.5 24c.8-4 2.7-6 5.5-6s4.7 2 5.5 6" stroke="#00D0D0" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M25 16h6M28 13v6" stroke="#99CCCC" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="35" y="4" width="20" height="24" rx="4" stroke="#26C626" stroke-width="1.5" stroke-dasharray="3 2" fill="rgba(38,198,38,0.12)"/>
+                    <path d="M40 21l4-8 4 5 3-3" stroke="#26C626" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M58 14h4M58 18h4" stroke="#eaffff" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="65" y="2" width="12" height="28" rx="3.5" stroke="#26C626" stroke-width="1.6" fill="rgba(0,208,208,0.22)"/>
+                  </svg>
+                </span>
+              </span>
+              <span class="mode-title">Transferir estilo</span>
+              <span class="mode-formula">Escena y sujeto de <strong>A</strong> + Estilo de <strong>B</strong></span>
+              <span class="mode-desc">Conserva la persona, pose, ropa y fondo de A, redibujándolo con el estilo artístico de B.</span>
+            </button>
+
+            <!-- Modo 2: Transferir Identidad -->
+            <button type="button" class="mode-card" data-mode="identidad" role="radio" aria-checked="false">
+              <span class="mode-top">
+                <span class="mode-num">Tipo 2</span>
+                <span class="mode-visual" aria-hidden="true">
+                  <svg width="78" height="32" viewBox="0 0 78 32" fill="none">
+                    <rect x="1" y="2" width="20" height="28" rx="4" stroke="#00D0D0" stroke-width="1.5" fill="rgba(0,208,208,0.08)"/>
+                    <circle cx="11" cy="12" r="4.5" stroke="#00D0D0" stroke-width="1.8" fill="rgba(0,208,208,0.25)"/>
+                    <path d="M25 16h6M28 13v6" stroke="#99CCCC" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="35" y="4" width="20" height="24" rx="4" stroke="#26C626" stroke-width="1.5" fill="rgba(38,198,38,0.12)"/>
+                    <path d="M39 22l3-6h6l3 6" stroke="#26C626" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M38 11l3 4M52 11l-3 4" stroke="#26C626" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M58 14h4M58 18h4" stroke="#eaffff" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="65" y="4" width="12" height="24" rx="3.5" stroke="#26C626" stroke-width="1.6" fill="rgba(38,198,38,0.18)"/>
+                    <circle cx="71" cy="12" r="2.6" fill="#00D0D0"/>
+                  </svg>
+                </span>
+              </span>
+              <span class="mode-title">Transferir identidad</span>
+              <span class="mode-formula">Rostro de <strong>A</strong> + Escena y estilo de <strong>B</strong></span>
+              <span class="mode-desc">Coloca el rostro de A dentro de la pose, expresión, vestuario, fondo y estilo visual de B.</span>
+            </button>
+
+            <!-- Modo 3: Transferir Pose y Expresión -->
+            <button type="button" class="mode-card" data-mode="pose" role="radio" aria-checked="false">
+              <span class="mode-top">
+                <span class="mode-num">Tipo 3</span>
+                <span class="mode-visual" aria-hidden="true">
+                  <svg width="78" height="32" viewBox="0 0 78 32" fill="none">
+                    <rect x="1" y="2" width="20" height="28" rx="4" stroke="#00D0D0" stroke-width="1.5" fill="rgba(0,208,208,0.14)"/>
+                    <circle cx="11" cy="11" r="3.2" fill="#00D0D0"/>
+                    <path d="M7 23v-6h8v6" stroke="#00D0D0" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M25 16h6M28 13v6" stroke="#99CCCC" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="35" y="4" width="20" height="24" rx="4" stroke="#26C626" stroke-width="1.5" fill="rgba(38,198,38,0.08)"/>
+                    <path d="M39 11l3 5h6l3-5" stroke="#26C626" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M58 14h4M58 18h4" stroke="#eaffff" stroke-width="1.6" stroke-linecap="round"/>
+                    <rect x="65" y="2" width="12" height="28" rx="3.5" stroke="#00D0D0" stroke-width="1.6" fill="rgba(0,208,208,0.18)"/>
+                    <path d="M68 12l2 4h2l2-4" stroke="#26C626" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </span>
+              </span>
+              <span class="mode-title">Transferir pose y expresión</span>
+              <span class="mode-formula">Sujeto y escena de <strong>A</strong> + Pose de <strong>B</strong></span>
+              <span class="mode-desc">Mantiene la foto, ropa y fondo de A, cambiando solo la postura corporal y expresión a las de B.</span>
+            </button>
+
+            <!-- Modo 4: Generar los 3 tipos -->
+            <button type="button" class="mode-card mode-card-all" data-mode="todos" role="radio" aria-checked="false">
+              <span class="mode-top">
+                <span class="mode-num">Lote ×3</span>
+                <span class="mode-badges-triple" aria-hidden="true">
+                  <span>1</span><span>2</span><span>3</span>
+                </span>
+              </span>
+              <span class="mode-title">Generar los 3 tipos</span>
+              <span class="mode-formula">Estilo + Identidad + Pose</span>
+              <span class="mode-desc">Produce los 3 resultados en cadena usando tus imágenes A y B para ver la comparativa completa.</span>
+            </button>
+          </div>
+
+          <!-- Indicaciones extra opcionales -->
+          <div class="extra-prompt-wrap">
+            <label for="extra-prompt" class="field-label">Indicaciones adicionales (opcional)</label>
+            <textarea id="extra-prompt" name="extraPrompt" rows="2" maxlength="1200" class="glass-textarea" placeholder="Ej.: conserva las gafas del sujeto, mantén una iluminación cálida, fondo ligeramente más desenfocado…"></textarea>
+          </div>
+        </section>
+
+        <!-- PASO 3: FORMATO, RESOLUCIÓN, MODELO Y BOTÓN -->
+        <section class="glass-panel" aria-labelledby="step-config-title">
+          <h2 id="step-config-title" class="section-title">3. Formato, resolución y modelo IA</h2>
+
+          <div class="config-grid">
+            <!-- Relación de aspecto -->
+            <div class="config-block">
+              <span class="field-label" id="ar-group-label">Relación de aspecto</span>
+              <div class="aspect-ratio-grid" id="ar-selector" role="group" aria-labelledby="ar-group-label">
+                <button type="button" class="aspect-ratio-button active" data-ar="auto" aria-pressed="true">
+                  <span class="ar-shape ar-shape-auto" aria-hidden="true">AUTO</span>
+                  <span class="btn-canon">AUTO</span>
+                </button>
+                <button type="button" class="aspect-ratio-button" data-ar="1:1" aria-pressed="false">
+                  <span class="ar-shape ar-shape-1-1" aria-hidden="true"></span>
+                  <span class="btn-canon">1:1</span>
+                </button>
+                <button type="button" class="aspect-ratio-button" data-ar="3:4" aria-pressed="false">
+                  <span class="ar-shape ar-shape-3-4" aria-hidden="true"></span>
+                  <span class="btn-canon">3:4</span>
+                </button>
+                <button type="button" class="aspect-ratio-button" data-ar="4:3" aria-pressed="false">
+                  <span class="ar-shape ar-shape-4-3" aria-hidden="true"></span>
+                  <span class="btn-canon">4:3</span>
+                </button>
+                <button type="button" class="aspect-ratio-button" data-ar="4:5" aria-pressed="false">
+                  <span class="ar-shape ar-shape-4-5" aria-hidden="true"></span>
+                  <span class="btn-canon">4:5</span>
+                </button>
+                <button type="button" class="aspect-ratio-button" data-ar="3:2" aria-pressed="false">
+                  <span class="ar-shape ar-shape-3-2" aria-hidden="true"></span>
+                  <span class="btn-canon">3:2</span>
+                </button>
+                <button type="button" class="aspect-ratio-button" data-ar="16:9" aria-pressed="false">
+                  <span class="ar-shape ar-shape-16-9" aria-hidden="true"></span>
+                  <span class="btn-canon">16:9</span>
+                </button>
+                <button type="button" class="aspect-ratio-button" data-ar="9:16" aria-pressed="false">
+                  <span class="ar-shape ar-shape-9-16" aria-hidden="true"></span>
+                  <span class="btn-canon">9:16</span>
+                </button>
+              </div>
+              <p class="config-note" id="ar-note">Auto adapta la proporción a la imagen base de cada modo (A en estilo/pose, B en identidad).</p>
+            </div>
+
+            <!-- Resolución + Cantidad Flow -->
+            <div class="config-side">
+              <div class="config-block">
+                <span class="field-label" id="res-group-label">Resolución (px)</span>
+                <div class="pill-group" id="res-selector" role="group" aria-labelledby="res-group-label">
+                  <button type="button" class="pill-option" data-res="512" aria-pressed="false">512</button>
+                  <button type="button" class="pill-option active" data-res="1024" aria-pressed="true">1024</button>
+                  <button type="button" class="pill-option" data-res="2048" aria-pressed="false">2048</button>
+                  <button type="button" class="pill-option" data-res="4096" aria-pressed="false">4096</button>
+                </div>
+                <p class="config-note" id="res-note">Resolución nativa de salida (1024 px recomendados).</p>
+              </div>
+
+              <div class="config-block">
+                <span class="field-label" id="count-group-label">Cantidad (solo Flow)</span>
+                <div class="pill-group" id="count-selector" role="group" aria-labelledby="count-group-label">
+                  <button type="button" class="pill-option active" data-count="1" aria-pressed="true" disabled>1</button>
+                  <button type="button" class="pill-option" data-count="2" aria-pressed="false" disabled>2</button>
+                  <button type="button" class="pill-option" data-count="3" aria-pressed="false" disabled>3</button>
+                  <button type="button" class="pill-option" data-count="4" aria-pressed="false" disabled>4</button>
+                </div>
+                <p class="config-note" id="count-note">Solo con FLOW: el resto de modelos genera 1 imagen por solicitud.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selector de Modelo IA (patrón canónico toggles pill hoola, SKILL_MAESTRA) -->
+          <div id="model-selector" class="model-selector">
+            <span class="model-selector-label">Modelo IA</span>
+            <div class="model-provider-layout" role="group" aria-label="Seleccionar modelo de IA">
+              <div class="model-provider-column">
+                <span class="model-provider-title" translate="no">OPENAI 2.5</span>
+                <span class="model-quality-hint">De Menor a Mayor Calidad</span>
+                <div class="model-toggle-group">
+                  <button type="button" class="model-toggle" data-model="openai-medium" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.5-flare · calidad media" translate="no">MEDIUM</button>
+                  <button type="button" class="model-toggle" data-model="openai-high" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.5-flare · calidad alta" translate="no">HIGH</button>
+                  <button type="button" class="model-toggle" data-model="openai-max-flare" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.5-flare · calidad máxima" translate="no">MAX FLARE</button>
+                  <button type="button" class="model-toggle" data-model="openai-xhigh" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.5-sunburst · precisión en edición y rostros" translate="no">XHIGH</button>
+                  <button type="button" class="model-toggle" data-model="openai-max-sunburst" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.5-sunburst · máxima fidelidad" translate="no">MAX SUNBURST</button>
+                </div>
+              </div>
+              <div class="model-provider-row">
+                <div class="model-provider-column">
+                  <span class="model-provider-title" translate="no">GEMINI</span>
+                  <span class="model-quality-hint" aria-hidden="true" style="visibility:hidden;">De Menor a Mayor Calidad</span>
+                  <div class="model-toggle-group">
+                    <button type="button" class="model-toggle" data-model="gemini-2" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gemini-2.5-flash-image · el más ligero" translate="no">GEMINI 2</button>
+                    <button type="button" class="model-toggle" data-model="gemini-flash" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gemini-3.1-flash-image · rápido y versátil" translate="no">3.1 FLASH</button>
+                    <button type="button" class="model-toggle" data-model="gemini-pro" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gemini-3-pro-image · máxima calidad Gemini" translate="no">3 PRO</button>
+                  </div>
+                </div>
+                <div class="model-provider-column">
+                  <span class="model-provider-title" translate="no">QWEN</span>
+                  <span class="model-quality-hint" aria-hidden="true" style="visibility:hidden;">De Menor a Mayor Calidad</span>
+                  <div class="model-toggle-group">
+                    <button type="button" class="model-toggle" data-model="qwen-pro" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="qwen-image-3-pro · económico con doble referencia" translate="no">QWEN 3 PRO</button>
+                  </div>
+                </div>
+                <div class="model-provider-column">
+                  <span class="model-provider-title" translate="no">IMAGE 2</span>
+                  <span class="model-quality-hint" aria-hidden="true" style="visibility:hidden;">De Menor a Mayor Calidad</span>
+                  <div class="model-toggle-group">
+                    <button type="button" class="model-toggle active" data-model="openai-image-2-low" aria-pressed="true" aria-describedby="model-tooltip" data-tooltip="gpt-image-2 · calidad baja, la más rápida y económica" translate="no">LOW</button>
+                    <button type="button" class="model-toggle" data-model="openai-image-2" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2 · calidad media" translate="no">MEDIUM</button>
+                    <button type="button" class="model-toggle" data-model="openai-image-2-high" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2 · calidad alta" translate="no">HIGH</button>
+                  </div>
+                </div>
+                <div class="model-provider-column">
+                  <span class="model-provider-title" translate="no">FLOW</span>
+                  <span class="model-quality-hint" aria-hidden="true" style="visibility:hidden;">De Menor a Mayor Calidad</span>
+                  <div class="model-toggle-group">
+                    <button type="button" class="model-toggle" data-model="flow-nano-banana-2" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana 2 (gratis en el PC, 2 referencias)" translate="no">NANO BANANA 2</button>
+                    <button type="button" class="model-toggle" data-model="flow-nano-banana-pro" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana Pro (más detalle en el PC)" translate="no">NANO BANANA PRO</button>
+                    <button type="button" class="model-toggle" data-model="flow-nano-banana-2-lite" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana 2 Lite (el más rápido en el PC)" translate="no">NANO BANANA 2 LITE</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button type="button" id="btn-generate" class="btn-primary-cta" disabled aria-disabled="true">
+              <svg class="cta-icon" id="cta-icon-sparkle" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+              </svg>
+              <svg class="cta-icon cta-spinner hidden" id="cta-icon-spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+              </svg>
+              <span id="btn-generate-text">Sube Imagen A y B para generar</span>
+            </button>
+          </div>
+
+          <div id="status-banner" class="error-message hidden" role="alert" aria-live="polite"></div>
+        </section>
+
+        <!-- RESULTADOS DE LA SESIÓN -->
+        <section id="results-section" class="glass-panel hidden" aria-labelledby="results-title" aria-live="polite">
+          <div class="panel-header results-header">
+            <h2 id="results-title" class="section-title">Resultados generados</h2>
+            <span class="results-count" id="results-count">0</span>
+          </div>
+          <div id="results-grid" class="results-grid"></div>
+        </section>
+
+      </main>
+
+      <!-- COLUMNA DERECHA: HISTORIAL CANÓNICO (SKILL_MAESTRA) -->
+      <aside class="history-col" id="history-section" aria-labelledby="history-title">
+        <h2 id="history-title" class="section-title" style="display:none;">Historial</h2>
+        <div id="history-error" class="history-error hidden" role="alert" aria-live="polite"></div>
+        <div id="history-empty-note" class="history-empty">Tus fusiones guardadas en el servidor aparecerán aquí.</div>
+        <div id="history-grid"></div>
+        <button type="button" id="history-clear-btn" class="btn-danger-outline" style="display:none;">Limpiar</button>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Loading Overlay Universal (SKILL_MAESTRA) -->
+  <div id="loading-overlay" class="loading-overlay hidden" role="status" aria-live="polite" aria-busy="true">
+    <div class="spinner-triple" aria-hidden="true">
+      <div class="ring ring-1"></div>
+      <div class="ring ring-2"></div>
+      <div class="ring ring-3"></div>
+    </div>
+    <p class="loading-text">IA generando lo solicitado...</p>
+    <div class="progress-panel">
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso de generación"></div>
+      </div>
+      <p id="secondary-status" class="secondary-status">Procesando solicitud...</p>
+    </div>
+  </div>
+
+  <!-- Tooltip de modelos -->
+  <div id="model-tooltip" class="model-tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <!-- Scripts canónicos -->
+  <script src="history-manager.js?v=20261205" defer></script>
+  <script src="flow-client.20261028.js?v=20261205" defer></script>
+  <script src="app.20261205.js" defer></script>
+  <script src="../_shared/model-gate.pw.20261128.js?v=20261129" defer></script>
+  <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
+  <script src="lightbox-zoom.20261026.js?v=20261026" defer></script>
+</body>
+</html>
