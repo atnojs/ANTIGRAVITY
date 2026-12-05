@@ -11,6 +11,8 @@
 // Claves: SOLO entorno (getenv/REDIRECT_/$_SERVER/$_ENV).
 // ============================================================
 declare(strict_types=1);
+require_once __DIR__ . '/../dibujo_lineas_copia/canonical-image-model.php';
+
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
 header('Content-Type: application/json; charset=utf-8');
@@ -191,6 +193,12 @@ $modelCatalog = [
     // Modelo base del proyecto: OpenAI image 2 (gpt-image-2) en sus tres
     // calidades (low/medium/high); por defecto de esta app, openai-image-2-low.
     'openai-image-2-low'  => ['backend' => 'openai', 'model' => 'gpt-image-2',            'quality' => 'low'],
+    'openai-image-2-6-sunburst' => ['backend' => 'openai', 'model' => 'gpt-image-2.6-sunburst', 'quality' => 'max'],
+    'openai-image-2-6-flare'    => ['backend' => 'openai', 'model' => 'gpt-image-2.6-flare', 'quality' => 'max'],
+    'mai-flash'                 => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7-flash', 'quality' => ''],
+    'mai-pro'                   => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7', 'quality' => ''],
+    'flux-fast'                 => ['backend' => 'openrouter_image', 'model' => 'black-forest-labs/flux-3-1-image', 'quality' => 'low'],
+    'flux-quality'              => ['backend' => 'openrouter_image', 'model' => 'black-forest-labs/flux-3-1-image', 'quality' => 'high'],
     'openai-image-2'      => ['backend' => 'openai', 'model' => 'gpt-image-2',            'quality' => 'medium'],
     'openai-image-2-high' => ['backend' => 'openai', 'model' => 'gpt-image-2',            'quality' => 'high'],
     'gemini-2'            => ['backend' => 'gemini', 'model' => 'gemini-2.5-flash-image-preview'],
@@ -216,6 +224,29 @@ $req = json_decode($requestBody, true);
 if (json_last_error() !== JSON_ERROR_NONE || !is_array($req)) {
     http_response_code(400);
     echo json_encode(['error' => ['message' => 'JSON inválido.']]);
+    exit;
+}
+
+// MAI / FLUX: contrato canónico y respuesta en formato Gemini para el frontend.
+$agReqModel = strtolower(trim((string)($req['model'] ?? '')));
+$agCatalog = function_exists('ag_image_catalog') ? ag_image_catalog() : [];
+if ($agReqModel !== '' && isset($agCatalog[$agReqModel]) && ($agCatalog[$agReqModel]['provider'] ?? '') === 'openrouter_image') {
+    try {
+        $agResult = ag_image_generate($req, __DIR__);
+        $agB64 = (string)($agResult['image'] ?? '');
+        if ($agB64 === '' && !empty($agResult['dataUrl'])) {
+            $agB64 = (string)preg_replace('#^data:[^;]+;base64,#i', '', (string)$agResult['dataUrl']);
+        }
+        if ($agB64 === '') throw new RuntimeException('El modelo no devolvió imagen.', 502);
+        echo json_encode(['candidates' => [[
+            'content' => ['parts' => [[
+                'inlineData' => ['mimeType' => (string)($agResult['mimeType'] ?? 'image/png'), 'data' => $agB64],
+            ]]],
+        ]]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    } catch (Throwable $e) {
+        http_response_code($e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 502);
+        echo json_encode(['error' => ['message' => $e->getMessage()]]);
+    }
     exit;
 }
 
