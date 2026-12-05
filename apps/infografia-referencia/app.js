@@ -4,6 +4,12 @@
   // Modelo por defecto de esta app (grupo IMAGE 2, de menor a mayor: LOW, MEDIUM, HIGH)
   const DEFAULT_MODEL = 'openai-image-2-low';
   const MODEL_LABELS = {
+    'openai-image-2-6-sunburst': '2.6 SUNBURST',
+    'openai-image-2-6-flare': '2.6 FLARE',
+    'mai-flash': 'MAI FLASH',
+    'mai-pro': 'MAI PRO',
+    'flux-fast': 'FLUX FAST',
+    'flux-quality': 'FLUX QUALITY',
     'gemini-2':'GEMINI 2',
     'gemini-flash':'3.1 FLASH',
     'gemini-pro':'3 PRO',

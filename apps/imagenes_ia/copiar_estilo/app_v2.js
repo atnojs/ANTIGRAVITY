@@ -3,6 +3,12 @@ const AspectRatio = { SQUARE: '1:1', PORTRAIT: '3:4', WIDE: '16:9', TALL: '9:16'
 
 // --- Catálogo canónico (2026-09-13): OpenAI 2.5 (5 calidades) + Gemini. (lista cerrada) ---
 const MODEL_LABELS = {
+    'openai-image-2-6-sunburst': '2.6 SUNBURST',
+    'openai-image-2-6-flare': '2.6 FLARE',
+    'mai-flash': 'MAI FLASH',
+    'mai-pro': 'MAI PRO',
+    'flux-fast': 'FLUX FAST',
+    'flux-quality': 'FLUX QUALITY',
     'openai-medium': 'MEDIUM',
     'openai-high': 'HIGH',
     'openai-xhigh': 'XHIGH',

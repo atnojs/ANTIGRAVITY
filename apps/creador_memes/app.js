@@ -32,7 +32,13 @@
     t._timeout = setTimeout(function () { t.classList.remove("show"); }, 3500);
   }
 
-  var MODEL_LABELS = { "openai-medium": "MEDIUM", "openai-high": "HIGH", "openai-xhigh": "XHIGH", "openai-max-flare": "MAX FLARE", "openai-max-sunburst": "MAX SUNBURST", "gemini-2": "GEMINI 2", "gemini-flash": "3.1 FLASH", "gemini-pro": "3 PRO", "qwen-pro": "QWEN 3 PRO", "openai-image-2-low": "IMAGE 2 LOW", "openai-image-2": "IMAGE 2 MEDIUM", "openai-image-2-high": "IMAGE 2 HIGH" };
+  var MODEL_LABELS = {
+    'openai-image-2-6-sunburst': '2.6 SUNBURST',
+    'openai-image-2-6-flare': '2.6 FLARE',
+    'mai-flash': 'MAI FLASH',
+    'mai-pro': 'MAI PRO',
+    'flux-fast': 'FLUX FAST',
+    'flux-quality': 'FLUX QUALITY', "openai-medium": "MEDIUM", "openai-high": "HIGH", "openai-xhigh": "XHIGH", "openai-max-flare": "MAX FLARE", "openai-max-sunburst": "MAX SUNBURST", "gemini-2": "GEMINI 2", "gemini-flash": "3.1 FLASH", "gemini-pro": "3 PRO", "qwen-pro": "QWEN 3 PRO", "openai-image-2-low": "IMAGE 2 LOW", "openai-image-2": "IMAGE 2 MEDIUM", "openai-image-2-high": "IMAGE 2 HIGH" };
 
   // Para qwen-pro (más lento que el timeout de nginx, ~55s) se espera
   // activamente: el proxy guarda el resultado en caché y responde
