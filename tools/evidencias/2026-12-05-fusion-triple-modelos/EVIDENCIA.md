@@ -97,5 +97,8 @@ pero **Flow ya no aparece como modelo seleccionable**.
   `28-fusion-flow-393.png`.
 - **Interacción Flow:** al pulsar `NANO BANANA 2`, se activa, el estado muestra «Flow conectado»,
   resolución desactivada y cantidad 1-4 activa.
+- **Generación Flow real:** con Imagen A/B de prueba, `FLOW NANO BANANA 2` → tarjeta
+  **1376×768 px**, 90 s, sin coste de API; la tarjeta de prueba se borró después y el historial
+  vuelve a las **6** tarjetas originales (04:28, 04:25, 04:19, 04:18, 04:18, 04:15).
 
 **Decisión:** ENTREGO — pendiente de re-verificación independiente sobre `e6b5c839`.
