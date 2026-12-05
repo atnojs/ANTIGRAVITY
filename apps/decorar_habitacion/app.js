@@ -1207,17 +1207,16 @@ function App() {
           )}
 
           <div className="bg-white rounded-xl shadow p-3 mt-4 quality-selector">
-            <h3 className="font-semibold mb-2">Modelo IA</h3>
+            <h3 className="font-semibold mb-2">Modelo IA · <span className="text-gray-400 text-xs">Calidad / Precio</span></h3>
             <div className="model-provider-layout" role="group" aria-label="Seleccionar modelo">
               {[
-                { provider: 'OPENAI 2.5', models: [{ id: 'openai-medium', label: 'MEDIUM' }, { id: 'openai-high', label: 'HIGH' }, { id: 'openai-max-flare', label: 'MAX FLARE' }, { id: 'openai-xhigh', label: 'XHIGH' }, { id: 'openai-max-sunburst', label: 'MAX SUNBURST' }] },
-                { provider: 'GEMINI', models: [{ id: 'gemini-2', label: 'GEMINI 2' }, { id: 'gemini-flash', label: '3.1 FLASH' }, { id: 'gemini-pro', label: '3 PRO' }] },
-                { provider: 'QWEN', models: [{ id: 'qwen-pro', label: 'QWEN 3 PRO' }] },
-                { provider: 'IMAGE 2', models: [{ id: 'openai-image-2-low', label: 'LOW' }, { id: 'openai-image-2', label: 'MEDIUM' }, { id: 'openai-image-2-high', label: 'HIGH' }] },
+                { provider: 'OPENAI', models: [{ id: 'openai-image-2-low', label: 'IMAGE 2 LOW' }, { id: 'openai-image-2-6-sunburst', label: 'SUNBURST' }, { id: 'openai-image-2-6-flare', label: 'FLARE' }] },
+                { provider: 'MICROSOFT', models: [{ id: 'mai-flash', label: 'FLASH' }, { id: 'mai-pro', label: 'PRO' }] },
+                { provider: 'FLUX', models: [{ id: 'flux-fast', label: 'FAST' }, { id: 'flux-quality', label: 'QUALITY' }] },
               ].map((group) => (
                 <div className="model-provider-column" key={group.provider}>
                   <span className="model-provider-title block text-center mb-1">{group.provider}</span>
-                  {group.provider === 'OPENAI 2.5' && <span className="model-quality-hint block text-center">De Menor a Mayor Calidad</span>}
+
                   <div className="model-toggle-group">
                     {group.models.map((m) => (
                       <button
@@ -1405,6 +1404,12 @@ function App() {
 
 // Textos de popup por modelo (kit canónico dibujo_lineas_copia)
 window.MODEL_TOOLTIP_TEXTS = {
+    'openai-image-2-6-sunburst': 'gpt-image-2.6-sunburst · máxima calidad',
+    'openai-image-2-6-flare': 'gpt-image-2.6-flare · casi Sunburst',
+    'mai-flash': 'mai-image-2.7-flash · mejor valor',
+    'mai-pro': 'mai-image-2.7 · máxima edición',
+    'flux-fast': 'flux-3.1-fast · rápido',
+    'flux-quality': 'flux-3.1-quality · detalle fino',
     'openai-medium': 'Fondo transparente, Muy rápido',
     'openai-high': 'Fondo transparente',
     'openai-xhigh': 'Precisión en edición, Consistencia (Rostros y Cara).',
