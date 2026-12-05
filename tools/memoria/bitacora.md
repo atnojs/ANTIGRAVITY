@@ -5,6 +5,31 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-05 (5) — Catálogo canónico de 10 modelos en skills y primeras apps
+
+- **Skills:** `POLITICA_modelos-imagen.md` pasa a **7 API + 3 Flow gratis**; se actualizan
+  `SKILL_MAESTRA` (tabla, selector de 4 grupos, HTML, mapa PHP), `SKILL_CREAR`,
+  `SKILL_GOOGLE_FLOW`, `HERMES_BOOTSTRAP` y `SKILL_history-server`; se regeneran los 22 punteros
+  `.claude/skills/*/SKILL.md`. Commit `e986ac1f`.
+- **Contrato compartido:** `apps/dibujo_lineas_copia/canonical-image-model.php` con los 7 API y
+  aliases de historial; los proxies que lo incluyen aceptan los IDs nuevos. Commit `82d04420`.
+- **Apps API actualizadas (17):** angulos, color, creador_memes, generador_ia, generador_ia_flux,
+  infografia-referencia, json, outfit, prompts_predeterminados, vestir_modelo, copiar_estilo
+  (`a5df4591`; angulos `ee70fed1`), dibujo_lineas, escenario_modelo, estilizador_prompt,
+  galletas_infografias (`f296da85`; backend dibujo_lineas `33dd7a55`), dibujo_lineas_copia
+  (10 modelos, Flow por defecto, `eef904cd`) y combinar_imagenes (10 modelos, `fa7129b7`).
+  Producción: 7/10 botones, 6 candados, cabecera `Modelo IA Calidad / Precio`, sin desbordes;
+  `mai-flash` probado en angulos, dibujo_lineas, escenario, dibujo_lineas_copia y combinar.
+- **Hallazgo crítico:** el hook Git antiguo de Hostinger (`601672893`) seguía activo y **revertía**
+  los archivos después del webhook (el push daba 200 pero producción servía el HTML viejo). Se
+  desactivó por API de GitHub; el webhook `721059812` es ahora el único deploy. Lección para
+  `errores.md`.
+- **Pendiente (siguiente tanda):** apps con wrapper/proxy propio: clonador, fotos_antonio,
+  generar_ai_studio, generar_imagene_personalizadas, protocolo_gemini_web, imagenes_ia/estilo_json,
+  estudio_imagenes, crear_historias, flow_studio_hoola, unified-image-studio(-hoola),
+  banco_de_imagenes, decorar_habitacion, editar_imagen, editar_generar_1 y webs de imágenes.
+  No se tocan backups ni apps sin selector.
+
 ## 2026-12-05 (4) — Fusión Triple: 7 modelos de Editar/Generar + Flow gratis
 
 - **Qué se pidió:** que en `apps/fusion_triple/` aparezcan los modelos de `apps/editar_generar`;

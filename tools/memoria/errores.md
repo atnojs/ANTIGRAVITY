@@ -1,3 +1,19 @@
+## 2026-12-05 — El hook Git antiguo de Hostinger revertía los archivos tras el webhook
+
+- **Síntoma:** el push `a5df4591` desplegó 18 archivos por el webhook (`success:true`,
+  `deployed:[...]`), pero `https://atnojs.es/apps/color/index.html` seguía sirviendo el HTML
+  antiguo; `last-modified` era nuevo y `x-hcdn-cache-status: DYNAMIC`. Una petición directa a las
+  IPs live también devolvía el HTML viejo.
+- **Causa:** el hook Git antiguo de Hostinger (`601672893`, URL
+  `webhooks.hostinger.com/deploy/...`) seguía **activo** y ejecutaba su despliegue/restauración
+  después del webhook, sobrescribiendo los archivos con una copia vieja. El webhook hacía su
+  trabajo; el segundo proceso lo deshacía.
+- **Solución:** desactivar el hook antiguo por API (`PATCH /hooks/601672893 {active:false}`), dejar
+  solo `721059812` (`https://atnojs.es/deploy-hook.php`) y re-desplegar con un payload firmado.
+  Verificar el **contenido** servido, no solo el 200 del webhook.
+- **Lección:** tras un push, comparar el HTML/JS servido con el commit; si el 200 no coincide,
+  buscar un segundo mecanismo de deploy (hook viejo, Git integration, CDN) antes de re-subir.
+
 ## 2026-12-05 — `git commit --allow-empty -- .` no es un commit vacío: commitea el árbol de trabajo
 
 - **Síntoma:** al re-disparar el despliegue de Hostinger con
