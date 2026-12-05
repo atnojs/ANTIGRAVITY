@@ -1,13 +1,13 @@
 ---
 name: google-flow
-description: "SOLO para videos gratis (Veo) vía Google Flow con la CLI instalada en E:/herramientas/google-flow, y para IMPLANTAR el modelo `flow` en una app (cola del PC, conexión permanente y 1-4 imágenes por generación). Activar cuando Antonio pida videos 'con Flow' o 'con Veo', un guion con escenas de video, o añadir el modelo flow a una app. Para selectores de generación o edición de imágenes, usar la referencia canónica de apps/fusion_triple (10 modelos) o apps/editar_generar (7 API)."
+description: "SOLO para videos gratis (Veo) vía Google Flow con la CLI instalada en E:/herramientas/google-flow, y para IMPLANTAR el modelo `flow` en una app (cola del PC, conexión permanente y 1-4 imágenes por generación). Activar cuando Antonio pida videos 'con Flow' o 'con Veo', un guion con escenas de video, o añadir el modelo flow a una app. Para selectores de generación o edición de imágenes, usar la referencia canónica de apps/fusion_triple (10 modelos); todas las apps con selector deben mostrar los 3 Flow."
 ---
 
 # Google Flow (labs.google) — herramienta instalada
 
 ## Imágenes: selector canónico
 
-Esta skill no define un selector de imágenes propio. Cuando una app o web incluya generación o edición de imágenes, copiar el bloque vigente de `apps/fusion_triple` (10 modelos) o, si la app no tiene conector Flow, los 7 API de `apps/editar_generar`: `OPENAI` (`IMAGE 2 LOW` activo, `SUNBURST`, `FLARE`), `MICROSOFT` (`FLASH`, `PRO`), `FLUX` (`FAST`, `QUALITY`) y `FLOW` (`NANO BANANA 2`, `PRO`, `LITE`, gratis) en una segunda fila. Cabecera `Modelo IA Calidad / Precio`. Orden: de izquierda a derecha, de menor a mayor capacidad dentro de cada grupo. No reutilizar selectores, proveedores ni ejemplos anteriores.
+Esta skill no define un selector de imágenes propio. Cuando una app o web incluya generación o edición de imágenes, copiar el bloque vigente de `apps/fusion_triple` (10 modelos): `OPENAI` (`IMAGE 2 LOW` activo, `SUNBURST`, `FLARE`), `MICROSOFT` (`FLASH`, `PRO`), `FLUX` (`FAST`, `QUALITY`) y `FLOW` (`NANO BANANA 2`, `PRO`, `LITE`, gratis) en una segunda fila. Cabecera `Modelo IA Calidad / Precio`. **Nunca dejar el selector en 7 API**: si la app no tiene conector Flow propio, cargar el puente compartido. Orden: de izquierda a derecha, de menor a mayor capacidad dentro de cada grupo. No reutilizar selectores, proveedores ni ejemplos anteriores.
 
 El modelo `flow` NO va por proxy: usa una cola `flow_queue.php` + worker de PC. La app de
 referencia es `apps/flow_studio/` (cola propia, historial, lightbox y descarga) con el worker
@@ -16,13 +16,14 @@ referencia es `apps/flow_studio/` (cola propia, historial, lightbox y descarga) 
 con `claim`, genera con Flow y sube con `complete` (o `fail`). Publicada en
 `https://atnojs.es/apps/flow_studio/`.
 
-**Puente compartido para apps sin conector Flow:** `apps/_shared/flow-models-bridge.20261205f.js`
+**Puente compartido para apps sin conector Flow:** `apps/_shared/flow-models-bridge.20261205i.js`
 (y `flow-client.20261205.js`, que apunta a `/apps/flow_studio/flow_queue.php`). Se carga con una
-sola etiqueta `<script src="/apps/_shared/flow-models-bridge.20261205f.js?v=1"></script>` antes de
-`</body>`; inyecta el grupo FLOW en el selector, envía a Flow cuando se elige uno de sus modelos e
-intercepta `proxy.php` (o `api.php?action=chat`) devolviendo `image`/`imageUrl`/`dataUrl`/
-`candidates` o `respuesta`/`imagen_url`. No cargarlo en apps con Flow propio: detecta los botones
-`flow-*` y no duplica. Sirve para las apps que se quedaron en 7 API.
+sola etiqueta `<script src="/apps/_shared/flow-models-bridge.20261205i.js?v=1"></script>` antes de
+`</body>`; inyecta el grupo FLOW (una sola vez, fuera del flex y responsive a 393), envía a Flow
+cuando se elige uno de sus modelos e intercepta `proxy.php` (o `api.php?action=chat`) devolviendo
+`image`/`imageUrl`/`dataUrl`/`candidates` o `respuesta`/`imagen_url`. No cargarlo en apps con Flow
+propio: detecta los botones `flow-*` y no duplica. **Todas las apps API-only lo llevan**; no hay
+apps en 7.
 
 ## Implantación del modelo Flow en una app (patrón obligatorio)
 
@@ -41,7 +42,7 @@ cumplirlo:
 3. **Estado visible**: píldora «Flow conectado · N en cola» / «Flow sin conexión · Reintentar» en
    el encabezado; al pulsarla se relanza el ping.
 4. **Modelos libres**: `flow-nano-banana-2`, `flow-nano-banana-pro` y `flow-nano-banana-2-lite`
-   no piden contraseña (`model-gate.20261028.js`). En el selector viajan los ids; en el cuerpo de
+   no piden contraseña (`model-gate.pw.20261128.js`). En el selector viajan los ids; en el cuerpo de
    la petición, los nombres literales que valida la cola (`Nano Banana 2`, etc.).
 5. **De 1 a 4 imágenes por generación (obligatorio)**: la cola admite `count` de 1 a 4. La app
    debe ofrecer un selector 1-4 y encolar esa cantidad en **una sola** petición; todos los ids se

@@ -83,12 +83,12 @@ contrato de respuesta y sí está entregada.
 - `flow_studio_hoola` (`0baa6c23`): chips propios reescritos a **10 modelos** (Flow + 7 API),
   leyenda `Modelo · Calidad / Precio`, 6 candados, Flow activo, 1280 sin desbordes, consola 0/0.
   Se sustituyó su `lib/canonical-image-model.php` local por la tabla nueva.
-- **Total:** 31 apps migradas en las tandas + las 2 referencias (`editar_generar` con 7 API y
-  `fusion_triple` con 10) = **33 apps con el catálogo nuevo**.
+- **Total:** 31 apps migradas en las tandas + las 2 referencias (`editar_generar` y
+  `fusion_triple`, ambas con 10) = **33 apps con los 10 modelos**.
 
 ### Apps con el catálogo nuevo
 
-`editar_generar` (7 API), `fusion_triple` (10), `angulos_de_camara`, `color`, `creador_memes`,
+`editar_generar` (10), `fusion_triple` (10), `angulos_de_camara`, `color`, `creador_memes`,
 `generador_ia`, `generador_ia_flux`, `infografia-referencia`, `json`, `outfit`,
 `prompts_predeterminados`, `vestir_modelo`, `imagenes_ia/copiar_estilo`, `dibujo_lineas`,
 `escenario_modelo`, `estilizador_prompt`, `galletas_infografias`, `dibujo_lineas_copia`,
@@ -136,12 +136,13 @@ encoding UTF-8 correcto; 33 apps alcanzadas. Residuales menores aceptados: `estu
 
 ## Flow en todas las apps
 
-- **Puente compartido:** `apps/_shared/flow-models-bridge.20261205f.js` + `flow-client.20261205.js`
-  (cola central `/apps/flow_studio/flow_queue.php`). Inyecta el grupo FLOW en selectores API-only,
-  intercepta `proxy.php` y devuelve `image`/`imageUrl`/`dataUrl`/`candidates`; en
-  `api.php?action=chat` (Fotos) devuelve `respuesta`/`imagen_url`.
-- **Cobertura:** 26 apps con el puente (22 estáticas + 4 React + Fotos), más las 6 que ya tenían
-  Flow propio = **32 apps con los 3 Flow**; `flow_studio` es solo Flow y no tiene API.
+- **Puente compartido:** `apps/_shared/flow-models-bridge.20261205i.js` + `flow-client.20261205.js`
+  (cola central `/apps/flow_studio/flow_queue.php`). Inyecta una sola vez el grupo FLOW en
+  selectores API-only (fuera del flex, responsive a 393), intercepta `proxy.php` y devuelve
+  `image`/`imageUrl`/`dataUrl`/`candidates`; en `api.php?action=chat` (Fotos) devuelve
+  `respuesta`/`imagen_url`.
+- **Cobertura:** **27 apps** con el puente (22 estáticas + 4 React + Fotos), más las 6 que ya
+  tenían Flow propio = **33 apps con los 3 Flow**; `flow_studio` es solo Flow y no tiene API.
 - **React:** `editar_generar`, `editar_generar_1`, `decorar_habitacion` y `banco_de_imagenes`
   llevan el grupo FLOW en su JSX (10/6 tras la interacción necesaria).
 - **Generación real:** `estudio_imagenes` (texto, imagen data URL), `clonador` (2 referencias,
@@ -151,9 +152,22 @@ encoding UTF-8 correcto; 33 apps alcanzadas. Residuales menores aceptados: `estu
 - **Skills:** `dfeabd78`, Flow obligatorio en todas las apps y puente documentado; webhook **200**
   (antes daba 500 por `.claude`).
 
+### Correcciones de la re-verificación Flow
+
+- **N1 responsive:** `flow-models-bridge.20261205i.js` inyecta **una sola** vez el grupo, fuera del
+  flex del selector y con botones que envuelven. A 393: `outfit`, `dibujo_lineas` y `clonador` →
+  **393/393**; `estudio_imagenes` vuelve a **409** y `vestir_modelo` a **418** (residuales
+  preexistentes, no los 513/625 del intento anterior). No hay overflow nuevo en las 27 apps.
+- **N2 caché React:** JS versionado en `editar_generar` (`app.20261205b.js?v=20261205b`),
+  `editar_generar_1`, `decorar_habitacion` y `banco_de_imagenes` (`app.20261205.js?v=1`);
+  producción sirve 10/6 con caché normal.
+- **N3 documentación:** `SKILL_GOOGLE_FLOW` corregida (sin “7 API”, gate
+  `model-gate.pw.20261128.js`, puente i); evidencia con **27** apps de puente y **33** con Flow.
+
 ### Excepciones declaradas
 
-- `editar_generar` no tiene conector Flow: mantiene los 7 API (decisión original del usuario).
+- `editar_generar` tiene Flow desde el 2026-12-05 (10 modelos); su JSX y su script están
+  versionados.
 - `flow_studio` es solo Flow (3 modelos), sin pipeline de API; no se le añaden los 7 API.
 - `editar_imagen` redirige a un editor Firebase compilado; no tiene selector propio.
 - Las webs no tienen selector de modelos.

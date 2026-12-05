@@ -37,7 +37,7 @@ description: "Activa este skill de forma obligatoria como control de calidad té
   son libres. Los Flow **no pasan por proxy**: usan la cola del PC y permiten 1-4 imágenes.
 - **Todas las apps con selector deben mostrar los 3 Flow.** Si la app no tiene conector Flow
   propio, cargar el puente compartido
-  `/apps/_shared/flow-models-bridge.20261205f.js` (y su cliente
+  `/apps/_shared/flow-models-bridge.20261205i.js` (y su cliente
   `/apps/_shared/flow-client.20261205.js`): inyecta el grupo FLOW, intercepta `proxy.php` y
   devuelve la imagen en las formas `image`/`imageUrl`/`dataUrl`/`candidates`. En apps de chat que
   usan `api.php?action=chat` devuelve `respuesta`/`imagen_url`. No lo cargues en apps que ya
