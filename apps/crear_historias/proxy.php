@@ -101,13 +101,15 @@ try {
   if ($requestedModel === 'gemini-3-pro-image-preview' || $requestedModel === 'gemini-3-pro-image') $requestedModel = 'gemini-pro';
   if ($task === 'generateImage') {
       // Otros modelos rechazados (400), fuera de la lista blanca.
-      if (preg_match('#f'.'lux#i', $requestedModel) || preg_match('#f'.'lux#i', (string)($json['provider'] ?? ''))) {
+      if ((preg_match('#f'.'lux#i', $requestedModel) || preg_match('#f'.'lux#i', (string)($json['provider'] ?? '')))
+          && !in_array($requestedModel, ['flux-fast', 'flux-quality'], true)) {
           http_response_code(400);
           echo json_encode(['error' => 'Modelo no soportado.']);
           exit;
       }
-      // OpenAI 2.5 / IMAGE 2 / gemini-2 → contrato canónico ag_image_response.
-      if ($requestedModel === '' || strpos($requestedModel, 'openai-') === 0 || $requestedModel === 'gemini-2') {
+      // OpenAI 2.6 / IMAGE 2 / MAI / FLUX / gemini-2 → contrato canónico.
+      if ($requestedModel === '' || strpos($requestedModel, 'openai-') === 0
+          || in_array($requestedModel, ['mai-flash', 'mai-pro', 'flux-fast', 'flux-quality', 'gemini-2'], true)) {
           if ($requestedModel === '') $json['model'] = 'openai-image-2-low';
           ag_image_response($json, __DIR__);
       }
