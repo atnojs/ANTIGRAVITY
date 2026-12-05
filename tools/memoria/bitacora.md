@@ -5,6 +5,19 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-05 (6) — Segunda tanda: seis apps con respuesta Gemini/imageUrl
+
+- **Apps:** `clonador` (`0e802f06`), `fotos_antonio`, `generar_ai_studio`,
+  `generar_imagene_personalizadas` y `protocolo_gemini_web` (`007abea2`), más
+  `imagenes_ia/estilo_json` (`95065eab`). Total acumulado: **23 apps**.
+- **Backend:** mapas con los 7 API y fallback MAI/FLUX al contrato canónico; `clonador` y las
+  cuatro de Gemini envuelven la respuesta en `candidates`; `estilo_json` devuelve `imageUrl`.
+  Probado `mai-flash` en las seis: 200, 9,8-13 s, imagen presente.
+- **Lección:** el contrato de respuesta es parte de la migración; no basta con el selector.
+- **Pendiente:** `estudio_imagenes`, `crear_historias`, `flow_studio_hoola`,
+  `unified-image-studio(-hoola)`, `banco_de_imagenes`, `decorar_habitacion`, `editar_imagen`,
+  `editar_generar_1` y webs.
+
 ## 2026-12-05 (5) — Catálogo canónico de 10 modelos en skills y primeras apps
 
 - **Skills:** `POLITICA_modelos-imagen.md` pasa a **7 API + 3 Flow gratis**; se actualizan
