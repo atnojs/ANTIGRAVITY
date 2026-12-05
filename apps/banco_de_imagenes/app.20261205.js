@@ -603,7 +603,7 @@ const App = () => {
     const [lightboxImage, setLightboxImage] = useState(null);
     const [history, setHistory] = useState([]);
     const [toast, setToast] = useState(null);
-    const [selectedModel, setSelectedModel] = useState('openai-image-2-low');
+    const [selectedModel, setSelectedModel] = useState('flow-nano-banana-2-lite');
     const [isLoadingHistory, setIsLoadingHistory] = useState(true);
 
     // Cargar historial al inicio: IndexedDB (caché local) + servidor (fuente de

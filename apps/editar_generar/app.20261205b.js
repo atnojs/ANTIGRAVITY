@@ -1366,7 +1366,7 @@ const App = () => {
     const [lightboxImage, setLightboxImage] = useState(null);
   // Modelo por defecto de esta app: OpenAI image 2 (gpt-image-2) en calidad baja.
   // El grupo IMAGE 2 va de menor a mayor: LOW, MEDIUM, HIGH.
-  const [selectedModel, setSelectedModel] = useState('openai-image-2-low');
+  const [selectedModel, setSelectedModel] = useState('flow-nano-banana-2-lite');
 
   // Sincronizar modelo con variable global (accesible desde callProxy)
   useEffect(() => { window.selectedModel = selectedModel; }, [selectedModel]);

@@ -585,7 +585,7 @@ function App() {
     document.body.style.overflow = busy ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [busy]);
-  const [selectedModel, setSelectedModel] = useState('openai-image-2-low');
+  const [selectedModel, setSelectedModel] = useState('flow-nano-banana-2-lite');
   const [selectedRes, setSelectedRes] = useState(DEFAULT_RES); // 512 | 1024 | 2048 | 4096
   const [customInstruction, setCustomInstruction] = useState("");
   const [editingUserImage, setEditingUserImage] = useState(false);

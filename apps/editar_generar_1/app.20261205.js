@@ -661,7 +661,7 @@ const App = () => {
 
     const [progress, setProgress] = useState(0);
     const [progressStatus, setProgressStatus] = useState('');
-    const [selectedModel, setSelectedModel] = useState('openai-image-2-low');
+    const [selectedModel, setSelectedModel] = useState('flow-nano-banana-2-lite');
 
     // Sincronizar modelo con variable de módulo (usada por los servicios)
     useEffect(() => { currentModel = selectedModel; }, [selectedModel]);
