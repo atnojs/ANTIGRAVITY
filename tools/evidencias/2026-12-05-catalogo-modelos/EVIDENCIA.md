@@ -39,8 +39,17 @@ La primera pasada de esas seis apps (`0fcc2a93`) devolvía `dataUrl` donde el fr
 `candidates`/`imageUrl`; se revirtió (`b464e1a7`) antes de dejarla. La segunda pasada corrige el
 contrato de respuesta y sí está entregada.
 
+## Tercera tanda: 25 apps
+
+- `crear_historias` (`82e17522`): selector fijo de 7, sin Flow, y ruta MAI/FLUX al contrato.
+  `mai-flash` → 200, 18,4 s; respuesta `image` (la que consume el bundle React), no `candidates`.
+- `estudio_imagenes` (`522e7cd1`): selector de 7 y fallback que devuelve `image` + `cost: 0`.
+  `mai-flash` → 200, 14,0 s, imagen de 2.687.422 caracteres.
+- Producción: 7 botones, 6 candados, 1280 sin desbordes. `crear_historias` conserva dos 404
+  preexistentes (`/index.css`, `/favicon.ico`); `generar_ai_studio` conserva el desbordamiento
+  horizontal de 1536 px que ya tenía.
+
 ## Pendiente
 
-`estudio_imagenes`, `crear_historias`, `flow_studio_hoola`, `unified-image-studio`,
-`unified-image-studio-hoola`, `banco_de_imagenes`, `decorar_habitacion`, `editar_imagen`,
-`editar_generar_1` y webs de imágenes.
+`flow_studio_hoola`, `unified-image-studio`, `unified-image-studio-hoola`, `banco_de_imagenes`,
+`decorar_habitacion`, `editar_imagen`, `editar_generar_1` y webs de imágenes.
