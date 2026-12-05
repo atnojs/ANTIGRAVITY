@@ -5,6 +5,16 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-05 (10) — Sexta tanda: Unified Image Studio normal y Hoola (30 apps)
+
+- **`unified-image-studio`** y **`unified-image-studio-hoola`** (`c6b48f6e`): selector de **10**
+  modelos (Flow + 7 API), etiqueta `Modelo · Calidad / Precio`, 6 candados, Flow activo por diseño
+  y 1280 sin desbordes. Se sustituyó su `lib/canonical-image-model.php` local por la tabla nueva,
+  que alimenta el pipeline de trabajos (`ag_image_generate`).
+- Persiste un **401 preexistente** de la API autenticada al cargar; el catálogo remoto no se puede
+  consultar sin sesión.
+- **Total: 30 apps.** Pendiente: `flow_studio_hoola` (chips propios). `flow_studio` es solo Flow.
+
 ## 2026-12-05 (9) — Quinta tanda: banco_de_imagenes y cierre de alcance (28 apps)
 
 - **`banco_de_imagenes`** (`96c44006`): `ModelSelector` reescrito a 3 grupos/7 modelos, etiqueta
