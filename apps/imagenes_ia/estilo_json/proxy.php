@@ -493,6 +493,36 @@ try {
             if ($w >= $h) $w -= 32; else $h -= 32;
         }
 
+        // ═══ MAI / FLUX: contrato canónico, respuesta `imageUrl` para el frontend ═══
+        if (($selectedModel['backend'] ?? '') === 'openrouter_image') {
+            try {
+                $agResult = ag_image_generate([
+                    'model'       => $reqModel,
+                    'prompt'      => $fullPrompt,
+                    'image'       => 'data:image/jpeg;base64,' . base64_encode($decoded),
+                    'aspectRatio' => $aspectRatio,
+                    'resolution'  => $target,
+                ], __DIR__);
+                $agB64 = (string)($agResult['image'] ?? '');
+                $agUrl = (string)($agResult['dataUrl'] ?? '');
+                if ($agUrl === '' && $agB64 !== '') {
+                    $agUrl = 'data:' . (string)($agResult['mimeType'] ?? 'image/png') . ';base64,' . $agB64;
+                }
+                if ($agUrl === '') throw new RuntimeException('El modelo no devolvió imagen.', 502);
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'success'  => true,
+                    'imageUrl' => $agUrl,
+                    'model'    => $reqModel,
+                    'provider' => 'openrouter',
+                ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            } catch (Throwable $e) {
+                http_response_code($e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 502);
+                echo json_encode(['error' => ['message' => $e->getMessage()]]);
+            }
+            exit;
+        }
+
         // ═══ RAMA OPENAI (GPT Image 2.5: /v1/images/edits con el sujeto como referencia) ═══
         if ($isOpenAI) {
             $tmpPath = tempnam(sys_get_temp_dir(), 'openai_img_');
