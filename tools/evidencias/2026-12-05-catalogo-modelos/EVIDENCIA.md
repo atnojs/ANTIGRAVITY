@@ -78,7 +78,32 @@ contrato de respuesta y sí está entregada.
   se puede leer sin sesión. La parte pública (selector/estático) y el contrato local están
   desplegados.
 
-## Pendiente
+## Séptima tanda: flow_studio_hoola (31 apps migradas + 2 referencias)
 
-`flow_studio_hoola` (chips propios con Flow + API). `flow_studio` es solo Flow (3 modelos) y no
-tiene selector API; las webs no tienen selector.
+- `flow_studio_hoola` (`0baa6c23`): chips propios reescritos a **10 modelos** (Flow + 7 API),
+  leyenda `Modelo · Calidad / Precio`, 6 candados, Flow activo, 1280 sin desbordes, consola 0/0.
+  Se sustituyó su `lib/canonical-image-model.php` local por la tabla nueva.
+- **Total:** 31 apps migradas en las tandas + las 2 referencias (`editar_generar` con 7 API y
+  `fusion_triple` con 10) = **33 apps con el catálogo nuevo**.
+
+### Apps con el catálogo nuevo
+
+`editar_generar` (7 API), `fusion_triple` (10), `angulos_de_camara`, `color`, `creador_memes`,
+`generador_ia`, `generador_ia_flux`, `infografia-referencia`, `json`, `outfit`,
+`prompts_predeterminados`, `vestir_modelo`, `imagenes_ia/copiar_estilo`, `dibujo_lineas`,
+`escenario_modelo`, `estilizador_prompt`, `galletas_infografias`, `dibujo_lineas_copia`,
+`imagenes_ia/combinar_imagenes`, `clonador`, `fotos_antonio`, `generar_ai_studio`,
+`generar_imagene_personalizadas`, `protocolo_gemini_web`, `imagenes_ia/estilo_json`,
+`crear_historias`, `estudio_imagenes`, `editar_generar_1`, `decorar_habitacion`,
+`banco_de_imagenes`, `unified-image-studio`, `unified-image-studio-hoola`, `flow_studio_hoola`.
+
+### Excepciones declaradas
+
+- `editar_generar` no tiene conector Flow: mantiene los 7 API (decisión original del usuario).
+- `flow_studio` es solo Flow (3 modelos), sin pipeline de API; no se le añaden los 7 API.
+- `editar_imagen` redirige a un editor Firebase compilado; no tiene selector propio.
+- Las webs no tienen selector de modelos.
+- `unified-*` conservan un 401 preexistente de la API autenticada; el selector y el contrato local
+  están desplegados.
+- `generar_ai_studio` conserva un desbordamiento horizontal preexistente (1536 px).
+- `crear_historias` conserva 404 preexistentes (`/index.css`, `/favicon.ico`).

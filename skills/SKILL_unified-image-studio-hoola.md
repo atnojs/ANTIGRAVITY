@@ -43,7 +43,7 @@ comprueba eso primero y dilo antes de dar la receta.
    no responde (o no hay sesión), no que la app esté rota.
 2. **¿Qué motor va a usar?** Flow necesita que el PC con el agente de Flow esté encendido y
    conectado (indicador de Flow en la barra de arriba y «Estado del PC» en la pestaña Vídeo).
-   Los modelos directos (IMAGE 2, OPENAI 2.5, GEMINI, QWEN) no necesitan el PC.
+   Los modelos directos (OPENAI, MICROSOFT, FLUX) no necesitan el PC.
 3. **¿El modelo está protegido?** Los modelos caros piden otra vez la contraseña al pulsarlos. La
    compuerta mira **la pestaña del navegador**, no la sesión: estar dentro no la desbloquea, y en una
    pestaña nueva vuelve a pedirla. Si no la tiene a mano, ofrécele un camino con los modelos libres.
@@ -420,15 +420,13 @@ Libres = no piden contraseña. Protegidos = piden la contraseña de acceso al pu
 | FLOW · GOOGLE | NANO BANANA 2 | `flow-nano-banana-2` | libre | Motor inicial de un trabajo nuevo (viene activo) |
 | FLOW · GOOGLE | NANO BANANA PRO | `flow-nano-banana-pro` | libre | Más detalle, tarda algo más |
 | FLOW · GOOGLE | NANO BANANA 2 LITE | `flow-nano-banana-2-lite` | libre | El más rápido |
-| OPENAI 2.5 | MEDIUM / HIGH / MAX FLARE | `openai-medium` / `openai-high` / `openai-max-flare` | protegido | Calidad creciente del modelo flare |
-| OPENAI 2.5 | XHIGH / MAX SUNBURST | `openai-xhigh` / `openai-max-sunburst` | protegido | Edición precisa y consistencia de rostros |
-| GEMINI | GEMINI 2 | `gemini-2` | protegido | El más ligero del grupo |
-| GEMINI | 3.1 FLASH | `gemini-flash` | protegido | Rápido y bueno con texto |
-| GEMINI | 3 PRO | `gemini-pro` | protegido | Máxima calidad para texto |
-| QWEN | QWEN 3 PRO | `qwen-pro` | protegido | Texto nítido y diseños densos |
-| IMAGE 2 | LOW | `openai-image-2-low` | libre | **El más simple y barato para empezar** |
-| IMAGE 2 | MEDIUM | `openai-image-2` | libre | Punto medio sin contraseña extra |
-| IMAGE 2 | HIGH | `openai-image-2-high` | protegido | Más detalle |
+| OPENAI | IMAGE 2 LOW | `openai-image-2-low` | libre | **El más simple y barato para empezar** |
+| OPENAI | SUNBURST | `openai-image-2-6-sunburst` | protegido | Máxima calidad de imagen |
+| OPENAI | FLARE | `openai-image-2-6-flare` | protegido | Casi Sunburst, más rápido |
+| MICROSOFT | FLASH | `mai-flash` | protegido | Edición 1180 Elo, mejor valor |
+| MICROSOFT | PRO | `mai-pro` | protegido | Nº1 en edición (1218 Elo) |
+| FLUX | FAST | `flux-fast` | protegido | Rápido y económico |
+| FLUX | QUALITY | `flux-quality` | protegido | Tipografía y detalle 1K/2K/4K |
 | VÍDEO | VEO 3.1 LITE / FAST | `veo-3.1-lite` / `veo-3.1-fast` | libres | Vídeo sin contraseña extra |
 | VÍDEO | VEO 3.1 QUALITY / OMNI FLASH | `veo-3.1-quality` / `omni-flash` | protegidos | Más calidad |
 
