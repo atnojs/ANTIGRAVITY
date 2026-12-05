@@ -5,6 +5,14 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-05 (15) — PASS del default Flow Lite
+
+- **PASS 91,4/100** (`16c25b9c`). `flow_studio_hoola` corregido a Lite activo/aria y script
+  versionado; skills canónicas ya no dicen IMAGE 2 LOW activo. 33 apps con Lite por defecto;
+  `decorar_habitacion` Bohemio sin alerta y 1376×768.
+- **Residuales:** estudio 409, vestir 418, badge de `generar_ai_studio`; preexistentes
+  `prompts` 404, `unified` 401, `crear_historias` 404, `generar` 1536.
+
 ## 2026-12-05 (14) — FLOW NANO BANANA 2 LITE por defecto y fix de decorar
 
 - **Default:** todas las apps arrancan con `flow-nano-banana-2-lite`; puente l para las 27 apps

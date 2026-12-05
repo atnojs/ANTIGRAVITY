@@ -195,6 +195,13 @@ encoding UTF-8 correcto; 33 apps alcanzadas. Residuales menores aceptados: `estu
 - **Verificado:** estilo **BOHEMIO**, imagen subida y generación Flow real **1376×768**, sin alerta
   y con Lite activo.
 
+### Verificación final del default Lite
+
+**PASS 91,4/100** sobre `16c25b9c`. `flow_studio_hoola` con Lite `is-active` y `aria-pressed="true"`;
+las 4 skills alineadas; 27 apps del puente + 4 React + 5 nativas + `flow_studio` con Lite activo;
+`generar_ai_studio` con Lite en sus dos selectores; `unified-*` migra el estado guardado.
+`decorar_habitacion` con Bohemio: Flow Lite activo, **0 alertas**, 1376×768.
+
 ### Excepciones declaradas
 
 - `editar_generar` tiene Flow desde el 2026-12-05 (10 modelos); su JSX y su script están
