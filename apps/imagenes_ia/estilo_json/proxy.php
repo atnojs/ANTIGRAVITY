@@ -493,25 +493,6 @@ try {
             if ($w >= $h) $w -= 32; else $h -= 32;
         }
 
-        // ═══ MAI / FLUX: contrato canónico (OpenRouter Images API) ═══
-        if (($selectedModel['backend'] ?? '') === 'openrouter_image') {
-            try {
-                $result = ag_image_generate([
-                    'model'       => $reqModel,
-                    'prompt'      => $fullPrompt,
-                    'image'       => 'data:image/jpeg;base64,' . base64_encode($decoded),
-                    'aspectRatio' => $aspectRatio,
-                    'resolution'  => $target,
-                ], __DIR__);
-                header('Content-Type: application/json');
-                echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-            } catch (Throwable $e) {
-                http_response_code($e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 502);
-                echo json_encode(['error' => ['message' => $e->getMessage()]]);
-            }
-            exit;
-        }
-
         // ═══ RAMA OPENAI (GPT Image 2.5: /v1/images/edits con el sujeto como referencia) ═══
         if ($isOpenAI) {
             $tmpPath = tempnam(sys_get_temp_dir(), 'openai_img_');
