@@ -214,6 +214,7 @@ las 4 skills alineadas; 27 apps del puente + 4 React + 5 nativas + `flow_studio`
   objetos típicos de la estancia. Comprobado con 6 imágenes de salón: **0 → 48 enlaces**; clic en
   «Sofá» abre búsqueda de compra (`google.com/search?...&udm=28`).
 - **Versión:** `decorar_habitacion/index.html` → `app.20261205c.js?v=1`.
+- **Verificación independiente:** PASS **92,8/100** sobre `f0a02fdf`; antes 0 enlaces, después 48; clic de compra correcto.
 
 ### Excepciones declaradas
 

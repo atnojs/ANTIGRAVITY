@@ -10,7 +10,7 @@ Una entrada por sesión de trabajo relevante.
 - El historial mostraba «Sin objetos» y 0 enlaces porque el render solo usaba `r.objects`; los
   items guardados sin detección no aplicaban el fallback `ROOM_SHOPPING`.
 - `app.20261205c.js` pinta siempre la lista con fallback por estancia. Verificado: 6 imágenes de
-  salón → 48 enlaces; clic en «Sofá» abre búsqueda de compra. Index apunta a c.
+  salón → 48 enlaces; clic en «Sofá» abre búsqueda de compra. Index apunta a c. **PASS 92,8/100** sobre `f0a02fdf`.
 
 ## 2026-12-05 (16) — Fusion Triple vuelve a FLUX QUALITY por defecto
 
