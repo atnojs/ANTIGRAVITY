@@ -14,7 +14,7 @@ declare(strict_types=1);
  *   POST { action: "generate", mode, imageA, imageB, model, aspectRatio, resolution, extraPrompt? }
  */
 
-require_once __DIR__ . '/../dibujo_lineas_copia/canonical-image-model.php';
+require_once __DIR__ . '/image-models.php';
 
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
@@ -24,7 +24,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 
-const APP_VERSION       = '20261205-fusion-triple-2';
+const APP_VERSION       = '20261205-fusion-triple-3';
 const MAX_REQUEST_BYTES = 48 * 1024 * 1024;
 const MAX_EXTRA_CHARS   = 1200;
 
