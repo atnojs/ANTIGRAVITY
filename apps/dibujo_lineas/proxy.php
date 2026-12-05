@@ -1,6 +1,8 @@
 <?php
 header('Content-Type: application/json');
 
+require_once __DIR__ . '/../dibujo_lineas_copia/canonical-image-model.php';
+
 $apiKey = '';
 
 // Si no está en .htaccess raiz, buscar en variables de entorno (incluyendo prefijos de redirección FastCGI)
@@ -51,6 +53,12 @@ $agentConfigured = [
 ];
 $agentModels = [
     'openai-image-2-low'  => 'gpt-image-2 (low)',
+    'openai-image-2-6-sunburst' => 'gpt-image-2.6-sunburst (max)',
+    'openai-image-2-6-flare'    => 'gpt-image-2.6-flare (max)',
+    'mai-flash'                 => 'microsoft/mai-image-2.7-flash',
+    'mai-pro'                   => 'microsoft/mai-image-2.7',
+    'flux-fast'                 => 'black-forest-labs/flux-3-1-image (low)',
+    'flux-quality'              => 'black-forest-labs/flux-3-1-image (high)',
     'openai-image-2'      => 'gpt-image-2 (medium)',
     'openai-image-2-high' => 'gpt-image-2 (high)',
     'openai-medium'       => 'gpt-image-2.5-flare (medium)',
@@ -160,6 +168,12 @@ if ($imageB64 === '') {
 // Por defecto: openai-image-2-low.
 $modelCatalog = [
     'openai-image-2-low'  => ['backend' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'low'],
+    'openai-image-2-6-sunburst' => ['backend' => 'openai', 'model' => 'gpt-image-2.6-sunburst', 'quality' => 'max'],
+    'openai-image-2-6-flare'    => ['backend' => 'openai', 'model' => 'gpt-image-2.6-flare', 'quality' => 'max'],
+    'mai-flash'                 => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7-flash', 'quality' => ''],
+    'mai-pro'                   => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7', 'quality' => ''],
+    'flux-fast'                 => ['backend' => 'openrouter_image', 'model' => 'black-forest-labs/flux-3-1-image', 'quality' => 'low', 'resolution' => true],
+    'flux-quality'              => ['backend' => 'openrouter_image', 'model' => 'black-forest-labs/flux-3-1-image', 'quality' => 'high', 'resolution' => true],
     'openai-image-2'      => ['backend' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'medium'],
     'openai-image-2-high' => ['backend' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'high'],
     'openai-medium'       => ['backend' => 'openai', 'model' => 'gpt-image-2.5-flare', 'quality' => 'medium'],
@@ -179,6 +193,25 @@ if (!isset($modelCatalog[$reqModel])) {
     exit;
 }
 $selected = $modelCatalog[$reqModel];
+
+// MAI / FLUX: delegar en el contrato canónico (OpenRouter Images API).
+if (($selected['backend'] ?? '') === 'openrouter_image') {
+    $canonicalRequest = [
+        'model'       => $reqModel,
+        'prompt'      => $prompt,
+        'image'       => 'data:' . $mimeType . ';base64,' . $imageB64,
+        'aspectRatio' => (string)($req['aspectRatio'] ?? '1:1'),
+        'resolution'  => (int)($req['resolution'] ?? 1024),
+    ];
+    try {
+        $result = ag_image_generate($canonicalRequest, __DIR__);
+        echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    } catch (Throwable $e) {
+        http_response_code($e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 502);
+        echo json_encode(['error' => ['message' => $e->getMessage()]]);
+    }
+    exit;
+}
 
 $imageInfo = @getimagesizefromstring($imgBinary);
 $openaiSize = openAiOutputSize((int)($imageInfo[0] ?? 0), (int)($imageInfo[1] ?? 0));
