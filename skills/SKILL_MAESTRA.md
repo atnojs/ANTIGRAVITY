@@ -629,7 +629,7 @@ Estructura canónica: primera `.model-provider-row` con `OPENAI` + `MICROSOFT` +
       <div class="model-provider-column">
         <span class="model-provider-title">OPENAI</span>
         <div class="model-toggle-group">
-          <button type="button" class="model-toggle active" data-model="openai-image-2-low" aria-pressed="true" aria-describedby="model-tooltip" data-tooltip="gpt-image-2 · calidad baja, la más rápida y económica">IMAGE 2 LOW</button>
+          <button type="button" class="model-toggle" data-model="openai-image-2-low" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2 · calidad baja, la más rápida y económica">IMAGE 2 LOW</button>
           <button type="button" class="model-toggle" data-model="openai-image-2-6-sunburst" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.6-sunburst · máxima calidad de imagen">SUNBURST</button>
           <button type="button" class="model-toggle" data-model="openai-image-2-6-flare" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.6-flare · casi Sunburst, más rápido">FLARE</button>
         </div>
@@ -655,7 +655,7 @@ Estructura canónica: primera `.model-provider-row` con `OPENAI` + `MICROSOFT` +
         <div class="model-toggle-group">
           <button type="button" class="model-toggle" data-model="flow-nano-banana-2" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana 2 (gratis en el PC, 2 referencias)">NANO BANANA 2</button>
           <button type="button" class="model-toggle" data-model="flow-nano-banana-pro" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana Pro (más detalle en el PC)">NANO BANANA PRO</button>
-          <button type="button" class="model-toggle" data-model="flow-nano-banana-2-lite" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana 2 Lite (el más rápido en el PC)">NANO BANANA 2 LITE</button>
+          <button type="button" class="model-toggle active" data-model="flow-nano-banana-2-lite" aria-pressed="true" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana 2 Lite (el más rápido en el PC)">NANO BANANA 2 LITE</button>
         </div>
       </div>
     </div>

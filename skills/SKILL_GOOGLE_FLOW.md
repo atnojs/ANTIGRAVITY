@@ -7,7 +7,7 @@ description: "SOLO para videos gratis (Veo) vía Google Flow con la CLI instalad
 
 ## Imágenes: selector canónico
 
-Esta skill no define un selector de imágenes propio. Cuando una app o web incluya generación o edición de imágenes, copiar el bloque vigente de `apps/fusion_triple` (10 modelos): `OPENAI` (`IMAGE 2 LOW` activo, `SUNBURST`, `FLARE`), `MICROSOFT` (`FLASH`, `PRO`), `FLUX` (`FAST`, `QUALITY`) y `FLOW` (`NANO BANANA 2`, `PRO`, `LITE`, gratis) en una segunda fila. Cabecera `Modelo IA Calidad / Precio`. **Nunca dejar el selector en 7 API**: si la app no tiene conector Flow propio, cargar el puente compartido. Orden: de izquierda a derecha, de menor a mayor capacidad dentro de cada grupo. No reutilizar selectores, proveedores ni ejemplos anteriores.
+Esta skill no define un selector de imágenes propio. Cuando una app o web incluya generación o edición de imágenes, copiar el bloque vigente de `apps/fusion_triple` (10 modelos): `OPENAI` (`IMAGE 2 LOW`, `SUNBURST`, `FLARE`), `MICROSOFT` (`FLASH`, `PRO`), `FLUX` (`FAST`, `QUALITY`) y `FLOW` (`NANO BANANA 2 LITE` activo, `NANO BANANA 2`, `PRO`, gratis) en una segunda fila. Cabecera `Modelo IA Calidad / Precio`. **Nunca dejar el selector en 7 API**: si la app no tiene conector Flow propio, cargar el puente compartido. Orden: de izquierda a derecha, de menor a mayor capacidad dentro de cada grupo. No reutilizar selectores, proveedores ni ejemplos anteriores.
 
 El modelo `flow` NO va por proxy: usa una cola `flow_queue.php` + worker de PC. La app de
 referencia es `apps/flow_studio/` (cola propia, historial, lightbox y descarga) con el worker
