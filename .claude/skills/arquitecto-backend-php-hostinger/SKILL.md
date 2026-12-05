@@ -5,30 +5,52 @@ description: "Activa este skill para configurar proxies de comunicación seguros
 
 # Arquitecto de backend PHP para Hostinger — puntero
 
-## Modelos de imagen del proyecto (política vigente)
+## Modelos de imagen del proyecto (política vigente 2026-12-05)
 
-**Modelo por defecto: OpenAI image 2 = `gpt-image-2`, calidad `low`, identificador `openai-image-2-low`.**
+**Modelo por defecto: OpenAI image 2 = `gpt-image-2`, calidad `low`, identificador
+`openai-image-2-low`.**
 
-| Identificador (payload `model`) | Modelo real | `quality` |
-|---|---|---|
-| `openai-image-2-low` | `gpt-image-2` | `low` — **por defecto** |
-| `openai-image-2` | `gpt-image-2` | `medium` |
-| `openai-image-2-high` | `gpt-image-2` | `high` |
-| `openai-medium` | `gpt-image-2.5-flare` | `medium` |
-| `openai-high` | `gpt-image-2.5-flare` | `high` |
-| `openai-max-flare` | `gpt-image-2.5-flare` | `max` |
-| `openai-xhigh` | `gpt-image-2.5-sunburst` | `xhigh` |
-| `openai-max-sunburst` | `gpt-image-2.5-sunburst` | `max` |
-| `gemini-2` | `google/gemini-2.5-flash-image` | — |
-| `gemini-flash` | `google/gemini-3.1-flash-image` | — |
-| `gemini-pro` | `google/gemini-3-pro-image` | — |
-| `qwen-pro` | `qwen/qwen-image-3-pro` | — |
+### 7 modelos de API (proxy)
 
-- Editar la foto de referencia: siempre `https://api.openai.com/v1/images/edits` (multipart) y **sin** `response_format`.
-- Orden de los botones: de izquierda a derecha, de menor a mayor capacidad **dentro de cada modelo real** — `MEDIUM`, `HIGH`, `MAX FLARE` (gpt-image-2.5-flare); `XHIGH`, `MAX SUNBURST` (gpt-image-2.5-sunburst); `GEMINI 2`, `3.1 FLASH`, `3 PRO` (gemini-2.5-flash-image → gemini-3.1-flash-image → gemini-3-pro-image); `QWEN 3 PRO`; `IMAGE 2` (`LOW`, `MEDIUM`, `HIGH`). **`openai-image-2-low` (`LOW`) es el modelo por defecto de todas las apps**, por petición expresa del usuario: la diferencia de coste frente a `medium` justifica usarlo como opción inicial.
-- Claves solo desde el entorno (`SetEnv` del `.htaccess` raíz): `OPENAI_API_KEY` (u `O`) y `R`. El frontend nunca ve la clave.
-- Reglas completas y patrón del selector: `skills/SKILL_MAESTRA.md`. Referencia viva: `apps/dibujo_lineas_copia`.
-- **No cambies el modelo por defecto ni el catálogo sin petición expresa del usuario.**
+| Identificador (payload `model`) | Grupo · botón | Modelo real | `quality` | Resolución |
+|---|---|---|---|---|
+| `openai-image-2-low` | OPENAI · IMAGE 2 LOW | `gpt-image-2` | `low` — **por defecto** | 512/1024/2048/4096 |
+| `openai-image-2-6-sunburst` | OPENAI · SUNBURST | `gpt-image-2.6-sunburst` | `max` | 512/1024/2048/4096 |
+| `openai-image-2-6-flare` | OPENAI · FLARE | `gpt-image-2.6-flare` | `max` | 512/1024/2048/4096 |
+| `mai-flash` | MICROSOFT · FLASH | `microsoft/mai-image-2.7-flash` (OpenRouter) | — | 1K fijo |
+| `mai-pro` | MICROSOFT · PRO | `microsoft/mai-image-2.7` (OpenRouter) | — | 1K fijo |
+| `flux-fast` | FLUX · FAST | `black-forest-labs/flux-3-1-image` (OpenRouter) | `low` | 1K/2K/4K |
+| `flux-quality` | FLUX · QUALITY | `black-forest-labs/flux-3-1-image` (OpenRouter) | `high` | 1K/2K/4K |
+
+### 3 modelos Flow gratis (solo apps con conector Flow)
+
+| Identificador (payload `model`) | Grupo · botón | Nombre en la cola | Coste |
+|---|---|---|---|
+| `flow-nano-banana-2` | FLOW · NANO BANANA 2 | `Nano Banana 2` | **gratis** (PC) |
+| `flow-nano-banana-pro` | FLOW · NANO BANANA PRO | `Nano Banana Pro` | **gratis** (PC) |
+| `flow-nano-banana-2-lite` | FLOW · NANO BANANA 2 LITE | `Nano Banana 2 Lite` | **gratis** (PC) |
+
+- **Selector obligatorio:** 4 grupos (`OPENAI`, `MICROSOFT`, `FLUX`, `FLOW`) y 10 botones.
+  Cabecera: `Modelo IA` seguido de **`Calidad / Precio`**. Primera fila: OPENAI (3),
+  MICROSOFT (2), FLUX (2). Segunda fila: FLOW (3). Mínimo dos líneas, sin scroll horizontal.
+- **Compuerta:** los 6 modelos API de pago llevan candado; `openai-image-2-low` y los 3 Flow
+  son libres. Los Flow **no pasan por proxy**: usan la cola del PC y permiten 1-4 imágenes.
+- **Orden:** de izquierda a derecha, de menor a mayor capacidad dentro de cada grupo:
+  `IMAGE 2 LOW` → `SUNBURST` → `FLARE`; `FLASH` → `PRO`; `FAST` → `QUALITY`;
+  `NANO BANANA 2` → `PRO` → `LITE`.
+- **Edición:** los OpenAI se editan por `https://api.openai.com/v1/images/edits` (multipart) y
+  **sin** `response_format`; MAI/FLUX por la Images API de OpenRouter; Flow por la cola del PC.
+- **Aliases de historial:** `openai-image-2`, `openai-image-2-high`, `openai-medium`,
+  `openai-high`, `openai-xhigh`, `openai-max-flare`, `openai-max-sunburst`, `gemini-2`,
+  `gemini-flash`, `gemini-pro` y `qwen-pro` se resuelven a los modelos nuevos para no romper
+  tarjetas antiguas, pero **no se muestran en el selector**.
+- Claves solo desde el entorno (`SetEnv` del `.htaccess` raíz): `OPENAI_API_KEY` (u `O`) y `R`.
+  El frontend nunca ve la clave.
+- Referencias vivas: `apps/fusion_triple/` (10 modelos y Flow) y
+  `apps/editar_generar/image-models.php` (catálogo API de 7). El catálogo compartido
+  `apps/dibujo_lineas_copia/canonical-image-model.php` debe seguir esta misma tabla.
+- **No cambies el modelo por defecto, las etiquetas ni el catálogo sin petición expresa del
+  usuario.**
 
 ### Contenido completo de esta skill
 

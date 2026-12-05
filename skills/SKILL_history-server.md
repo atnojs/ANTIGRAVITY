@@ -131,7 +131,7 @@ El ejemplo usa el modelo predeterminado del bloque canónico de `apps/dibujo_lin
     "data": {
         "url": "https://...",
         "prompt": "una casa en el bosque",
-        "model": "openai-medium"
+        "model": "openai-image-2-low"
     },
     "createdAt": "2026-06-04T12:00:00+02:00"
 }

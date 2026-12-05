@@ -1,13 +1,13 @@
 ---
 name: google-flow
-description: "SOLO para videos gratis (Veo) vía Google Flow con la CLI instalada en E:/herramientas/google-flow, y para IMPLANTAR el modelo `flow` en una app (cola del PC, conexión permanente y 1-4 imágenes por generación). Activar cuando Antonio pida videos 'con Flow' o 'con Veo', un guion con escenas de video, o añadir el modelo flow a una app. Para selectores de generación o edición de imágenes, usar la referencia canónica de apps/dibujo_lineas_copia."
+description: "SOLO para videos gratis (Veo) vía Google Flow con la CLI instalada en E:/herramientas/google-flow, y para IMPLANTAR el modelo `flow` en una app (cola del PC, conexión permanente y 1-4 imágenes por generación). Activar cuando Antonio pida videos 'con Flow' o 'con Veo', un guion con escenas de video, o añadir el modelo flow a una app. Para selectores de generación o edición de imágenes, usar la referencia canónica de apps/fusion_triple (10 modelos) o apps/editar_generar (7 API)."
 ---
 
 # Google Flow (labs.google) — herramienta instalada
 
 ## Imágenes: selector canónico
 
-Esta skill no define un selector de imágenes propio. Cuando una app o web incluya generación o edición de imágenes, copiar el bloque vigente de `apps/dibujo_lineas_copia`: fila superior `OPENAI 2.5` (`MEDIUM`, `HIGH`, `MAX FLARE` del modelo flare, y `XHIGH`, `MAX SUNBURST` del modelo sunburst) y fila inferior `GEMINI` (`3.1 FLASH`, `3 PRO`), `QWEN` (`QWEN 3 PRO`) e `IMAGE 2` (`LOW` activo por defecto, `MEDIUM`, `HIGH`). Orden: de izquierda a derecha, de menor a mayor calidad dentro de cada modelo real. No reutilizar selectores, proveedores ni ejemplos anteriores.
+Esta skill no define un selector de imágenes propio. Cuando una app o web incluya generación o edición de imágenes, copiar el bloque vigente de `apps/fusion_triple` (10 modelos) o, si la app no tiene conector Flow, los 7 API de `apps/editar_generar`: `OPENAI` (`IMAGE 2 LOW` activo, `SUNBURST`, `FLARE`), `MICROSOFT` (`FLASH`, `PRO`), `FLUX` (`FAST`, `QUALITY`) y `FLOW` (`NANO BANANA 2`, `PRO`, `LITE`, gratis) en una segunda fila. Cabecera `Modelo IA Calidad / Precio`. Orden: de izquierda a derecha, de menor a mayor capacidad dentro de cada grupo. No reutilizar selectores, proveedores ni ejemplos anteriores.
 
 El modelo `flow` NO va por proxy: usa una cola `flow_queue.php` + worker de PC. La app de
 referencia es `apps/flow_studio/` (cola propia, historial, lightbox y descarga) con el worker
@@ -18,8 +18,9 @@ con `claim`, genera con Flow y sube con `complete` (o `fail`). Publicada en
 
 ## Implantación del modelo Flow en una app (patrón obligatorio)
 
-Patrón ya implantado en `apps/editar_generar` y en `apps/imagenes_ia/combinar_imagenes`
-(2026-10-28). Toda app que ofrezca el modelo `flow` debe cumplirlo:
+Patrón ya implantado en `apps/fusion_triple`, `apps/editar_generar` y en
+`apps/imagenes_ia/combinar_imagenes` (2026-10-28). Toda app que ofrezca el modelo `flow` debe
+cumplirlo:
 
 1. **Conector propio por app**: copiar `flow-client.20261028.js` a la carpeta de la app y cargarlo
    antes del JS principal. La cola vive en `/apps/flow_studio/flow_queue.php`; el conector

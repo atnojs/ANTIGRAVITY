@@ -511,23 +511,27 @@ Al clonar el historial en una app nueva o existente:
 
 1. En apps con selector multimodelo, generar y editar imágenes con el modelo real que corresponda al botón elegido; nunca fijar un modelo ignorando la selección del usuario.
 2. Ofrecer el selector canónico descrito al final de esta skill, relación de aspecto y resolución `512`, `1024`, `2048` y `4096`.
-3. Catálogo vigente de modelos (verificado en producción el 2026-09-28; es la única fuente de verdad, junto a `apps/dibujo_lineas_copia/canonical-image-model.php`):
+3. Catálogo vigente de modelos (2026-12-05; fuente única `skills/POLITICA_modelos-imagen.md`; referencias vivas: `apps/fusion_triple/` y `apps/editar_generar/image-models.php`):
 
-   | Identificador (payload `model`) | Modelo enviado al proveedor | `quality` |
-   |---|---|---|
-   | `openai-image-2-low` | `gpt-image-2` | `low` — **por defecto** |
-   | `openai-image-2` | `gpt-image-2` | `medium` |
-   | `openai-image-2-high` | `gpt-image-2` | `high` |
-   | `openai-medium` | `gpt-image-2.5-flare` | `medium` |
-   | `openai-high` | `gpt-image-2.5-flare` | `high` |
-   | `openai-xhigh` | `gpt-image-2.5-sunburst` | `xhigh` |
-   | `openai-max-flare` | `gpt-image-2.5-flare` | `max` |
-   | `openai-max-sunburst` | `gpt-image-2.5-sunburst` | `max` |
-   | `gemini-flash` | `google/gemini-3.1-flash-image` (OpenRouter) | — |
-   | `gemini-pro` | `google/gemini-3-pro-image` (OpenRouter) | — |
-   | `qwen-pro` | `qwen/qwen-image-3-pro` (OpenRouter Images API) | — |
+   | Identificador (payload `model`) | Grupo · botón | Modelo enviado | `quality` | Resolución |
+   |---|---|---|---|---|
+   | `openai-image-2-low` | OPENAI · IMAGE 2 LOW | `gpt-image-2` | `low` — **por defecto** | 512/1024/2048/4096 |
+   | `openai-image-2-6-sunburst` | OPENAI · SUNBURST | `gpt-image-2.6-sunburst` | `max` | 512/1024/2048/4096 |
+   | `openai-image-2-6-flare` | OPENAI · FLARE | `gpt-image-2.6-flare` | `max` | 512/1024/2048/4096 |
+   | `mai-flash` | MICROSOFT · FLASH | `microsoft/mai-image-2.7-flash` (OpenRouter) | — | 1K fijo |
+   | `mai-pro` | MICROSOFT · PRO | `microsoft/mai-image-2.7` (OpenRouter) | — | 1K fijo |
+   | `flux-fast` | FLUX · FAST | `black-forest-labs/flux-3-1-image` (OpenRouter) | `low` | 1K/2K/4K |
+   | `flux-quality` | FLUX · QUALITY | `black-forest-labs/flux-3-1-image` (OpenRouter) | `high` | 1K/2K/4K |
 
-   OpenAI image 2 (`gpt-image-2`) es el modelo base del proyecto; su calidad por defecto es `low` (`openai-image-2-low`), por petición expresa del usuario, porque la diferencia de coste frente a `medium` lo justifica (orden de menor a mayor dentro del modelo: `low`, `medium`, `high`). image 2.5 son `gpt-image-2.5-flare` y `gpt-image-2.5-sunburst`.
+   **Flow gratis** (solo apps con conector Flow; no pasan por proxy):
+
+   | Identificador | Grupo · botón | Nombre en la cola | Coste |
+   |---|---|---|---|
+   | `flow-nano-banana-2` | FLOW · NANO BANANA 2 | `Nano Banana 2` | gratis (PC) |
+   | `flow-nano-banana-pro` | FLOW · NANO BANANA PRO | `Nano Banana Pro` | gratis (PC) |
+   | `flow-nano-banana-2-lite` | FLOW · NANO BANANA 2 LITE | `Nano Banana 2 Lite` | gratis (PC) |
+
+   `openai-image-2-low` es el modelo por defecto de todas las apps (coste bajo). Los 6 API de pago van tras la compuerta; `openai-image-2-low` y los 3 Flow son libres. Aliases de historial (`openai-image-2`, `openai-medium`, `gemini-*`, `qwen-pro`, etc.) se resuelven a los modelos nuevos, pero **no se muestran** en el selector.
 
    Esta política está incrustada (sin saltos de lectura) en los 12 punteros de `.claude/skills/*/SKILL.md`. Su fuente única es `skills/POLITICA_modelos-imagen.md`: si cambia el catálogo, edítala ahí y ejecuta `php tools/generar-punteros-skills.php` para regenerar todos los punteros de una vez.
 4. La foto de referencia se edita SIEMPRE por `https://api.openai.com/v1/images/edits` (multipart) en los modelos de OpenAI. No enviar el parámetro `response_format`: la API actual lo rechaza con `400 Unknown parameter`. Si la respuesta trae una URL temporal en vez de `b64_json`, descargarla en el servidor antes de responder.
@@ -596,7 +600,7 @@ El campo selector de modelo IA es una **barra de toggles pill unificada** (estil
 - **Un solo contenedor por proveedor** de vidrio azulado `var(--card-bg)` con borde cian `var(--border)`, radio de píldora (`999px`), halo exterior suave y `gap:.35rem` entre botones. NO botones individuales separados fuera de la barra.
 - **Botones pill** con `padding:.5rem .85rem`, borde transparente por defecto, texto `var(--muted)`, tipografía Electrolize y `text-transform:uppercase`.
 - **Los botones de un grupo van SIEMPRE en línea**: el grupo nunca se comprime hasta apilarlos en columna, ni esconde botones detrás de un scroll interno (prohibido `overflow-x` en `.model-toggle-group`).
-- **El selector ocupa un MÍNIMO DE DOS LÍNEAS**: `OPENAI 2.5` (5 botones) en la primera y `GEMINI` + `QWEN` + `IMAGE 2` en la segunda, que salta a una tercera solo cuando el ancho disponible no da para los tres. Nunca una sola línea comprimida.
+- **El selector ocupa un MÍNIMO DE DOS LÍNEAS**: primera fila `OPENAI` (3) + `MICROSOFT` (2) + `FLUX` (2); segunda fila `FLOW` (3). La cabecera es `Modelo IA` seguida de **`Calidad / Precio`** (una sola vez, dentro de `.model-selector-label`). Nunca una sola línea comprimida.
 - **Estados**: el segmento activo se resalta con gradiente `var(--contenedor) → var(--acc)` (cian) y texto `#CCFFFF` con glow; los inactivos, texto `var(--muted)` sobre fondo transparente.
 - **NO usar estados separados por proveedor**: el activo es único (sin clases de proveedor en el HTML).
 
@@ -604,56 +608,52 @@ El campo selector de modelo IA es una **barra de toggles pill unificada** (estil
 
 La referencia vigente para el **catálogo y su orden** es `apps/dibujo_lineas_copia`: los botones se agrupan por proveedor (`.model-provider-layout` → `.model-provider-column`, con su título, su aviso y su barra de píldoras en **una sola línea de botones**) y esos grupos se reparten en **líneas** dentro de `.model-provider-row`. Para el **CSS** manda el bloque canónico de más abajo (medido en `apps/estilizador_prompt`); `apps/dibujo_lineas_copia` todavía sirve el bloque antiguo. Regla de orden: **de izquierda a derecha, de menor a mayor calidad DENTRO de cada modelo real** (primero todos los de un modelo, en orden creciente; después los del siguiente). Orden actual:
 
-1. Grupo `OPENAI 2.5`, agrupado por modelo: primero `gpt-image-2.5-flare` → `MEDIUM` (`openai-medium` / `medium`), `HIGH` (`openai-high` / `high`), `MAX FLARE` (`openai-max-flare` / `max`); después `gpt-image-2.5-sunburst` → `XHIGH` (`openai-xhigh` / `xhigh`), `MAX SUNBURST` (`openai-max-sunburst` / `max`).
-2. Grupo `GEMINI` (de menor a mayor): `GEMINI 2` — `gemini-2` — `google/gemini-2.5-flash-image`; `3.1 FLASH` — `gemini-flash` — `google/gemini-3.1-flash-image`; `3 PRO` — `gemini-pro` — `google/gemini-3-pro-image`.
-3. Grupo `QWEN`: `QWEN 3 PRO` — `qwen-pro` — `qwen/qwen-image-3-pro`.
-4. Grupo `IMAGE 2` (de menor a mayor): `LOW` — `openai-image-2-low` — `gpt-image-2` / `low`; `MEDIUM` — `openai-image-2` — `gpt-image-2` / `medium`; `HIGH` — `openai-image-2-high` — `gpt-image-2` / `high`.
+1. Grupo `OPENAI`: `IMAGE 2 LOW` — `openai-image-2-low` — `gpt-image-2` / `low`; `SUNBURST` — `openai-image-2-6-sunburst` — `gpt-image-2.6-sunburst` / `max`; `FLARE` — `openai-image-2-6-flare` — `gpt-image-2.6-flare` / `max`.
+2. Grupo `MICROSOFT`: `FLASH` — `mai-flash` — `microsoft/mai-image-2.7-flash`; `PRO` — `mai-pro` — `microsoft/mai-image-2.7`.
+3. Grupo `FLUX`: `FAST` — `flux-fast` — `black-forest-labs/flux-3-1-image` / `low`; `QUALITY` — `flux-quality` — `black-forest-labs/flux-3-1-image` / `high`.
+4. Grupo `FLOW` (solo con conector Flow, gratis): `NANO BANANA 2` — `flow-nano-banana-2`; `NANO BANANA PRO` — `flow-nano-banana-pro`; `NANO BANANA 2 LITE` — `flow-nano-banana-2-lite`.
 
-Estado inicial: **`openai-image-2-low` (IMAGE 2 · LOW) seleccionado**, en todas las apps por petición expresa del usuario (la diferencia de coste frente a `medium` lo justifica). No cambiar ids, etiquetas ni el estado inicial sin petición expresa.
+Estado inicial: **`openai-image-2-low` (IMAGE 2 LOW) seleccionado**, en todas las apps por petición expresa del usuario. No cambiar ids, etiquetas ni el estado inicial sin petición expresa.
 
 ### Marcado HTML
 
-Estructura canónica: `OPENAI 2.5` como primer grupo y **los otros tres dentro de `.model-provider-row`**, que es lo que garantiza el mínimo de dos líneas.
+Estructura canónica: primera `.model-provider-row` con `OPENAI` + `MICROSOFT` + `FLUX`; segunda `.model-provider-row` con `FLOW`. El mínimo de dos líneas queda garantizado.
 
 ```html
 <div id="model-selector" class="model-selector">
-  <span class="model-selector-label">Modelo IA</span>
+  <span class="model-selector-label">Modelo IA <span class="model-quality-hint">Calidad / Precio</span></span>
   <div class="model-provider-layout" role="group" aria-label="Seleccionar modelo">
-    <div class="model-provider-column">
-      <span class="model-provider-title">OPENAI 2.5</span>
-      <span class="model-quality-hint">De Menor a Mayor Calidad</span>
-      <div class="model-toggle-group">
-        <button type="button" class="model-toggle" data-model="openai-medium" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.5-flare · calidad media">MEDIUM</button>
-        <button type="button" class="model-toggle" data-model="openai-high" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.5-flare · calidad alta">HIGH</button>
-        <button type="button" class="model-toggle" data-model="openai-max-flare" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.5-flare · calidad máxima">MAX FLARE</button>
-        <button type="button" class="model-toggle" data-model="openai-xhigh" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.5-sunburst · precisión en edición">XHIGH</button>
-        <button type="button" class="model-toggle" data-model="openai-max-sunburst" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.5-sunburst · calidad máxima">MAX SUNBURST</button>
+    <div class="model-provider-row">
+      <div class="model-provider-column">
+        <span class="model-provider-title">OPENAI</span>
+        <div class="model-toggle-group">
+          <button type="button" class="model-toggle active" data-model="openai-image-2-low" aria-pressed="true" aria-describedby="model-tooltip" data-tooltip="gpt-image-2 · calidad baja, la más rápida y económica">IMAGE 2 LOW</button>
+          <button type="button" class="model-toggle" data-model="openai-image-2-6-sunburst" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.6-sunburst · máxima calidad de imagen">SUNBURST</button>
+          <button type="button" class="model-toggle" data-model="openai-image-2-6-flare" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.6-flare · casi Sunburst, más rápido">FLARE</button>
+        </div>
+      </div>
+      <div class="model-provider-column">
+        <span class="model-provider-title">MICROSOFT</span>
+        <div class="model-toggle-group">
+          <button type="button" class="model-toggle" data-model="mai-flash" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="mai-image-2.7-flash · edición 1180 Elo, el mejor valor">FLASH</button>
+          <button type="button" class="model-toggle" data-model="mai-pro" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="mai-image-2.7 · nº1 en edición (1218 Elo)">PRO</button>
+        </div>
+      </div>
+      <div class="model-provider-column">
+        <span class="model-provider-title">FLUX</span>
+        <div class="model-toggle-group">
+          <button type="button" class="model-toggle" data-model="flux-fast" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="flux-3.1-fast · rápido y barato">FAST</button>
+          <button type="button" class="model-toggle" data-model="flux-quality" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="flux-3.1-quality · tipografía y detalle fino 1K/2K/4K">QUALITY</button>
+        </div>
       </div>
     </div>
     <div class="model-provider-row">
       <div class="model-provider-column">
-        <span class="model-provider-title">GEMINI</span>
-        <span class="model-quality-hint" aria-hidden="true" style="visibility:hidden;">De Menor a Mayor Calidad</span>
+        <span class="model-provider-title">FLOW</span>
         <div class="model-toggle-group">
-          <button type="button" class="model-toggle" data-model="gemini-2" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gemini-2.5-flash-image · el más ligero">GEMINI 2</button>
-          <button type="button" class="model-toggle" data-model="gemini-flash" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gemini-3.1-flash-image · texto en imágenes">3.1 FLASH</button>
-          <button type="button" class="model-toggle" data-model="gemini-pro" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gemini-3-pro-image · máxima calidad">3 PRO</button>
-        </div>
-      </div>
-      <div class="model-provider-column">
-        <span class="model-provider-title">QWEN</span>
-        <span class="model-quality-hint" aria-hidden="true" style="visibility:hidden;">De Menor a Mayor Calidad</span>
-        <div class="model-toggle-group">
-          <button type="button" class="model-toggle" data-model="qwen-pro" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="qwen-image-3-pro · texto nítido, el más barato">QWEN 3 PRO</button>
-        </div>
-      </div>
-      <div class="model-provider-column">
-        <span class="model-provider-title">IMAGE 2</span>
-        <span class="model-quality-hint" aria-hidden="true" style="visibility:hidden;">De Menor a Mayor Calidad</span>
-        <div class="model-toggle-group">
-          <button type="button" class="model-toggle active" data-model="openai-image-2-low" aria-pressed="true" aria-describedby="model-tooltip" data-tooltip="gpt-image-2 · calidad baja, la más rápida y económica">LOW</button>
-          <button type="button" class="model-toggle" data-model="openai-image-2" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2 · calidad media">MEDIUM</button>
-          <button type="button" class="model-toggle" data-model="openai-image-2-high" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2 · calidad alta">HIGH</button>
+          <button type="button" class="model-toggle" data-model="flow-nano-banana-2" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana 2 (gratis en el PC, 2 referencias)">NANO BANANA 2</button>
+          <button type="button" class="model-toggle" data-model="flow-nano-banana-pro" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana Pro (más detalle en el PC)">NANO BANANA PRO</button>
+          <button type="button" class="model-toggle" data-model="flow-nano-banana-2-lite" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana 2 Lite (el más rápido en el PC)">NANO BANANA 2 LITE</button>
         </div>
       </div>
     </div>
@@ -661,7 +661,7 @@ Estructura canónica: `OPENAI 2.5` como primer grupo y **los otros tres dentro d
 </div>
 ```
 
-Los avisos `model-quality-hint` de GEMINI, QWEN e IMAGE 2 van vacíos de contenido visible (`aria-hidden="true"` + `visibility:hidden`) para alinear en vertical los grupos de la misma línea. **No los quites**: sin ellos, el grupo de OPENAI 2.5 queda más alto y descuadra la línea.
+`Calidad / Precio` va **una sola vez**, dentro de `.model-selector-label`, no como aviso duplicado bajo OPENAI. La segunda fila contiene solo el grupo FLOW y queda centrada. Los grupos de la primera fila miden lo mismo (título + barra de píldoras); no añadas avisos ocultos.
 
 No añadir clases de proveedor a los botones: el activo se marca únicamente con `active`.
 
@@ -698,7 +698,7 @@ Copiar este bloque completo, tal como quedó implementado y medido en `apps/esti
 .model-selector-label {
   color:var(--muted); font-size:.8rem; letter-spacing:0.08em; text-transform:uppercase;
 }
-/* Columna de líneas: OPENAI 2.5 arriba y el resto dentro de .model-provider-row. */
+/* Columna de líneas: OPENAI + MICROSOFT + FLUX arriba y FLOW en la segunda fila. */
 .model-provider-layout {
   display:flex; flex-direction:column; align-items:center; gap:.6rem; width:100%;
 }
@@ -772,7 +772,7 @@ Copiar este bloque completo, tal como quedó implementado y medido en `apps/esti
 
 **Validación visual (Antonio, 2026-08-09):** los botones pill NO deben tocarse entre sí. Usar `gap` dentro del contenedor `inline-flex` y NO usar `border-left` divisor. Barra centrada debajo de todos los campos.
 
-**Corrección medida (2026-10-06):** el bloque anterior (una sola fila sin `flex-wrap`, `gap:.5rem` y `padding:.55rem 1rem`) comprimía las cuatro columnas hasta apilar los botones en vertical o cortarlos, y el grupo más largo (`OPENAI 2.5` = 531px medidos con Electrolize) no cabía. Esta versión está medida en Chrome a 1920/1600/1440/1280/1100/900/800/700/600/480/390/320px.
+**Corrección medida (2026-10-06):** el bloque anterior (una sola fila sin `flex-wrap`, `gap:.5rem` y `padding:.55rem 1rem`) comprimía las cuatro columnas hasta apilar los botones en vertical o cortarlos, y el grupo más largo (`OPENAI` = 3 botones medidos con Electrolize) no cabía. Esta versión está medida en Chrome a 1920/1600/1440/1280/1100/900/800/700/600/480/390/320px.
 
 ### Botones de relación de aspecto (AR)
 
@@ -831,17 +831,25 @@ Lista blanca cerrada, como en `apps/dibujo_lineas_copia/proxy.php`. No construir
 
 ```php
 $modelCatalog = [
-    'openai-image-2-low'  => ['backend' => 'openai', 'model' => 'gpt-image-2',            'quality' => 'low'],
-    'openai-image-2'      => ['backend' => 'openai', 'model' => 'gpt-image-2',            'quality' => 'medium'],
-    'openai-image-2-high' => ['backend' => 'openai', 'model' => 'gpt-image-2',            'quality' => 'high'],
-    'openai-medium'       => ['backend' => 'openai', 'model' => 'gpt-image-2.5-flare',    'quality' => 'medium'],
-    'openai-high'         => ['backend' => 'openai', 'model' => 'gpt-image-2.5-flare',    'quality' => 'high'],
-    'openai-xhigh'        => ['backend' => 'openai', 'model' => 'gpt-image-2.5-sunburst', 'quality' => 'xhigh'],
-    'openai-max-flare'    => ['backend' => 'openai', 'model' => 'gpt-image-2.5-flare',    'quality' => 'max'],
-    'openai-max-sunburst' => ['backend' => 'openai', 'model' => 'gpt-image-2.5-sunburst', 'quality' => 'max'],
-    'gemini-flash'        => ['backend' => 'gemini', 'model' => 'google/gemini-3.1-flash-image'],
-    'gemini-pro'          => ['backend' => 'gemini', 'model' => 'google/gemini-3-pro-image'],
-    'qwen-pro'            => ['backend' => 'qwen',   'model' => 'qwen/qwen-image-3-pro'],
+    'openai-image-2-low'        => ['backend' => 'openai', 'model' => 'gpt-image-2',            'quality' => 'low'],
+    'openai-image-2-6-sunburst' => ['backend' => 'openai', 'model' => 'gpt-image-2.6-sunburst', 'quality' => 'max'],
+    'openai-image-2-6-flare'    => ['backend' => 'openai', 'model' => 'gpt-image-2.6-flare',    'quality' => 'max'],
+    'mai-flash'                 => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7-flash', 'quality' => ''],
+    'mai-pro'                   => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7', 'quality' => ''],
+    'flux-fast'                 => ['backend' => 'openrouter_image', 'model' => 'black-forest-labs/flux-3-1-image', 'quality' => 'low',  'resolution' => true],
+    'flux-quality'              => ['backend' => 'openrouter_image', 'model' => 'black-forest-labs/flux-3-1-image', 'quality' => 'high', 'resolution' => true],
+    // Aliases de historial: se resuelven, pero no se muestran en el selector.
+    'openai-image-2'            => ['backend' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'medium'],
+    'openai-image-2-high'       => ['backend' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'high'],
+    'openai-medium'             => ['backend' => 'openai', 'model' => 'gpt-image-2.6-flare',    'quality' => 'medium'],
+    'openai-high'               => ['backend' => 'openai', 'model' => 'gpt-image-2.6-flare',    'quality' => 'high'],
+    'openai-xhigh'              => ['backend' => 'openai', 'model' => 'gpt-image-2.6-sunburst', 'quality' => 'xhigh'],
+    'openai-max-flare'          => ['backend' => 'openai', 'model' => 'gpt-image-2.6-flare',    'quality' => 'max'],
+    'openai-max-sunburst'       => ['backend' => 'openai', 'model' => 'gpt-image-2.6-sunburst', 'quality' => 'max'],
+    'gemini-2'                  => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7-flash'],
+    'gemini-flash'              => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7-flash'],
+    'gemini-pro'                => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7'],
+    'qwen-pro'                  => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7'],
 ];
 
 $reqModel = strtolower(trim((string)($data['model'] ?? 'openai-image-2-low')));
@@ -853,13 +861,13 @@ if (!isset($modelCatalog[$reqModel])) {
 $selected = $modelCatalog[$reqModel];
 ```
 
-Fallback seguro para valores omitidos: `openai-image-2-low`. Los modelos de OpenAI se editan por `/v1/images/edits` (multipart, con la imagen de referencia) y no aceptan `response_format`.
+Fallback seguro para valores omitidos: `openai-image-2-low`. Los modelos de OpenAI se editan por `/v1/images/edits` (multipart, con la imagen de referencia) y no aceptan `response_format`. Los Flow (`flow-nano-banana-*`) **no entran en este mapa**: van por la cola del PC (ver `SKILL_GOOGLE_FLOW.md`).
 
 ### Validación y publicación obligatorias
 
 1. Confirmar que la app de referencia no aparece en el diff cuando solo es el origen visual.
 2. Probar que los grupos de toggles **no se comprimen**: cada grupo conserva el ancho de su contenido, los botones de un grupo van en una sola línea (salvo que el panel sea más estrecho que el grupo), el selector ocupa **como mínimo dos líneas**, y no hay scroll horizontal ni texto recortado. Medirlo en Chrome con `capturas-verificacion`, no a ojo.
-3. Verificar las etiquetas y los identificadores completos de cada grupo, en el orden de menor a mayor calidad dentro de cada modelo: `OPENAI 2.5` (`MEDIUM`, `HIGH`, `MAX FLARE` del modelo flare; `XHIGH`, `MAX SUNBURST` del modelo sunburst), `GEMINI` (`GEMINI 2`, `3.1 FLASH`, `3 PRO`), `QWEN` (`QWEN 3 PRO`) e `IMAGE 2` (`LOW`, `MEDIUM`, `HIGH`).
+3. Verificar las etiquetas y los identificadores completos de cada grupo: `OPENAI` (`IMAGE 2 LOW`, `SUNBURST`, `FLARE`), `MICROSOFT` (`FLASH`, `PRO`), `FLUX` (`FAST`, `QUALITY`) y `FLOW` (`NANO BANANA 2`, `NANO BANANA PRO`, `NANO BANANA 2 LITE`). Cabecera `Modelo IA Calidad / Precio`; 10 botones, 6 candados API y Flow libre.
 4. Probar estados normal, hover y activo: activo con gradiente `contenedor→cian` y texto `#CCFFFF`.
 5. Probar los cinco botones AR: icono y texto legibles, selección funcional y foco visible.
 6. Confirmar `openai-image-2-low` (IMAGE 2 · LOW) como estado inicial y revisar el payload de todos los botones.

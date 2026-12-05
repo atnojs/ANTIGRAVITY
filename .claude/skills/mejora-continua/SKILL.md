@@ -5,18 +5,53 @@ description: "Convierte un fallo o una tarea repetida en una regla reutilizable 
 
 # Mejora continua — puntero
 
-El texto íntegro vive en **`skills/SKILL_MEJORA_CONTINUA.md`**. Léelo y aplícalo tal cual.
+## Modelos de imagen del proyecto (política vigente 2026-12-05)
 
-Resumen:
+**Modelo por defecto: OpenAI image 2 = `gpt-image-2`, calidad `low`, identificador
+`openai-image-2-low`.**
 
-- Bucle: capturar → **propose** (regla general + regla específica) → **probe** (comprobar con
-  evidencia real) → **compose** (escribir la lección y enlazarla).
-- Biblioteca: `tools/memoria/experiencia.md`, entrada por lección, con fallo, causa, regla y evidencia.
-- Registrar sin romper el formato:
+### 7 modelos de API (proxy)
 
-  ```powershell
-  python E:\ANTIGRAVITY\scripts\mejora\registrar_leccion.py --titulo "..." --ambito general `
-    --fallo "..." --causa "..." --regla "..." --evidencia "..." --aplica "..."
-  ```
+| Identificador (payload `model`) | Grupo · botón | Modelo real | `quality` | Resolución |
+|---|---|---|---|---|
+| `openai-image-2-low` | OPENAI · IMAGE 2 LOW | `gpt-image-2` | `low` — **por defecto** | 512/1024/2048/4096 |
+| `openai-image-2-6-sunburst` | OPENAI · SUNBURST | `gpt-image-2.6-sunburst` | `max` | 512/1024/2048/4096 |
+| `openai-image-2-6-flare` | OPENAI · FLARE | `gpt-image-2.6-flare` | `max` | 512/1024/2048/4096 |
+| `mai-flash` | MICROSOFT · FLASH | `microsoft/mai-image-2.7-flash` (OpenRouter) | — | 1K fijo |
+| `mai-pro` | MICROSOFT · PRO | `microsoft/mai-image-2.7` (OpenRouter) | — | 1K fijo |
+| `flux-fast` | FLUX · FAST | `black-forest-labs/flux-3-1-image` (OpenRouter) | `low` | 1K/2K/4K |
+| `flux-quality` | FLUX · QUALITY | `black-forest-labs/flux-3-1-image` (OpenRouter) | `high` | 1K/2K/4K |
 
-- Sin evidencia no hay lección. Si no se puede comprobar, se guarda como hipótesis.
+### 3 modelos Flow gratis (solo apps con conector Flow)
+
+| Identificador (payload `model`) | Grupo · botón | Nombre en la cola | Coste |
+|---|---|---|---|
+| `flow-nano-banana-2` | FLOW · NANO BANANA 2 | `Nano Banana 2` | **gratis** (PC) |
+| `flow-nano-banana-pro` | FLOW · NANO BANANA PRO | `Nano Banana Pro` | **gratis** (PC) |
+| `flow-nano-banana-2-lite` | FLOW · NANO BANANA 2 LITE | `Nano Banana 2 Lite` | **gratis** (PC) |
+
+- **Selector obligatorio:** 4 grupos (`OPENAI`, `MICROSOFT`, `FLUX`, `FLOW`) y 10 botones.
+  Cabecera: `Modelo IA` seguido de **`Calidad / Precio`**. Primera fila: OPENAI (3),
+  MICROSOFT (2), FLUX (2). Segunda fila: FLOW (3). Mínimo dos líneas, sin scroll horizontal.
+- **Compuerta:** los 6 modelos API de pago llevan candado; `openai-image-2-low` y los 3 Flow
+  son libres. Los Flow **no pasan por proxy**: usan la cola del PC y permiten 1-4 imágenes.
+- **Orden:** de izquierda a derecha, de menor a mayor capacidad dentro de cada grupo:
+  `IMAGE 2 LOW` → `SUNBURST` → `FLARE`; `FLASH` → `PRO`; `FAST` → `QUALITY`;
+  `NANO BANANA 2` → `PRO` → `LITE`.
+- **Edición:** los OpenAI se editan por `https://api.openai.com/v1/images/edits` (multipart) y
+  **sin** `response_format`; MAI/FLUX por la Images API de OpenRouter; Flow por la cola del PC.
+- **Aliases de historial:** `openai-image-2`, `openai-image-2-high`, `openai-medium`,
+  `openai-high`, `openai-xhigh`, `openai-max-flare`, `openai-max-sunburst`, `gemini-2`,
+  `gemini-flash`, `gemini-pro` y `qwen-pro` se resuelven a los modelos nuevos para no romper
+  tarjetas antiguas, pero **no se muestran en el selector**.
+- Claves solo desde el entorno (`SetEnv` del `.htaccess` raíz): `OPENAI_API_KEY` (u `O`) y `R`.
+  El frontend nunca ve la clave.
+- Referencias vivas: `apps/fusion_triple/` (10 modelos y Flow) y
+  `apps/editar_generar/image-models.php` (catálogo API de 7). El catálogo compartido
+  `apps/dibujo_lineas_copia/canonical-image-model.php` debe seguir esta misma tabla.
+- **No cambies el modelo por defecto, las etiquetas ni el catálogo sin petición expresa del
+  usuario.**
+
+### Contenido completo de esta skill
+
+El texto íntegro de esta skill vive en **`skills/SKILL_MEJORA_CONTINUA.md`** (relativo a la raíz del proyecto). Léelo y aplícalo tal cual para el resto del procedimiento. Si hay que cambiar algo de esa skill, se cambia SOLO en el árbol canónico `skills/`.
