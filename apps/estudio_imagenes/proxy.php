@@ -89,10 +89,10 @@ $CATALOGO = [
     'flux-quality'              => ['provider' => 'openrouter_image', 'model' => 'black-forest-labs/flux-3-1-image', 'quality' => 'high'],
     'openai-image-2'      => ['provider' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'medium'],
     'openai-image-2-high' => ['provider' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'high'],
-    'gemini-2'            => ['provider' => 'gemini', 'model' => 'microsoft/mai-image-2.7-flash'],
-    'gemini-flash'        => ['provider' => 'gemini', 'model' => 'microsoft/mai-image-2.7-flash'],
-    'gemini-pro'          => ['provider' => 'gemini', 'model' => 'microsoft/mai-image-2.7'],
-    'qwen-pro'            => ['provider' => 'qwen',   'model' => 'microsoft/mai-image-2.7'],
+    'gemini-2'            => ['provider' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7-flash'],
+    'gemini-flash'        => ['provider' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7-flash'],
+    'gemini-pro'          => ['provider' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7'],
+    'qwen-pro'            => ['provider' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7'],
 ];
 
 // ====================================================================
