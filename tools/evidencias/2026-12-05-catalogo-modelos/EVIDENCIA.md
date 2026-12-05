@@ -97,6 +97,25 @@ contrato de respuesta y sí está entregada.
 `crear_historias`, `estudio_imagenes`, `editar_generar_1`, `decorar_habitacion`,
 `banco_de_imagenes`, `unified-image-studio`, `unified-image-studio-hoola`, `flow_studio_hoola`.
 
+### Correcciones tras la verificación independiente
+
+- **D1 `flow_studio_hoola`:** el push dio 200 pero producción servía 15; se re-desplegó con payload
+  firmado y ahora sirve **10 modelos/6 candados/label** (comprobado en origen y CDN).
+- **D2 `estilo_json`:** restaurado `id="modelSelector"` (el JS lo usa); `init` completo, consola
+  0/0 y selector cableado.
+- **D3 `generar_ai_studio`:** hoja móvil reescrita con 7 modelos y etiqueta; `app.20261205.js`
+  versionado para evitar caché; consola 0/0 y sin los 400 de historial (se saltan URLs remotas).
+- **D4/D5:** CSS responsive nuevo para `color` y `copiar_estilo`; a 1280/393 sin solapes ni
+  scroll horizontal. `copiar_estilo` 393: `393/393`.
+- **D6:** añadido alias `qwen-pro` al canónico y sincronizadas las copias locales; aliases de
+  `clonador`/`estudio_imagenes` apuntan a los modelos nuevos y a `openrouter_image`.
+- **D7:** etiquetas de `crear_historias` normalizadas (`SUNBURST`, `FLARE`, `FLASH`, `PRO`,
+  `FAST`, `QUALITY`).
+
+**Residuales menores:** `estudio_imagenes` 393 con 409 px (botón de tema), `vestir_modelo` 418 px
+(layout), `prompts_predeterminados` 404 de imágenes, `unified-*` 401 de API autenticada,
+`generar_ai_studio` 1280 con overflow 1536 preexistente.
+
 ### Excepciones declaradas
 
 - `editar_generar` no tiene conector Flow: mantiene los 7 API (decisión original del usuario).
