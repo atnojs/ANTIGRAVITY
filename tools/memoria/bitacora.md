@@ -5,6 +5,21 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-05 (11) — Cierre del catálogo de 10 modelos: 33 apps y PASS 90,1
+
+- **Skills:** catálogo de 7 API + 3 Flow, selector `Modelo IA Calidad / Precio`, 22 punteros
+  (`e986ac1f`), `SKILL_unified` actualizada.
+- **33 apps** con el catálogo: las 31 migradas en tandas + `editar_generar` (7 API) y
+  `fusion_triple` (10). Contrato compartido y copias locales con los 7 API y aliases.
+- **Correcciones finales:** `flow_studio_hoola` re-desplegada (producción servía 15 pese al 200);
+  `estilo_json` recuperó `id=modelSelector`; `generar_ai_studio` móvil con 7 y `app.20261205.js`
+  versionado; CSS responsive de `color`/`copiar_estilo`; UTF-8 restaurado sin BOM/mojibake;
+  aliases `qwen-pro` y providers de `estudio_imagenes` a `openrouter_image`.
+- **Verificación:** **PASS 90,1/100** (`76952e31`); 33 apps alcanzadas, D1–D6 cerrados, residuales
+  menores declarados.
+- **Excepciones:** `editar_generar` sin Flow (7 API), `flow_studio` solo Flow, `editar_imagen`
+  redirige a editor compilado y las webs no tienen selector.
+
 ## 2026-12-05 (10) — Sexta tanda: Unified Image Studio normal y Hoola (30 apps)
 
 - **`unified-image-studio`** y **`unified-image-studio-hoola`** (`c6b48f6e`): selector de **10**

@@ -127,6 +127,13 @@ contrato de respuesta y sí está entregada.
 - `estudio_imagenes`: los aliases `gemini-*`/`qwen-pro` usan `provider => openrouter_image`.
 - `flow_studio_hoola` re-desplegada: 10/6/label en producción.
 
+### Verificación independiente
+
+**PASS 90,1/100** sobre HEAD `76952e31` (verificador independiente, 2026-12-05). D1–D6 cerrados;
+encoding UTF-8 correcto; 33 apps alcanzadas. Residuales menores aceptados: `estudio_imagenes`
+409 px, `vestir_modelo` 418 px, badge cosmético de `generar_ai_studio`, y los preexistentes
+`prompts_predeterminados` 404, `unified-*` 401, `crear_historias` 404 y `generar_ai_studio` 1536.
+
 ### Excepciones declaradas
 
 - `editar_generar` no tiene conector Flow: mantiene los 7 API (decisión original del usuario).
