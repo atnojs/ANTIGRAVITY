@@ -24,6 +24,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // ===== Selector de modelo IA (catálogo canónico 2.5, 8 botones) =====
     // (El texto/análisis va a xiaomi/mimo-v2.6-pro vía OpenRouter en proxy.php.)
     const MODEL_LABELS = {
+    'openai-image-2-6-sunburst': '2.6 SUNBURST',
+    'openai-image-2-6-flare': '2.6 FLARE',
+    'mai-flash': 'MAI FLASH',
+    'mai-pro': 'MAI PRO',
+    'flux-fast': 'FLUX FAST',
+    'flux-quality': 'FLUX QUALITY',
         'openai-medium': 'MEDIUM',
         'openai-high': 'HIGH',
         'openai-max-flare': 'MAX FLARE',

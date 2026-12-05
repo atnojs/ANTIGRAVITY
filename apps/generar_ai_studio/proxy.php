@@ -6,6 +6,7 @@
 // Texto/visión (optimize/generate): xiaomi/mimo-v2.6-pro vía OpenRouter.
 // Clave OpenAI SOLO por entorno (OPENAI_API_KEY/O).
 declare(strict_types=1);
+require_once __DIR__ . '/../dibujo_lineas_copia/canonical-image-model.php';
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
 header('Content-Type: application/json; charset=utf-8');
@@ -83,6 +84,23 @@ if (!$raw) {
     exit;
 }
 $req = json_decode($raw, true);
+
+// Modelos MAI/FLUX: delegar en el contrato canónico (OpenRouter Images API).
+$agReqModel = strtolower(trim((string)($req['model'] ?? '')));
+$agCatalog = function_exists('ag_image_catalog') ? ag_image_catalog() : [];
+if ($agReqModel !== '' && isset($agCatalog[$agReqModel]) && ($agCatalog[$agReqModel]['provider'] ?? '') === 'openrouter_image') {
+    $agRequest = $req;
+    $agRequest['model'] = $agReqModel;
+    try {
+        $agResult = ag_image_generate($agRequest, __DIR__);
+        header('Content-Type: application/json');
+        echo json_encode($agResult, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    } catch (Throwable $e) {
+        http_response_code($e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 502);
+        echo json_encode(['error' => ['message' => $e->getMessage()]]);
+    }
+    exit;
+}
 if (!is_array($req)) {
     http_response_code(400);
     echo json_encode(['error' => 'JSON inválido.']);
@@ -101,6 +119,12 @@ $modelCatalog = [
     // Modelo base del proyecto: OpenAI image 2 (gpt-image-2), LOW por defecto.
     // Orden de menor a mayor calidad: low, medium, high.
     'openai-image-2-low'  => ['backend' => 'openai', 'model' => 'gpt-image-2',            'quality' => 'low'],
+    'openai-image-2-6-sunburst' => ['backend' => 'openai', 'model' => 'gpt-image-2.6-sunburst', 'quality' => 'max'],
+    'openai-image-2-6-flare'    => ['backend' => 'openai', 'model' => 'gpt-image-2.6-flare', 'quality' => 'max'],
+    'mai-flash'                 => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7-flash', 'quality' => ''],
+    'mai-pro'                   => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7', 'quality' => ''],
+    'flux-fast'                 => ['backend' => 'openrouter_image', 'model' => 'black-forest-labs/flux-3-1-image', 'quality' => 'low', 'resolution' => true],
+    'flux-quality'              => ['backend' => 'openrouter_image', 'model' => 'black-forest-labs/flux-3-1-image', 'quality' => 'high', 'resolution' => true],
     'openai-image-2'      => ['backend' => 'openai', 'model' => 'gpt-image-2',            'quality' => 'medium'],
     'openai-image-2-high' => ['backend' => 'openai', 'model' => 'gpt-image-2',            'quality' => 'high'],
     // Gemini 2 (gemini-2.5-flash-image) va por la API directa de Google, de ahi el id sin prefijo de proveedor.
