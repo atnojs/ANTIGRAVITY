@@ -5,6 +5,26 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-05 (4) — Fusión Triple: selector con los 7 modelos de Editar/Generar
+
+- **Qué se pidió:** que en `apps/fusion_triple/` solo aparezcan los modelos que tiene
+  `apps/editar_generar`.
+- **Cómo queda:** el selector pasa de 15 opciones a **7**: OPENAI (`IMAGE 2 LOW`, `SUNBURST`,
+  `FLARE`), MICROSOFT (`FLASH`, `PRO`) y FLUX (`FAST`, `QUALITY`). Ya no aparecen OPENAI 2.5,
+  GEMINI, QWEN, IMAGE 2 medium/high ni FLOW. Se conservan el conector/indicador de Flow y las
+  etiquetas de Flow del historial; no son seleccionables.
+- **Backend:** `proxy.php` usa ahora el catálogo local `image-models.php` (copia exacta del de
+  `editar_generar`, 7 modelos + aliases, OpenAI y `openrouter_image`); `APP_VERSION`
+  `20261205-fusion-triple-3`. Nuevo `app.20261205c.js` con etiquetas, aliases, resolución MAI
+  desactivada y nota FLUX 1K/2K/4K; el JS anterior se conserva para HTML cacheado.
+- **Verificación:** producción con 7 botones, 3 grupos, 0 Flow, 6 candados; consola 0 errores;
+  1280/768/393 sin desbordes; generación UI con IMAGE 2 LOW (896×1184, 11,8-14 s); backend
+  `mai-flash` 200 (880×1184) y `flux-fast` 200 (866×1154); proxy v3; webhook 200. La tarjeta de
+  prueba se borró (historial vuelve a 6). Gate independiente: **PASS 94,2**.
+- **Límites:** `SUNBURST`/`FLARE` no generados (coste ~0,21 $/imagen y compuerta); el bloque
+  «Cantidad (solo Flow)» queda desactivado y el modal del gate mantiene copys heredados.
+- **Commits:** `c8db7d97` (app), `f3f7dcab` (evidencia).
+
 ## 2026-12-05 (3) — Deploy incremental por webhook seguro (Hostinger)
 
 - **Problema:** Hostinger no puede clonar el repo (`1,67 GB` de `.git`, ~1,9 GB en HEAD): `curl 28`
