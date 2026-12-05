@@ -23,4 +23,6 @@
 @media (max-width: 480px) {
   #model-selector .model-provider-layout { gap: .5rem; }
   #model-selector .model-toggle-group { flex-wrap: wrap; }
+  .container { flex-wrap: wrap; }
+  .upload-card { width: 100%; max-width: 100%; flex: 1 1 100%; }
 }
