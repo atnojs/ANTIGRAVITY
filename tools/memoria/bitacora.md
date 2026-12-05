@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-05 (18) — Catálogo completo en ajustes_imagen
+
+- `apps/imagenes_ia/ajustes_imagen/` tenía OPENAI 2.5/GEMINI/QWEN/IMAGE 2. Ahora tiene los
+  10 canónicos en 4 grupos, 6 candados y Flow Lite por defecto (`ai-tools.20261205.js`).
+- Puente l cargado para Flow por cola; verificado 10/4/6, activo Lite, 393/393 y clic Flow Pro.
+- `editar_imagen` sigue redirigiendo a `editor_local`, compilado distinto sin selector.
+
 ## 2026-12-05 (17) — Restaurar enlaces de compra en decorar_habitacion
 
 - El historial mostraba «Sin objetos» y 0 enlaces porque el render solo usaba `r.objects`; los

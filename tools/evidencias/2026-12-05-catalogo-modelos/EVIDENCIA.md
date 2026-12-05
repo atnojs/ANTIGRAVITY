@@ -216,6 +216,17 @@ las 4 skills alineadas; 27 apps del puente + 4 React + 5 nativas + `flow_studio`
 - **Versión:** `decorar_habitacion/index.html` → `app.20261205c.js?v=1`.
 - **Verificación independiente:** PASS **92,8/100** sobre `f0a02fdf`; antes 0 enlaces, después 48; clic de compra correcto.
 
+## `ajustes_imagen` (editor local)
+
+- `apps/imagenes_ia/ajustes_imagen/` tenía el catálogo antiguo (OPENAI 2.5, GEMINI, QWEN,
+  IMAGE 2). Ahora usa el canónico: **10 modelos** en 4 grupos (`OPENAI`, `MICROSOFT`, `FLUX`,
+  `FLOW`), 6 candados, activo **Flow Lite**.
+- `ai-tools.20261205.js` construye el selector; `index.html` carga el puente
+  `flow-models-bridge.20261205l.js` para que Flow funcione por la cola del PC.
+- Verificado: 10 IDs canónicos, 4 grupos, activo Lite, 6 candados, 393/393, consola sin errores;
+  clic en Flow Pro actualiza `window.selectedAIModel`.
+- El redirect `editar_imagen` sigue apuntando a `editor_local/`, un compilado distinto sin selector.
+
 ### Excepciones declaradas
 
 - `editar_generar` tiene Flow desde el 2026-12-05 (10 modelos); su JSX y su script están
