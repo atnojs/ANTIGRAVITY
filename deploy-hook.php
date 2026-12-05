@@ -283,12 +283,22 @@ if (count($changes) > MAX_FILES) {
 
 $deployed = [];
 $deleted  = [];
+$skipped  = [];
 $errors   = [];
 $start    = time();
 
 foreach ($changes as $path => $action) {
     $path = deploy_normalize((string) $path);
-    if ($path === null || !deploy_allowed($path, $action)) {
+    if ($path === null) {
+        $errors[] = 'ruta no válida';
+        continue;
+    }
+    // El propio endpoint no se auto-despliega: se sube a mano por File Manager.
+    if ($path === 'deploy-hook.php') {
+        $skipped[] = $path;
+        continue;
+    }
+    if (!deploy_allowed($path, $action)) {
         $errors[] = $path . ': ruta no permitida';
         continue;
     }
@@ -335,7 +345,7 @@ foreach ($changes as $path => $action) {
     $deployed[] = $path;
 }
 
-deploy_log('push ' . $after . ' desplegados=' . count($deployed) . ' borrados=' . count($deleted) . ' errores=' . count($errors));
+deploy_log('push ' . $after . ' desplegados=' . count($deployed) . ' borrados=' . count($deleted) . ' omitidos=' . count($skipped) . ' errores=' . count($errors));
 
 deploy_respond(
     $errors === [] ? 200 : 500,
@@ -344,6 +354,7 @@ deploy_respond(
         'commit'   => $after,
         'deployed' => $deployed,
         'deleted'  => $deleted,
+        'skipped'  => $skipped,
         'errors'   => $errors,
     ]
 );
