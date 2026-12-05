@@ -399,185 +399,6 @@ h1 {
   color: var(--text);
 }
 
-/* — Bandeja de salida (pendientes de enviar) ————————————————— */
-
-.salida {
-  margin-top: 10px;
-  padding: 12px;
-  background: rgba(0, 16, 24, 0.42);
-  border: 1px solid var(--border-suave);
-  border-radius: var(--radio-control);
-}
-
-.salida__cabecera {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.salida__titulo {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.74rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.salida__titulo strong {
-  color: var(--text);
-  font-weight: 400;
-}
-
-.salida__acciones {
-  display: flex;
-  gap: 6px;
-}
-
-.salida__lista {
-  display: grid;
-  gap: 4px;
-  max-height: 320px;
-  margin: 0;
-  padding: 0;
-  overflow: auto;
-  list-style: none;
-}
-
-.salida__item {
-  display: grid;
-  grid-template-columns: 22px 42px minmax(0, 1fr) 30px;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 6px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  cursor: default;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.salida__item:hover {
-  background: rgba(0, 208, 208, 0.06);
-}
-
-.salida--seleccion .salida__item {
-  cursor: pointer;
-}
-
-.salida__item--marcado {
-  background: rgba(0, 208, 208, 0.12);
-  border-color: rgba(0, 208, 208, 0.45);
-}
-
-.salida__marca {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  color: #001018;
-  font-size: 0.72rem;
-  border: 1px solid var(--border-suave);
-  border-radius: 6px;
-}
-
-.salida__item--marcado .salida__marca {
-  font-weight: 700;
-  background: var(--acc);
-  border-color: var(--acc);
-}
-
-.salida__miniatura {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  overflow: hidden;
-  color: var(--acc);
-  background: rgba(0, 208, 208, 0.08);
-  border: 1px solid var(--border-suave);
-  border-radius: 8px;
-}
-
-.salida__miniatura img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.salida__cuerpo {
-  min-width: 0;
-}
-
-.salida__nombre {
-  display: block;
-  overflow: hidden;
-  font-size: 0.85rem;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.salida__meta {
-  display: block;
-  color: var(--muted);
-  font-size: 0.68rem;
-}
-
-.salida__quitar {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  color: var(--muted);
-  font-size: 0.8rem;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.salida__quitar:hover {
-  color: var(--text);
-  background: rgba(214, 69, 69, 0.18);
-  border-color: rgba(214, 69, 69, 0.5);
-}
-
-.salida__pie {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.salida__pista {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 0.68rem;
-  line-height: 1.35;
-}
-
-.boton--pequeno {
-  min-height: 32px;
-  padding: 4px 10px;
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
-}
-
-.boton--principal {
-  color: var(--text);
-  background: rgba(0, 208, 208, 0.18);
-  border-color: var(--acc);
-}
-
-.boton--principal:hover {
-  background: rgba(0, 208, 208, 0.3);
-}
-
 /* — Cola de subidas ——————————————————————————————————————— */
 
 .cola {
@@ -716,44 +537,6 @@ h1 {
   outline: none;
 }
 
-/* — Selector de orden ————————————————————————————————————— */
-
-.orden {
-  display: inline-flex;
-  align-items: center;
-  height: 40px;
-  padding: 0 10px 0 12px;
-  background: rgba(0, 16, 24, 0.6);
-  border: 1px solid var(--border-suave);
-  border-radius: var(--radio-control);
-}
-
-.orden:focus-within {
-  outline: 2px solid var(--acc);
-  outline-offset: 2px;
-}
-
-.orden select {
-  max-width: 100%;
-  padding: 0;
-  color: var(--text);
-  font-family: var(--font-ui);
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
-
-.orden select:focus {
-  outline: none;
-}
-
-.orden option {
-  color: #001018;
-  background: #e8fbff;
-}
-
 .resumen {
   margin: 12px 0 8px;
   color: var(--muted);
@@ -771,7 +554,7 @@ h1 {
 
 .archivo {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) auto;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
   padding: 10px 12px;
@@ -824,37 +607,6 @@ h1 {
   color: #7ae0e0;
 }
 
-/* — Miniatura de imagen ————————————————————————————————— */
-
-.archivo__miniatura {
-  display: block;
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  overflow: hidden;
-  background: rgba(0, 16, 24, 0.55);
-  border: 1px solid var(--border-suave);
-  border-radius: 10px;
-  cursor: zoom-in;
-  transition:
-    border-color 0.16s ease,
-    box-shadow 0.16s ease;
-}
-
-.archivo__miniatura img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.archivo__miniatura:hover,
-.archivo__miniatura:focus-visible {
-  border-color: var(--acc);
-  box-shadow: 0 0 14px rgba(0, 208, 208, 0.3);
-  outline: none;
-}
-
 .archivo__cuerpo {
   min-width: 0;
 }
@@ -884,6 +636,10 @@ h1 {
   color: var(--muted);
   font-size: 0.7rem;
   letter-spacing: 0.05em;
+}
+
+.archivo__descarga {
+  color: var(--acc2);
 }
 
 .archivo__acciones {
@@ -1227,42 +983,6 @@ h1 {
   place-items: start stretch;
 }
 
-/* — Visor de imagen con zoom ————————————————————————————— */
-
-.visor__cuerpo--imagen {
-  padding: 0;
-  overflow: hidden;
-  place-items: stretch;
-}
-
-.lente {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  min-height: 220px;
-  overflow: hidden;
-  cursor: zoom-in;
-}
-
-.lente--movible {
-  cursor: grab;
-}
-
-.lente--arrastrando {
-  cursor: grabbing;
-}
-
-.lente img {
-  max-width: 100%;
-  max-height: 100%;
-  transform-origin: center center;
-  will-change: transform;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-user-drag: none;
-}
-
 .visor__pdf {
   display: grid;
   gap: 14px;
@@ -1407,39 +1127,6 @@ h1 {
   margin-top: 16px;
 }
 
-.visor__zoom {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-right: auto;
-}
-
-.visor__zoom[hidden] {
-  display: none;
-}
-
-.visor__nivel {
-  min-width: 54px;
-  color: var(--muted);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-align: center;
-}
-
-.boton--zoom {
-  width: 38px;
-  min-height: 38px;
-  padding: 0;
-  font-size: 1.1rem;
-  line-height: 1;
-}
-
-.boton--ajustar {
-  min-height: 38px;
-  padding: 0 12px;
-  font-size: 0.68rem;
-}
-
 /* — Adaptación ————————————————————————————————————————— */
 
 @media (max-width: 980px) {
@@ -1488,57 +1175,19 @@ h1 {
     align-items: flex-start;
   }
 
-  .lista__acciones {
-    flex-wrap: wrap;
-  }
-
   .buscar input {
     width: 100%;
     max-width: none;
   }
 
   .buscar {
-    flex: 1 1 100%;
-  }
-
-  .orden {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .orden select {
-    flex: 1 1 auto;
-    min-width: 0;
+    flex: 1 1 140px;
   }
 
   .archivo {
-    grid-template-columns: 44px minmax(0, 1fr);
-    grid-template-areas:
-      "marca cuerpo"
-      "marca acciones";
-    align-items: start;
-    column-gap: 10px;
-    row-gap: 4px;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 10px;
     padding: 10px 8px;
-  }
-
-  .archivo__icono,
-  .archivo__miniatura {
-    grid-area: marca;
-    align-self: center;
-  }
-
-  .archivo__cuerpo {
-    grid-area: cuerpo;
-  }
-
-  .archivo__acciones {
-    grid-area: acciones;
-  }
-
-  .archivo__miniatura {
-    width: 44px;
-    height: 44px;
   }
 
   .archivo__acciones {
@@ -1574,39 +1223,6 @@ h1 {
 
   .visor__pie .boton {
     flex: 1 1 140px;
-  }
-
-  .visor__zoom {
-    flex: 1 1 100%;
-    margin-right: 0;
-    justify-content: space-between;
-  }
-
-  .salida__item {
-    grid-template-columns: 20px 38px minmax(0, 1fr) 28px;
-    gap: 8px;
-  }
-
-  .salida__miniatura {
-    width: 38px;
-    height: 38px;
-  }
-
-  .salida__pie {
-    flex-direction: column;
-  }
-
-  .salida__pie .boton {
-    flex: 1 1 auto;
-    width: 100%;
-  }
-
-  .salida__acciones {
-    width: 100%;
-  }
-
-  .salida__acciones .boton {
-    flex: 1 1 auto;
   }
 }
 

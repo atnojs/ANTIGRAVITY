@@ -7,41 +7,12 @@
   const rtf = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
   const fechaCorta = new Intl.DateTimeFormat('es-ES', { day: '2-digit', month: 'short' });
 
-  /**
-   * Entrada de un archivo en la bandeja (no la fecha que traía de fuera). Es la
-   * que manda en la lista: el último que llegó a `_inbox` va primero.
-   */
-  const entradaDe = (file) => file.entrada ?? file.mtime ?? 0;
-
-  const ORDENES = {
-    recientes: (a, b) => entradaDe(b) - entradaDe(a),
-    antiguos: (a, b) => entradaDe(a) - entradaDe(b),
-    nombre: (a, b) => a.name.localeCompare(b.name, 'es', { numeric: true, sensitivity: 'base' }),
-    tamano: (a, b) => (b.size ?? 0) - (a.size ?? 0),
-  };
-
-  const CLAVE_ORDEN = 'movi-transfer-orden';
-
-  function leerOrden() {
-    try {
-      const guardado = window.localStorage.getItem(CLAVE_ORDEN);
-      return guardado && ORDENES[guardado] ? guardado : 'recientes';
-    } catch {
-      return 'recientes';
-    }
-  }
-
   const estado = {
     info: null,
     files: [],
     query: '',
-    orden: leerOrden(),
     subiendo: false,
     cola: [],
-    // Bandeja de salida: lo que el usuario ha elegido del móvil y aún no ha enviado.
-    pendientes: [],
-    marcados: new Set(),
-    modoSeleccion: false,
   };
 
   let firmaRender = '';
@@ -57,21 +28,10 @@
     zona: $('#zona'),
     archivos: $('#archivos'),
     cola: $('#cola'),
-    salida: $('#salida'),
-    salidaCuenta: $('#salidaCuenta'),
-    salidaEtiqueta: $('#salidaEtiqueta'),
-    salidaLista: $('#salidaLista'),
-    salidaEnviar: $('#salidaEnviar'),
-    salidaQuitar: $('#salidaQuitar'),
-    salidaCancelar: $('#salidaCancelar'),
-    salidaSeleccionar: $('#salidaSeleccionar'),
-    salidaVaciar: $('#salidaVaciar'),
-    salidaPista: $('#salidaPista'),
     resumen: $('#resumen'),
     lista: $('#lista'),
     vacio: $('#vacio'),
     buscar: $('#buscar'),
-    orden: $('#orden'),
     refrescar: $('#refrescar'),
     aviso: $('#aviso'),
     capaCompartir: $('#capaCompartir'),
@@ -85,11 +45,6 @@
     vistaCompartir: $('#vistaCompartir'),
     vistaDescargar: $('#vistaDescargar'),
     cerrarVista: $('#cerrarVista'),
-    vistaZoom: $('#vistaZoom'),
-    zoomMas: $('#zoomMas'),
-    zoomMenos: $('#zoomMenos'),
-    zoomReset: $('#zoomReset'),
-    zoomNivel: $('#zoomNivel'),
   };
 
   const ICONOS = {
@@ -141,9 +96,7 @@
   function tiempoRelativo(ms) {
     const diff = ms - Date.now();
     const abs = Math.abs(diff);
-    // Un reloj desajustado deja marcas de tiempo «en el futuro»: se muestran
-    // como recientes en vez de «dentro de 6 horas», que no significa nada aquí.
-    if (abs < 60_000 || (diff > 0 && diff < 259_200_000)) return 'hace un momento';
+    if (abs < 60_000) return 'hace un momento';
     if (abs < 3_600_000) return rtf.format(Math.round(diff / 60_000), 'minute');
     if (abs < 86_400_000) return rtf.format(Math.round(diff / 3_600_000), 'hour');
     if (abs < 604_800_000) return rtf.format(Math.round(diff / 86_400_000), 'day');
@@ -171,12 +124,6 @@
 
   function urlInline(nombre) {
     return `${urlDescarga(nombre)}&inline=1`;
-  }
-
-  /** Copia ordenada según el selector de la lista (no toca el orden original). */
-  function ordenarArchivos(files) {
-    const comparador = ORDENES[estado.orden] ?? ORDENES.recientes;
-    return [...files].sort(comparador);
   }
 
   let capaAbierta = null;
@@ -403,7 +350,6 @@
 
   function mostrarVacioEnVista(file, extra = null) {
     el.vistaCuerpo.textContent = '';
-    el.vistaZoom.hidden = true;
     const caja = document.createElement('div');
     caja.className = 'visor__vacio';
     const icono = document.createElement('span');
@@ -524,138 +470,12 @@
     }
   }
 
-  /**
-   * Marco con zoom para las imágenes: rueda del ratón para acercar o alejar
-   * (hacia el punto donde está el puntero), arrastrar para moverse y doble clic
-   * para alternar entre «ajustada» y 2,5×. Los botones del pie hacen lo mismo
-   * en el móvil, donde no hay rueda.
-   */
-  function crearLente(file) {
-    const lente = document.createElement('div');
-    lente.className = 'lente';
-
-    const imagen = document.createElement('img');
-    imagen.alt = file.name;
-    imagen.src = urlInline(file.name);
-    imagen.draggable = false;
-    imagen.addEventListener('error', () => mostrarVacioEnVista(file));
-    lente.append(imagen);
-
-    const MIN = 1;
-    const MAX = 8;
-    let escala = 1;
-    let desplazamientoX = 0;
-    let desplazamientoY = 0;
-    let agarre = null;
-
-    const limites = () => {
-      const marco = lente.getBoundingClientRect();
-      return {
-        x: Math.max(0, (imagen.offsetWidth * escala - marco.width) / 2),
-        y: Math.max(0, (imagen.offsetHeight * escala - marco.height) / 2),
-      };
-    };
-
-    const aplicar = () => {
-      const limite = limites();
-      desplazamientoX = Math.min(limite.x, Math.max(-limite.x, desplazamientoX));
-      desplazamientoY = Math.min(limite.y, Math.max(-limite.y, desplazamientoY));
-      imagen.style.transform = `translate3d(${desplazamientoX}px, ${desplazamientoY}px, 0) scale(${escala})`;
-      lente.classList.toggle('lente--movible', escala > MIN + 0.001);
-      el.zoomNivel.textContent = `${Math.round(escala * 100)} %`;
-      el.zoomMenos.disabled = escala <= MIN + 0.001;
-      el.zoomMas.disabled = escala >= MAX - 0.001;
-    };
-
-    /** Cambia la escala; si se pasa un punto, mantiene ese punto bajo el puntero. */
-    const fijarEscala = (nueva, punto = null) => {
-      const destino = Math.min(MAX, Math.max(MIN, nueva));
-      if (Math.abs(destino - escala) < 0.0001) return;
-      if (punto) {
-        const marco = lente.getBoundingClientRect();
-        const relativoX = punto.x - marco.left - marco.width / 2;
-        const relativoY = punto.y - marco.top - marco.height / 2;
-        const factor = destino / escala;
-        desplazamientoX = relativoX - (relativoX - desplazamientoX) * factor;
-        desplazamientoY = relativoY - (relativoY - desplazamientoY) * factor;
-      } else {
-        desplazamientoX = 0;
-        desplazamientoY = 0;
-      }
-      escala = destino;
-      aplicar();
-    };
-
-    lente.addEventListener(
-      'wheel',
-      (evento) => {
-        evento.preventDefault();
-        fijarEscala(escala * (evento.deltaY < 0 ? 1.18 : 1 / 1.18), { x: evento.clientX, y: evento.clientY });
-      },
-      { passive: false },
-    );
-
-    lente.addEventListener('pointerdown', (evento) => {
-      if (escala <= MIN + 0.001) return;
-      agarre = {
-        id: evento.pointerId,
-        x: evento.clientX,
-        y: evento.clientY,
-        baseX: desplazamientoX,
-        baseY: desplazamientoY,
-      };
-      lente.setPointerCapture(evento.pointerId);
-      lente.classList.add('lente--arrastrando');
-    });
-
-    lente.addEventListener('pointermove', (evento) => {
-      if (!agarre || agarre.id !== evento.pointerId) return;
-      desplazamientoX = agarre.baseX + (evento.clientX - agarre.x);
-      desplazamientoY = agarre.baseY + (evento.clientY - agarre.y);
-      aplicar();
-    });
-
-    const soltar = (evento) => {
-      if (!agarre || agarre.id !== evento.pointerId) return;
-      agarre = null;
-      lente.classList.remove('lente--arrastrando');
-      if (lente.hasPointerCapture(evento.pointerId)) lente.releasePointerCapture(evento.pointerId);
-    };
-    lente.addEventListener('pointerup', soltar);
-    lente.addEventListener('pointercancel', soltar);
-
-    lente.addEventListener('dblclick', () => {
-      if (escala > MIN + 0.01) {
-        escala = MIN;
-        desplazamientoX = 0;
-        desplazamientoY = 0;
-        aplicar();
-      } else {
-        fijarEscala(2.5);
-      }
-    });
-
-    imagen.addEventListener('load', aplicar);
-    el.zoomMas.onclick = () => fijarEscala(escala * 1.35);
-    el.zoomMenos.onclick = () => fijarEscala(escala / 1.35);
-    el.zoomReset.onclick = () => {
-      escala = MIN;
-      desplazamientoX = 0;
-      desplazamientoY = 0;
-      aplicar();
-    };
-
-    aplicar();
-    return lente;
-  }
-
   function abrirVista(file) {
     vistaToken += 1;
     const token = vistaToken;
     el.vistaTitulo.textContent = file.name;
     el.vistaCuerpo.textContent = '';
     el.vistaCuerpo.className = 'visor__cuerpo';
-    el.vistaZoom.hidden = true;
     el.vistaDescargar.href = urlDescarga(file.name);
     el.vistaDescargar.download = file.name;
     el.vistaCompartir.onclick = () => {
@@ -665,9 +485,11 @@
 
     const ext = extensionDe(file.name);
     if (file.kind === 'image') {
-      el.vistaZoom.hidden = false;
-      el.vistaCuerpo.classList.add('visor__cuerpo--imagen');
-      el.vistaCuerpo.append(crearLente(file));
+      const imagen = document.createElement('img');
+      imagen.alt = file.name;
+      imagen.src = urlInline(file.name);
+      imagen.addEventListener('error', () => mostrarVacioEnVista(file));
+      el.vistaCuerpo.append(imagen);
     } else if (file.kind === 'video') {
       const video = document.createElement('video');
       video.src = urlInline(file.name);
@@ -753,37 +575,11 @@
     return span;
   }
 
-  /**
-   * Miniatura pulsable para las imágenes: se carga en diferido y, si el archivo
-   * no se puede pintar (formato raro, error de red), se cae al icono de siempre.
-   */
-  function crearMiniatura(file) {
-    const contenedor = document.createElement('button');
-    contenedor.type = 'button';
-    contenedor.className = 'archivo__miniatura';
-    contenedor.title = `Ver ${file.name} en grande`;
-    contenedor.setAttribute('aria-label', `Ver ${file.name} en grande`);
-
-    const imagen = document.createElement('img');
-    imagen.alt = '';
-    imagen.loading = 'lazy';
-    imagen.decoding = 'async';
-    imagen.draggable = false;
-    imagen.src = urlInline(file.name);
-    imagen.addEventListener('error', () => {
-      contenedor.replaceWith(crearIcono(file.kind));
-    });
-
-    contenedor.append(imagen);
-    contenedor.addEventListener('click', () => abrirVista(file));
-    return contenedor;
-  }
-
   function crearFilaArchivo(file) {
     const li = document.createElement('li');
     li.className = 'archivo';
 
-    li.append(file.kind === 'image' ? crearMiniatura(file) : crearIcono(file.kind));
+    li.append(crearIcono(file.kind));
 
     const cuerpo = document.createElement('div');
     cuerpo.className = 'archivo__cuerpo';
@@ -803,14 +599,19 @@
     meta.className = 'archivo__meta';
     const tamaño = document.createElement('span');
     tamaño.textContent = bytes(file.size);
-    const entrada = entradaDe(file);
     const fecha = document.createElement('span');
-    fecha.textContent = tiempoRelativo(entrada);
-    fecha.title = `Entró en la bandeja: ${new Date(entrada).toLocaleString('es-ES')}`;
+    fecha.textContent = tiempoRelativo(file.mtime);
+    fecha.title = new Date(file.mtime).toLocaleString('es-ES');
     const tipo = document.createElement('span');
     tipo.textContent =
       file.kind === 'image' ? 'Imagen' : file.kind === 'video' ? 'Vídeo' : file.kind === 'audio' ? 'Audio' : 'Archivo';
     meta.append(tamaño, fecha, tipo);
+    if (file.lastDownload) {
+      const descarga = document.createElement('span');
+      descarga.className = 'archivo__descarga';
+      descarga.textContent = `Descargado ${tiempoRelativo(file.lastDownload)}`;
+      meta.append(descarga);
+    }
     cuerpo.append(meta);
     li.append(cuerpo);
 
@@ -856,10 +657,10 @@
     const lista = estado.files
       .map(
         (file) =>
-          `${file.name}:${file.size}:${Math.round(file.mtime)}:${Math.round(file.entrada ?? 0)}:${file.lastUpload ?? 0}`,
+          `${file.name}:${file.size}:${Math.round(file.mtime)}:${file.lastUpload ?? 0}:${file.lastDownload ?? 0}`,
       )
       .join('\u0001');
-    return `${estado.query}\u0000${estado.orden}\u0000${lista}`;
+    return `${estado.query}\u0000${lista}`;
   }
 
   function pintarArchivos(force = false) {
@@ -870,10 +671,9 @@
     firmaRender = firma;
 
     const filtro = estado.query.trim().toLowerCase();
-    const ordenados = ordenarArchivos(estado.files);
     const visibles = filtro
-      ? ordenados.filter((file) => file.name.toLowerCase().includes(filtro))
-      : ordenados;
+      ? estado.files.filter((file) => file.name.toLowerCase().includes(filtro))
+      : estado.files;
 
     el.lista.textContent = '';
     for (const file of visibles) {
@@ -1059,214 +859,6 @@
     procesarCola();
   }
 
-  /* ── Bandeja de salida ────────────────────────────────────────────────────
-     Lo que se elige en el móvil no se envía al instante: se acumula aquí para
-     poder juntar varios archivos (que es lo que el selector del sistema no deja
-     hacer de una vez) y enviarlos todos con un botón. Manteniendo pulsado un
-     archivo se entra en modo selección y se marcan los que interesen. */
-
-  const URLs_miniaturas = new Set();
-
-  function tipoLocal(file) {
-    if (String(file.type).startsWith('image/')) return 'image';
-    if (String(file.type).startsWith('video/')) return 'video';
-    if (String(file.type).startsWith('audio/')) return 'audio';
-    return 'file';
-  }
-
-  function mismoArchivo(a, b) {
-    return a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
-  }
-
-  function añadirPendientes(files) {
-    const lista = Array.from(files ?? []).filter((file) => file && file.size >= 0);
-    if (lista.length === 0) return;
-    let nuevos = 0;
-    for (const file of lista) {
-      if (estado.pendientes.some((otro) => mismoArchivo(otro, file))) continue;
-      estado.pendientes.push(file);
-      nuevos += 1;
-    }
-    pintarSalida();
-    if (nuevos === 0) {
-      mostrarAviso('Ya estaban en la lista de envío');
-      return;
-    }
-    const total = estado.pendientes.length;
-    mostrarAviso(
-      total === 1
-        ? '1 archivo listo. Pulsa «Enviar».'
-        : `${total} archivos listos. Pulsa «Enviar» para mandarlos juntos.`,
-    );
-  }
-
-  function actualizarBarraSalida() {
-    const total = estado.pendientes.length;
-    const marcados = estado.marcados.size;
-    el.salida.hidden = total === 0;
-    el.salidaCuenta.textContent = String(total);
-    el.salidaEtiqueta.textContent = total === 1 ? 'listo para enviar' : 'listos para enviar';
-    el.salida.classList.toggle('salida--seleccion', estado.modoSeleccion);
-    el.salidaPista.hidden = estado.modoSeleccion || total < 2;
-    el.salidaSeleccionar.hidden = estado.modoSeleccion || total < 2;
-    el.salidaCancelar.hidden = !estado.modoSeleccion;
-    el.salidaQuitar.hidden = !estado.modoSeleccion || marcados === 0;
-
-    if (estado.modoSeleccion && marcados > 0) {
-      el.salidaEnviar.textContent = `Enviar ${marcados} marcado${marcados === 1 ? '' : 's'}`;
-    } else {
-      el.salidaEnviar.textContent = total === 1 ? 'Enviar 1 archivo' : `Enviar los ${total} archivos`;
-    }
-  }
-
-  function filaSalida(file) {
-    const li = document.createElement('li');
-    li.className = 'salida__item';
-
-    const marca = document.createElement('span');
-    marca.className = 'salida__marca';
-    marca.setAttribute('aria-hidden', 'true');
-
-    const miniatura = document.createElement('span');
-    miniatura.className = 'salida__miniatura';
-    const tipo = tipoLocal(file);
-    if (tipo === 'image') {
-      const url = URL.createObjectURL(file);
-      URLs_miniaturas.add(url);
-      const imagen = document.createElement('img');
-      imagen.src = url;
-      imagen.alt = '';
-      imagen.loading = 'lazy';
-      imagen.decoding = 'async';
-      imagen.draggable = false;
-      miniatura.append(imagen);
-    } else {
-      miniatura.innerHTML = ICONOS[tipo] ?? ICONOS.file;
-    }
-
-    const cuerpo = document.createElement('span');
-    cuerpo.className = 'salida__cuerpo';
-    const nombre = document.createElement('span');
-    nombre.className = 'salida__nombre';
-    nombre.textContent = file.name;
-    nombre.title = file.name;
-    const meta = document.createElement('span');
-    meta.className = 'salida__meta';
-    meta.textContent = `${bytes(file.size)} · ${tipo === 'image' ? 'Imagen' : tipo === 'video' ? 'Vídeo' : tipo === 'audio' ? 'Audio' : 'Archivo'}`;
-    cuerpo.append(nombre, meta);
-
-    const quitar = document.createElement('button');
-    quitar.type = 'button';
-    quitar.className = 'salida__quitar';
-    quitar.setAttribute('aria-label', `Quitar ${file.name} de la lista de envío`);
-    quitar.title = 'Quitar de la lista';
-    quitar.textContent = '✕';
-    quitar.addEventListener('click', (evento) => {
-      evento.stopPropagation();
-      estado.pendientes = estado.pendientes.filter((otro) => otro !== file);
-      estado.marcados.delete(file);
-      if (estado.pendientes.length === 0) estado.modoSeleccion = false;
-      pintarSalida();
-    });
-
-    li.append(marca, miniatura, cuerpo, quitar);
-
-    const estaMarcado = () => estado.marcados.has(file);
-    li._sincronizar = () => {
-      const marcado = estaMarcado();
-      li.classList.toggle('salida__item--marcado', marcado);
-      marca.textContent = marcado ? '✓' : '';
-      li.setAttribute('aria-pressed', marcado ? 'true' : 'false');
-    };
-
-    // Pulsación larga = seleccionar. Tocar en modo selección = marcar/desmarcar.
-    let temporizador = null;
-    let recienMarcado = false;
-
-    const empezar = () => {
-      window.clearTimeout(temporizador);
-      recienMarcado = false;
-      temporizador = window.setTimeout(() => {
-        recienMarcado = true;
-        estado.modoSeleccion = true;
-        estado.marcados.add(file);
-        li._sincronizar();
-        actualizarBarraSalida();
-        if ('vibrate' in navigator) navigator.vibrate(15);
-      }, 420);
-    };
-    const parar = () => window.clearTimeout(temporizador);
-
-    li.addEventListener('pointerdown', empezar);
-    li.addEventListener('pointerup', parar);
-    li.addEventListener('pointercancel', parar);
-    li.addEventListener('pointerleave', parar);
-    li.addEventListener('contextmenu', (evento) => evento.preventDefault());
-
-    li.addEventListener('click', () => {
-      if (recienMarcado) {
-        recienMarcado = false;
-        return;
-      }
-      if (!estado.modoSeleccion) return;
-      if (estaMarcado()) estado.marcados.delete(file);
-      else estado.marcados.add(file);
-      li._sincronizar();
-      actualizarBarraSalida();
-    });
-
-    li._sincronizar();
-    return li;
-  }
-
-  function pintarSalida() {
-    if (estado.pendientes.length === 0) {
-      estado.modoSeleccion = false;
-      estado.marcados.clear();
-    }
-    for (const url of URLs_miniaturas) URL.revokeObjectURL(url);
-    URLs_miniaturas.clear();
-
-    el.salidaLista.textContent = '';
-    for (const file of estado.pendientes) {
-      el.salidaLista.append(filaSalida(file));
-    }
-    actualizarBarraSalida();
-  }
-
-  function enviarPendientes() {
-    const soloMarcados = estado.modoSeleccion && estado.marcados.size > 0;
-    const aEnviar = soloMarcados
-      ? estado.pendientes.filter((file) => estado.marcados.has(file))
-      : [...estado.pendientes];
-    if (aEnviar.length === 0) return;
-
-    estado.pendientes = estado.pendientes.filter((file) => !aEnviar.includes(file));
-    estado.marcados.clear();
-    estado.modoSeleccion = false;
-    pintarSalida();
-    encolar(aEnviar);
-  }
-
-  function vaciarPendientes() {
-    if (estado.pendientes.length === 0) return;
-    estado.pendientes = [];
-    estado.marcados.clear();
-    estado.modoSeleccion = false;
-    pintarSalida();
-    mostrarAviso('Lista de envío vaciada');
-  }
-
-  function quitarMarcados() {
-    if (estado.marcados.size === 0) return;
-    const cuantos = estado.marcados.size;
-    estado.pendientes = estado.pendientes.filter((file) => !estado.marcados.has(file));
-    estado.marcados.clear();
-    if (estado.pendientes.length === 0) estado.modoSeleccion = false;
-    pintarSalida();
-    mostrarAviso(`${cuantos} archivo${cuantos === 1 ? '' : 's'} quitado${cuantos === 1 ? '' : 's'} de la lista`);
-  }
-
   function conectarEventos() {
     el.zona.addEventListener('dragenter', (evento) => {
       evento.preventDefault();
@@ -1283,25 +875,12 @@
     el.zona.addEventListener('drop', (evento) => {
       evento.preventDefault();
       el.zona.classList.remove('zona--arrastrando');
-      añadirPendientes(evento.dataTransfer?.files);
+      encolar(evento.dataTransfer?.files);
     });
 
     el.archivos.addEventListener('change', () => {
-      añadirPendientes(el.archivos.files);
+      encolar(el.archivos.files);
       el.archivos.value = '';
-    });
-
-    el.salidaEnviar.addEventListener('click', enviarPendientes);
-    el.salidaVaciar.addEventListener('click', vaciarPendientes);
-    el.salidaQuitar.addEventListener('click', quitarMarcados);
-    el.salidaSeleccionar.addEventListener('click', () => {
-      estado.modoSeleccion = true;
-      pintarSalida();
-    });
-    el.salidaCancelar.addEventListener('click', () => {
-      estado.modoSeleccion = false;
-      estado.marcados.clear();
-      pintarSalida();
     });
 
     // Evita que el navegador abra un archivo si se suelta fuera de la zona.
@@ -1312,21 +891,6 @@
       estado.query = el.buscar.value;
       pintarArchivos();
     });
-
-    if (el.orden) {
-      el.orden.value = estado.orden;
-      el.orden.addEventListener('change', () => {
-        const elegido = el.orden.value;
-        estado.orden = ORDENES[elegido] ? elegido : 'recientes';
-        try {
-          window.localStorage.setItem(CLAVE_ORDEN, estado.orden);
-        } catch {
-          /* sin almacenamiento: el orden vale solo para esta visita */
-        }
-        pintarArchivos(true);
-        mostrarAviso(el.orden.options[el.orden.selectedIndex].text);
-      });
-    }
 
     el.refrescar.addEventListener('click', async () => {
       await cargarEstado();
@@ -1352,7 +916,7 @@
     });
 
     window.addEventListener('beforeunload', (evento) => {
-      if (!estado.subiendo && estado.cola.length === 0 && estado.pendientes.length === 0) return;
+      if (!estado.subiendo && estado.cola.length === 0) return;
       evento.preventDefault();
       evento.returnValue = '';
     });
