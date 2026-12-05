@@ -250,23 +250,6 @@ if ($legacyImage !== '' && $images === []) {
 }
 
 // ====================================================================
-// BACKEND: MAI / FLUX (contrato canónico, respuesta Gemini)
-if (isset($modelCatalog[$requested]) && ($modelCatalog[$requested]['backend'] ?? '') === 'openrouter_image') {
-    try {
-        $agResult = ag_image_generate($req, __DIR__);
-        $agB64 = (string)($agResult['image'] ?? '');
-        if ($agB64 === '' && !empty($agResult['dataUrl'])) {
-            $agB64 = (string)preg_replace('#^data:[^;]+;base64,#i', '', (string)$agResult['dataUrl']);
-        }
-        if ($agB64 === '') throw new RuntimeException('El modelo no devolvió imagen.', 502);
-        sendGeminiStyleImage(base64_decode($agB64), (string)($agResult['mimeType'] ?? 'image/png'));
-    } catch (Throwable $e) {
-        http_response_code($e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 502);
-        echo json_encode(['error' => ['message' => $e->getMessage()]]);
-    }
-    exit;
-}
-
 // BACKEND: OPENAI GPT IMAGE 2.5 (Images API)
 // ====================================================================
 if (isset($modelCatalog[$requested]) && $modelCatalog[$requested]['backend'] === 'openai') {

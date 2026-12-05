@@ -14,12 +14,6 @@ const {
 const AspectRatio = { SQUARE: '1:1', PORTRAIT: '3:4', WIDE: '16:9', TALL: '9:16', ULTRAWIDE: '21:9' };
 
 const MODEL_LABELS = {
-    'openai-image-2-6-sunburst': '2.6 SUNBURST',
-    'openai-image-2-6-flare': '2.6 FLARE',
-    'mai-flash': 'MAI FLASH',
-    'mai-pro': 'MAI PRO',
-    'flux-fast': 'FLUX FAST',
-    'flux-quality': 'FLUX QUALITY',
     'openai-medium': 'MEDIUM',
     'openai-high': 'HIGH',
     'openai-xhigh': 'XHIGH',
@@ -725,16 +719,17 @@ const App = () => {
 
                             {/* ── Selector de Modelo IA (catálogo canónico) ── */}
                             <div className="space-y-4">
-                                <label className="text-[11px] font-bold text-cyan-400 uppercase tracking-widest">Modelo IA · <span className="text-gray-500">Calidad / Precio</span></label>
+                                <label className="text-[11px] font-bold text-cyan-400 uppercase tracking-widest">Modelo IA</label>
                                 <div className="grid grid-cols-2 gap-3" role="group" aria-label="Seleccionar modelo">
                                     {[
-                                      { provider: 'OPENAI', models: [{ id: 'openai-image-2-low', name: 'IMAGE 2 LOW' }, { id: 'openai-image-2-6-sunburst', name: 'SUNBURST' }, { id: 'openai-image-2-6-flare', name: 'FLARE' }] },
-                                      { provider: 'MICROSOFT', models: [{ id: 'mai-flash', name: 'FLASH' }, { id: 'mai-pro', name: 'PRO' }] },
-                                      { provider: 'FLUX', models: [{ id: 'flux-fast', name: 'FAST' }, { id: 'flux-quality', name: 'QUALITY' }] }
+                                      { provider: 'OPENAI 2.5', models: [{ id: 'openai-medium', name: 'MEDIUM' }, { id: 'openai-high', name: 'HIGH' }, { id: 'openai-max-flare', name: 'MAX FLARE' }, { id: 'openai-xhigh', name: 'XHIGH' }, { id: 'openai-max-sunburst', name: 'MAX SUNBURST' }] },
+                                      { provider: 'GEMINI', models: [{ id: 'gemini-2', name: 'GEMINI 2' }, { id: 'gemini-flash', name: '3.1 FLASH' }, { id: 'gemini-pro', name: '3 PRO' }] },
+                                      { provider: 'QWEN', models: [{ id: 'qwen-pro', name: 'QWEN 3 PRO' }] },
+                                      { provider: 'IMAGE 2', models: [{ id: 'openai-image-2-low', name: 'LOW' }, { id: 'openai-image-2', name: 'MEDIUM' }, { id: 'openai-image-2-high', name: 'HIGH' }] }
                                     ].map(group => (
                                       <div key={group.provider}>
                                         <span className="model-provider-title block text-center mb-1">{group.provider}</span>
-                                        <span className="model-quality-hint block text-center mb-1" aria-hidden="true" style={{visibility:'hidden'}}>Calidad / Precio</span>
+                                        {group.provider === 'OPENAI 2.5' ? <span className="model-quality-hint block text-center mb-1">De Menor a Mayor Calidad</span> : <span className="model-quality-hint block text-center mb-1" aria-hidden="true" style={{visibility:'hidden'}}>De Menor a Mayor Calidad</span>}
                                         <div className="grid grid-cols-2 gap-1">
                                           {group.models.map(m => (
                                             <button
