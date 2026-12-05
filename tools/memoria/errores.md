@@ -1,3 +1,17 @@
+## 2026-12-05 — Un fallback canónico con otra forma de respuesta rompe el frontend
+
+- **Síntoma:** al migrar seis apps con proxy propio, el selector mostraba los 7 modelos y el
+  proxy aceptaba `mai-flash`, pero el frontend no pintaba el resultado: el contrato canónico
+  responde `{success,dataUrl,image,...}` y esos proxies/frontends esperaban la forma Gemini
+  (`candidates[0].content.parts[0].inlineData.data`).
+- **Causa:** se sustituyó el selector y se añadió un fallback al contrato canónico sin adaptar la
+  **forma de respuesta** que consume cada JS.
+- **Solución:** revertir la tanda completa (`0fcc2a93` → `b464e1a7`) antes de dejarla en
+  producción; para migrarlas hay que mapear `dataUrl` a la forma exacta de cada frontend y probar
+  una generación real, no solo el selector.
+- **Lección:** en apps con proxy propio, la migración incluye selector + backend + **contrato de
+  respuesta**; si no se puede probar la generación, no se publica.
+
 ## 2026-12-05 — El hook Git antiguo de Hostinger revertía los archivos tras el webhook
 
 - **Síntoma:** el push `a5df4591` desplegó 18 archivos por el webhook (`success:true`,
