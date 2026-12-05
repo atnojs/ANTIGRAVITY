@@ -24,8 +24,14 @@ Para parar el servidor, cierra la ventana de `iniciar.cmd`.
 ### Arrancar solo con Windows (opcional)
 
 - **`instalar-en-inicio.vbs`** crea un acceso en la carpeta Inicio que arranca el
-  servidor oculto al iniciar sesión.
-- **`desinstalar-de-inicio.vbs`** lo quita.
+  vigilante al iniciar sesión.
+- **`INSTALAR-VIGILANTE.cmd`** (doble clic, una vez) crea además una tarea del
+  Programador de tareas que **comprueba cada 5 minutos** que el servidor responde y
+  lo levanta si se ha caído. `desinstalar-de-inicio.vbs` quita las dos cosas.
+- El vigilante es **`asegurar-servidor.vbs`**: si el puerto 8099 ya responde no hace
+  nada; si no, lanza el servidor sin ventana. Anota los arranques en `servidor.log`
+  (solo escribe cuando tiene que arrancar o cuando no encuentra `server.mjs`, por
+  ejemplo si el disco E: aún no está montado al encender).
 
 ## Dónde van los archivos
 
@@ -49,10 +55,23 @@ También se puede forzar por variables de entorno: `MOVI_PORT`, `MOVI_HOST`,
 
 - **Subida** con una barra compacta («Añadir archivos») que se pulsa o admite arrastrar y
   soltar; varios archivos a la vez, con barra de progreso, velocidad y cancelación.
-- **Lista** de la bandeja con nombre, tamaño, fecha relativa y tipo; buscador y refresco.
-  El último archivo **subido o descargado** aparece siempre primero (el orden se guarda
-  en `_inbox/.descargas.json` y sobrevive a reinicios). Los ficheros basura de Windows
-  (`Thumbs.db`, `desktop.ini`, `~$…`) no se muestran.
+- **Bandeja de salida**: al elegir archivos **no se envían solos**: se acumulan en una
+  lista («N listos para enviar») donde se pueden añadir más, quitar con la ✕ y enviar
+  todos de una vez con el botón. Manteniendo pulsado un archivo (o con «Marcar varios»)
+  se entra en modo selección y se marcan solo los que interesen para enviarlos juntos.
+  El selector del móvil a veces devuelve un archivo por toque; aquí se juntan sin prisa.
+- **Lista** de la bandeja con miniatura de las imágenes, nombre, tamaño, **fecha en que
+  entró en la carpeta** y tipo; buscador y refresco. El orden por defecto es esa fecha de
+  entrada: lo último que llegó a `_inbox` aparece primero, sin importar qué fecha traía el
+  archivo de fuera. Los ficheros basura de Windows (`Thumbs.db`, `desktop.ini`, `~$…`) no
+  se muestran.
+- **Orden** a elegir en el selector de la cabecera de la lista: más recientes primero (por
+  defecto), más antiguos, nombre A→Z o tamaño. La elección se recuerda en el navegador.
+- **Miniaturas**: las imágenes enseñan una vista reducida en la propia lista y se abren en
+  grande al pulsarlas (las de formato raro caen al icono, sin romper la fila).
+- **Zoom** en la vista previa de imágenes: rueda del ratón para acercar o alejar hacia el
+  punto del puntero, arrastrar para moverse, doble clic para ajustar/2,5× y botones
+  `−` / `+` / **Ajustar** en el pie (para el móvil, donde no hay rueda).
 - **Descarga** individual (con soporte `Range` para vídeos) y **vista previa** al pulsar
   el nombre: imágenes, vídeo, audio, **PDF** (dibujado con pdf.js, también en el móvil),
   **DOCX** (convertido a HTML con mammoth), texto y código. Para formatos sin visor
@@ -89,7 +108,9 @@ También se puede forzar por variables de entorno: `MOVI_PORT`, `MOVI_HOST`,
 | `server.mjs` | Servidor HTTP sin dependencias: estáticos, subida, descarga, borrado. |
 | `public/` | Página (`index.html`, `app.css`, `app.js`), fuente, iconos y librerías vendorizadas (`pdf.js`, `mammoth`) para ver PDF y DOCX sin conexión. |
 | `config.json` | Puerto, bandeja y límite de tamaño. |
-| `iniciar.cmd` / `iniciar-oculto.vbs` | Arranque manual / oculto al iniciar sesión. |
+| `iniciar.cmd` / `iniciar-oculto.vbs` | Arranque manual / oculto. |
+| `asegurar-servidor.vbs` | Vigilante: arranca el servidor si no responde (deja `servidor.log`). |
+| `INSTALAR-VIGILANTE.cmd` | Crea la tarea que ejecuta el vigilante cada 5 minutos. |
 | `permitir-firewall.cmd` | Regla de entrada para el puerto 8099 (UAC). |
 | `_inbox/` | Archivos recibidos (ignorada por git). |
 
@@ -108,3 +129,9 @@ accesibilidad, evidencia con capturas y commit+push. El detalle está en
   rutas maliciosas y concurrencia).
 - UI real: `node tools/movi-transfer-test/ui-test.mjs` (Chrome headless, escritorio y
   móvil, capturas en `tools/evidencias/`).
+- Miniaturas, orden y zoom: `node tools/movi-transfer-test/verificar-orden-zoom.mjs`
+  (Chrome real por CDP sin dependencias; guarda capturas en
+  `tools/evidencias/<fecha>-movi-transfer-zoom/`).
+- Bandeja de salida y selección múltiple:
+  `node tools/movi-transfer-test/verificar-bandeja-salida.mjs` (elegir varios sin enviar,
+  pulsación larga, marcar, enviar los marcados y quitar con la ✕).

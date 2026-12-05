@@ -8,11 +8,13 @@ inicio = sh.SpecialFolders("Startup")
 
 Set lnk = sh.CreateShortcut(inicio & "\Movi Transfer.lnk")
 lnk.TargetPath = "wscript.exe"
-lnk.Arguments = """" & base & "\iniciar-oculto.vbs"""
+lnk.Arguments = """" & base & "\asegurar-servidor.vbs"""
 lnk.WorkingDirectory = base
-lnk.Description = "Movi Transfer - servidor local de archivos"
+lnk.Description = "Movi Transfer - asegura el servidor de archivos"
 lnk.WindowStyle = 7
 lnk.Save
 
 MsgBox "Movi Transfer arrancara al iniciar sesion." & vbCrLf & _
-       "Acceso creado en:" & vbCrLf & inicio, 64, "Movi Transfer"
+       "Acceso creado en:" & vbCrLf & inicio & vbCrLf & vbCrLf & _
+       "Para que ademas se compruebe solo cada 5 minutos, ejecuta una vez:" & vbCrLf & _
+       "INSTALAR-VIGILANTE.cmd", 64, "Movi Transfer"

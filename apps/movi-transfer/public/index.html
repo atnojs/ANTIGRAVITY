@@ -82,6 +82,30 @@
           <input id="archivos" class="zona__input" type="file" multiple />
         </label>
 
+        <div class="salida" id="salida" hidden>
+          <div class="salida__cabecera">
+            <p class="salida__titulo">
+              <strong id="salidaCuenta">0</strong> <span id="salidaEtiqueta">listos para enviar</span>
+            </p>
+            <div class="salida__acciones">
+              <button class="boton boton--pequeno" id="salidaSeleccionar" type="button">Marcar varios</button>
+              <button class="boton boton--pequeno" id="salidaVaciar" type="button">Vaciar</button>
+            </div>
+          </div>
+
+          <ul class="salida__lista" id="salidaLista" aria-label="Archivos listos para enviar"></ul>
+
+          <div class="salida__pie">
+            <button class="boton boton--principal" id="salidaEnviar" type="button">Enviar</button>
+            <button class="boton" id="salidaQuitar" type="button" hidden>Quitar marcados</button>
+            <button class="boton" id="salidaCancelar" type="button" hidden>Hecho</button>
+          </div>
+
+          <p class="salida__pista" id="salidaPista">
+            Mantén pulsado un archivo (o pulsa «Marcar varios») para elegir varios antes de enviarlos.
+          </p>
+        </div>
+
         <ul class="cola" id="cola" aria-label="Subidas en curso"></ul>
       </section>
 
@@ -96,6 +120,15 @@
                 <path d="m13 13 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
               </svg>
               <input id="buscar" type="search" placeholder="Buscar…" autocomplete="off" spellcheck="false" />
+            </label>
+            <label class="orden">
+              <span class="visualmente-oculto">Ordenar los archivos</span>
+              <select id="orden">
+                <option value="recientes">Más recientes primero</option>
+                <option value="antiguos">Más antiguos primero</option>
+                <option value="nombre">Nombre (A→Z)</option>
+                <option value="tamano">Tamaño (mayor primero)</option>
+              </select>
             </label>
             <button class="boton boton--icono" id="refrescar" type="button" aria-label="Actualizar la lista de archivos">
               <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
@@ -158,6 +191,12 @@
         </div>
         <div class="visor__cuerpo" id="vistaCuerpo"></div>
         <div class="visor__pie">
+          <div class="visor__zoom" id="vistaZoom" hidden>
+            <button class="boton boton--zoom" id="zoomMenos" type="button" aria-label="Reducir la imagen">−</button>
+            <span class="visor__nivel" id="zoomNivel" aria-live="off">100 %</span>
+            <button class="boton boton--zoom" id="zoomMas" type="button" aria-label="Ampliar la imagen">+</button>
+            <button class="boton boton--ajustar" id="zoomReset" type="button">Ajustar</button>
+          </div>
           <button class="boton" id="vistaCompartir" type="button">Compartir</button>
           <a class="boton" id="vistaDescargar" href="#" download>Descargar</a>
         </div>

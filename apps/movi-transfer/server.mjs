@@ -18,7 +18,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { randomBytes, createHash } from 'node:crypto';
 
-const VERSION = '1.4.1';
+const VERSION = '1.6.0';
 const APP_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(APP_DIR, 'public');
 
@@ -249,11 +249,19 @@ async function listFiles() {
           const stat = await fsp.stat(path.join(INBOX_DIR, entry.name));
           const ext = path.extname(entry.name).toLowerCase();
           const historial = actividad.get(entry.name);
+          // «Entrada» = cuándo apareció el archivo en la bandeja, no la fecha que
+          // traía el original: al copiarlo o subirlo Windows crea aquí el archivo,
+          // así que su fecha de creación es la de llegada. Pero al MOVERLO dentro
+          // del mismo disco se conserva la creación vieja; en ese caso (más de un
+          // día de diferencia con el último cambio de metadatos) manda ese cambio.
+          const creacion = stat.birthtimeMs > 0 ? stat.birthtimeMs : stat.mtimeMs;
+          const entrada = stat.ctimeMs - creacion > 86_400_000 ? stat.ctimeMs : creacion;
           files.push({
             name: entry.name,
             shortId: idCorto(entry.name),
             size: stat.size,
             mtime: stat.mtimeMs,
+            entrada,
             lastUpload: historial?.u ?? null,
             lastDownload: historial?.d ?? null,
             kind: IMAGE_EXT.has(ext)
@@ -269,13 +277,9 @@ async function listFiles() {
         }
       }),
   );
-  // El último tocado (subido o descargado) va primero. Se usa la marca del
-  // servidor porque el reloj del share puede ir desfasado respecto al PC.
-  files.sort(
-    (a, b) =>
-      Math.max(b.lastUpload ?? 0, b.lastDownload ?? 0, b.mtime) -
-      Math.max(a.lastUpload ?? 0, a.lastDownload ?? 0, a.mtime),
-  );
+  // El que entró más tarde en la bandeja va primero: la carpeta se ordena por
+  // «entrada» y nunca por la fecha que traía el archivo de fuera.
+  files.sort((a, b) => b.entrada - a.entrada);
   return files;
 }
 
