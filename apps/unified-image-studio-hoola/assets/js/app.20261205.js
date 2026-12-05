@@ -145,6 +145,10 @@ async function boot() {
   bindExport();
   bindMisc();
 
+  // Migración de default: quien tuviera guardado un modelo antiguo pasa a Flow Lite.
+  if (['flow-nano-banana-2', 'openai-image-2-low', 'flux-quality'].includes(state.ui.model)) {
+    state.ui.model = 'flow-nano-banana-2-lite';
+  }
   setActiveModel(state.ui.model);
   switchLeftTab('generate');
   switchRightTab('layers');
