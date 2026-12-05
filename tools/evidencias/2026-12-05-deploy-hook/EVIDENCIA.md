@@ -3,7 +3,8 @@
 **Fecha:** 2026-12-05 · **Endpoint:** <https://atnojs.es/deploy-hook.php> · **Hook GitHub:** `721059812`
 **Commits:** `86e82da7` (endpoint + retirada de deploy.php), `03b4be20` (auto-skip), `94a475f7` (rutas no públicas),
 `c3493ef1`/`4df25399` (prueba de punta a punta), `f718631e` (historial/estados de apps),
-`505a4a34` (ficheros raíz de producción), `85c0e87b` (retirada del actualizador de una vez).
+`505a4a34` (ficheros raíz de producción), `85c0e87b` (retirada del actualizador de una vez),
+`6752cc7c` (`auth/`, `.env.*`, `skills/`/`cli/`/`docs/`), `cbda14cf` (retirada del segundo actualizador).
 
 ## Por qué
 
@@ -41,8 +42,10 @@ Manager) y no toca `.htaccess`, `.env`, secretos, `estado_sitio.json`, historial
 - Ficheros raíz que producción usa: `index.html`, `script.js`, `responsive.css`, `styles.css`,
   `validar_password.php`, `estado_comun.php`, `estado_copias.php`, `guardar_cambios.php`,
   `load_state.php`, `db_ping.php`, `require_active_subscription.php`, `generate_ppt.js`,
-  `manifest.json`, `robots.txt`, `sitemap.xml`, `favicon.ico`. El resto de raíz (docs,
-  `package.json`, `README.md`, gitlinks) se omite sin error.
+  `manifest.json`, `robots.txt`, `sitemap.xml`, `favicon.ico`. También se permite `auth/`
+  (`lib.php`, `validar.php`), del que dependen los PHP raíz. El resto de raíz (docs,
+  `package.json`, `README.md`, gitlinks) se omite sin error; `skills/`, `cli/`, `agent/` y
+  `docs/` también se omiten. Cualquier `.env*` se omite.
 - Límite por archivo **12 MB**, **60 archivos** desplegables por push, cuerpo **25 MB**, tiempo 150 s.
 - Escritura atómica (tmp + rename), permisos 0644, sin URLs controladas por el cliente.
 - El endpoint y el log no son accesibles por web: `.deploy-secret` y `.deploy.log` dan **404**.
@@ -61,6 +64,8 @@ Manager) y no toca `.htaccess`, `.env`, secretos, `estado_sitio.json`, historial
 | Payload con `apps/.../history_data/...` y `estado_*.json` | **200**, omitidos sin tocar el estado vivo |
 | Payload con los ficheros raíz `script.js`, `responsive.css`, `validar_password.php`, `estado_comun.php`, `load_state.php`, `guardar_cambios.php`, `db_ping.php` | **200**, todos `deployed` |
 | Payload con `README.md`/`package.json` (raíz no pública) | **200**, omitidos |
+| Payload con `auth/lib.php`, `auth/validar.php`, `validar_password.php`, `guardar_cambios.php` | **200**, todos `deployed` |
+| Payload con `.env.production` y `skills/INDEX.md` | **200**, ambos omitidos |
 | Payload con `../` / `apps/x/deploy.php` en escritura / `estado_sitio.json` | rechazado, sin escritura |
 | `deploy.php` en escritura | **500** con «ruta no permitida» (solo se permite borrar) |
 | Ping del hook | GitHub delivery **200** |
@@ -83,6 +88,9 @@ Evidencias de UI/FTP: `../2026-12-05-editar-generar-modelos/_hpanel-*.png`.
    pero conviene desactivarlo en hPanel si ya no se usa.
 5. El secreto vive en `.private/deploy-secret.txt` y en el servidor; si se rota, hay que cambiar
    ambos y el secreto del webhook de GitHub.
+6. Los tokens de los dos actualizadores de una vez están en el historial público de Git; sus
+   endpoints ya no existen (404) y no deben reutilizarse. El endpoint se actualiza ahora por File
+   Manager.
 
 ## Autoevaluación del autor (A1–A10)
 
@@ -94,7 +102,9 @@ Evidencias de UI/FTP: `../2026-12-05-editar-generar-modelos/_hpanel-*.png`.
   raíz que producción usa; los docs/config de raíz se omiten sin error.
 - **A2** 9,5: push real (alta/baja), ping, borrado de deploy.php, ficheros raíz y app 7 modelos.
 - **A3** 9,5: entregas de GitHub 200, endpoint live 200/403/405, app 7 modelos, secret/log 404.
-- **A4** 9,5: HMAC, secreto fuera de `public_html`, lista blanca, sin secretos en Git.
+- **A4** 9,5: HMAC, secreto fuera de `public_html`, lista blanca, sin el secreto de deploy en Git.
+  Los tokens de los dos actualizadores de una vez quedaron en el historial público, pero ambos
+  endpoints están retirados (404) y los tokens ya no son utilizables.
 - **A5** 9,5: límites, el 500 inicial y el actualizador de una vez documentados; sin afirmaciones
   no probadas.
 - **A6** 9,5: mejoras asequibles hechas (raíz, tamaño previo con `CURLOPT_MAXFILESIZE`, tope de log,
