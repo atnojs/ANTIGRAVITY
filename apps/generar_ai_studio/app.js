@@ -289,9 +289,10 @@
             state.images = saved ? JSON.parse(saved) : [...INITIAL_GALLERY];
             // Migrar datos existentes al servidor
             state.images.forEach(img => {
+              if (typeof img.url !== 'string' || !img.url.startsWith('data:')) return;
               HistoryManager.saveItem({
                 id: img.id || 'as_' + Date.now(),
-                url: img.url || '',
+                url: img.url,
                 prompt: img.prompt || '',
                 createdAt: img.createdAt || Date.now()
               });
@@ -306,6 +307,7 @@
   }
 
   function saveImageToHistory(img) {
+    if (!img || typeof img.url !== 'string' || !img.url.startsWith('data:')) return;
     HistoryManager.saveItem({
       id: img.id,
       url: img.url || '',
