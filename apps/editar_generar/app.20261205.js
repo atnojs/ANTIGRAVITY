@@ -62,6 +62,9 @@ const MODEL_LABELS = {
     'flux-fast': 'FLUX FAST',
     'mai-pro': 'MAI PRO',
     'flux-quality': 'FLUX QUALITY',
+    'flow-nano-banana-2': 'FLOW NANO BANANA 2',
+    'flow-nano-banana-pro': 'FLOW NANO BANANA PRO',
+    'flow-nano-banana-2-lite': 'FLOW NANO BANANA 2 LITE',
     'openai-image-2-6-sunburst': '2.6 SUNBURST',
     'openai-image-2-6-flare': '2.6 FLARE',
     'flow-nano-banana-2': 'NANO BANANA 2',
@@ -2213,7 +2216,8 @@ const App = () => {
                                     { provider: 'OPENAI', models: [{ id: 'openai-image-2-low', name: 'IMAGE 2 LOW' }, { id: 'openai-image-2-6-sunburst', name: 'SUNBURST' }, { id: 'openai-image-2-6-flare', name: 'FLARE' }] },
                                     { provider: 'MICROSOFT', models: [{ id: 'mai-flash', name: 'FLASH' }, { id: 'mai-pro', name: 'PRO' }] },
                                     { provider: 'FLUX', models: [{ id: 'flux-fast', name: 'FAST' }, { id: 'flux-quality', name: 'QUALITY' }] }
-                                  ]
+                                  ],
+                                  [{ provider: 'FLOW', models: [{ id: 'flow-nano-banana-2', name: 'NANO BANANA 2' }, { id: 'flow-nano-banana-pro', name: 'NANO BANANA PRO' }, { id: 'flow-nano-banana-2-lite', name: 'NANO BANANA 2 LITE' }] }]
                                 ].map((row, rowIndex) => (
                                   <div className="model-provider-row" key={rowIndex}>
                                     {row.map(group => (

@@ -60,6 +60,9 @@ const MODEL_LABELS = {
     'mai-pro': 'MAI PRO',
     'flux-fast': 'FLUX FAST',
     'flux-quality': 'FLUX QUALITY',
+    'flow-nano-banana-2': 'FLOW NANO BANANA 2',
+    'flow-nano-banana-pro': 'FLOW NANO BANANA PRO',
+    'flow-nano-banana-2-lite': 'FLOW NANO BANANA 2 LITE',
     'openai-medium': 'MEDIUM',
     'openai-high': 'HIGH',
     'openai-xhigh': 'XHIGH',
@@ -962,7 +965,8 @@ const App = () => {
                                     {[
                                       { provider: 'OPENAI', models: [{ id: 'openai-image-2-low', name: 'IMAGE 2 LOW' }, { id: 'openai-image-2-6-sunburst', name: 'SUNBURST' }, { id: 'openai-image-2-6-flare', name: 'FLARE' }] },
                                       { provider: 'MICROSOFT', models: [{ id: 'mai-flash', name: 'FLASH' }, { id: 'mai-pro', name: 'PRO' }] },
-                                      { provider: 'FLUX', models: [{ id: 'flux-fast', name: 'FAST' }, { id: 'flux-quality', name: 'QUALITY' }] }
+                                      { provider: 'FLUX', models: [{ id: 'flux-fast', name: 'FAST' }, { id: 'flux-quality', name: 'QUALITY' }] },
+                                      { provider: 'FLOW', models: [{ id: 'flow-nano-banana-2', name: 'NANO BANANA 2' }, { id: 'flow-nano-banana-pro', name: 'NANO BANANA PRO' }, { id: 'flow-nano-banana-2-lite', name: 'NANO BANANA 2 LITE' }] }
                                     ].map(group => (
                                       <div key={group.provider}>
                                         <span className="model-provider-title block text-center mb-1">{group.provider}</span>

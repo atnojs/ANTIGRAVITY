@@ -535,6 +535,9 @@ window.MODEL_TOOLTIP_TEXTS = {
     'mai-pro': 'mai-image-2.7 · máxima edición',
     'flux-fast': 'flux-3.1-fast · rápido',
     'flux-quality': 'flux-3.1-quality · detalle fino',
+    'flow-nano-banana-2': 'flow-nano-banana-2',
+    'flow-nano-banana-pro': 'flow-nano-banana-pro',
+    'flow-nano-banana-2-lite': 'flow-nano-banana-2-lite',
     'openai-medium': 'Fondo transparente, Muy rápido',
     'openai-high': 'Fondo transparente',
     'openai-xhigh': 'Precisión en edición, Consistencia (Rostros y Cara).',
@@ -553,7 +556,8 @@ const ModelSelector = ({ selectedModel, onChange, disabled }) => {
     const groups = [
         { provider: 'OPENAI', models: [{ id: 'openai-image-2-low', label: 'IMAGE 2 LOW' }, { id: 'openai-image-2-6-sunburst', label: 'SUNBURST' }, { id: 'openai-image-2-6-flare', label: 'FLARE' }] },
         { provider: 'MICROSOFT', models: [{ id: 'mai-flash', label: 'FLASH' }, { id: 'mai-pro', label: 'PRO' }] },
-        { provider: 'FLUX', models: [{ id: 'flux-fast', label: 'FAST' }, { id: 'flux-quality', label: 'QUALITY' }] }
+        { provider: 'FLUX', models: [{ id: 'flux-fast', label: 'FAST' }, { id: 'flux-quality', label: 'QUALITY' }] },
+        { provider: 'FLOW', models: [{ id: 'flow-nano-banana-2', label: 'NANO BANANA 2' }, { id: 'flow-nano-banana-pro', label: 'NANO BANANA PRO' }, { id: 'flow-nano-banana-2-lite', label: 'NANO BANANA 2 LITE' }] }
     ];
     return (
         <div className="mt-3">
