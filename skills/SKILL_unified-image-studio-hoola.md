@@ -430,7 +430,7 @@ Libres = no piden contraseña. Protegidos = piden la contraseña de acceso al pu
 | VÍDEO | VEO 3.1 LITE / FAST | `veo-3.1-lite` / `veo-3.1-fast` | libres | Vídeo sin contraseña extra |
 | VÍDEO | VEO 3.1 QUALITY / OMNI FLASH | `veo-3.1-quality` / `omni-flash` | protegidos | Más calidad |
 
-**Contexto de proyecto:** la política general fija `openai-image-2-low` como modelo por defecto;
+**Contexto de proyecto:** la política general fija `flow-nano-banana-2-lite` como modelo por defecto;
 esta app arranca con **FLOW · NANO BANANA 2** porque Flow es su motor preferente y no gasta clave
 de API. Esa elección inicial no es un error: es el diseño de la app.
 

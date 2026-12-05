@@ -136,7 +136,7 @@ encoding UTF-8 correcto; 33 apps alcanzadas. Residuales menores aceptados: `estu
 
 ## Flow en todas las apps
 
-- **Puente compartido:** `apps/_shared/flow-models-bridge.20261205i.js` + `flow-client.20261205.js`
+- **Puente compartido:** `apps/_shared/flow-models-bridge.20261205l.js` + `flow-client.20261205.js`
   (cola central `/apps/flow_studio/flow_queue.php`). Inyecta una sola vez el grupo FLOW en
   selectores API-only (fuera del flex, responsive a 393), intercepta `proxy.php` y devuelve
   `image`/`imageUrl`/`dataUrl`/`candidates`; en `api.php?action=chat` (Fotos) devuelve
