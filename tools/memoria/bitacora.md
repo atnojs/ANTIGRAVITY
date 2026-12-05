@@ -5,25 +5,27 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
-## 2026-12-05 (4) — Fusión Triple: selector con los 7 modelos de Editar/Generar
+## 2026-12-05 (4) — Fusión Triple: 7 modelos de Editar/Generar + Flow gratis
 
-- **Qué se pidió:** que en `apps/fusion_triple/` solo aparezcan los modelos que tiene
-  `apps/editar_generar`.
-- **Cómo queda:** el selector pasa de 15 opciones a **7**: OPENAI (`IMAGE 2 LOW`, `SUNBURST`,
-  `FLARE`), MICROSOFT (`FLASH`, `PRO`) y FLUX (`FAST`, `QUALITY`). Ya no aparecen OPENAI 2.5,
-  GEMINI, QWEN, IMAGE 2 medium/high ni FLOW. Se conservan el conector/indicador de Flow y las
-  etiquetas de Flow del historial; no son seleccionables.
-- **Backend:** `proxy.php` usa ahora el catálogo local `image-models.php` (copia exacta del de
-  `editar_generar`, 7 modelos + aliases, OpenAI y `openrouter_image`); `APP_VERSION`
-  `20261205-fusion-triple-3`. Nuevo `app.20261205c.js` con etiquetas, aliases, resolución MAI
-  desactivada y nota FLUX 1K/2K/4K; el JS anterior se conserva para HTML cacheado.
-- **Verificación:** producción con 7 botones, 3 grupos, 0 Flow, 6 candados; consola 0 errores;
-  1280/768/393 sin desbordes; generación UI con IMAGE 2 LOW (896×1184, 11,8-14 s); backend
-  `mai-flash` 200 (880×1184) y `flux-fast` 200 (866×1154); proxy v3; webhook 200. La tarjeta de
-  prueba se borró (historial vuelve a 6). Gate independiente: **PASS 94,2**.
+- **Qué se pidió:** que en `apps/fusion_triple/` aparezcan los modelos de `apps/editar_generar`;
+  después, añadir «Calidad / Precio» tras «Modelo IA» y recuperar los 3 Flow gratuitos.
+- **Cómo queda:** **10 modelos** en 4 grupos: OPENAI (`IMAGE 2 LOW`, `SUNBURST`, `FLARE`),
+  MICROSOFT (`FLASH`, `PRO`), FLUX (`FAST`, `QUALITY`) y FLOW (`NANO BANANA 2`, `PRO`, `LITE`).
+  Etiqueta `MODELO IA CALIDAD / PRECIO`. Los 6 API de pago siguen tras la compuerta; los 3 Flow
+  son libres y activan cantidad 1-4/resolución nativa. El historial antiguo conserva sus etiquetas.
+- **Backend:** `proxy.php` usa el catálogo local `image-models.php` (copia exacta del de
+  `editar_generar`, 7 API + aliases, OpenAI y `openrouter_image`); `APP_VERSION`
+  `20261205-fusion-triple-3`. JS `app.20261205d.js` con etiquetas, aliases, resolución MAI,
+  nota FLUX y **AR real del resultado Flow** (`closestRatio(jpg.width,jpg.height)`); los JS
+  anteriores se conservan para HTML cacheado.
+- **Verificación:** producción 10 botones/4 grupos/etiqueta/6 candados/Flow libre; consola 0;
+  1280/768/393 sin desbordes; IMAGE 2 LOW 896×1184; backend MAI FLASH 880×1184 y FLUX FAST
+  866×1154; Flow real 1376×768 con AR **16:9**; webhook 200; **PASS 93,6**. Las 6 tarjetas
+  originales se conservan y las nuevas generaciones Flow reales del usuario no se borran.
 - **Límites:** `SUNBURST`/`FLARE` no generados (coste ~0,21 $/imagen y compuerta); el bloque
-  «Cantidad (solo Flow)» queda desactivado y el modal del gate mantiene copys heredados.
-- **Commits:** `c8db7d97` (app), `f3f7dcab` (evidencia).
+  «Cantidad» y los copys del gate compartido son heredados. Recargar para recibir el JS `d`.
+- **Commits:** `c8db7d97` (7 modelos), `e6b5c839` (Flow + etiqueta), `097fe69b` (AR Flow),
+  `f47de72d` (evidencia final).
 
 ## 2026-12-05 (3) — Deploy incremental por webhook seguro (Hostinger)
 
