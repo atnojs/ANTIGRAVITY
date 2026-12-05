@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../dibujo_lineas_copia/canonical-image-model.php';
 // ============================================================
 // PROXY PHP — Estudio de Imágenes IA (OpenRouter)
 // Hostinger-compatible · 7 fuentes de API Key
@@ -80,6 +81,12 @@ $CATALOGO = [
     'openai-xhigh'        => ['provider' => 'openai', 'model' => 'gpt-image-2.5-sunburst', 'quality' => 'xhigh'],
     'openai-max-sunburst' => ['provider' => 'openai', 'model' => 'gpt-image-2.5-sunburst', 'quality' => 'max'],
     'openai-image-2-low'  => ['provider' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'low'],
+    'openai-image-2-6-sunburst' => ['provider' => 'openai', 'model' => 'gpt-image-2.6-sunburst', 'quality' => 'max'],
+    'openai-image-2-6-flare'    => ['provider' => 'openai', 'model' => 'gpt-image-2.6-flare', 'quality' => 'max'],
+    'mai-flash'                 => ['provider' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7-flash', 'quality' => ''],
+    'mai-pro'                   => ['provider' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7', 'quality' => ''],
+    'flux-fast'                 => ['provider' => 'openrouter_image', 'model' => 'black-forest-labs/flux-3-1-image', 'quality' => 'low'],
+    'flux-quality'              => ['provider' => 'openrouter_image', 'model' => 'black-forest-labs/flux-3-1-image', 'quality' => 'high'],
     'openai-image-2'      => ['provider' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'medium'],
     'openai-image-2-high' => ['provider' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'high'],
     'gemini-2'            => ['provider' => 'gemini', 'model' => 'google/gemini-2.5-flash-image'],
@@ -253,6 +260,38 @@ if ($reqModel !== '' && !isset($CATALOGO[$reqModel])) {
 }
 $usarCatalogo = isset($CATALOGO[$reqModel]);
 $model = $usarCatalogo ? $CATALOGO[$reqModel]['model'] : ($MODELOS_IMG[$calidad] ?? $MODELOS_IMG['normal']);
+
+// MAI / FLUX: contrato canónico, respuesta `image` para el frontend.
+if ($usarCatalogo && ($CATALOGO[$reqModel]['provider'] ?? '') === 'openrouter_image') {
+    $agRequest = [
+        'model'       => $reqModel,
+        'prompt'      => $prompt,
+        'aspectRatio' => (string)($data['aspectRatio'] ?? '1:1'),
+        'resolution'  => (int)($data['resolution'] ?? 1024),
+    ];
+    if ($accion === 'editar' && !empty($data['imageData'])) {
+        $agRequest['image'] = (string)$data['imageData'];
+    }
+    try {
+        $agResult = ag_image_generate($agRequest, __DIR__);
+        $agUrl = (string)($agResult['dataUrl'] ?? '');
+        if ($agUrl === '' && !empty($agResult['image'])) {
+            $agUrl = 'data:' . (string)($agResult['mimeType'] ?? 'image/png') . ';base64,' . (string)$agResult['image'];
+        }
+        if ($agUrl === '') throw new RuntimeException('El modelo no devolvió imagen.', 502);
+        echo json_encode([
+            'success' => true,
+            'image'   => $agUrl,
+            'mimeType'=> (string)($agResult['mimeType'] ?? 'image/png'),
+            'cost'    => 0,
+            'model'   => $reqModel,
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    } catch (Throwable $e) {
+        http_response_code($e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 502);
+        echo json_encode(['error' => ['message' => $e->getMessage()]]);
+    }
+    exit;
+}
 
 // Construir el contenido del mensaje
 if ($accion === 'editar') {
