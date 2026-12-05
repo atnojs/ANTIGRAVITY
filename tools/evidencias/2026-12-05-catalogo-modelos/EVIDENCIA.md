@@ -21,18 +21,26 @@
 - **Deploy:** se desactivó el hook Git antiguo de Hostinger (`601672893`), que revertía los
   archivos después del webhook; solo queda `721059812`. Documentado en `errores.md`.
 
-## Intento revertido (no entregado)
+## Segunda tanda: seis apps con respuesta propia (23 en total)
 
-Se migraron seis apps con wrapper propio (`clonador`, `fotos_antonio`, `generar_ai_studio`,
-`generar_imagene_personalizadas`, `protocolo_gemini_web`, `imagenes_ia/estilo_json`) y sus proxies
-para MAI/FLUX. El selector servía 7 modelos, pero el fallback canónico devuelve `dataUrl` y esos
-frontends esperan la forma Gemini (`candidates`); la generación nueva no se habría mostrado.
-Se revirtió completo en `b464e1a7` para no dejar apps rotas. **No cuentan como entregadas.**
+- `clonador` (`0e802f06`): selector de 7 API, backend MAI/FLUX y respuesta **Gemini**
+  (`candidates`). `mai-flash` → 200, 12,1 s, 1 candidato con 1.318.052 caracteres base64.
+- `fotos_antonio` + `generar_ai_studio` + `generar_imagene_personalizadas` +
+  `protocolo_gemini_web` (`007abea2`): selector de 7, mapas nuevos y fallback Gemini. `mai-flash`
+  probado en las cuatro: 200, 9,8-12,7 s, `candidates[0]` con imagen.
+- `imagenes_ia/estilo_json` (`95065eab`): selector de 7 y fallback que devuelve **`imageUrl`**
+  (el frontend no usa `candidates`). `mai-flash` → 200, 13,0 s, `imageUrl` de 1.498.962 caracteres.
+- Producción: 7 botones, 6 candados, sin errores propios; `generar_ai_studio` conserva un
+  desbordamiento horizontal de 1536 px que ya tenía la página (no lo introduce el selector).
+
+## Intento revertido (primera pasada)
+
+La primera pasada de esas seis apps (`0fcc2a93`) devolvía `dataUrl` donde el frontend esperaba
+`candidates`/`imageUrl`; se revirtió (`b464e1a7`) antes de dejarla. La segunda pasada corrige el
+contrato de respuesta y sí está entregada.
 
 ## Pendiente
 
-Migrar una a una, adaptando la respuesta a cada frontend: `clonador`, `fotos_antonio`,
-`generar_ai_studio`, `generar_imagene_personalizadas`, `protocolo_gemini_web`,
-`imagenes_ia/estilo_json`, `estudio_imagenes`, `crear_historias`, `flow_studio_hoola`,
-`unified-image-studio`, `unified-image-studio-hoola`, `banco_de_imagenes`,
-`decorar_habitacion`, `editar_imagen`, `editar_generar_1` y webs de imágenes.
+`estudio_imagenes`, `crear_historias`, `flow_studio_hoola`, `unified-image-studio`,
+`unified-image-studio-hoola`, `banco_de_imagenes`, `decorar_habitacion`, `editar_imagen`,
+`editar_generar_1` y webs de imágenes.
