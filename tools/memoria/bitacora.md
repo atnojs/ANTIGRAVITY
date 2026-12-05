@@ -5,6 +5,15 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-05 (12) — Fusión Triple arranca con FLUX QUALITY
+
+- **Petición:** modelo `flux-quality` por defecto en `apps/fusion_triple`.
+- **Cambio:** botón `flux-quality` activo en `index.html`, `state.selectedModel='flux-quality'`
+  en `app.20261205e.js`, fallback del proxy a `flux-quality`; skills/punteros con la excepción.
+- **Verificación:** producción 10 modelos, activo FLUX QUALITY, 6 candados, nota 1K/2K/4K,
+  consola 0/0; backend `flux-quality` → 200 en 7,5 s (866×1154). Está tras la compuerta de pago.
+- **Commits:** `fe36a799` (app), `f793cec2` (skills).
+
 ## 2026-12-05 (11) — Cierre del catálogo de 10 modelos: 33 apps y PASS 90,1
 
 - **Skills:** catálogo de 7 API + 3 Flow, selector `Modelo IA Calidad / Precio`, 22 punteros

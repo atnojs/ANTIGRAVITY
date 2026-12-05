@@ -125,3 +125,16 @@ pero **Flow ya no aparece como modelo seleccionable**.
 - A6 9,0: quedan el bloque «Cantidad» heredado y los copys del gate compartido.
 
 **Decisión:** ENTREGO — pendiente de re-verificación independiente sobre `097fe69b`.
+
+## Actualización 3 — FLUX QUALITY por defecto
+
+- **Commit:** `fe36a799` (app), `f793cec2` (skills/punteros).
+- `index.html`: `flux-quality` es el botón `active`/`aria-pressed=true`; IMAGE 2 LOW queda
+  inactivo; carga `app.20261205e.js`.
+- `app.20261205e.js`: `state.selectedModel = 'flux-quality'`.
+- `proxy.php`: fallback sin modelo = `flux-quality`.
+- **Producción:** 10 modelos, activo `flux-quality`, `window.selectedModel='flux-quality'`,
+  6 candados, nota `FLUX ajusta a 1K/2K/4K`, consola 0/0.
+- **Backend:** `POST proxy.php` con `flux-quality` → **200**, 7,5 s, 866×1154, openrouter.
+- **Compuerta:** FLUX QUALITY es de pago; para generar hay que introducir la contraseña. Es el
+  comportamiento esperado al ser el modelo por defecto.
