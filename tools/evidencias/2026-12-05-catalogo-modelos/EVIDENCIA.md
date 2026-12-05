@@ -57,7 +57,18 @@ contrato de respuesta y sí está entregada.
 - `decorar_habitacion` (`bee45be4`): JSX con 7 modelos y etiqueta; el selector aparece al elegir
   estancia; 6 candados. `mai-flash` → 200, 14,8 s, imagen de 2.142.704 caracteres.
 
+## Quinta tanda: 28 apps
+
+- `banco_de_imagenes` (`96c44006`): componente `ModelSelector` reescrito con 3 grupos y 7
+  modelos, etiqueta `Modelo IA · Calidad / Precio`; el selector aparece al elegir tipo de negocio.
+  Producción: 7 botones, 6 candados, 1280 sin desbordes. `mai-flash` → 200, 13,8 s.
+- **`editar_imagen` no es una app con selector**: redirige a
+  `apps/imagenes_ia/ajustes_imagen/editor_local/` (editor compilado de Firebase). Se revirtió el
+  parche sin efecto (`9677a1cf`).
+- **Webs:** `grep` de `data-model=`/IDs de modelo en `webs/` no encuentra ningún selector; no hay
+  nada que migrar allí.
+
 ## Pendiente
 
-`editar_imagen`, `flow_studio_hoola`, `unified-image-studio`, `unified-image-studio-hoola`,
-`banco_de_imagenes` y webs de imágenes.
+`flow_studio_hoola`, `unified-image-studio` y `unified-image-studio-hoola` (las dos últimas tienen
+selector estático pero pipeline de trabajos/costes propio, no el proxy simple).
