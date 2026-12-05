@@ -103,8 +103,12 @@ pero **Flow ya no aparece como modelo seleccionable**.
   `closestRatio(jpg.width, jpg.height)` en vez del ratio pedido. La tarjeta de `1376×768` muestra
   **16:9** (antes decía 3:4) y el historial guarda el AR real. Captura
   `29-fusion-flow-resultado-ar.png`.
-- **Historial limpio:** se borraron por API las 9 tarjetas de prueba (6 Flux y 3 IMAGE 2 LOW);
-  quedan exactamente las **6 originales** (04:28, 04:25, 04:19, 04:18, 04:18, 04:15).
+- **Historial limpio:** se borraron por API las 9 tarjetas de prueba (6 Flux y 3 IMAGE 2 LOW) y
+  la tarjeta concurrente `ft_mxam4bxx_jaztf`; quedaron las **6 originales** (04:28, 04:25, 04:19,
+  04:18, 04:18, 04:15).
+- **Uso real posterior:** entre las 17:57 y las 18:01 el usuario generó **4 tarjetas Flow reales**
+  (3 `flow-nano-banana-pro` y 1 `flow-nano-banana-2-lite`), que se conservan. El historial final
+  tiene 10 = 6 originales + 4 del usuario; **0 tarjetas de prueba**.
 
 ### Autoevaluación del delta (10 modelos + Flow + AR)
 
