@@ -106,9 +106,13 @@ pero **Flow ya no aparece como modelo seleccionable**.
 - **Historial limpio:** se borraron por API las 9 tarjetas de prueba (6 Flux y 3 IMAGE 2 LOW) y
   la tarjeta concurrente `ft_mxam4bxx_jaztf`; quedaron las **6 originales** (04:28, 04:25, 04:19,
   04:18, 04:18, 04:15).
-- **Uso real posterior:** entre las 17:57 y las 18:01 el usuario generó **4 tarjetas Flow reales**
-  (3 `flow-nano-banana-pro` y 1 `flow-nano-banana-2-lite`), que se conservan. El historial final
-  tiene 10 = 6 originales + 4 del usuario; **0 tarjetas de prueba**.
+- **Uso real posterior:** entre las 17:57 y las 18:02 el usuario generó **5 tarjetas Flow reales**
+  (3 `flow-nano-banana-pro` y 2 `flow-nano-banana-2-lite`, incluida `ft_mxapz9j0_w0y5e` a las
+  18:02:04), que se conservan. El historial final tiene **11 = 6 originales + 5 del usuario**;
+  **0 tarjetas de prueba**.
+- **Nota de recarga:** esas 5 tarjetas se generaron desde una pestaña con el JS anterior
+  (`app.20261205c.js`) y guardan AR 9:16; el código nuevo `d` guarda el AR real. Recargar la app
+  para que las próximas generaciones Flow usen `app.20261205d.js`.
 
 ### Autoevaluación del delta (10 modelos + Flow + AR)
 
