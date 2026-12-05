@@ -53,6 +53,10 @@ function deploy_respond(int $status, array $payload): never
 function deploy_log(string $line): void
 {
     global $LOG_FILE;
+    // Evita que un flujo de peticiones sin firma haga crecer el log sin límite.
+    if (is_file($LOG_FILE) && (int) @filesize($LOG_FILE) > 1048576) {
+        @unlink($LOG_FILE);
+    }
     @file_put_contents(
         $LOG_FILE,
         '[' . date('c') . '] ' . $line . PHP_EOL,
@@ -78,8 +82,26 @@ function deploy_normalize(string $path): ?string
 function deploy_skip(string $path): bool
 {
     $base = strtolower(basename($path));
-    if (in_array($base, ['.htaccess', '.env', '.deploy-secret', '.deploy.log'], true)) {
+    if (in_array($base, ['.htaccess', '.env', '.env.local', '.user.ini', '.deploy-secret', '.deploy.log'], true)) {
         return true;
+    }
+    if (!str_contains($path, '/')) {
+        // Ficheros de raíz que no son producción (documentación, configuración,
+        // instaladores, gitlinks). Se omiten sin romper el webhook.
+        if (in_array($base, [
+            '.gitignore', '.gitattributes', 'agents.md', 'claude.md', 'readme.md',
+            'qwen.md', 'soul.md', 'roadmap-infographic-app.md', 'bun.lock',
+            'bun_output.txt', 'package.json', 'package-lock.json', 'install.cmd',
+            'inicio.md', 'test_node.js', 'generar_repo', 'imagenes_ia_repo',
+            'odysseus', 'google',
+        ], true)) {
+            return true;
+        }
+        if (preg_match('/\.(md|docx|txt|ps1|cmd|log|zip|sql)$/i', $base) === 1
+            && !in_array($base, ['robots.txt', 'sitemap.txt'], true)
+        ) {
+            return true;
+        }
     }
     if (in_array($path, ['estado_sitio.json', 'estado_sitio1.json'], true)) {
         return true;
@@ -161,16 +183,28 @@ function deploy_allowed(string $path, string $action): bool
             return true;
         }
     }
-    return in_array($path, [
-        'index.html',
-        'app.js',
-        'app.css',
-        'styles.css',
-        'manifest.json',
-        'robots.txt',
-        'sitemap.xml',
-        'favicon.ico',
-    ], true);
+    if (!str_contains($path, '/')) {
+        // Ficheros de raíz que producción sirve y usa.
+        return in_array($path, [
+            'index.html',
+            'script.js',
+            'responsive.css',
+            'styles.css',
+            'validar_password.php',
+            'estado_comun.php',
+            'estado_copias.php',
+            'guardar_cambios.php',
+            'load_state.php',
+            'db_ping.php',
+            'require_active_subscription.php',
+            'generate_ppt.js',
+            'manifest.json',
+            'robots.txt',
+            'sitemap.xml',
+            'favicon.ico',
+        ], true);
+    }
+    return false;
 }
 
 function deploy_raw_url(string $sha, string $path): string
@@ -188,6 +222,7 @@ function deploy_fetch(string $url): ?string
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_CONNECTTIMEOUT => 10,
             CURLOPT_TIMEOUT        => 30,
+            CURLOPT_MAXFILESIZE    => MAX_FILE_BYTES,
             CURLOPT_USERAGENT      => 'ANTIGRAVITY-deploy/1.0',
             CURLOPT_HTTPHEADER     => ['Accept: text/plain, */*'],
         ]);
@@ -351,6 +386,12 @@ foreach ($changes as $path => $action) {
         continue;
     }
     if (!deploy_allowed($path, $action)) {
+        // Un fichero de raíz no listado se omite (no rompe un push de docs);
+        // deploy.php en escritura sí es un error de seguridad.
+        if (!str_contains($path, '/') && strtolower(basename($path)) !== 'deploy.php') {
+            $skipped[] = $path;
+            continue;
+        }
         $errors[] = $path . ': ruta no permitida';
         continue;
     }
