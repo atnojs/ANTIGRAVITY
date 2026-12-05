@@ -171,6 +171,30 @@ encoding UTF-8 correcto; 33 apps alcanzadas. Residuales menores aceptados: `estu
 `outfit`/`dibujo_lineas`/`clonador` en 393, y `estudio`/`vestir` en sus residuales 409/418.
 `.claude` entregado con **200** y skills sin contradicciones.
 
+## Default FLOW NANO BANANA 2 LITE
+
+- **Todas las apps** arrancan con `flow-nano-banana-2-lite` activo (2026-12-05).
+- Apps con puente: `flow-models-bridge.20261205l.js` aplica el default y lo reaplica mientras no
+  haya interacción; también marca los dos selectores de `generar_ai_studio`.
+- Apps con Flow propio: `fusion_triple` (`app.20261205f.js`), `dibujo_lineas_copia`
+  (`app.20261205.js`), `combinar_imagenes` (`web.20261205.js`), `unified-image-studio` y
+  `-hoola` (`core.20261205.js` + migración de estado guardado), `flow_studio_hoola` y
+  `flow_studio` (`app.20261205.js`).
+- React: `editar_generar`, `editar_generar_1`, `decorar_habitacion` y `banco_de_imagenes`
+  inicializan `selectedModel` en Flow Lite.
+- Comprobado: 10/6 y activo Lite en 27 apps del puente, React, nativas y `flow_studio`; el móvil de
+  `generar_ai_studio` muestra **dos** selectores con Lite activo.
+
+## Fix error de `decorar_habitacion`
+
+- **Causa:** el puente solo marcaba Flow cuando el botón estaba dentro de `[data-flow-bridge]`; los
+  botones Flow nativos del JSX no activaban `selected`, así que el `proxy.php` recibía
+  `flow-nano-banana-2-lite` y respondía «Modelo no soportado».
+- **Fix:** el clic en **cualquier** botón Flow nativo activa `selected`; el default Lite se aplica
+  también en selectores React. El payload se intercepta antes del proxy.
+- **Verificado:** estilo **BOHEMIO**, imagen subida y generación Flow real **1376×768**, sin alerta
+  y con Lite activo.
+
 ### Excepciones declaradas
 
 - `editar_generar` tiene Flow desde el 2026-12-05 (10 modelos); su JSX y su script están

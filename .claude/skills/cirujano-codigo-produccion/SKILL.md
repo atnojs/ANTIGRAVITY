@@ -7,14 +7,15 @@ description: "Activa este skill para aplicar correcciones de errores, añadir ca
 
 ## Modelos de imagen del proyecto (política vigente 2026-12-05)
 
-**Modelo por defecto: OpenAI image 2 = `gpt-image-2`, calidad `low`, identificador
-`openai-image-2-low`.**
+**Modelo por defecto: Flow Nano Banana 2 Lite = `flow-nano-banana-2-lite`** (gratis en el PC).
+Todas las apps arrancan con ese botón activo; el resto del catálogo queda disponible sin cambiar
+el defecto.
 
 ### 7 modelos de API (proxy)
 
 | Identificador (payload `model`) | Grupo · botón | Modelo real | `quality` | Resolución |
 |---|---|---|---|---|
-| `openai-image-2-low` | OPENAI · IMAGE 2 LOW | `gpt-image-2` | `low` — **por defecto** | 512/1024/2048/4096 |
+| `openai-image-2-low` | OPENAI · IMAGE 2 LOW | `gpt-image-2` | `low` | 512/1024/2048/4096 |
 | `openai-image-2-6-sunburst` | OPENAI · SUNBURST | `gpt-image-2.6-sunburst` | `max` | 512/1024/2048/4096 |
 | `openai-image-2-6-flare` | OPENAI · FLARE | `gpt-image-2.6-flare` | `max` | 512/1024/2048/4096 |
 | `mai-flash` | MICROSOFT · FLASH | `microsoft/mai-image-2.7-flash` (OpenRouter) | — | 1K fijo |
@@ -37,7 +38,7 @@ description: "Activa este skill para aplicar correcciones de errores, añadir ca
   son libres. Los Flow **no pasan por proxy**: usan la cola del PC y permiten 1-4 imágenes.
 - **Todas las apps con selector deben mostrar los 3 Flow.** Si la app no tiene conector Flow
   propio, cargar el puente compartido
-  `/apps/_shared/flow-models-bridge.20261205i.js` (y su cliente
+  `/apps/_shared/flow-models-bridge.20261205l.js` (y su cliente
   `/apps/_shared/flow-client.20261205.js`): inyecta el grupo FLOW, intercepta `proxy.php` y
   devuelve la imagen en las formas `image`/`imageUrl`/`dataUrl`/`candidates`. En apps de chat que
   usan `api.php?action=chat` devuelve `respuesta`/`imagen_url`. No lo cargues en apps que ya
@@ -56,10 +57,8 @@ description: "Activa este skill para aplicar correcciones de errores, añadir ca
 - Referencias vivas: `apps/fusion_triple/` (10 modelos y Flow) y
   `apps/editar_generar/image-models.php` (catálogo API de 7). El catálogo compartido
   `apps/dibujo_lineas_copia/canonical-image-model.php` debe seguir esta misma tabla.
-- **Excepción de app:** `apps/fusion_triple` arranca con **`flux-quality`** por petición expresa
-  del usuario (2026-12-05); el resto de apps mantiene `openai-image-2-low`.
 - **No cambies el modelo por defecto, las etiquetas ni el catálogo sin petición expresa del
-  usuario.**
+  usuario.** El defecto vigente es **`flow-nano-banana-2-lite` en todas las apps**.
 
 ### Contenido completo de esta skill
 

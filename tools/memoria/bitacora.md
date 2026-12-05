@@ -5,6 +5,17 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-05 (14) — FLOW NANO BANANA 2 LITE por defecto y fix de decorar
+
+- **Default:** todas las apps arrancan con `flow-nano-banana-2-lite`; puente l para las 27 apps
+  API-only (con reaplicación hasta que el usuario toca un modelo), JS nativo versionado en las 6
+  con Flow propio y `selectedModel` Lite en las 4 React. `unified-*` migra el estado guardado.
+- **Fix `decorar_habitacion`:** el clic en Flow nativo no marcaba `selected` y el proxy respondía
+  «Modelo no soportado»; ahora cualquier botón Flow activa el puente. Probado con Bohemio:
+  generación Flow 1376×768 sin alerta.
+- **Verificado:** activo Lite en 27 apps del puente, React, nativas y `flow_studio`; dos selectores
+  de `generar_ai_studio` en Lite.
+
 ## 2026-12-05 (13) — Flow gratis en todas las apps y `.claude` aceptado por el deploy
 
 - **Deploy:** `deploy-hook.php` omite `.claude/`; actualizado con un actualizador de una vez

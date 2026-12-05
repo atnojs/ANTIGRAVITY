@@ -531,7 +531,7 @@ Al clonar el historial en una app nueva o existente:
    | `flow-nano-banana-pro` | FLOW · NANO BANANA PRO | `Nano Banana Pro` | gratis (PC) |
    | `flow-nano-banana-2-lite` | FLOW · NANO BANANA 2 LITE | `Nano Banana 2 Lite` | gratis (PC) |
 
-   `openai-image-2-low` es el modelo por defecto de todas las apps (coste bajo). Los 6 API de pago van tras la compuerta; `openai-image-2-low` y los 3 Flow son libres. **Todas las apps con selector deben mostrar los 3 Flow**; si no tienen conector propio, cargar `/apps/_shared/flow-models-bridge.20261205i.js` (ver `SKILL_GOOGLE_FLOW.md`). Aliases de historial (`openai-image-2`, `openai-medium`, `gemini-*`, `qwen-pro`, etc.) se resuelven a los modelos nuevos, pero **no se muestran** en el selector.
+   `flow-nano-banana-2-lite` es el modelo por defecto de todas las apps (gratis en el PC). Los 6 API de pago van tras la compuerta; `openai-image-2-low` y los 3 Flow son libres. **Todas las apps con selector deben mostrar los 3 Flow**; si no tienen conector propio, cargar `/apps/_shared/flow-models-bridge.20261205l.js` (ver `SKILL_GOOGLE_FLOW.md`). Aliases de historial (`openai-image-2`, `openai-medium`, `gemini-*`, `qwen-pro`, etc.) se resuelven a los modelos nuevos, pero **no se muestran** en el selector.
 
    Esta política está incrustada (sin saltos de lectura) en los 12 punteros de `.claude/skills/*/SKILL.md`. Su fuente única es `skills/POLITICA_modelos-imagen.md`: si cambia el catálogo, edítala ahí y ejecuta `php tools/generar-punteros-skills.php` para regenerar todos los punteros de una vez.
 4. La foto de referencia se edita SIEMPRE por `https://api.openai.com/v1/images/edits` (multipart) en los modelos de OpenAI. No enviar el parámetro `response_format`: la API actual lo rechaza con `400 Unknown parameter`. Si la respuesta trae una URL temporal en vez de `b64_json`, descargarla en el servidor antes de responder.
@@ -611,9 +611,11 @@ La referencia vigente para el **catálogo y su orden** es `apps/dibujo_lineas_co
 1. Grupo `OPENAI`: `IMAGE 2 LOW` — `openai-image-2-low` — `gpt-image-2` / `low`; `SUNBURST` — `openai-image-2-6-sunburst` — `gpt-image-2.6-sunburst` / `max`; `FLARE` — `openai-image-2-6-flare` — `gpt-image-2.6-flare` / `max`.
 2. Grupo `MICROSOFT`: `FLASH` — `mai-flash` — `microsoft/mai-image-2.7-flash`; `PRO` — `mai-pro` — `microsoft/mai-image-2.7`.
 3. Grupo `FLUX`: `FAST` — `flux-fast` — `black-forest-labs/flux-3-1-image` / `low`; `QUALITY` — `flux-quality` — `black-forest-labs/flux-3-1-image` / `high`.
-4. Grupo `FLOW` (obligatorio en todas las apps, gratis): `NANO BANANA 2` — `flow-nano-banana-2`; `NANO BANANA PRO` — `flow-nano-banana-pro`; `NANO BANANA 2 LITE` — `flow-nano-banana-2-lite`. Si no hay conector propio, usar el puente `/apps/_shared/flow-models-bridge.20261205i.js`.
+4. Grupo `FLOW` (obligatorio en todas las apps, gratis): `NANO BANANA 2` — `flow-nano-banana-2`; `NANO BANANA PRO` — `flow-nano-banana-pro`; `NANO BANANA 2 LITE` — `flow-nano-banana-2-lite`. Si no hay conector propio, usar el puente `/apps/_shared/flow-models-bridge.20261205l.js`.
 
-Estado inicial: **`openai-image-2-low` (IMAGE 2 LOW) seleccionado** en todas las apps por petición expresa del usuario, **salvo `apps/fusion_triple`**, que arranca con **`flux-quality`** por petición expresa (2026-12-05). No cambiar ids, etiquetas ni el estado inicial sin petición expresa.
+Estado inicial: **`flow-nano-banana-2-lite` (FLOW · NANO BANANA 2 LITE) seleccionado en todas
+las apps** por petición expresa del usuario (2026-12-05). No cambiar ids, etiquetas ni el estado
+inicial sin petición expresa.
 
 ### Marcado HTML
 
@@ -870,7 +872,7 @@ Fallback seguro para valores omitidos: `openai-image-2-low`. Los modelos de Open
 3. Verificar las etiquetas y los identificadores completos de cada grupo: `OPENAI` (`IMAGE 2 LOW`, `SUNBURST`, `FLARE`), `MICROSOFT` (`FLASH`, `PRO`), `FLUX` (`FAST`, `QUALITY`) y `FLOW` (`NANO BANANA 2`, `NANO BANANA PRO`, `NANO BANANA 2 LITE`). Cabecera `Modelo IA Calidad / Precio`; 10 botones, 6 candados API y Flow libre.
 4. Probar estados normal, hover y activo: activo con gradiente `contenedor→cian` y texto `#CCFFFF`.
 5. Probar los cinco botones AR: icono y texto legibles, selección funcional y foco visible.
-6. Confirmar `openai-image-2-low` (IMAGE 2 · LOW) como estado inicial y revisar el payload de todos los botones.
+6. Confirmar `flow-nano-banana-2-lite` (FLOW · NANO BANANA 2 LITE) como estado inicial y revisar el payload de todos los botones.
 7. Cache de estáticos. **En Hostinger la caché (hcdn/LiteSpeed) se indexa por RUTA**, así que subir el `?v=` no siempre basta. Procedimiento:
    - Sube la versión en `index.html` (`app.css?v=N`), haz push y comprueba la URL pública **con un parámetro nuevo y aleatorio** (`app.css?t=<guid>`). No uses el mismo parámetro que sirve el `index.html`: si lo pides antes de que termine el despliegue, la CDN cachea ahí la versión vieja durante días y dejas a los usuarios con el CSS antiguo (error ya cometido).
    - Si la ruta pública sigue sirviendo lo viejo, **renombra el fichero** con fecha (`app.css` → `app.20261006.css`), actualiza la referencia y haz push.
