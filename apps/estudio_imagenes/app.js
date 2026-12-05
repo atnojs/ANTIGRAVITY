@@ -233,10 +233,14 @@
 
     callProxy(payload)
       .then(function (data) {
-        if (!data.image) throw new Error('No se recibió imagen.');
+        if (!data.image && !data.imageUrl && !data.dataUrl) throw new Error('No se recibió imagen.');
+        var imageUrl = data.imageUrl || data.dataUrl || data.image;
+        if (!/^(data:|https?:|blob:)/i.test(imageUrl)) {
+          imageUrl = 'data:' + (data.mimeType || 'image/png') + ';base64,' + imageUrl;
+        }
         var item = {
           id: newId(),
-          url: data.image,
+          url: imageUrl,
           prompt: prompt,
           action: state.mode,
           calidad: calidad,
