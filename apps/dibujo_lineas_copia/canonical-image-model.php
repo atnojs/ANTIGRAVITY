@@ -2,31 +2,42 @@
 declare(strict_types=1);
 
 /* Contrato único de generación de imágenes para todas las aplicaciones.
-   Modelos vigentes (2026-09-25):
-   - OpenAI GPT Image 2.5 directo: openai-medium / openai-high (flare),
-     openai-xhigh (sunburst), openai-max-flare, openai-max-sunburst.
-   - OpenAI image 2 (gpt-image-2), modelo base del proyecto:
-     openai-image-2-low (low), openai-image-2 (medium), openai-image-2-high (high).
-     Edita la imagen de referencia por /v1/images/edits, igual que el resto de
-     modelos OpenAI. Orden de menor a mayor calidad dentro del modelo.
-   - Gemini vía OpenRouter: gemini-2 (2.5 Flash Image), gemini-flash (3.1 Flash),
-     gemini-pro (3 Pro). Orden de menor a mayor capacidad.
-   - Qwen Image 3 Pro vía OpenRouter Image API: qwen-pro. */
+   Modelos vigentes (2026-12-05):
+   - OpenAI: openai-image-2-low (gpt-image-2/low), openai-image-2-6-sunburst
+     (gpt-image-2.6-sunburst/max) y openai-image-2-6-flare (gpt-image-2.6-flare/max).
+   - Microsoft vía OpenRouter: mai-flash (microsoft/mai-image-2.7-flash) y
+     mai-pro (microsoft/mai-image-2.7), resolución fija 1K.
+   - FLUX vía OpenRouter: flux-fast (black-forest-labs/flux-3-1-image/low) y
+     flux-quality (misma familia/high), resolución 1K/2K/4K.
+   - Aliases de historial (openai-image-2, openai-medium, gemini-*, qwen-pro...)
+     se resuelven a los modelos nuevos, pero no se muestran en el selector.
+   - Los flow-nano-banana-* NO pasan por este contrato: usan la cola del PC.
+   - Los OpenAI editan por /v1/images/edits (multipart) y sin response_format. */
 function ag_image_catalog(): array
 {
     return [
-        'openai-medium'       => ['provider'=>'openai', 'model'=>'gpt-image-2.5-flare', 'quality'=>'medium'],
-        'openai-high'         => ['provider'=>'openai', 'model'=>'gpt-image-2.5-flare', 'quality'=>'high'],
-        'openai-xhigh'        => ['provider'=>'openai', 'model'=>'gpt-image-2.5-sunburst', 'quality'=>'xhigh'],
-        'openai-max-flare'    => ['provider'=>'openai', 'model'=>'gpt-image-2.5-flare', 'quality'=>'max'],
-        'openai-max-sunburst' => ['provider'=>'openai', 'model'=>'gpt-image-2.5-sunburst', 'quality'=>'max'],
-        'openai-image-2-low'  => ['provider'=>'openai', 'model'=>'gpt-image-2', 'quality'=>'low'],
-        'openai-image-2'      => ['provider'=>'openai', 'model'=>'gpt-image-2', 'quality'=>'medium'],
-        'openai-image-2-high' => ['provider'=>'openai', 'model'=>'gpt-image-2', 'quality'=>'high'],
-        'gemini-2'            => ['provider'=>'gemini', 'model'=>'google/gemini-2.5-flash-image'],
-        'gemini-flash'        => ['provider'=>'gemini', 'model'=>'google/gemini-3.1-flash-image'],
-        'gemini-pro'          => ['provider'=>'gemini', 'model'=>'google/gemini-3-pro-image'],
-        'qwen-pro'            => ['provider'=>'qwen', 'model'=>'qwen/qwen-image-3-pro'],
+        // 7 modelos de esta app: Image 2 low + los 6 del tramo puro.
+        // El orden del array no es el del selector; el selector vive en app.js.
+        'openai-image-2-low'        => ['provider'=>'openai', 'model'=>'gpt-image-2', 'quality'=>'low'],
+        'mai-flash'                 => ['provider'=>'openrouter_image', 'model'=>'microsoft/mai-image-2.7-flash', 'quality'=>'', 'resolution'=>false],
+        'flux-fast'                 => ['provider'=>'openrouter_image', 'model'=>'black-forest-labs/flux-3-1-image', 'quality'=>'low', 'resolution'=>true],
+        'mai-pro'                   => ['provider'=>'openrouter_image', 'model'=>'microsoft/mai-image-2.7', 'quality'=>'', 'resolution'=>false],
+        'flux-quality'              => ['provider'=>'openrouter_image', 'model'=>'black-forest-labs/flux-3-1-image', 'quality'=>'high', 'resolution'=>true],
+        'openai-image-2-6-sunburst' => ['provider'=>'openai', 'model'=>'gpt-image-2.6-sunburst', 'quality'=>'max'],
+        'openai-image-2-6-flare'    => ['provider'=>'openai', 'model'=>'gpt-image-2.6-flare', 'quality'=>'max'],
+
+        // Alias de compatibilidad: el historial antiguo puede pedir estos IDs.
+        // No se muestran en el selector, pero el proxy los sigue resolviendo.
+        'openai-medium'             => ['provider'=>'openai', 'model'=>'gpt-image-2.6-flare', 'quality'=>'medium'],
+        'openai-high'               => ['provider'=>'openai', 'model'=>'gpt-image-2.6-flare', 'quality'=>'high'],
+        'openai-xhigh'              => ['provider'=>'openai', 'model'=>'gpt-image-2.6-sunburst', 'quality'=>'xhigh'],
+        'openai-max-flare'          => ['provider'=>'openai', 'model'=>'gpt-image-2.6-flare', 'quality'=>'max'],
+        'openai-max-sunburst'       => ['provider'=>'openai', 'model'=>'gpt-image-2.6-sunburst', 'quality'=>'max'],
+        'openai-image-2'            => ['provider'=>'openai', 'model'=>'gpt-image-2', 'quality'=>'medium'],
+        'openai-image-2-high'       => ['provider'=>'openai', 'model'=>'gpt-image-2', 'quality'=>'high'],
+        'gemini-2'                  => ['provider'=>'openrouter_image', 'model'=>'microsoft/mai-image-2.7-flash', 'quality'=>'', 'resolution'=>false],
+        'gemini-flash'              => ['provider'=>'openrouter_image', 'model'=>'microsoft/mai-image-2.7-flash', 'quality'=>'', 'resolution'=>false],
+        'gemini-pro'                => ['provider'=>'openrouter_image', 'model'=>'microsoft/mai-image-2.7', 'quality'=>'', 'resolution'=>false],
     ];
 }
 
@@ -218,6 +229,43 @@ function ag_image_generate(array $request, string $configDir = ''): array
         $b64 = (string)($data['data'][0]['b64_json'] ?? '');
         if ($b64 === '') throw new RuntimeException('Qwen no devolvió ninguna imagen.', 502);
         return ag_image_result($b64, 'image/png', $selected, 'qwen');
+    }
+
+    if ($selected['provider'] === 'openrouter_image') {
+        // MAI y FLUX por la Image API unificada de OpenRouter. Misma clave R
+        // que Gemini/Qwen, pero endpoint /api/v1/images y facturación por
+        // tokens de imagen. FLUX usa quality low (Fast) / high (Quality);
+        // MAI no lleva quality y fija 1K.
+        $key = ag_image_key($configDir, 'R');
+        if ($key === '') throw new RuntimeException('La clave de OpenRouter no está configurada.', 500);
+        $fields = [
+            'model'         => $selected['model'],
+            'prompt'        => $prompt,
+            'n'             => 1,
+            'output_format' => 'png',
+            'aspect_ratio'  => ag_image_aspect((string)($request['aspectRatio'] ?? '1:1')),
+        ];
+        if (($selected['quality'] ?? '') !== '') $fields['quality'] = $selected['quality'];
+        if (!empty($selected['resolution'])) {
+            $res = (int)($request['resolution'] ?? 1024);
+            $fields['resolution'] = $res >= 4096 ? '4K' : ($res >= 2048 ? '2K' : '1K');
+        }
+        foreach (array_slice($images, 0, 8) as $image) {
+            [, $mime] = ag_image_input($image);
+            $pure = preg_replace('#^data:[^;]+;base64,#i', '', trim($image));
+            $fields['input_references'][] = ['type'=>'image_url', 'image_url'=>['url'=>'data:'.$mime.';base64,'.$pure]];
+        }
+        $data = ag_image_json('https://openrouter.ai/api/v1/images', ['Authorization: Bearer '.$key, 'Content-Type: application/json'], $fields);
+        $b64 = (string)($data['data'][0]['b64_json'] ?? '');
+        if ($b64 === '' && !empty($data['data'][0]['url'])) {
+            $chImg = curl_init((string)$data['data'][0]['url']);
+            curl_setopt_array($chImg, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_TIMEOUT=>60, CURLOPT_CONNECTTIMEOUT=>15]);
+            $imgBin = curl_exec($chImg);
+            curl_close($chImg);
+            if ($imgBin !== false && $imgBin !== '') $b64 = base64_encode((string)$imgBin);
+        }
+        if ($b64 === '') throw new RuntimeException('El proveedor no devolvió ninguna imagen.', 502);
+        return ag_image_result($b64, 'image/png', $selected, 'openrouter');
     }
 
     $key = ag_image_key($configDir, 'R'); if ($key === '') throw new RuntimeException('La clave de OpenRouter no está configurada.', 500);
