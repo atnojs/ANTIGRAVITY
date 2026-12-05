@@ -5,6 +5,17 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-05 (9) — Quinta tanda: banco_de_imagenes y cierre de alcance (28 apps)
+
+- **`banco_de_imagenes`** (`96c44006`): `ModelSelector` reescrito a 3 grupos/7 modelos, etiqueta
+  `Modelo IA · Calidad / Precio`; backend MAI/FLUX al contrato. Producción 7/6, `mai-flash` 200 en
+  13,8 s.
+- **`editar_imagen`** es un redirect a `imagenes_ia/ajustes_imagen/editor_local` (Firebase
+  compilado), no una app de selector; parche revertido (`9677a1cf`).
+- **Webs:** sin `data-model` ni IDs de modelo; no hay selectores que migrar.
+- **Total: 28 apps.** Pendiente: `flow_studio_hoola`, `unified-image-studio` y
+  `unified-image-studio-hoola` (pipeline de trabajos/costes propio).
+
 ## 2026-12-05 (8) — Cuarta tanda: editar_generar_1 y decorar_habitacion (27 apps)
 
 - **`editar_generar_1`** (`3fd7caed`): JSX de 7 modelos, etiqueta `Modelo IA · Calidad / Precio`,
