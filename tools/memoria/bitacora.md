@@ -5,6 +5,17 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-05 (7) — Tercera tanda: crear_historias y estudio_imagenes (25 apps)
+
+- **`crear_historias`** (`82e17522`): selector fijo de 7, sin Flow, MAI/FLUX al contrato;
+  su bundle React consume `image`/`mimeType`, no `candidates`. `mai-flash` → 200, 18,4 s.
+- **`estudio_imagenes`** (`522e7cd1`): selector de 7; fallback `image`/`cost: 0`.
+  `mai-flash` → 200, 14,0 s, imagen de 2,69 MB.
+- **Total: 25 apps**. Producción: 7 botones, 6 candados, sin desbordes. `crear_historias`
+  mantiene 404 preexistentes (`/index.css`, `/favicon.ico`).
+- **Pendiente:** `flow_studio_hoola`, `unified-image-studio(-hoola)`, `banco_de_imagenes`,
+  `decorar_habitacion`, `editar_imagen`, `editar_generar_1` y webs.
+
 ## 2026-12-05 (6) — Segunda tanda: seis apps con respuesta Gemini/imageUrl
 
 - **Apps:** `clonador` (`0e802f06`), `fotos_antonio`, `generar_ai_studio`,
