@@ -225,6 +225,7 @@ las 4 skills alineadas; 27 apps del puente + 4 React + 5 nativas + `flow_studio`
   `flow-models-bridge.20261205l.js` para que Flow funcione por la cola del PC.
 - Verificado: 10 IDs canónicos, 4 grupos, activo Lite, 6 candados, 393/393, consola sin errores;
   clic en Flow Pro actualiza `window.selectedAIModel`.
+- **Verificación independiente:** PASS **92,1/100** sobre `b0b3bf63`; 10 modelos, 4 grupos, default Lite, 6 candados, 393/393 y clic Flow Pro correcto.
 - El redirect `editar_imagen` sigue apuntando a `editor_local/`, un compilado distinto sin selector.
 
 ### Excepciones declaradas

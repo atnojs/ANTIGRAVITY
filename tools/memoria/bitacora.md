@@ -11,6 +11,7 @@ Una entrada por sesión de trabajo relevante.
   10 canónicos en 4 grupos, 6 candados y Flow Lite por defecto (`ai-tools.20261205.js`).
 - Puente l cargado para Flow por cola; verificado 10/4/6, activo Lite, 393/393 y clic Flow Pro.
 - `editar_imagen` sigue redirigiendo a `editor_local`, compilado distinto sin selector.
+- **PASS 92,1/100** sobre `b0b3bf63`.
 
 ## 2026-12-05 (17) — Restaurar enlaces de compra en decorar_habitacion
 
