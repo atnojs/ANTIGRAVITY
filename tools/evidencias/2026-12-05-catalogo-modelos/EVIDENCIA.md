@@ -116,6 +116,17 @@ contrato de respuesta y sí está entregada.
 (layout), `prompts_predeterminados` 404 de imágenes, `unified-*` 401 de API autenticada,
 `generar_ai_studio` 1280 con overflow 1536 preexistente.
 
+### Segunda pasada de correcciones (encoding y D3/D5/D6)
+
+- `generar_ai_studio/index.html` y `copiar_estilo/index.html` se restauraron desde sus commits
+  UTF-8 correctos y se reaplicaron los cambios con el editor, sin BOM ni mojibake
+  (`94df9c91`). Producción: `AuraStudio —`, `Define iluminación` y `Sube ambas imágenes` correctos.
+- `generar_ai_studio` sirve `app.20261205.js`; hoja móvil **7 modelos**, etiqueta
+  `MODELO · CALIDAD / PRECIO`, consola 0/0 y sin los 400 de historial (se saltan URLs remotas).
+- `copiar_estilo` a 393: `393/393`, 7 modelos, sin mojibake; queda solo el 404 de `favicon.ico`.
+- `estudio_imagenes`: los aliases `gemini-*`/`qwen-pro` usan `provider => openrouter_image`.
+- `flow_studio_hoola` re-desplegada: 10/6/label en producción.
+
 ### Excepciones declaradas
 
 - `editar_generar` no tiene conector Flow: mantiene los 7 API (decisión original del usuario).
