@@ -24,7 +24,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 
-const APP_VERSION       = '20261205-fusion-triple-1';
+const APP_VERSION       = '20261205-fusion-triple-2';
 const MAX_REQUEST_BYTES = 48 * 1024 * 1024;
 const MAX_EXTRA_CHARS   = 1200;
 
@@ -60,6 +60,65 @@ function ft_mode_prompts(): array {
             'prompt' => 'Edita la PRIMERA imagen (Imagen A) para que la misma persona adopte exactamente la postura corporal, la posición de brazos y manos, la inclinación de la cabeza y la expresión facial que aparecen en la SEGUNDA imagen (Imagen B). Mantén con total fidelidad el estilo visual original (fotorrealismo, textura de piel, iluminación y óptica de cámara), la identidad facial, el peinado, la ropa exacta y el mismo fondo o escenario de la Imagen A. NO copies el estilo artístico ni ilustrado, ni la persona, ni el vestuario ni el fondo de la Imagen B; toma de la Imagen B únicamente la pose y la expresión facial. Todo texto que pudiera aparecer en la imagen debe estar obligatoriamente en español.',
         ],
     ];
+}
+
+function ft_closest_standard_ratio(int $w, int $h): string {
+    if ($w <= 0 || $h <= 0) {
+        return '1:1';
+    }
+    $target = $w / $h;
+    $allowed = [
+        '1:1'  => 1.0,
+        '2:3'  => 2 / 3,
+        '3:2'  => 3 / 2,
+        '3:4'  => 3 / 4,
+        '4:3'  => 4 / 3,
+        '4:5'  => 4 / 5,
+        '5:4'  => 5 / 4,
+        '9:16' => 9 / 16,
+        '16:9' => 16 / 9,
+        '21:9' => 21 / 9,
+    ];
+    $best = '1:1';
+    $bestDist = PHP_FLOAT_MAX;
+    foreach ($allowed as $label => $val) {
+        $d = abs($target - $val);
+        if ($d < $bestDist) {
+            $bestDist = $d;
+            $best = $label;
+        }
+    }
+    return $best;
+}
+
+/**
+ * Calcula un tamaño WxH exacto para OpenAI Images API respetando la proporción
+ * real de la imagen base (múltiplos de 16, presupuesto [1 MP, 4 MP], ratio [1/3, 3]).
+ */
+function ft_openai_exact_size(int $srcW, int $srcH, int $resolution): string {
+    if ($srcW <= 0 || $srcH <= 0) {
+        return '1024x1024';
+    }
+    $ratio = max(1 / 3, min(3.0, $srcW / $srcH));
+    $w = $ratio >= 1.0 ? (float)$resolution : ($resolution * $ratio);
+    $h = $ratio >= 1.0 ? ($resolution / $ratio) : (float)$resolution;
+    $pixels = min(4194304.0, max(1048576.0, $w * $h));
+    $outW = max(16, (int)(ceil(sqrt($pixels * $ratio) / 16) * 16));
+    $outH = max(16, (int)(ceil(sqrt($pixels / $ratio) / 16) * 16));
+    while ($outW / $outH > 3.0) {
+        $outH += 16;
+    }
+    while ($outH / $outW > 3.0) {
+        $outW += 16;
+    }
+    while ($outW * $outH > 4194304) {
+        if ($outW >= $outH) {
+            $outW -= 16;
+        } else {
+            $outH -= 16;
+        }
+    }
+    return $outW . 'x' . $outH;
 }
 
 function ft_read_json(): array {
@@ -112,6 +171,80 @@ function ft_openai_models(): array {
     }
     @file_put_contents($cacheFile, json_encode(['at' => time(), 'ids' => $ids], JSON_UNESCAPED_SLASHES));
     return $ids;
+}
+
+/**
+ * Llama a OpenAI /v1/images/edits (multipart con las 2 referencias, sin response_format)
+ * usando un tamaño exacto calculado desde las dimensiones reales de la imagen base.
+ */
+function ft_generate_openai_exact(array $selected, string $prompt, array $images, string $exactSize): array {
+    $key = ag_image_key(__DIR__, 'OPENAI_API_KEY', 'O');
+    if ($key === '') {
+        throw new RuntimeException('La clave de OpenAI no está configurada.', 500);
+    }
+    $references = [];
+    foreach ($images as $position => $image) {
+        [$binary, $mime] = ag_image_input($image);
+        $ext = str_contains($mime, 'png') ? 'png' : (str_contains($mime, 'webp') ? 'webp' : 'jpg');
+        $references[] = ['binary' => $binary, 'mime' => $mime, 'filename' => 'referencia_' . ($position + 1) . '.' . $ext];
+    }
+    $fields = [
+        'model'   => $selected['model'],
+        'prompt'  => $prompt,
+        'quality' => $selected['quality'],
+        'size'    => $exactSize,
+    ];
+    [$postFields, $multipartType] = ag_image_multipart($fields, $references);
+    $headers = [
+        'Authorization: Bearer ' . $key,
+        'Content-Type: ' . $multipartType,
+    ];
+
+    $ch = curl_init('https://api.openai.com/v1/images/edits');
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => $postFields,
+        CURLOPT_HTTPHEADER     => $headers,
+        CURLOPT_CONNECTTIMEOUT => 20,
+        CURLOPT_TIMEOUT        => 180,
+    ]);
+    $raw    = curl_exec($ch);
+    $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $error  = curl_error($ch);
+    curl_close($ch);
+
+    if ($raw === false) {
+        throw new RuntimeException('Error conectando con OpenAI: ' . $error, 502);
+    }
+    $data = json_decode((string)$raw, true);
+    if (!is_array($data) || $status < 200 || $status >= 300) {
+        $message = is_array($data) ? (string)($data['error']['message'] ?? 'OpenAI no pudo completar la solicitud.') : 'OpenAI no pudo completar la solicitud.';
+        throw new RuntimeException($message, $status >= 400 ? $status : 502);
+    }
+    $b64 = (string)($data['data'][0]['b64_json'] ?? '');
+    $mimeOut = 'image/png';
+    if ($b64 === '' && !empty($data['data'][0]['url'])) {
+        $chDl = curl_init((string)$data['data'][0]['url']);
+        curl_setopt_array($chDl, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_TIMEOUT        => 60,
+        ]);
+        $dl = curl_exec($chDl);
+        $dlType = curl_getinfo($chDl, CURLINFO_CONTENT_TYPE);
+        curl_close($chDl);
+        if (is_string($dl) && $dl !== '') {
+            $b64 = base64_encode($dl);
+            if (is_string($dlType) && str_starts_with($dlType, 'image/')) {
+                $mimeOut = $dlType;
+            }
+        }
+    }
+    if ($b64 === '') {
+        throw new RuntimeException('OpenAI no devolvió ninguna imagen.', 502);
+    }
+    return ag_image_result($b64, $mimeOut, $selected, 'openai');
 }
 
 /**
@@ -315,9 +448,9 @@ if ($imageA === '' || $imageB === '') {
     ft_respond(400, ['success' => false, 'error' => 'Debes subir ambas imágenes (Imagen A e Imagen B).']);
 }
 
-// Validar ambas imágenes antes de llamar al proveedor.
+// Validar ambas imágenes y leer dimensiones reales de la imagen base (Imagen A).
 try {
-    ag_image_input($imageA);
+    [$binA] = ag_image_input($imageA);
     ag_image_input($imageB);
     $selected = ag_image_selected((string)($req['model'] ?? 'openai-image-2-low'));
 } catch (Throwable $e) {
@@ -327,6 +460,10 @@ try {
     }
     ft_respond($status, ['success' => false, 'error' => $e->getMessage()]);
 }
+
+$infoA = @getimagesizefromstring($binA);
+$baseW = (int)($infoA[0] ?? 0);
+$baseH = (int)($infoA[1] ?? 0);
 
 $extraPrompt = trim((string)($req['extraPrompt'] ?? ''));
 if (function_exists('mb_substr')) {
@@ -340,8 +477,11 @@ if ($extraPrompt !== '') {
     $prompt .= "\n\nIndicaciones adicionales del usuario (mantener todo texto en español): " . $extraPrompt;
 }
 
-$aspectRatio = ag_image_aspect((string)($req['aspectRatio'] ?? '1:1'));
-$resolution  = (int)($req['resolution'] ?? 1024);
+$rawAR       = strtolower(trim((string)($req['aspectRatio'] ?? 'auto')));
+$isAutoAR    = ($rawAR === '' || $rawAR === 'auto');
+$aspectRatio = $isAutoAR ? ft_closest_standard_ratio($baseW, $baseH) : ag_image_aspect($rawAR);
+
+$resolution = (int)($req['resolution'] ?? 1024);
 if (!in_array($resolution, [512, 1024, 2048, 4096], true)) {
     $resolution = 1024;
 }
@@ -353,13 +493,18 @@ if ($selected['provider'] === 'qwen') {
 }
 
 try {
-    $result = ag_image_generate([
-        'model'       => $selected['id'],
-        'prompt'      => $prompt,
-        'images'      => $images,
-        'aspectRatio' => $aspectRatio,
-        'resolution'  => $resolution,
-    ], __DIR__);
+    if ($selected['provider'] === 'openai' && $isAutoAR && $baseW > 0 && $baseH > 0) {
+        $exactSize = ft_openai_exact_size($baseW, $baseH, $resolution);
+        $result = ft_generate_openai_exact($selected, $prompt, $images, $exactSize);
+    } else {
+        $result = ag_image_generate([
+            'model'       => $selected['id'],
+            'prompt'      => $prompt,
+            'images'      => $images,
+            'aspectRatio' => $aspectRatio,
+            'resolution'  => $resolution,
+        ], __DIR__);
+    }
     $result['mode']      = $mode;
     $result['modeLabel'] = $modes[$mode]['label'];
     $result['version']   = APP_VERSION;
