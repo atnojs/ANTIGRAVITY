@@ -68,7 +68,17 @@ contrato de respuesta y sí está entregada.
 - **Webs:** `grep` de `data-model=`/IDs de modelo en `webs/` no encuentra ningún selector; no hay
   nada que migrar allí.
 
+## Sexta tanda: 30 apps
+
+- `unified-image-studio` y `unified-image-studio-hoola` (`c6b48f6e`): selector de **10** (Flow +
+  7 API), etiqueta `Modelo · Calidad / Precio`, 6 candados, Flow activo por diseño, 1280 sin
+  desbordes. Se sustituyó también su `lib/canonical-image-model.php` local por la tabla nueva, que
+  alimenta el pipeline de trabajos (`uis_catalog()`/`ag_image_generate()`).
+- Ambas conservan un **401 preexistente** de la API autenticada al cargar; el catálogo de API no
+  se puede leer sin sesión. La parte pública (selector/estático) y el contrato local están
+  desplegados.
+
 ## Pendiente
 
-`flow_studio_hoola`, `unified-image-studio` y `unified-image-studio-hoola` (las dos últimas tienen
-selector estático pero pipeline de trabajos/costes propio, no el proxy simple).
+`flow_studio_hoola` (chips propios con Flow + API). `flow_studio` es solo Flow (3 modelos) y no
+tiene selector API; las webs no tienen selector.
