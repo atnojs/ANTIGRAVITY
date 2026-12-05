@@ -529,6 +529,12 @@ const MODEL_LABELS = {
 
 // Tooltips del selector de modelos (popup hover)
 window.MODEL_TOOLTIP_TEXTS = {
+    'openai-image-2-6-sunburst': 'gpt-image-2.6-sunburst · máxima calidad',
+    'openai-image-2-6-flare': 'gpt-image-2.6-flare · casi Sunburst',
+    'mai-flash': 'mai-image-2.7-flash · mejor valor',
+    'mai-pro': 'mai-image-2.7 · máxima edición',
+    'flux-fast': 'flux-3.1-fast · rápido',
+    'flux-quality': 'flux-3.1-quality · detalle fino',
     'openai-medium': 'Fondo transparente, Muy rápido',
     'openai-high': 'Fondo transparente',
     'openai-xhigh': 'Precisión en edición, Consistencia (Rostros y Cara).',
@@ -543,180 +549,40 @@ window.MODEL_TOOLTIP_TEXTS = {
     'openai-image-2-high': 'OpenAI image 2, calidad alta. Más detalle y texto más nítido.'
 };
 
-const ModelSelector = ({ selectedModel, onChange, disabled }) => (
-    <div className="mt-3">
-        <label className="block text-xs font-semibold mb-2 text-slate-300">Modelo IA</label>
-        <div className="flex flex-col gap-2">
-            <div>
-                <span className="model-provider-title block">OPENAI 2.5</span>
-                <span className="model-quality-hint block">De Menor a Mayor Calidad</span>
-                <div className="flex flex-wrap gap-1.5 mt-1">
-                    <button
-                        type="button"
-                        onClick={() => onChange('openai-medium')}
-                        data-model="openai-medium"
-                        disabled={disabled}
-                        className={`model-toggle px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ${selectedModel === 'openai-medium'
-                            ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white border-cyan-300/60 shadow-cyan-500/30'
-                            : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'} disabled:opacity-50`}
-                        aria-pressed={selectedModel === 'openai-medium'}
-                        aria-describedby="model-tooltip"
-                        data-tooltip={window.MODEL_TOOLTIP_TEXTS['openai-medium'] || ''}
-                    >{MODEL_LABELS['openai-medium']}</button>
-                    <button
-                        type="button"
-                        onClick={() => onChange('openai-high')}
-                        data-model="openai-high"
-                        disabled={disabled}
-                        className={`model-toggle px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ${selectedModel === 'openai-high'
-                            ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white border-cyan-300/60 shadow-cyan-500/30'
-                            : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'} disabled:opacity-50`}
-                        aria-pressed={selectedModel === 'openai-high'}
-                        aria-describedby="model-tooltip"
-                        data-tooltip={window.MODEL_TOOLTIP_TEXTS['openai-high'] || ''}
-                    >{MODEL_LABELS['openai-high']}</button>
-                    <button
-                        type="button"
-                        onClick={() => onChange('openai-max-flare')}
-                        data-model="openai-max-flare"
-                        disabled={disabled}
-                        className={`model-toggle px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ${selectedModel === 'openai-max-flare'
-                            ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white border-cyan-300/60 shadow-cyan-500/30'
-                            : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'} disabled:opacity-50`}
-                        aria-pressed={selectedModel === 'openai-max-flare'}
-                        aria-describedby="model-tooltip"
-                        data-tooltip={window.MODEL_TOOLTIP_TEXTS['openai-max-flare'] || ''}
-                    >{MODEL_LABELS['openai-max-flare']}</button>
-                    <button
-                        type="button"
-                        onClick={() => onChange('openai-xhigh')}
-                        data-model="openai-xhigh"
-                        disabled={disabled}
-                        className={`model-toggle px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ${selectedModel === 'openai-xhigh'
-                            ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white border-cyan-300/60 shadow-cyan-500/30'
-                            : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'} disabled:opacity-50`}
-                        aria-pressed={selectedModel === 'openai-xhigh'}
-                        aria-describedby="model-tooltip"
-                        data-tooltip={window.MODEL_TOOLTIP_TEXTS['openai-xhigh'] || ''}
-                    >{MODEL_LABELS['openai-xhigh']}</button>
-                    <button
-                        type="button"
-                        onClick={() => onChange('openai-max-sunburst')}
-                        data-model="openai-max-sunburst"
-                        disabled={disabled}
-                        className={`model-toggle px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ${selectedModel === 'openai-max-sunburst'
-                            ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white border-cyan-300/60 shadow-cyan-500/30'
-                            : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'} disabled:opacity-50`}
-                        aria-pressed={selectedModel === 'openai-max-sunburst'}
-                        aria-describedby="model-tooltip"
-                        data-tooltip={window.MODEL_TOOLTIP_TEXTS['openai-max-sunburst'] || ''}
-                    >{MODEL_LABELS['openai-max-sunburst']}</button>
-                </div>
-            </div>
-            <div>
-                <span className="model-provider-title block">GEMINI</span>
-                <span className="model-quality-hint block" aria-hidden="true" style={{visibility:'hidden'}}>De Menor a Mayor Calidad</span>
-                <div className="flex flex-wrap gap-1.5 mt-1">
-                    <button
-                        type="button"
-                        onClick={() => onChange('gemini-2')}
-                        data-model="gemini-2"
-                        disabled={disabled}
-                        className={`model-toggle px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ${selectedModel === 'gemini-2'
-                            ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white border-cyan-300/60 shadow-cyan-500/30'
-                            : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'} disabled:opacity-50`}
-                        aria-pressed={selectedModel === 'gemini-2'}
-                        aria-describedby="model-tooltip"
-                        data-tooltip={window.MODEL_TOOLTIP_TEXTS['gemini-2'] || ''}
-                    >{MODEL_LABELS['gemini-2']}</button>
-                    <button
-                        type="button"
-                        onClick={() => onChange('gemini-flash')}
-                        data-model="gemini-flash"
-                        disabled={disabled}
-                        className={`model-toggle px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ${selectedModel === 'gemini-flash'
-                            ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white border-cyan-300/60 shadow-cyan-500/30'
-                            : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'} disabled:opacity-50`}
-                        aria-pressed={selectedModel === 'gemini-flash'}
-                        aria-describedby="model-tooltip"
-                        data-tooltip={window.MODEL_TOOLTIP_TEXTS['gemini-flash'] || ''}
-                    >{MODEL_LABELS['gemini-flash']}</button>
-                    <button
-                        type="button"
-                        onClick={() => onChange('gemini-pro')}
-                        data-model="gemini-pro"
-                        disabled={disabled}
-                        className={`model-toggle px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ${selectedModel === 'gemini-pro'
-                            ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white border-cyan-300/60 shadow-cyan-500/30'
-                            : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'} disabled:opacity-50`}
-                        aria-pressed={selectedModel === 'gemini-pro'}
-                        aria-describedby="model-tooltip"
-                        data-tooltip={window.MODEL_TOOLTIP_TEXTS['gemini-pro'] || ''}
-                    >{MODEL_LABELS['gemini-pro']}</button>
-                </div>
-            </div>
-            <div>
-                <span className="model-provider-title block">QWEN</span>
-                <div className="flex flex-wrap gap-1.5 mt-1">
-                    <button
-                        type="button"
-                        onClick={() => onChange('qwen-pro')}
-                        data-model="qwen-pro"
-                        disabled={disabled}
-                        className={`model-toggle px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ${selectedModel === 'qwen-pro'
-                            ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white border-cyan-300/60 shadow-cyan-500/30'
-                            : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'} disabled:opacity-50`}
-                        aria-pressed={selectedModel === 'qwen-pro'}
-                        aria-describedby="model-tooltip"
-                        data-tooltip={window.MODEL_TOOLTIP_TEXTS['qwen-pro'] || ''}
-                    >{MODEL_LABELS['qwen-pro']}</button>
-                </div>
-            </div>
-            <div>
-                <span className="model-provider-title block">IMAGE 2</span>
-                <span className="model-quality-hint block" aria-hidden="true" style={{visibility:'hidden'}}>De Menor a Mayor Calidad</span>
-                <div className="flex flex-wrap gap-1.5 mt-1">
-                    <button
-                        type="button"
-                        onClick={() => onChange('openai-image-2-low')}
-                        data-model="openai-image-2-low"
-                        disabled={disabled}
-                        className={`model-toggle px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ${selectedModel === 'openai-image-2-low'
-                            ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white border-cyan-300/60 shadow-cyan-500/30'
-                            : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'} disabled:opacity-50`}
-                        aria-pressed={selectedModel === 'openai-image-2-low'}
-                        aria-describedby="model-tooltip"
-                        data-tooltip={window.MODEL_TOOLTIP_TEXTS['openai-image-2-low'] || ''}
-                    >{MODEL_LABELS['openai-image-2-low']}</button>
-                    <button
-                        type="button"
-                        onClick={() => onChange('openai-image-2')}
-                        data-model="openai-image-2"
-                        disabled={disabled}
-                        className={`model-toggle px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ${selectedModel === 'openai-image-2'
-                            ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white border-cyan-300/60 shadow-cyan-500/30'
-                            : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'} disabled:opacity-50`}
-                        aria-pressed={selectedModel === 'openai-image-2'}
-                        aria-describedby="model-tooltip"
-                        data-tooltip={window.MODEL_TOOLTIP_TEXTS['openai-image-2'] || ''}
-                    >{MODEL_LABELS['openai-image-2']}</button>
-                    <button
-                        type="button"
-                        onClick={() => onChange('openai-image-2-high')}
-                        data-model="openai-image-2-high"
-                        disabled={disabled}
-                        className={`model-toggle px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ${selectedModel === 'openai-image-2-high'
-                            ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white border-cyan-300/60 shadow-cyan-500/30'
-                            : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'} disabled:opacity-50`}
-                        aria-pressed={selectedModel === 'openai-image-2-high'}
-                        aria-describedby="model-tooltip"
-                        data-tooltip={window.MODEL_TOOLTIP_TEXTS['openai-image-2-high'] || ''}
-                    >{MODEL_LABELS['openai-image-2-high']}</button>
-                </div>
+const ModelSelector = ({ selectedModel, onChange, disabled }) => {
+    const groups = [
+        { provider: 'OPENAI', models: [{ id: 'openai-image-2-low', label: 'IMAGE 2 LOW' }, { id: 'openai-image-2-6-sunburst', label: 'SUNBURST' }, { id: 'openai-image-2-6-flare', label: 'FLARE' }] },
+        { provider: 'MICROSOFT', models: [{ id: 'mai-flash', label: 'FLASH' }, { id: 'mai-pro', label: 'PRO' }] },
+        { provider: 'FLUX', models: [{ id: 'flux-fast', label: 'FAST' }, { id: 'flux-quality', label: 'QUALITY' }] }
+    ];
+    return (
+        <div className="mt-3">
+            <label className="block text-xs font-semibold mb-2 text-slate-300">Modelo IA · <span className="text-slate-500">Calidad / Precio</span></label>
+            <div className="flex flex-col gap-3">
+                {groups.map((group) => (
+                    <div key={group.provider}>
+                        <span className="model-provider-title block">{group.provider}</span>
+                        <div className="flex flex-wrap gap-1.5 mt-1">
+                            {group.models.map((m) => (
+                                <button
+                                    key={m.id}
+                                    type="button"
+                                    onClick={() => onChange(m.id)}
+                                    data-model={m.id}
+                                    disabled={disabled}
+                                    className={`model-toggle px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ${selectedModel === m.id ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white border-cyan-300/60 shadow-cyan-500/30' : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'} disabled:opacity-50`}
+                                    aria-pressed={selectedModel === m.id}
+                                    aria-describedby="model-tooltip"
+                                    data-tooltip={window.MODEL_TOOLTIP_TEXTS[m.id] || ''}
+                                >{MODEL_LABELS[m.id] || m.label}</button>
+                            ))}
+                        </div>
+                    </div>
+                ))}
             </div>
         </div>
-    </div>
-);
+    );
+};
 
 const App = () => {
     const [business, setBusiness] = useState('');

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/../dibujo_lineas_copia/canonical-image-model.php';
 
 // Configuración de errores
 ini_set('display_errors', '0');
@@ -113,6 +114,12 @@ $prompt = $requestData['prompt'];
 // ===== Lista blanca exacta de modelos (lista cerrada) =====
 $modelCatalog = [
     'openai-image-2-low'  => ['backend' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'low'],
+    'openai-image-2-6-sunburst' => ['backend' => 'openai', 'model' => 'gpt-image-2.6-sunburst', 'quality' => 'max'],
+    'openai-image-2-6-flare'    => ['backend' => 'openai', 'model' => 'gpt-image-2.6-flare', 'quality' => 'max'],
+    'mai-flash'                 => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7-flash', 'quality' => ''],
+    'mai-pro'                   => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7', 'quality' => ''],
+    'flux-fast'                 => ['backend' => 'openrouter_image', 'model' => 'black-forest-labs/flux-3-1-image', 'quality' => 'low'],
+    'flux-quality'              => ['backend' => 'openrouter_image', 'model' => 'black-forest-labs/flux-3-1-image', 'quality' => 'high'],
     'openai-image-2'      => ['backend' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'medium'],
     'openai-image-2-high' => ['backend' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'high'],
     'openai-medium'       => ['backend' => 'openai', 'model' => 'gpt-image-2.5-flare', 'quality' => 'medium'],
@@ -125,6 +132,21 @@ $modelCatalog = [
     'gemini-pro'          => ['backend' => 'gemini', 'model' => 'gemini-3-pro-image-preview'],
     'qwen-pro'            => ['backend' => 'qwen', 'model' => 'qwen/qwen-image-3-pro'],
 ];
+
+// MAI / FLUX: contrato canónico, respuesta canónica con `image`/`dataUrl`.
+$agReqModel = strtolower(trim((string)($requestData['model'] ?? '')));
+$agCatalog = function_exists('ag_image_catalog') ? ag_image_catalog() : [];
+if ($agReqModel !== '' && isset($agCatalog[$agReqModel]) && ($agCatalog[$agReqModel]['provider'] ?? '') === 'openrouter_image') {
+    try {
+        $agResult = ag_image_generate($requestData, __DIR__);
+        header('Content-Type: application/json');
+        echo json_encode($agResult, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    } catch (Throwable $e) {
+        http_response_code($e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 502);
+        echo json_encode(['error' => ['message' => $e->getMessage()]]);
+    }
+    exit;
+}
 
 // ════════════════════════════════════════════════════════════════════════
 // TEXTO/VISIÓN → OpenRouter xiaomi/mimo-v2.6-pro (clave R).
