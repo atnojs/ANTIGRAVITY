@@ -81,3 +81,21 @@ pero **Flow ya no aparece como modelo seleccionable**.
 - **A10** 9,5: cambio localizado y nombres coherentes.
 
 **Decisión:** ENTREGO — pendiente de verificación independiente.
+
+## Actualización 2 — «Calidad / Precio» + Flow gratis
+
+**Commit:** `e6b5c839` · **Webhook:** delivery **200**.
+
+- El texto **«Calidad / Precio»** pasa a ir inmediatamente después de «Modelo IA» en la cabecera
+  del selector; se retira el duplicado que estaba bajo OPENAI.
+- Se recuperan los **3 modelos Flow gratuitos** en una segunda fila: `flow-nano-banana-2`,
+  `flow-nano-banana-pro`, `flow-nano-banana-2-lite`. No llevan candado y activan la cantidad
+  1-4 y desactivan la resolución, como corresponde a la cola del PC.
+- **Producción:** 10 `[data-model]` (7 API + 3 Flow), 4 grupos (`OPENAI`, `MICROSOFT`, `FLUX`,
+  `FLOW`), etiqueta `MODELO IA CALIDAD / PRECIO`, 6 candados (solo API), Flow libre; consola
+  0 errores; 393 px sin scroll. Capturas `27-fusion-flow-selector-prod.png`,
+  `28-fusion-flow-393.png`.
+- **Interacción Flow:** al pulsar `NANO BANANA 2`, se activa, el estado muestra «Flow conectado»,
+  resolución desactivada y cantidad 1-4 activa.
+
+**Decisión:** ENTREGO — pendiente de re-verificación independiente sobre `e6b5c839`.
