@@ -18,6 +18,11 @@ Una entrada por sesión de trabajo relevante.
   `fotos_antonio` chat Flow → imagen y texto «Imagen generada con Flow»; inyección 10/3 en 22 apps
   estáticas; React 10/6 tras la interacción.
 - **Skills:** Flow obligatorio en todas las apps y puente documentado (`dfeabd78`), 22 punteros.
+- **Correcciones tras re-verificación:** `flow-models-bridge.20261205i.js` inyecta una sola vez y
+  fuera del flex; a 393 `outfit`/`dibujo_lineas`/`clonador` quedan en 393 y `estudio`/`vestir`
+  vuelven a sus residuales 409/418. JS de las 4 apps React versionado
+  (`app.20261205b.js`/`app.20261205.js?v=1`) para que la caché no sirva 7 modelos. Skills sin
+  contradicciones y evidencia con 27 apps de puente / 33 con Flow.
 
 ## 2026-12-05 (12) — Fusión Triple arranca con FLUX QUALITY
 
