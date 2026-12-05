@@ -108,33 +108,32 @@
   // Catálogo, orden e identificadores canónicos de apps/dibujo_lineas_copia.
   // En este panel (barra lateral de 320 px) cada proveedor ocupa UNA FILA y
   // sus botones fluyen en filas horizontales (flex-wrap), nunca en columnas.
+  var DEFAULT_MODEL = 'flow-nano-banana-2-lite';
   var MODEL_PROVIDERS = [
     {
-      title: 'OPENAI 2.5', hint: 'De menor a mayor calidad', models: [
-        { id: 'openai-medium', model: 'openai-medium', label: 'MEDIUM', tip: 'Fondo transparente, Muy rápido' },
-        { id: 'openai-high', model: 'openai-high', label: 'HIGH', tip: 'Fondo transparente' },
-        { id: 'openai-maxflare', model: 'openai-max-flare', label: 'MAX FLARE', tip: 'Más barato que Sunburst' },
-        { id: 'openai-xhigh', model: 'openai-xhigh', label: 'XHIGH', tip: 'Precisión en edición, Consistencia (Rostros y Cara).' },
-        { id: 'openai-maxsunburst', model: 'openai-max-sunburst', label: 'MAX SUNBURST', tip: 'Precisión en edición, Consistencia (Rostros y Cara).' }
+      title: 'OPENAI', hint: 'Calidad / Precio', models: [
+        { id: 'image2low', model: 'openai-image-2-low', label: 'IMAGE 2 LOW', tip: 'gpt-image-2 · calidad baja, la más rápida y económica' },
+        { id: 'sunburst', model: 'openai-image-2-6-sunburst', label: 'SUNBURST', tip: 'gpt-image-2.6-sunburst · máxima calidad' },
+        { id: 'flare', model: 'openai-image-2-6-flare', label: 'FLARE', tip: 'gpt-image-2.6-flare · casi Sunburst, más rápido' }
       ]
     },
     {
-      title: 'GEMINI', models: [
-        { id: 'gemini-2', model: 'gemini-2', label: 'GEMINI 2', tip: 'Gemini 2 (gemini-2.5-flash-image) · el más ligero y económico del grupo' },
-        { id: 'gemini-flash', model: 'gemini-flash', label: '3.1 FLASH', tip: 'Texto en imágenes, Rápido.' },
-        { id: 'gemini-pro', model: 'gemini-pro', label: '3 PRO', tip: 'Máxima calidad, Perfecto para texto' }
+      title: 'MICROSOFT', models: [
+        { id: 'maiflash', model: 'mai-flash', label: 'FLASH', tip: 'mai-image-2.7-flash · mejor valor' },
+        { id: 'maipro', model: 'mai-pro', label: 'PRO', tip: 'mai-image-2.7 · máxima edición' }
       ]
     },
     {
-      title: 'QWEN', models: [
-        { id: 'qwen-pro', model: 'qwen-pro', label: 'QWEN 3 PRO', tip: 'Texto nítido 10px y 12 idiomas, Layouts densos, El más barato, Seed reproducible' }
+      title: 'FLUX', models: [
+        { id: 'fluxfast', model: 'flux-fast', label: 'FAST', tip: 'flux-3.1-fast · rápido y barato' },
+        { id: 'fluxquality', model: 'flux-quality', label: 'QUALITY', tip: 'flux-3.1-quality · detalle fino' }
       ]
     },
     {
-      title: 'IMAGE 2', models: [
-        { id: 'openai-image-2-low', model: 'openai-image-2-low', label: 'LOW', tip: 'OpenAI image 2 (gpt-image-2) en calidad baja. La opción más rápida y económica; menos detalle.' },
-        { id: 'openai-image-2', model: 'openai-image-2', label: 'MEDIUM', tip: 'OpenAI image 2 (gpt-image-2) en calidad media. Edita la referencia manteniendo su identidad.' },
-        { id: 'openai-image-2-high', model: 'openai-image-2-high', label: 'HIGH', tip: 'OpenAI image 2 (gpt-image-2) en calidad alta. Más detalle y coste superior a MEDIUM.' }
+      title: 'FLOW', hint: 'Gratis · PC', models: [
+        { id: 'flownb2', model: 'flow-nano-banana-2', label: 'NANO BANANA 2', tip: 'Flow · Nano Banana 2 (gratis en el PC)' },
+        { id: 'flownbpro', model: 'flow-nano-banana-pro', label: 'NANO BANANA PRO', tip: 'Flow · Nano Banana Pro (más detalle en el PC)' },
+        { id: 'flownb2lite', model: 'flow-nano-banana-2-lite', label: 'NANO BANANA 2 LITE', tip: 'Flow · Nano Banana 2 Lite (el más rápido en el PC)' }
       ]
     }
   ];
@@ -147,7 +146,7 @@
   function buildModelSelectorHTML() {
     var filas = MODEL_PROVIDERS.map(function (provider) {
       var botones = provider.models.map(function (m) {
-        var activo = m.model === 'openai-image-2-low';
+        var activo = m.model === DEFAULT_MODEL;
         return '<button id="ai-quality-' + m.id + '" class="ai-quality-btn model-toggle' + (activo ? ' active' : '') + '"' +
           ' data-model="' + m.model + '" type="button" aria-pressed="' + (activo ? 'true' : 'false') + '"' +
           ' aria-describedby="model-tooltip" data-tooltip="' + escapeAttr(m.tip) + '">' + m.label + '</button>';
@@ -171,7 +170,7 @@
   // ============================================================
   let currentTool = null;
   let isProcessing = false;
-  let selectedModel = 'openai-image-2-low';
+  let selectedModel = DEFAULT_MODEL;
   let selectedAR = '1:1';      // aspect ratio elegido: '1:1','16:9','9:16','4:3','3:4'
   let selectedRes = 1024;      // resolución (lado mayor px): 512, 1024, 2048, 4096
 
