@@ -16,6 +16,16 @@ Cuando se cierra, se mueve a `bitacora.md` y se borra de aquí.
 - **Siguiente paso:** reintentar el deploy (botón «Redistribuir» de hPanel) en una franja de menos
   carga; si sigue fallando, abrir incidencia con Hostinger (conectividad saliente a GitHub) o
   reconectar la integración Git. No tocar el código de la app por esto.
+- **FTP/SSH no sirven para el sitio live (comprobado 2026-12-05):** `atnojs.es` se sirve desde
+  `92.113.16.119` / `92.113.23.198` (puertos 21, 22 y 65002 cerrados). La cuenta FTP/SSH de hPanel
+  apunta a `91.108.101.222` (puertos 21 y 65002 abiertos), donde `public_html` solo contiene
+  `apps/hermes_academy`; un fichero de prueba subido por FTP dio **404** en `https://atnojs.es/`.
+  Es un desajuste de servidor/migración. La cuenta FTP temporal se creó y se **borró**; no queda
+  credencial. El Administrador de archivos de hPanel sí escribe en el sitio live (se usó para
+  `editar_generar`).
+- **Alternativa si Hostinger no lo arregla:** deploy incremental por webhook PHP en el propio sitio
+  live (descarga solo los ficheros cambiados de GitHub raw, con HMAC), o seguir con el
+  Administrador de archivos. No usar FTP/SSH contra `91.108.101.222` para publicar.
 
 ## 📱 Movi Transfer — pendiente de prueba en el móvil físico (2026-11-21)
 
