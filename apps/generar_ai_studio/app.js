@@ -300,7 +300,8 @@
             state.images = [...INITIAL_GALLERY];
           }
         }
-        updateAllViews();
+        renderGalleryTab();
+        renderGeneratorResults();
       });
   }
 
@@ -1198,38 +1199,28 @@
         <div class="aspect-grid" id="aspect-grid-mobile">${aspectHtml}</div>
       </div>
       <div style="margin-bottom:1.5rem;">
-        <label class="settings-label"><i class="fa-solid fa-robot"></i> Modelo de Generación</label>
+        <label class="settings-label"><i class="fa-solid fa-robot"></i> Modelo · Calidad / Precio</label>
         <div class="model-provider-layout" role="group" aria-label="Seleccionar modelo">
           <div class="model-provider-column">
-            <span class="model-provider-title">OPENAI 2.5</span>
+            <span class="model-provider-title">OPENAI</span>
             <div class="model-toggle-group">
-              <button type="button" class="model-toggle" data-model="openai-medium" aria-describedby="model-tooltip" data-tooltip="Fondo transparente, Muy rápido" aria-pressed="false">MEDIUM</button>
-              <button type="button" class="model-toggle" data-model="openai-high" aria-describedby="model-tooltip" data-tooltip="Fondo transparente" aria-pressed="false">HIGH</button>
-              <button type="button" class="model-toggle" data-model="openai-max-flare" aria-describedby="model-tooltip" data-tooltip="Más barato que Sunburst" aria-pressed="false">MAX FLARE</button>
-              <button type="button" class="model-toggle" data-model="openai-xhigh" aria-describedby="model-tooltip" data-tooltip="Precisión en edición, Consistencia (Rostros y Cara)." aria-pressed="false">XHIGH</button>
-              <button type="button" class="model-toggle" data-model="openai-max-sunburst" aria-describedby="model-tooltip" data-tooltip="Precisión en edición, Consistencia (Rostros y Cara)." aria-pressed="false">MAX SUNBURST</button>
+              <button type="button" class="model-toggle" data-model="openai-image-2-low" aria-describedby="model-tooltip" data-tooltip="gpt-image-2 · calidad baja" aria-pressed="false">IMAGE 2 LOW</button>
+              <button type="button" class="model-toggle" data-model="openai-image-2-6-sunburst" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.6-sunburst · máxima calidad" aria-pressed="false">SUNBURST</button>
+              <button type="button" class="model-toggle" data-model="openai-image-2-6-flare" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.6-flare · casi Sunburst" aria-pressed="false">FLARE</button>
             </div>
           </div>
           <div class="model-provider-column">
-            <span class="model-provider-title">GEMINI</span>
+            <span class="model-provider-title">MICROSOFT</span>
             <div class="model-toggle-group">
-              <button type="button" class="model-toggle" data-model="gemini-2" aria-describedby="model-tooltip" data-tooltip="Gemini 2 (gemini-2.5-flash-image) · el más ligero y económico del grupo" aria-pressed="false">GEMINI 2</button>
-              <button type="button" class="model-toggle" data-model="gemini-flash" aria-describedby="model-tooltip" data-tooltip="Texto en imágenes, Rápido." aria-pressed="false">3.1 FLASH</button>
-              <button type="button" class="model-toggle" data-model="gemini-pro" aria-describedby="model-tooltip" data-tooltip="Máxima calidad, Perfecto para texto" aria-pressed="false">3 PRO</button>
+              <button type="button" class="model-toggle" data-model="mai-flash" aria-describedby="model-tooltip" data-tooltip="mai-image-2.7-flash · mejor valor" aria-pressed="false">FLASH</button>
+              <button type="button" class="model-toggle" data-model="mai-pro" aria-describedby="model-tooltip" data-tooltip="mai-image-2.7 · máxima edición" aria-pressed="false">PRO</button>
             </div>
           </div>
           <div class="model-provider-column">
-            <span class="model-provider-title">QWEN</span>
+            <span class="model-provider-title">FLUX</span>
             <div class="model-toggle-group">
-              <button type="button" class="model-toggle" data-model="qwen-pro" aria-describedby="model-tooltip" data-tooltip="Texto nítido 10px y 12 idiomas, Layouts densos, El más barato, Seed reproducible" aria-pressed="false">QWEN 3 PRO</button>
-            </div>
-          </div>
-          <div class="model-provider-column">
-            <span class="model-provider-title">IMAGE 2</span>
-            <div class="model-toggle-group">
-              <button type="button" class="model-toggle" data-model="openai-image-2-low" aria-describedby="model-tooltip" data-tooltip="OpenAI image 2 (gpt-image-2) en calidad baja. La opción más rápida y económica; menos detalle." aria-pressed="false">LOW</button>
-              <button type="button" class="model-toggle" data-model="openai-image-2" aria-describedby="model-tooltip" data-tooltip="OpenAI image 2 (gpt-image-2) en calidad media." aria-pressed="false">MEDIUM</button>
-              <button type="button" class="model-toggle" data-model="openai-image-2-high" aria-describedby="model-tooltip" data-tooltip="OpenAI image 2 (gpt-image-2) en calidad alta. Más detalle y coste superior a MEDIUM." aria-pressed="false">HIGH</button>
+              <button type="button" class="model-toggle" data-model="flux-fast" aria-describedby="model-tooltip" data-tooltip="flux-3.1-fast · rápido" aria-pressed="false">FAST</button>
+              <button type="button" class="model-toggle" data-model="flux-quality" aria-describedby="model-tooltip" data-tooltip="flux-3.1-quality · detalle fino" aria-pressed="false">QUALITY</button>
             </div>
           </div>
         </div>

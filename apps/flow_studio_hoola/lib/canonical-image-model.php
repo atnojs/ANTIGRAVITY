@@ -38,6 +38,7 @@ function ag_image_catalog(): array
         'gemini-2'                  => ['provider'=>'openrouter_image', 'model'=>'microsoft/mai-image-2.7-flash', 'quality'=>'', 'resolution'=>false],
         'gemini-flash'              => ['provider'=>'openrouter_image', 'model'=>'microsoft/mai-image-2.7-flash', 'quality'=>'', 'resolution'=>false],
         'gemini-pro'                => ['provider'=>'openrouter_image', 'model'=>'microsoft/mai-image-2.7', 'quality'=>'', 'resolution'=>false],
+        'qwen-pro'                 => ['provider'=>'openrouter_image', 'model'=>'microsoft/mai-image-2.7', 'quality'=>'', 'resolution'=>false],
     ];
 }
 

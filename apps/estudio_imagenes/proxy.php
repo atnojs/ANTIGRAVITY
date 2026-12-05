@@ -75,11 +75,11 @@ $MODELO_TEXTO = 'xiaomi/mimo-v2.6-pro';
 // modelo base del proyecto), Gemini vía OpenRouter y Qwen Image 3 Pro. Orden:
 // de menor a mayor capacidad dentro de cada familia real.
 $CATALOGO = [
-    'openai-medium'       => ['provider' => 'openai', 'model' => 'gpt-image-2.5-flare', 'quality' => 'medium'],
-    'openai-high'         => ['provider' => 'openai', 'model' => 'gpt-image-2.5-flare', 'quality' => 'high'],
-    'openai-max-flare'    => ['provider' => 'openai', 'model' => 'gpt-image-2.5-flare', 'quality' => 'max'],
-    'openai-xhigh'        => ['provider' => 'openai', 'model' => 'gpt-image-2.5-sunburst', 'quality' => 'xhigh'],
-    'openai-max-sunburst' => ['provider' => 'openai', 'model' => 'gpt-image-2.5-sunburst', 'quality' => 'max'],
+    'openai-medium'       => ['provider' => 'openai', 'model' => 'gpt-image-2.6-flare', 'quality' => 'medium'],
+    'openai-high'         => ['provider' => 'openai', 'model' => 'gpt-image-2.6-flare', 'quality' => 'high'],
+    'openai-max-flare'    => ['provider' => 'openai', 'model' => 'gpt-image-2.6-flare', 'quality' => 'max'],
+    'openai-xhigh'        => ['provider' => 'openai', 'model' => 'gpt-image-2.6-sunburst', 'quality' => 'xhigh'],
+    'openai-max-sunburst' => ['provider' => 'openai', 'model' => 'gpt-image-2.6-sunburst', 'quality' => 'max'],
     'openai-image-2-low'  => ['provider' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'low'],
     'openai-image-2-6-sunburst' => ['provider' => 'openai', 'model' => 'gpt-image-2.6-sunburst', 'quality' => 'max'],
     'openai-image-2-6-flare'    => ['provider' => 'openai', 'model' => 'gpt-image-2.6-flare', 'quality' => 'max'],
@@ -89,10 +89,10 @@ $CATALOGO = [
     'flux-quality'              => ['provider' => 'openrouter_image', 'model' => 'black-forest-labs/flux-3-1-image', 'quality' => 'high'],
     'openai-image-2'      => ['provider' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'medium'],
     'openai-image-2-high' => ['provider' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'high'],
-    'gemini-2'            => ['provider' => 'gemini', 'model' => 'google/gemini-2.5-flash-image'],
-    'gemini-flash'        => ['provider' => 'gemini', 'model' => 'google/gemini-3.1-flash-image'],
-    'gemini-pro'          => ['provider' => 'gemini', 'model' => 'google/gemini-3-pro-image'],
-    'qwen-pro'            => ['provider' => 'qwen',   'model' => 'qwen/qwen-image-3-pro'],
+    'gemini-2'            => ['provider' => 'gemini', 'model' => 'microsoft/mai-image-2.7-flash'],
+    'gemini-flash'        => ['provider' => 'gemini', 'model' => 'microsoft/mai-image-2.7-flash'],
+    'gemini-pro'          => ['provider' => 'gemini', 'model' => 'microsoft/mai-image-2.7'],
+    'qwen-pro'            => ['provider' => 'qwen',   'model' => 'microsoft/mai-image-2.7'],
 ];
 
 // ====================================================================

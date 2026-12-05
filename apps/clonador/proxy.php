@@ -55,11 +55,11 @@ $orKey = getKey('R'); // OpenRouter (Qwen / texto-visión)
 
 // ===== Catálogo canónico de modelos (lista blanca exacta, 12 modelos) =====
 $modelCatalog = [
-    'openai-medium'       => ['backend' => 'openai', 'model' => 'gpt-image-2.5-flare',    'quality' => 'medium'],
-    'openai-high'         => ['backend' => 'openai', 'model' => 'gpt-image-2.5-flare',    'quality' => 'high'],
-    'openai-xhigh'        => ['backend' => 'openai', 'model' => 'gpt-image-2.5-sunburst', 'quality' => 'xhigh'],
-    'openai-max-flare'    => ['backend' => 'openai', 'model' => 'gpt-image-2.5-flare',    'quality' => 'max'],
-    'openai-max-sunburst' => ['backend' => 'openai', 'model' => 'gpt-image-2.5-sunburst', 'quality' => 'max'],
+    'openai-medium'       => ['backend' => 'openai', 'model' => 'gpt-image-2.6-flare',    'quality' => 'medium'],
+    'openai-high'         => ['backend' => 'openai', 'model' => 'gpt-image-2.6-flare',    'quality' => 'high'],
+    'openai-xhigh'        => ['backend' => 'openai', 'model' => 'gpt-image-2.6-sunburst', 'quality' => 'xhigh'],
+    'openai-max-flare'    => ['backend' => 'openai', 'model' => 'gpt-image-2.6-flare',    'quality' => 'max'],
+    'openai-max-sunburst' => ['backend' => 'openai', 'model' => 'gpt-image-2.6-sunburst', 'quality' => 'max'],
     // Modelo base del proyecto: OpenAI image 2 (gpt-image-2) en sus tres
     // calidades (low/medium/high). Edita la imagen de referencia por
     // /v1/images/edits, igual que el resto de modelos OpenAI.
@@ -73,10 +73,10 @@ $modelCatalog = [
     'flux-quality'              => ['backend' => 'openrouter_image', 'model' => 'black-forest-labs/flux-3-1-image', 'quality' => 'high'],
     'openai-image-2'      => ['backend' => 'openai', 'model' => 'gpt-image-2',           'quality' => 'medium'],
     'openai-image-2-high' => ['backend' => 'openai', 'model' => 'gpt-image-2',           'quality' => 'high'],
-    'gemini-2'            => ['backend' => 'gemini', 'model' => 'gemini-2.5-flash-image'],
-    'gemini-flash'        => ['backend' => 'gemini', 'model' => 'gemini-3.1-flash-image-preview'],
-    'gemini-pro'          => ['backend' => 'gemini', 'model' => 'gemini-3-pro-image-preview'],
-    'qwen-pro'            => ['backend' => 'qwen',   'model' => 'qwen/qwen-image-3-pro'],
+    'gemini-2'            => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7-flash'],
+    'gemini-flash'        => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7-flash'],
+    'gemini-pro'          => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7'],
+    'qwen-pro'            => ['backend' => 'openrouter_image',   'model' => 'microsoft/mai-image-2.7'],
 ];
 
 // ===== Entrada =====
