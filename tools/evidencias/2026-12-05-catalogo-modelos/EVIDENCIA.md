@@ -203,6 +203,18 @@ las 4 skills alineadas; 27 apps del puente + 4 React + 5 nativas + `flow_studio`
 `generar_ai_studio` con Lite en sus dos selectores; `unified-*` migra el estado guardado.
 `decorar_habitacion` con Bohemio: Flow Lite activo, **0 alertas**, 1376×768.
 
+## Fix enlaces de compra de `decorar_habitacion`
+
+- **Síntoma:** las imágenes del historial se veían, pero debajo ponía «Sin objetos» y no había
+  enlaces de compra.
+- **Causa:** el render solo pintaba `r.objects`; los items guardados sin detección (historial
+  antiguo o imágenes generadas antes de detectar) no tenían `objects` y no usaban el fallback
+  `ROOM_SHOPPING` que ya existía para ese caso.
+- **Fix:** `app.20261205c.js` pinta siempre la lista: usa `r.objects` si existe y, si no, los
+  objetos típicos de la estancia. Comprobado con 6 imágenes de salón: **0 → 48 enlaces**; clic en
+  «Sofá» abre búsqueda de compra (`google.com/search?...&udm=28`).
+- **Versión:** `decorar_habitacion/index.html` → `app.20261205c.js?v=1`.
+
 ### Excepciones declaradas
 
 - `editar_generar` tiene Flow desde el 2026-12-05 (10 modelos); su JSX y su script están

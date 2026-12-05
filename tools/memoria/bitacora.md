@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-05 (17) — Restaurar enlaces de compra en decorar_habitacion
+
+- El historial mostraba «Sin objetos» y 0 enlaces porque el render solo usaba `r.objects`; los
+  items guardados sin detección no aplicaban el fallback `ROOM_SHOPPING`.
+- `app.20261205c.js` pinta siempre la lista con fallback por estancia. Verificado: 6 imágenes de
+  salón → 48 enlaces; clic en «Sofá» abre búsqueda de compra. Index apunta a c.
+
 ## 2026-12-05 (16) — Fusion Triple vuelve a FLUX QUALITY por defecto
 
 - Petición expresa: `apps/fusion_triple` arranca con **`flux-quality`**, no con Flow Lite.
