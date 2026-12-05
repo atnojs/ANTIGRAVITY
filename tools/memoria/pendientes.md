@@ -5,6 +5,18 @@ Cuando se cierra, se mueve a `bitacora.md` y se borra de aquí.
 
 ---
 
+## 🚀 Hostinger — el deploy Git falla al clonar GitHub (2026-12-05)
+
+- **Qué pasa:** el webhook de GitHub devuelve 200, pero la compilación de Hostinger falla con
+  `clone: fatal: unable to access 'https://github.com/atnojs/ANTIGRAVITY.git/': Failed to connect
+  to github.com port 443: Connection timed out` y `RPC failed; curl 28 ... early EOF`. Pasó con
+  `602b3dc4`, `d43e8695` y `15575903`; el último deploy correcto fue el de las 08:11.
+- **Consecuencia:** `apps/editar_generar` se actualizó a mano por el Administrador de archivos de
+  hPanel (hashes idénticos al commit). Los próximos cambios pueden necesitar el mismo paso.
+- **Siguiente paso:** reintentar el deploy (botón «Redistribuir» de hPanel) en una franja de menos
+  carga; si sigue fallando, abrir incidencia con Hostinger (conectividad saliente a GitHub) o
+  reconectar la integración Git. No tocar el código de la app por esto.
+
 ## 📱 Movi Transfer — pendiente de prueba en el móvil físico (2026-11-21)
 
 - **Falta lo único que no se puede simular:** abrir `http://192.168.18.10:8099` desde el
@@ -547,3 +559,10 @@ propósito, para que no se pierda de vista.
 - **Aislamiento pendiente:** los presets corren con `danger-full-access` como el usuario del SO. Antes de dejarlo funcionando 24/7: cuenta de Windows dedicada con solo las credenciales del agente.
 - **Nota de despliegue:** el webhook de Hostinger no desplegó los tres push del encargo; hubo que re-dispararlo con un commit vacío (5796e1bf). Si vuelve a pasar, mismo remedio.
 - **Cierre:** cuando el primer Issue funcione, marcar ✅ cada punto en `INSTALAR.md`, pasar esta entrada a `bitacora.md` y decidir si se queda arrancado o se levanta a demanda.
+
+## 2026-12-05 — L@s Veronica'z: 8 facturas de noviembre sin emitir (590 €)
+
+- **Qué falta:** la identidad de 8 líneas del lote de noviembre, que suman 590 €: Noelia ×2 (40 € «dos maxibolsos MPL» y 160 € «cuatro Talleres Temáticos Mensuales»), Ana ×3 (50 € clases del 06.11, 30 € taller del 12.11 y 50 € clases del 30.11), Rosa (150 € talleres del 10.11), Mari Cerveza (30 € taller del 11.11) y Noe (80 € talleres del 27.11).
+- **Por qué:** Antonio no tiene el dato (2026-12-05). La skill prohíbe inventar nombre o DNI, así que no se han emitido; el resto del lote (30 facturas, 1.630 €) sí está hecho y volcado.
+- **Siguiente paso concreto:** con el dato, añadir las 8 a `RESUELTAS` en `E:\ANTIGRAVITY\tools\veronicaz\noviembre_2026\datos_noviembre_2026.py` con los números 235-242, ejecutar `generar_noviembre_2026.py` (a la carpeta `out`), `verificar_y_pdf.ps1 -ExportPdf`, y publicar en `Facturación 2026.xlsx` a partir de la fila 119 y `Clientes.xlsx` desde la 251.
+- **Dónde está todo:** `tools/evidencias/2026-12-05-facturas-noviembre-2026/` (`pendientes.json`, `_spec.json`, `VERIFICACION.md`).

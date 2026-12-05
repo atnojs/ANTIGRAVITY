@@ -5,6 +5,29 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-05 — Editar/Generar: el selector queda solo con los 7 modelos del catálogo
+
+- **Qué se pidió:** «que solo aparezcan los modelos que pusiste en la app: apps/editar_generar».
+- **Cómo queda:** el selector muestra 7 botones (OPENAI: IMAGE 2 LOW, SUNBURST, FLARE; MICROSOFT:
+  FLASH, PRO; FLUX: FAST, QUALITY) y ya no los 3 de FLOW. Se conservan el conector, el indicador
+  «FLOW CONECTADO», las etiquetas de Flow del historial y la posibilidad de regenerar tarjetas
+  antiguas de Flow. `app.20261205.js` es copia de `app.20261028b.js` con el grupo FLOW eliminado;
+  `index.html` pasa a cargar el fichero nuevo y se conserva el anterior para HTML cacheado.
+- **Verificación en producción:** 7 `[data-model]`, grupos OPENAI/MICROSOFT/FLUX, 0 botones Flow,
+  6 candados; consola sin errores propios; 1280/768/393 px sin scroll horizontal; generación real
+  con IMAGE 2 LOW (proxy 200, history 200, PNG 1024×1024) y tarjeta de prueba borrada. SHA-256 de
+  `app.20261205.js` e `index.html` idénticos a producción. Evidencia:
+  `tools/evidencias/2026-12-05-editar-generar-modelos/`.
+- **Despliegue:** el deploy Git de Hostinger falló con timeouts a GitHub (`Failed to connect to
+  github.com port 443`, `RPC failed; curl 28`); los dos ficheros se subieron con el Administrador
+  de archivos de hPanel y se comprobaron por hash. El commit sigue en `main`; si Hostinger recupera
+  la conexión, el próximo deploy publica exactamente el mismo contenido.
+- **Incidencia de proceso:** el commit vacío `d43e8695` arrastró 8 archivos de `movi-transfer` que
+  estaban modificados en el árbol de otra sesión; se corrigió con el revert `b369f616` y se restauró
+  el trabajo ajeno sin commitear. El árbol final no contiene cambios de `movi-transfer`.
+- **Commits:** `602b3dc4` (selector), `d43e8695` (re-disparo, contaminado), `b369f616` (revert),
+  `15575903` (reintento de build).
+
 ## 2026-11-21 (2) — Descargas: botones «Ver» y «Carpeta», y el nombre ya no descarga
 
 - **Qué se pidió:** dos botones por tarjeta de la cola (ver/escuchar el fichero y abrir `D:\Descargas Y, I y T`) y que pulsar el nombre del fichero dejara de descargarlo (ya está guardado en el PC).
@@ -3154,3 +3177,15 @@ las cabeceras.
 - **Commits:** `5a76e279` (app + assets + evidencias), `da1fe24d` (botón debajo de la guía), `b2c0d742` (botón final: vidrio de la guía, borde llama y texto «GENERA IMAGEN»), `6529a6d1` (reparto 20/40 en la capa publicada y rutas de imagen).
 - **Verificación:** verificador independiente; ronda 1 REWORK 77,6 (por el 18/42 y por evidencias inexactas); corregido y re-verificado.
 - **Evidencias:** `tools/evidencias/2026-11-27-trickvault-letras3d/`.
+
+### 2026-12-05 — L@s Veronica'z: facturas de noviembre 2026 (205-234) y 8 pendientes
+- **Encargo:** «usa la skill de facturación de las veronicaz para generar las facturas del mes de noviembre» + PNG con el listado.
+- **Fuente y alcance:** cuatro capturas `IMG-20261201-WA0047..0050` (idénticas a `Círculo cromático.png`): **38 trabajos, 2.220 €**.
+- **Emitidas:** **30 facturas `205-234` (1.630 €)** en `…\2026\Noviembre\`, con **13 PDF** (solo clientes con DNI). Altas en `Clientes.xlsx` filas 244-250 (nº 234-240): Mari Luz, María Esther Quesada Pampin (42891646G), Sarai, Sara Álamo Valles (44724621V), Amando Carballo Hernández (78535801R), Fayna y Yolanda; las 4 sin DNI en amarillo.
+- **Pendientes (8 · 590 €):** Noelia ×2 (40 € dos maxibolsos, 160 € cuatro talleres), Ana ×3 (50/30/50), Rosa (150), Mari Cerveza (30) y Noe (80). El dueño no tiene el dato de identidad: **no se emiten** y no se inventa nombre ni DNI. Se emitirán como 235-242; listado en `tools/evidencias/2026-12-05-facturas-noviembre-2026/pendientes.json`.
+- **Decisiones con precedente:** Mari Carmen Montañez (179, mismo «Clases mensuales y Taller Temático» de 80 €), Lurdes (140/152), Barbara (maestro, sin DNI; la 74 de mayo llevaba por error el DNI de Marcela), Cristina sin DNI (141/159/164), Yurena Espino Gonzáles (15), Vanesa Matoso Vera e Ingrid Fabelo Fuentes (tabla de equivalencias). «60e Vane…» no traía concepto: el dueño indicó «sudadera y pantalón deportivo MPL».
+- **Cómo:** plantilla `2026\Septiembre\Factura 178.xlsx` parcheada por XML (`generar_noviembre_2026.py`); verificación y PDF con Excel real por COM (`verificar_y_pdf.ps1`); altas y volcado con openpyxl (`paso1_clientes.py`, `paso2_facturacion.py`) y re-guardado con Excel (`paso3_verificar.ps1`) para reponer los valores cacheados. La escritura de celdas por COM fallaba con `InvalidCastException`; se resolvió haciendo las escrituras con openpyxl y dejando a Excel solo el recálculo.
+- **Cuadre:** `K13` (NOVIEMBRE) **1.630** · `K15` **13.674** · `K18` **13.674** · desglose MIRA 1.926 / CLASES 4.113 / TALLERES 7.260 / VARIOS 375 (suma 13.674). Diff contra el backup: 120 celdas nuevas en `Emitidas`, 17 en `Clientes`, **0 borradas y 0 cambiadas**; `Recibidas` intacta.
+- **Verificación:** 30/30 facturas abren en Excel con `D2/D3/A7/A8/A12/B12/C12/D12/D26` correctos, área `A1:D30` y 1 página; 13/13 PDF de 1 página con nº, fecha, cliente, DNI e importe en el texto y revisión visual de 3. **Verificador independiente: PASS 94,9** (ronda 1 REWORK 93,6 por el concepto de la 205 sin constancia; cerrado con `DECISION_CONCEPTO_205.md`; quedan 2 menores justificados: `Lurdes` frente a `Lourdes` y el DNI duplicado preexistente). Acta en `tools/evidencias/2026-12-05-facturas-noviembre-2026/VERIFICACION.md`.
+- **Copia para el dueño:** `D:\Descargas\Facturas Noviembre 2026\` (30 xlsx + 13 pdf + `Resumen facturas noviembre 2026.xlsx` + `RESUMEN.md`).
+- **Evidencias:** `tools/evidencias/2026-12-05-facturas-noviembre-2026/` (hashes, diff, cuadre, render de PDF, autoevaluación).
