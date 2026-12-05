@@ -44,7 +44,7 @@
   }
 
   function markFlow(btn) {
-    var host = btn.closest('#model-selector, .model-selector, #modelSelector, #story-model-selector') || document;
+    var host = btn.closest('#model-selector, .model-selector, .model-provider-layout, #modelSelector, #story-model-selector') || document;
     host.querySelectorAll('[data-model]').forEach(function (b) {
       var on = b === btn;
       b.classList.toggle('active', on);
@@ -78,7 +78,8 @@
     injectQueued = true;
     setTimeout(function () {
       injectQueued = false;
-      var hosts = document.querySelectorAll('#model-selector, .model-selector, #modelSelector, #story-model-selector');
+      if (document.querySelector('[data-flow-bridge]')) return;
+      var hosts = document.querySelectorAll('#model-selector, .model-selector, #modelSelector, #story-model-selector, .model-provider-layout');
       for (var i = 0; i < hosts.length; i++) {
         var host = hosts[i];
         if (host.querySelector('[data-flow-bridge]') || host.querySelector('[data-model^="flow-"]')) continue;
