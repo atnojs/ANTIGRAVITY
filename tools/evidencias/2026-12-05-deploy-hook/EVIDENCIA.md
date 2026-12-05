@@ -72,9 +72,18 @@ Manager) y no toca `.htaccess`, `.env`, secretos, `estado_sitio.json`, historial
 | Push del hook | GitHub delivery **200** (el primer push dio 500 por auto-incluir `deploy-hook.php`; corregido con `03b4be20`) |
 | App tras el deploy | `editar_generar` sirve **7** modelos, **0 modelos Flow** (el indicador/conector `FLOW CONECTADO` sigue visible), **0 errores propios** (2 warnings preexistentes de Tailwind/Babel) |
 | Secret/log por HTTP | **404** |
-| Actualización del propio endpoint | actualizador de una vez en `apps/_shared/update-deploy-hook.php`, ejecutado y retirado (`85c0e87b`); URL **404** |
+| Actualizadores de una vez | 1.º en `85c0e87b`; 2.º en `cbda14cf`. El borrado del 2.º por webhook no retiró el fichero; se eliminó con un payload firmado de `removed` y se comprobó **404** con cache-buster desde las 4 IPs live (`92.113.16.119`, `92.113.23.198`, `92.113.16.124`, `92.113.23.192`) |
 
 Evidencias de UI/FTP: `../2026-12-05-editar-generar-modelos/_hpanel-*.png`.
+
+## Incidencia D6 (actualizador persistente)
+
+El push `cbda14cf` eliminó el actualizador del repo y GitHub dio **200**, pero la URL pública
+seguía respondiendo **403 `forbidden`** (el script existía). Un payload firmado con
+`removed: ["apps/_shared/update-deploy-hook.php"]` lo borró; después la URL da **404** con
+cache-buster desde las 4 IPs live, igual que un `.php` inexistente en esa carpeta. Los dos tokens
+de un solo uso quedan en el historial público, pero ya no hay script que los compruebe y no deben
+reutilizarse. No fue un fallo del endpoint principal: fue una baja que no se aplicó en producción.
 
 ## Límites declarados
 
@@ -89,8 +98,9 @@ Evidencias de UI/FTP: `../2026-12-05-editar-generar-modelos/_hpanel-*.png`.
 5. El secreto vive en `.private/deploy-secret.txt` y en el servidor; si se rota, hay que cambiar
    ambos y el secreto del webhook de GitHub.
 6. Los tokens de los dos actualizadores de una vez están en el historial público de Git; sus
-   endpoints ya no existen (404) y no deben reutilizarse. El endpoint se actualiza ahora por File
-   Manager.
+   endpoints ya no existen (**404** comprobado en las 4 IPs live) y no deben reutilizarse. El
+   endpoint se actualiza ahora por File Manager. Los scripts solo escribían `deploy-hook.php`
+   desde `main`; no aceptaban rutas ni contenido del cliente.
 
 ## Autoevaluación del autor (A1–A10)
 
