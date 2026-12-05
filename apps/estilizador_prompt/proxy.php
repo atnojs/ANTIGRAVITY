@@ -415,10 +415,11 @@ function handleAdaptPrompt(array $request): void {
 
 function lockBaseImageComposition(string $stylePrompt): string {
     return 'EDITA LA IMAGEN 1; NO CREES UNA ESCENA NUEVA. '
-        . 'Conserva su encuadre, pose, cara, pelo, ropa, objetos y fondo exactamente como están; '
-        . 'no añadas, quites, recortes ni muevas nada. '
-        . 'Aplica solo el acabado descrito a toda la imagen, de borde a borde, sin cambiar la geometría ni el contenido. '
-        . 'REPINTA todas las superficies con ese acabado; el resultado debe ser claramente una ilustración, no una foto con filtro. '
+        . 'Conserva su encuadre, pose, cara, pelo, ropa, objetos y la ESTRUCTURA del fondo (qué elementos hay, dónde y en qué perspectiva); '
+        . 'no añadas, quites, recortes, muevas ni sustituyas elementos. '
+        . 'REPINTA todas las superficies —sujeto, ropa, objetos y fondo— con el acabado descrito, de borde a borde. '
+        . 'El fondo debe conservar su estructura, pero NO su textura, color ni acabado original: aplícale el estilo igual que al sujeto. '
+        . 'No copies el fondo de la referencia; usa solo su lenguaje visual. '
         . 'Si el acabado no se puede aplicar sin cambiar la escena, prioriza la escena. '
         . 'TRATAMIENTO: ' . $stylePrompt;
 }
