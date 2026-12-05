@@ -26,6 +26,17 @@ Cuando se cierra, se mueve a `bitacora.md` y se borra de aquí.
 - **Alternativa si Hostinger no lo arregla:** deploy incremental por webhook PHP en el propio sitio
   live (descarga solo los ficheros cambiados de GitHub raw, con HMAC), o seguir con el
   Administrador de archivos. No usar FTP/SSH contra `91.108.101.222` para publicar.
+- **Webhook incremental ya operativo (2026-12-05):** `https://atnojs.es/deploy-hook.php` + hook
+  GitHub `721059812` (push, `application/json`). Secreto en `.private/deploy-secret.txt` y en
+  `../.deploy-secret` del servidor, **fuera de public_html**. Prueba real: alta y baja de
+  `apps/editar_generar/deploy-check.txt` por push (200/404) y ping 200. Límites: 12 MB/archivo,
+  60 archivos desplegables/push; `tools/`, `.github`, `.git`, secretos, historial y
+  `apps/movi-transfer` se omiten. El endpoint no se auto-despliega: si cambia, subirlo por File
+  Manager. El hook Git de Hostinger (id `601672893`) sigue fallando por el clon; conviene
+  desactivarlo en hPanel si ya no se usa.
+- **Siguiente paso:** usar el webhook para los cambios normales; si se rota el secreto, actualizar
+  `.private/deploy-secret.txt`, `../.deploy-secret` y el secreto del webhook. Para media grande
+  (>12 MB) o lotes >60 archivos, subir por el Administrador de archivos.
 
 ## 📱 Movi Transfer — pendiente de prueba en el móvil físico (2026-11-21)
 

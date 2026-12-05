@@ -5,6 +5,37 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-05 (3) — Deploy incremental por webhook seguro (Hostinger)
+
+- **Problema:** Hostinger no puede clonar el repo (`1,67 GB` de `.git`, ~1,9 GB en HEAD): `curl 28`
+  y `fetch-pack: unexpected disconnect`. La cuenta FTP/SSH de hPanel apunta a otro servidor
+  (`91.108.101.222`) que no es el sitio live (`92.113.*`); el Administrador de archivos sí escribe
+  en el sitio live. Se descartó FTP/SSH.
+- **Solución:** `deploy-hook.php` en la raíz del sitio. GitHub avisa por webhook y el endpoint
+  descarga de `raw.githubusercontent.com` **solo los archivos cambiados**. No clona el repo.
+- **Seguridad:** secreto de 64 hex fuera de `public_html` (`../.deploy-secret`), HMAC SHA-256,
+  repo/rama fijos, lista blanca, límites 12 MB/60 archivos, escritura atómica y `try/catch`.
+  `.deploy-secret` y `.deploy.log` dan 404 por web. El endpoint no se auto-despliega.
+- **Limpieza:** se borraron los 3 `deploy.php` públicos (`apps/decorar_habitacion`,
+  `apps/imagenes_ia/ajustes_imagen`, `webs/relatos`) que escribían sin autenticación si faltaba
+  `GITHUB_WEBHOOK_SECRET`; en producción dan 404.
+- **Verificación:** ping del hook 200; push de alta de `apps/editar_generar/deploy-check.txt` 200 y
+  fichero servido; push de baja 404; los `deploy.php` 404; app `editar_generar` con 7 modelos y
+  consola limpia; `GET` 405, sin firma 403 y rutas peligrosas rechazadas.
+- **Límites:** >12 MB o >60 archivos desplegables se rechazan (media grande por File Manager); si el
+  repo pasa a privado hay que añadir token de lectura; el hook Git de Hostinger sigue fallando y
+  conviene desactivarlo en hPanel.
+- **Commits:** `86e82da7` (endpoint + borrado de deploy.php), `03b4be20` (auto-skip),
+  `94a475f7` (rutas no públicas), `c3493ef1`/`4df25399` (prueba de alta/baja).
+
+## 2026-12-05 (2) — Fusión Triple IA (`apps/fusion_triple`): transferencia de estilo, identidad y pose
+
+- **Qué se pidió:** crear una app para generar 3 tipos de imagen a partir de dos fotos (Imagen A base + Imagen B referencia: transferir estilo, transferir identidad y transferir pose y expresión), siguiendo las skills de `E:\ANTIGRAVITY`, y tomar automáticamente el AR de la imagen base.
+- **Cómo queda:** `apps/fusion_triple/` publicada en `https://atnojs.es/apps/fusion_triple/` con estética Hoola/Relatos (`#00D0D0`, `#26C626`, Electrolize, vidrio azulado, borde 2 px, rejilla 46 px), subida A + B (clic, arrastrar, Ctrl+V e intercambio `A ↔ B`), 3 modos + lote `×3`, indicaciones opcionales, AR automático exacto desde la imagen base (`Imagen A`) en los 3 modos (OpenAI calcula `WxH` exacto vía `ft_openai_exact_size` + `ft_generate_openai_exact` en `/v1/images/edits` multipart con ambas imágenes sin `response_format`; Gemini/Qwen/Flow seleccionan la proporción más cercana), resolución `512/1024/2048/4096`, selector canónico de modelos (`openai-image-2-low` activo por defecto + `FLOW` con `flow-client.20261028.js` y 1–4 imágenes), compuerta `model-gate.pw.20261128.js`, `password-eye.js`, historial server-side (`history.php` + `history-manager.js`, `fusion_triple`), descarga `.jpg` y `lightbox-zoom.20261026.js`.
+- **Verificación en producción (Ronda 2 sobre `901d576f` / `20261205-fusion-triple-2`):** `POST proxy.php {"action":"health"}` → 200 (`openai:true`, `openrouter:true`, 12 modelos); `app.20261205b.js` → 200; 0 errores de consola/página/red; 1440/768/393 px con 0 desbordes horizontales; `model-gate` bloquea modelos protegidos; generación real en producción en modo `identidad` con Imagen A `480×640` (3:4) + Imagen B `512×512` (1:1) → resultado `896×1184 px` (3:4 exacto de Imagen A), overlay `IA generando lo solicitado...`, descarga real verificada en disco (`67.486` B, JPEG válido), zoom con rueda (`scale(1.6686)`) y cierre Escape, persistencia tras recarga y limpieza del ítem sintético conservando las 6 imágenes reales del usuario. Evidencia: `tools/evidencias/2026-12-05-fusion-triple/`.
+- **Gate `autocalidad-90`:** Verificador independiente (Ronda 2) emitió **PASS 95,2 / 100** ligado al commit `901d576f` (2 menores residuales declaradas: 2 selectores CSS sin uso y código HTTP 200 tras keepalive en Qwen).
+- **Commits:** `9a177878` (creación de la app), `2d03e63a` (icono AUTO y alineación de proveedores), `901d576f` (AR automático exacto de la imagen base).
+
 ## 2026-12-05 — Editar/Generar: el selector queda solo con los 7 modelos del catálogo
 
 - **Qué se pidió:** «que solo aparezcan los modelos que pusiste en la app: apps/editar_generar».
