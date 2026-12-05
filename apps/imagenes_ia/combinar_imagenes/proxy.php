@@ -99,6 +99,12 @@ $modelCatalog = [
     'openai-max-flare'    => ['backend' => 'openai', 'model' => 'gpt-image-2.5-flare', 'quality' => 'max'],
     'openai-max-sunburst' => ['backend' => 'openai', 'model' => 'gpt-image-2.5-sunburst', 'quality' => 'max'],
     'openai-image-2-low'  => ['backend' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'low'],
+    'openai-image-2-6-sunburst' => ['backend' => 'openai', 'model' => 'gpt-image-2.6-sunburst', 'quality' => 'max'],
+    'openai-image-2-6-flare'    => ['backend' => 'openai', 'model' => 'gpt-image-2.6-flare', 'quality' => 'max'],
+    'mai-flash'                 => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7-flash', 'quality' => ''],
+    'mai-pro'                   => ['backend' => 'openrouter_image', 'model' => 'microsoft/mai-image-2.7', 'quality' => ''],
+    'flux-fast'                 => ['backend' => 'openrouter_image', 'model' => 'black-forest-labs/flux-3-1-image', 'quality' => 'low', 'resolution' => true],
+    'flux-quality'              => ['backend' => 'openrouter_image', 'model' => 'black-forest-labs/flux-3-1-image', 'quality' => 'high', 'resolution' => true],
     'openai-image-2'      => ['backend' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'medium'],
     'openai-image-2-high' => ['backend' => 'openai', 'model' => 'gpt-image-2', 'quality' => 'high'],
     'gemini-2'            => ['backend' => 'gemini', 'model' => 'google/gemini-2.5-flash-image'],
@@ -240,6 +246,25 @@ if ($task === 'combineImages') {
     }
     $selected = $modelCatalog[$model];
     $backend = $selected['backend'];
+
+    if ($backend === 'openrouter_image') {
+        $refs = $images;
+        if (is_string($backgroundImage) && $backgroundImage !== '') $refs[] = $backgroundImage;
+        try {
+            $result = ag_image_generate([
+                'model'       => $model,
+                'prompt'      => $prompt,
+                'images'      => $refs,
+                'aspectRatio' => $aspectRatio,
+                'resolution'  => (int)$targetPx,
+            ], __DIR__);
+            echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } catch (Throwable $e) {
+            http_response_code($e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 502);
+            echo json_encode(['error' => ['message' => $e->getMessage()]]);
+        }
+        exit;
+    }
 
     if ($backend === 'gemini') {
         $apiKey = getSecret('R'); // OpenRouter

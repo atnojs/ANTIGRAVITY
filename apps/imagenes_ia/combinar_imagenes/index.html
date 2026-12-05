@@ -172,51 +172,40 @@
                 <!-- Selector de Modelo IA (toggles pill hoola canónico, skill maestra) -->
                 <div class="section-block">
                     <div id="model-selector" class="model-selector">
-                        <span class="model-selector-label">Modelo IA</span>
+                        <span class="model-selector-label">Modelo IA <span class="model-quality-hint">Calidad / Precio</span></span>
                         <div class="model-provider-layout" role="group" aria-label="Seleccionar modelo">
-                            <div class="model-provider-column">
-                                <span class="model-provider-title">OPENAI 2.5</span>
-                                <span class="model-quality-hint">De Menor a Mayor Calidad</span>
-                                <div class="model-toggle-group">
-            <button type="button" class="model-toggle" data-model="openai-medium" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Fondo transparente, Muy rápido">MEDIUM</button>
-            <button type="button" class="model-toggle" data-model="openai-high" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Fondo transparente">HIGH</button>
-            <button type="button" class="model-toggle" data-model="openai-max-flare" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Más barato que Sunburst">MAX FLARE</button>
-            <button type="button" class="model-toggle" data-model="openai-xhigh" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Precisión en edición, Consistencia (Rostros y Cara).">XHIGH</button>
-            <button type="button" class="model-toggle" data-model="openai-max-sunburst" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Precisión en edición, Consistencia (Rostros y Cara).">MAX SUNBURST</button>
+                            <div class="model-provider-row">
+                                <div class="model-provider-column">
+                                    <span class="model-provider-title">OPENAI</span>
+                                    <div class="model-toggle-group">
+                                        <button type="button" class="model-toggle active" data-model="openai-image-2-low" aria-pressed="true" aria-describedby="model-tooltip" data-tooltip="gpt-image-2 · calidad baja">IMAGE 2 LOW</button>
+                                        <button type="button" class="model-toggle" data-model="openai-image-2-6-sunburst" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.6-sunburst · máxima calidad">SUNBURST</button>
+                                        <button type="button" class="model-toggle" data-model="openai-image-2-6-flare" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2.6-flare · casi Sunburst">FLARE</button>
+                                    </div>
+                                </div>
+                                <div class="model-provider-column">
+                                    <span class="model-provider-title">MICROSOFT</span>
+                                    <div class="model-toggle-group">
+                                        <button type="button" class="model-toggle" data-model="mai-flash" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="mai-image-2.7-flash · mejor valor">FLASH</button>
+                                        <button type="button" class="model-toggle" data-model="mai-pro" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="mai-image-2.7 · máxima edición">PRO</button>
+                                    </div>
+                                </div>
+                                <div class="model-provider-column">
+                                    <span class="model-provider-title">FLUX</span>
+                                    <div class="model-toggle-group">
+                                        <button type="button" class="model-toggle" data-model="flux-fast" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="flux-3.1-fast · rápido">FAST</button>
+                                        <button type="button" class="model-toggle" data-model="flux-quality" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="flux-3.1-quality · detalle fino">QUALITY</button>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="model-provider-column">
-                                <span class="model-provider-title">GEMINI</span>
-                                <span class="model-quality-hint" aria-hidden="true" style="visibility:hidden;">De Menor a Mayor Calidad</span>
-                                <div class="model-toggle-group">
-            <button type="button" class="model-toggle" data-model="gemini-2" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Gemini 2 (gemini-2.5-flash-image) · el más ligero y económico del grupo">GEMINI 2</button>
-            <button type="button" class="model-toggle" data-model="gemini-flash" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Texto en imágenes, Rápido.">3.1 FLASH</button>
-            <button type="button" class="model-toggle" data-model="gemini-pro" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Máxima calidad, Perfecto para texto">3 PRO</button>
-                                </div>
-                            </div>
-                            <div class="model-provider-column">
-                                <span class="model-provider-title">QWEN</span>
-                                <span class="model-quality-hint" aria-hidden="true" style="visibility:hidden;">De Menor a Mayor Calidad</span>
-                                <div class="model-toggle-group">
-            <button type="button" class="model-toggle" data-model="qwen-pro" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Texto nítido 10px y 12 idiomas, Layouts densos, El más barato, Seed reproducible">QWEN 3 PRO</button>
-                                </div>
-                            </div>
-                            <div class="model-provider-column">
-                                <span class="model-provider-title">IMAGE 2</span>
-                                <span class="model-quality-hint" aria-hidden="true" style="visibility:hidden;">De Menor a Mayor Calidad</span>
-                                <div class="model-toggle-group">
-            <button type="button" class="model-toggle active" data-model="openai-image-2-low" aria-pressed="true" aria-describedby="model-tooltip" data-tooltip="OpenAI image 2 (gpt-image-2) en calidad baja. La opción más rápida y económica; menos detalle.">LOW</button>
-            <button type="button" class="model-toggle" data-model="openai-image-2" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="OpenAI image 2 (gpt-image-2) en calidad media. Modelo por defecto del proyecto.">MEDIUM</button>
-            <button type="button" class="model-toggle" data-model="openai-image-2-high" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="OpenAI image 2 (gpt-image-2) en calidad alta. Más detalle y coste superior a MEDIUM.">HIGH</button>
-                                </div>
-                            </div>
-                            <div class="model-provider-column">
-                                <span class="model-provider-title">FLOW</span>
-                                <span class="model-quality-hint" style="font-size:.7rem;">Flow usa 2 imágenes</span>
-                                <div class="model-toggle-group">
-            <button type="button" class="model-toggle" data-model="flow-nano-banana-2" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana 2 · gratis en el PC. Combina hasta 2 de tus imágenes sin gastar clave de API.">NANO BANANA 2</button>
-            <button type="button" class="model-toggle" data-model="flow-nano-banana-pro" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana Pro · más detalle y consistencia, algo más lento. Gratis en el PC.">NANO BANANA PRO</button>
-            <button type="button" class="model-toggle" data-model="flow-nano-banana-2-lite" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana 2 Lite · el más rápido de los tres. Gratis en el PC.">NANO BANANA 2 LITE</button>
+                            <div class="model-provider-row">
+                                <div class="model-provider-column">
+                                    <span class="model-provider-title">FLOW</span>
+                                    <div class="model-toggle-group">
+                                        <button type="button" class="model-toggle" data-model="flow-nano-banana-2" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana 2 (gratis en el PC)">NANO BANANA 2</button>
+                                        <button type="button" class="model-toggle" data-model="flow-nano-banana-pro" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana Pro (gratis en el PC)">NANO BANANA PRO</button>
+                                        <button type="button" class="model-toggle" data-model="flow-nano-banana-2-lite" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana 2 Lite (gratis en el PC)">NANO BANANA 2 LITE</button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
