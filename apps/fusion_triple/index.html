@@ -213,7 +213,13 @@
               <span class="field-label" id="ar-group-label">Relación de aspecto</span>
               <div class="aspect-ratio-grid" id="ar-selector" role="group" aria-labelledby="ar-group-label">
                 <button type="button" class="aspect-ratio-button active" data-ar="auto" aria-pressed="true">
-                  <span class="ar-shape ar-shape-auto" aria-hidden="true">AUTO</span>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M4 9V5a1 1 0 0 1 1-1h4"/>
+                    <path d="M20 9V5a1 1 0 0 0-1-1h-4"/>
+                    <path d="M4 15v4a1 1 0 0 0 1 1h4"/>
+                    <path d="M20 15v4a1 1 0 0 1-1 1h-4"/>
+                    <circle cx="12" cy="12" r="2.2"/>
+                  </svg>
                   <span class="btn-canon">AUTO</span>
                 </button>
                 <button type="button" class="aspect-ratio-button" data-ar="1:1" aria-pressed="false">
@@ -292,7 +298,6 @@
               <div class="model-provider-row">
                 <div class="model-provider-column">
                   <span class="model-provider-title" translate="no">GEMINI</span>
-                  <span class="model-quality-hint" aria-hidden="true" style="visibility:hidden;">De Menor a Mayor Calidad</span>
                   <div class="model-toggle-group">
                     <button type="button" class="model-toggle" data-model="gemini-2" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gemini-2.5-flash-image · el más ligero" translate="no">GEMINI 2</button>
                     <button type="button" class="model-toggle" data-model="gemini-flash" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gemini-3.1-flash-image · rápido y versátil" translate="no">3.1 FLASH</button>
@@ -301,14 +306,12 @@
                 </div>
                 <div class="model-provider-column">
                   <span class="model-provider-title" translate="no">QWEN</span>
-                  <span class="model-quality-hint" aria-hidden="true" style="visibility:hidden;">De Menor a Mayor Calidad</span>
                   <div class="model-toggle-group">
                     <button type="button" class="model-toggle" data-model="qwen-pro" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="qwen-image-3-pro · económico con doble referencia" translate="no">QWEN 3 PRO</button>
                   </div>
                 </div>
                 <div class="model-provider-column">
                   <span class="model-provider-title" translate="no">IMAGE 2</span>
-                  <span class="model-quality-hint" aria-hidden="true" style="visibility:hidden;">De Menor a Mayor Calidad</span>
                   <div class="model-toggle-group">
                     <button type="button" class="model-toggle active" data-model="openai-image-2-low" aria-pressed="true" aria-describedby="model-tooltip" data-tooltip="gpt-image-2 · calidad baja, la más rápida y económica" translate="no">LOW</button>
                     <button type="button" class="model-toggle" data-model="openai-image-2" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="gpt-image-2 · calidad media" translate="no">MEDIUM</button>
@@ -317,7 +320,6 @@
                 </div>
                 <div class="model-provider-column">
                   <span class="model-provider-title" translate="no">FLOW</span>
-                  <span class="model-quality-hint" aria-hidden="true" style="visibility:hidden;">De Menor a Mayor Calidad</span>
                   <div class="model-toggle-group">
                     <button type="button" class="model-toggle" data-model="flow-nano-banana-2" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana 2 (gratis en el PC, 2 referencias)" translate="no">NANO BANANA 2</button>
                     <button type="button" class="model-toggle" data-model="flow-nano-banana-pro" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana Pro (más detalle en el PC)" translate="no">NANO BANANA PRO</button>
