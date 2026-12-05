@@ -75,6 +75,38 @@ function deploy_normalize(string $path): ?string
     return $path;
 }
 
+function deploy_skip(string $path): bool
+{
+    $base = strtolower(basename($path));
+    if (in_array($base, ['.htaccess', '.env', '.deploy-secret', '.deploy.log'], true)) {
+        return true;
+    }
+    if (in_array($path, ['estado_sitio.json', 'estado_sitio1.json'], true)) {
+        return true;
+    }
+    if (str_ends_with($base, '.log')) {
+        return true;
+    }
+    foreach ([
+        'tools/',
+        '.github/',
+        '.git/',
+        '.private/',
+        'keys/',
+        'node_modules/',
+        '_backups/',
+        'Backup/',
+        'apps/movi-transfer/',
+        'history_data/',
+        'history_store/',
+    ] as $skipPrefix) {
+        if (str_starts_with($path, $skipPrefix)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 function deploy_allowed(string $path, string $action): bool
 {
     $base = strtolower(basename($path));
@@ -274,8 +306,16 @@ foreach (($payload['commits'] ?? []) as $commit) {
 if ($changes === []) {
     deploy_respond(200, ['success' => true, 'deployed' => [], 'deleted' => [], 'note' => 'sin cambios']);
 }
-if (count($changes) > MAX_FILES) {
-    deploy_log('demasiados archivos: ' . count($changes));
+$countable = 0;
+foreach ($changes as $candidate => $candidateAction) {
+    $candidate = deploy_normalize((string) $candidate);
+    if ($candidate === null || $candidate === 'deploy-hook.php' || deploy_skip($candidate)) {
+        continue;
+    }
+    $countable++;
+}
+if ($countable > MAX_FILES) {
+    deploy_log('demasiados archivos: ' . $countable);
     deploy_respond(413, ['success' => false, 'error' => 'Demasiados archivos en el push (máximo ' . MAX_FILES . ').']);
 }
 
@@ -295,6 +335,12 @@ foreach ($changes as $path => $action) {
     }
     // El propio endpoint no se auto-despliega: se sube a mano por File Manager.
     if ($path === 'deploy-hook.php') {
+        $skipped[] = $path;
+        continue;
+    }
+    // Rutas no públicas (tools, .github, secretos, historial...) se omiten sin
+    // romper el webhook: un push de documentación no debe dar error.
+    if (deploy_skip($path)) {
         $skipped[] = $path;
         continue;
     }
