@@ -831,7 +831,7 @@ if ($method !== 'POST') respond(405, ['success'=>false, 'error'=>'Método no per
 if (!function_exists('curl_init')) respond(500, ['success'=>false, 'error'=>'cURL no está disponible.']);
 $request = readJsonBody();
 $action = strtolower((string)($request['action'] ?? 'generate'));
-if ($action === 'health') respond(200, ['success'=>true, 'configured'=>['openai'=>getSecret('OPENAI_API_KEY') !== '' || getSecret('O') !== '', 'openrouter'=>getSecret('R') !== ''], 'models'=>array_keys(ag_image_catalog())]);
+if ($action === 'health') respond(200, ['success'=>true, 'version'=>'20261205a', 'configured'=>['openai'=>getSecret('OPENAI_API_KEY') !== '' || getSecret('O') !== '', 'openrouter'=>getSecret('R') !== ''], 'models'=>array_keys(ag_image_catalog())]);
 if ($action === 'models') respond(200, ['success'=>true, 'models'=>array_keys(ag_image_catalog())]);
 if ($action === 'adapt') handleAdaptPrompt($request);
 if ($action === 'generate') handleGenerate($request);
