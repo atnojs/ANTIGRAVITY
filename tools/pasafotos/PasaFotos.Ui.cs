@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Threading;
@@ -231,10 +230,10 @@ namespace PasaFotos
             _txtDestino.LostKeyboardFocus += delegate { if (!string.Equals(_txtDestino.Text, _destino, StringComparison.OrdinalIgnoreCase)) AplicarDestino(_txtDestino.Text); };
             _btnCopiar.Click += delegate { IniciarCopia(); };
             _btnCancelar.Click += delegate { CancelarCopia(); };
-            _btnAbrir.Click += delegate { AbrirDestino(); };
-            _btnFinalAbrir.Click += delegate { AbrirDestino(); };
+            _btnAbrir.Click += delegate { CopiarRutaDestino(); };
+            _btnFinalAbrir.Click += delegate { CopiarRutaDestino(); };
             _btnFinalCerrar.Click += delegate { _overlay.Visibility = Visibility.Collapsed; };
-            _btnFinalInforme.Click += delegate { AbrirInforme(); };
+            _btnFinalInforme.Click += delegate { CopiarRutaInforme(); };
             _lstOrigen.SelectionChanged += delegate { ActualizarBotones(); };
             _lstOrigen.MouseDoubleClick += delegate { AbrirCarpetaSeleccionada(); };
 
@@ -450,7 +449,7 @@ namespace PasaFotos
         private void AbrirCarpetaSeleccionada()
         {
             FuenteUI f = _lstOrigen.SelectedItem as FuenteUI;
-            if (f != null && Directory.Exists(Rutas.Largo(f.Ruta))) Process.Start("explorer.exe", "\"" + f.Ruta + "\"");
+            if (f != null) CopiarRuta(f.Ruta, "carpeta de origen");
         }
 
         private void ActualizarResumen()
@@ -869,24 +868,58 @@ namespace PasaFotos
             _overlay.Visibility = Visibility.Visible;
         }
 
-        private void AbrirInforme()
+        private void CopiarRutaInforme()
         {
-            if (string.IsNullOrEmpty(_rutaInforme)) return;
-            try { Process.Start("explorer.exe", "/select,\"" + _rutaInforme + "\""); }
-            catch { try { Process.Start("explorer.exe", "\"" + Path.GetDirectoryName(_rutaInforme) + "\""); } catch { } }
+            if (string.IsNullOrEmpty(_rutaInforme))
+            {
+                MostrarError("Todavía no hay ningún informe de esta copia.");
+                return;
+            }
+            CopiarRuta(_rutaInforme, "informe");
         }
 
-        private void AbrirDestino()
+        private void CopiarRutaDestino()
         {
-            try
+            if (string.IsNullOrEmpty(_destino))
             {
-                if (Directory.Exists(Rutas.Largo(_destino))) Process.Start("explorer.exe", "\"" + _destino + "\"");
-                else MostrarError("El destino no está accesible ahora mismo:\n" + _destino);
+                MostrarError("Todavía no has elegido una carpeta de destino.");
+                return;
             }
-            catch (Exception ex)
+            CopiarRuta(_destino, "destino");
+        }
+
+        /// <summary>
+        /// Copia la ruta al portapapeles y lo explica.
+        /// Antes estos botones lanzaban «explorer.exe», pero en equipos con el escritorio cargado
+        /// Windows no consigue arrancar una instancia nueva de explorer.exe (0xc0000142: «explorer.exe
+        /// - Error de la aplicación») y el botón se quedaba sin hacer nada. Copiar la ruta no depende
+        /// del Explorador y siempre funciona.
+        /// </summary>
+        private void CopiarRuta(string ruta, string que)
+        {
+            if (!CopiarAlPortapapeles(ruta))
             {
-                MostrarError("No se pudo abrir la carpeta: " + ex.Message);
+                MostrarError("No se pudo copiar al portapapeles: otra aplicación lo está usando.\n\nRuta (" + que + "):\n" + ruta);
+                return;
             }
+            MessageBox.Show(this,
+                "Ruta copiada al portapapeles (" + que + "):\n\n" + ruta +
+                "\n\nPara abrirla: abre el Explorador, pulsa Ctrl+L, pega con Ctrl+V y Enter.",
+                "PASAFOTOS", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private static bool CopiarAlPortapapeles(string texto)
+        {
+            for (int intento = 0; intento < 3; intento++)
+            {
+                try
+                {
+                    Clipboard.SetText(texto);
+                    return true;
+                }
+                catch { Thread.Sleep(120); }
+            }
+            return false;
         }
 
         private void ActualizarUltimaCopia()

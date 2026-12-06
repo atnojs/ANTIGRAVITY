@@ -681,8 +681,9 @@
                            Style="{StaticResource TextoSec}" FontSize="10" Margin="0,2,0,0"/>
             </StackPanel>
 
-            <Button x:Name="btnAbrir" Grid.Column="3" Style="{StaticResource BtnFantasma}" Content="Abrir destino"
-                    Height="42" VerticalAlignment="Center" AutomationProperties.Name="Abrir la carpeta de destino"/>        </Grid>
+            <Button x:Name="btnAbrir" Grid.Column="3" Style="{StaticResource BtnFantasma}" Content="Copiar ruta"
+                    Height="42" VerticalAlignment="Center" AutomationProperties.Name="Copiar la ruta del destino"
+                    ToolTip="Copia la ruta del destino al portapapeles. Para abrirla: Explorador → Ctrl+L → pegar"/>        </Grid>
     </Grid>
 
     <!-- ================= RESUMEN FINAL (superpuesto) ================= -->
@@ -731,9 +732,12 @@
                 </Border>
 
                 <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
-                    <Button x:Name="btnFinalAbrir" Style="{StaticResource BtnAccion}" Content="Abrir destino" Height="40"/>
-                    <Button x:Name="btnFinalInforme" Style="{StaticResource BtnFantasma}" Content="Abrir informe"
-                            AutomationProperties.Name="Abrir el informe de la copia"
+                    <Button x:Name="btnFinalAbrir" Style="{StaticResource BtnAccion}" Content="Copiar ruta del destino" Height="40"
+                            AutomationProperties.Name="Copiar la ruta del destino"
+                            ToolTip="Copia la ruta del destino al portapapeles. Para abrirla: Explorador → Ctrl+L → pegar"/>
+                    <Button x:Name="btnFinalInforme" Style="{StaticResource BtnFantasma}" Content="Copiar ruta del informe"
+                            AutomationProperties.Name="Copiar la ruta del informe de la copia"
+                            ToolTip="Copia la ruta del informe al portapapeles"
                             Height="40" Margin="10,0,0,0" Visibility="Collapsed"/>
                     <Button x:Name="btnFinalCerrar" Style="{StaticResource BtnAccion}" Content="Cerrar"
                             Height="40" Margin="10,0,0,0"/>

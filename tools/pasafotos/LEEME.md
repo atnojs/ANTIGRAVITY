@@ -25,7 +25,9 @@ muchas a la vez) y **dónde quieres pegarlas** en el servidor. Copia por la red 
    - También puedes escribir o pegar una ruta a mano.
 4. Pulsa **COPIAR AL SERVIDOR**. Verás progreso, velocidad, tiempo restante y un registro.
 5. Al terminar, el resumen indica ficheros copiados, omitidos, avisos y errores. Desde ahí
-   puedes **Abrir destino** o **Abrir informe** (abre el Explorador con el informe seleccionado).
+   puedes **Copiar ruta del destino** o **Copiar ruta del informe**: dejan la ruta en el
+   portapapeles y un aviso te recuerda cómo abrirla (Explorador → `Ctrl+L` → pegar → Enter).
+   La app no lanza el Explorador por su cuenta (ver «Por qué la app no abre el Explorador»).
 
 Cada carpeta se copia **con su nombre** dentro del destino. Si dos carpetas del lote se llaman
 igual, la segunda entra como `Nombre (2)`.
@@ -63,6 +65,22 @@ igual, la segunda entra como `Nombre (2)`.
   importarlas desde su propia app.
 - No soporta móviles por MTP (conecta el móvil como unidad o copia antes al PC).
 - No sigue accesos directos simbólicos (los salta para no duplicar ni entrar en bucles).
+
+### Por qué la app no abre el Explorador
+
+Los botones de abrir carpeta dejaron de lanzar `explorer.exe`. En este equipo, con el escritorio
+cargado (muchas ventanas abiertas), **Windows no consigue arrancar una instancia nueva de
+`explorer.exe`** y muestra:
+
+```text
+explorer.exe - Error de la aplicación (0xc0000142)
+```
+
+Ese aviso lo pinta el sistema y deja la ventana de la app bloqueada: el botón «no hacía nada» y,
+mientras el aviso estaba en pantalla, tampoco respondía el resto. Por eso ahora los botones
+**copian la ruta** al portapapeles y explican cómo abrirla; así la app no depende del Explorador.
+
+Para ir a mano: Explorador → `Ctrl+L` → pegar (`Ctrl+V`) → Enter.
 
 ---
 
