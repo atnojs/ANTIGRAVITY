@@ -355,13 +355,32 @@ namespace PasaFotos
             try
             {
                 IntPtr hwnd = new WindowInteropHelper(this).Handle;
-                string[] rutas = FolderDialog.ElegirVarias(hwnd, _destino);
+                string[] rutas = FolderDialog.ElegirVarias(hwnd, CarpetaParaElegirOrigen());
                 foreach (string ruta in rutas) AnadirRuta(ruta);
             }
             catch (Exception ex)
             {
                 MostrarError("No se pudo abrir el selector de carpetas. Detalle: " + ex.Message);
             }
+        }
+
+        /// <summary>
+        /// Dónde se abre el selector de carpetas de origen. Nunca en el destino del servidor: allí
+        /// ya están las fotos copiadas y no sirve para elegir qué copiar (era justo lo que veía el
+        /// usuario: «me abre el explorador donde ya están guardadas las carpetas»).
+        /// </summary>
+        private string CarpetaParaElegirOrigen()
+        {
+            if (!string.IsNullOrEmpty(Config.UltimoOrigen) && Directory.Exists(Config.UltimoOrigen)) return Config.UltimoOrigen;
+            foreach (FuenteUI f in _fuentes)
+            {
+                if (Directory.Exists(Rutas.Largo(f.Ruta))) return f.Ruta;
+            }
+            string imagenes = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+            if (!string.IsNullOrEmpty(imagenes) && Directory.Exists(imagenes)) return imagenes;
+            string perfil = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            if (!string.IsNullOrEmpty(perfil) && Directory.Exists(perfil)) return perfil;
+            return "";
         }
 
         private void AnadirRuta(string ruta)
@@ -393,6 +412,15 @@ namespace PasaFotos
             f.Resumen = "analizando…";
             _fuentes.Add(f);
             _porRuta[limpia] = f;
+
+            // El próximo «Añadir carpetas» se abre en la carpeta madre de esta, que es donde
+            // suelen estar las demás carpetas que se quieren añadir.
+            string madre = Path.GetDirectoryName(limpia);
+            if (!string.IsNullOrEmpty(madre) && Directory.Exists(madre) && !string.Equals(madre, Config.UltimoOrigen, StringComparison.OrdinalIgnoreCase))
+            {
+                Config.UltimoOrigen = madre;
+                Config.Guardar();
+            }
 
             ThreadPool.QueueUserWorkItem(delegate
             {

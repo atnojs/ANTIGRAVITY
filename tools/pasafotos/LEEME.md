@@ -15,7 +15,10 @@ muchas a la vez) y **dónde quieres pegarlas** en el servidor. Copia por la red 
 
 1. Abre **PASAFOTOS** desde el acceso directo del Escritorio (o `PasaFotos.exe`).
 2. En **1 · Carpetas que quieres copiar**:
-   - Pulsa **+ Añadir carpetas** y elige una o varias con `Ctrl+clic`.
+   - Pulsa **+ Añadir carpetas**. El selector se abre **donde tienes tus fotos en el PC** (la
+     última carpeta que usaste, o tus Imágenes), nunca en el servidor: haz clic en la carpeta
+     (o `Ctrl+clic` para varias) y pulsa **Añadir estas carpetas**. Las elegidas aparecen en la
+     lista con su ruta, su tamaño y su número de ficheros.
    - También puedes **arrastrar carpetas** desde el Explorador a la ventana.
    - Se puede quitar una carpeta de la lista (selecciónala y pulsa **Quitar**) o **Vaciar**.
 3. En **2 · Dónde las quiero pegar**:

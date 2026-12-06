@@ -799,6 +799,8 @@ namespace PasaFotos
     internal static class Config
     {
         public static string Destino = "";
+        /// <summary>Última carpeta LOCAL usada para elegir orígenes (el selector se abre ahí).</summary>
+        public static string UltimoOrigen = "";
         private static string _dirCalculado;
 
         public static string Dir
@@ -854,6 +856,7 @@ namespace PasaFotos
                     string clave = l.Substring(0, pos).Trim().ToLowerInvariant();
                     string valor = l.Substring(pos + 1).Trim();
                     if (clave == "destino") Destino = valor;
+                    else if (clave == "origen") UltimoOrigen = valor;
                 }
             }
             catch { }
@@ -867,6 +870,7 @@ namespace PasaFotos
                 StringBuilder b = new StringBuilder();
                 b.AppendLine("# PASAFOTOS · ajustes locales (no contiene contraseñas)");
                 b.AppendLine("destino=" + Destino);
+                if (!string.IsNullOrEmpty(UltimoOrigen)) b.AppendLine("origen=" + UltimoOrigen);
                 File.WriteAllText(RutaIni, b.ToString(), new UTF8Encoding(false));
             }
             catch { }
@@ -1066,7 +1070,8 @@ namespace PasaFotos
             FOS_PICKFOLDERS = 0x20,
             FOS_FORCEFILESYSTEM = 0x40,
             FOS_ALLOWMULTISELECT = 0x200,
-            FOS_PATHMUSTEXIST = 0x800
+            FOS_PATHMUSTEXIST = 0x800,
+            FOS_FILEMUSTEXIST = 0x1000
         }
 
         private enum SIGDN : uint
@@ -1077,9 +1082,13 @@ namespace PasaFotos
         [ComImport, Guid("DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7")]
         private class FileOpenDialogRCW { }
 
-        [ComImport, Guid("42f85136-db7e-439c-85f1-e4075d135fc8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        private interface IFileDialog
+        // IFileOpenDialog declarada PLANA (los 24 métodos de IFileDialog y luego los 2 suyos, sin
+        // herencia de interfaces COM). Con herencia, la vtable se desalinea y GetResults devuelve
+        // E_INVALIDARG (ArgumentException): el diálogo se cerraba y no añadía ninguna carpeta.
+        [ComImport, Guid("d57c7288-d4ad-4768-be02-9d969532d960"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IFileOpenDialog
         {
+            // --- IFileDialog ---
             [PreserveSig] int Show(IntPtr parent);
             void SetFileTypes(uint cFileTypes, IntPtr rgFilterSpec);
             void SetFileTypeIndex(uint iFileType);
@@ -1104,11 +1113,7 @@ namespace PasaFotos
             void SetClientGuid(ref Guid guid);
             void ClearClientData();
             void SetFilter(IntPtr pFilter);
-        }
-
-        [ComImport, Guid("d57c7288-d4ad-4768-be02-9d969532d960"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-        private interface IFileOpenDialog : IFileDialog
-        {
+            // --- IFileOpenDialog ---
             void GetResults(out IShellItemArray ppenum);
             void GetSelectedItems(out IShellItemArray ppsai);
         }
@@ -1166,6 +1171,35 @@ namespace PasaFotos
             }
         }
 
+        /// <summary>Resultados del diálogo (la selección que ve el usuario).</summary>
+        private static IShellItemArray Resultados(IFileOpenDialog dlg)
+        {
+            IShellItemArray array;
+            dlg.GetResults(out array);
+            return array;
+        }
+
+        /// <summary>Pasa un IShellItemArray a una lista de rutas, liberando lo que abre.</summary>
+        private static List<string> RutasDeArray(IShellItemArray array)
+        {
+            List<string> res = new List<string>();
+            if (array == null) return res;
+            try
+            {
+                uint n;
+                array.GetCount(out n);
+                for (uint i = 0; i < n; i++)
+                {
+                    IShellItem it;
+                    array.GetItemAt(i, out it);
+                    try { res.Add(RutaDeItem(it)); }
+                    finally { if (it != null) Marshal.ReleaseComObject(it); }
+                }
+            }
+            finally { Marshal.ReleaseComObject(array); }
+            return res;
+        }
+
         public static string[] ElegirVarias(IntPtr ventana, string inicial)
         {
             IFileOpenDialog dlg = null;
@@ -1174,6 +1208,10 @@ namespace PasaFotos
                 dlg = (IFileOpenDialog)new FileOpenDialogRCW();
                 FOS opciones;
                 dlg.GetOptions(out opciones);
+                // FOS_FILEMUSTEXIST no aporta nada al elegir carpetas (el propio FOS_PICKFOLDERS ya
+                // limita a carpetas): se quita para que el selector quede configurado solo con las
+                // opciones que definen su comportamiento.
+                opciones = opciones & ~FOS.FOS_FILEMUSTEXIST;
                 dlg.SetOptions(opciones | FOS.FOS_PICKFOLDERS | FOS.FOS_ALLOWMULTISELECT | FOS.FOS_FORCEFILESYSTEM | FOS.FOS_PATHMUSTEXIST);
                 dlg.SetTitle("Elige las carpetas que quieres copiar (Ctrl+clic para varias)");
                 dlg.SetOkButtonLabel("Añadir estas carpetas");
@@ -1186,19 +1224,37 @@ namespace PasaFotos
                 }
                 int hr = dlg.Show(ventana);
                 if (hr != 0) return new string[0];
-                IShellItemArray array;
-                dlg.GetResults(out array);
-                uint n;
-                array.GetCount(out n);
+
                 List<string> res = new List<string>();
-                for (uint i = 0; i < n; i++)
+                // 1) Lo normal: la selección del diálogo (multiselección incluida).
+                try { res.AddRange(RutasDeArray(Resultados(dlg))); }
+                catch { }
+                // 2) Si el shell devuelve un error, la selección actual.
+                if (res.Count == 0)
                 {
-                    IShellItem it;
-                    array.GetItemAt(i, out it);
-                    try { res.Add(RutaDeItem(it)); }
-                    finally { Marshal.ReleaseComObject(it); }
+                    try
+                    {
+                        IShellItemArray seleccion;
+                        dlg.GetSelectedItems(out seleccion);
+                        res.AddRange(RutasDeArray(seleccion));
+                    }
+                    catch { }
                 }
-                Marshal.ReleaseComObject(array);
+                // 3) Último recurso: el resultado único.
+                if (res.Count == 0)
+                {
+                    try
+                    {
+                        IShellItem uno;
+                        dlg.GetResult(out uno);
+                        if (uno != null)
+                        {
+                            try { res.Add(RutaDeItem(uno)); }
+                            finally { Marshal.ReleaseComObject(uno); }
+                        }
+                    }
+                    catch { }
+                }
                 return res.ToArray();
             }
             catch
