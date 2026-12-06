@@ -1,3 +1,39 @@
+## 2026-12-06 — `Process.Start("explorer.exe", ruta)` puede morir con 0xc0000142 y bloquear la app
+
+- **Síntoma:** al pulsar «Abrir destino» en PASAFOTOS, Windows mostraba `explorer.exe - Error de la
+  aplicación (0xc0000142)`; el botón no abría nada y, mientras el aviso estaba en pantalla, la app
+  entera dejaba de responder (el usuario lo contó como «clico en seleccionar una carpeta y no hace
+  nada»).
+- **Causa:** la app lanzaba una instancia **nueva** de `explorer.exe`. En este equipo no siempre
+  arranca; el fallo es intermitente y lo pinta `csrss` como aviso modal, que bloquea la ventana que
+  lo provocó. Desde PowerShell y desde una app .NET mínima la misma llamada sí funcionaba: el
+  disparador es el contexto del proceso, no la ruta (probado con ruta local y con UNC).
+- **Solución:** dejar de depender del Explorador. Los botones copian la ruta al portapapeles
+  (`Clipboard.SetText` con 3 reintentos, por si otra app lo tiene) y un aviso explica cómo abrirla
+  (Explorador → `Ctrl+L` → pegar). Aplica a «Abrir destino», «Abrir informe» y al doble clic de la
+  lista de orígenes.
+- **Cómo comprobarlo:** tras pulsar el botón, `FindWindow('#32770','explorer.exe - Error de la
+  aplicación')` debe dar 0 y `Get-Clipboard` la ruta.
+- **Regla:** una acción principal no puede depender de que Windows consiga crear un proceso nuevo; si
+  el valor es una ruta, copiarla siempre funciona.
+
+## 2026-12-06 — Medir la pantalla con un PowerShell DPI-unaware inventa un «fuera de pantalla»
+
+- **Síntoma:** mi medidor decía que la ventana de PASAFOTOS (1338x935) no cabía y que su botón COPIAR
+  (y=881) quedaba fuera de una pantalla «de 1536x864». El usuario no tenía ese problema: su pantalla
+  es 1920x1080 al 125 % y la ventana cabe entera.
+- **Causa:** `System.Windows.Forms.SystemInformation.VirtualScreen` devuelve el escritorio
+  **virtualizado** (1920/1,25 = 1536x864) si el proceso es DPI-unaware, mientras que UI Automation
+  devuelve **píxeles físicos**. Comparar ambos espacios inventa un desbordamiento. Coincidencia
+  engañosa: `SystemParameters.WorkArea` de WPF sí viene en DIP, y da el mismo número (1536x816) que
+  la pantalla virtualizada, así que la falsa hipótesis se «confirmaba» sola.
+- **Solución:** el medidor llama a `SetProcessDpiAwarenessContext(-4)` (PerMonitorV2) **antes** de
+  leer ninguna métrica y contrasta la pantalla con `Win32_VideoController`; si no coinciden, avisa.
+  Con eso, el exe de `HEAD` y el arreglado dan PASS.
+- **Cómo comprobarlo:** `(Get-CimInstance Win32_VideoController).CurrentHorizontalResolution` frente
+  a `[System.Windows.Forms.SystemInformation]::VirtualScreen` en el mismo shell: 1920 frente a 1536.
+- **Regla:** antes de afirmar que algo «no cabe en pantalla», confirmar la resolución real con WMI y
+  no mezclar nunca medidas tomadas con distinta consciencia del DPI.
 ## 2026-12-05 — Ordenar por una fecha ISO restada da NaN y el historial se queda en el orden de estilo
 
 - **Síntoma:** en `apps/decorar_habitacion` el historial abría con estilos antiguos y dejaba abajo lo

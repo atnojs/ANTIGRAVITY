@@ -5,6 +5,26 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-06 (2) — PASAFOTOS: «Abrir destino» ya no depende del Explorador
+
+- El usuario avisó de que al pulsar **Abrir destino** salía `explorer.exe - Error de la aplicación
+  (0xc0000142)` y después «no hacía nada». Reproducido con el exe de `HEAD` sin tocar nada: la app
+  lanzaba una instancia nueva de `explorer.exe` y Windows no la arrancaba; el aviso del sistema deja
+  la ventana bloqueada, y de ahí que tampoco respondiera el selector de carpetas.
+- Arreglo (opción elegida por el usuario): los botones dejan de lanzar el Explorador y **copian la
+  ruta al portapapeles** con un aviso («Ruta copiada al portapapeles (destino)» + cómo abrirla con
+  Ctrl+L). Cubre el botón del pie, los dos del resumen final y el doble clic de la lista de orígenes.
+  `ui.xaml` (textos y nombres accesibles), `LEEME.md` (sección «Por qué la app no abre el Explorador»).
+  Commit `bf3a6b98`.
+- Verificado con la app real: portapapeles = `\\192.168.18.10\D\Media\Fotos`, sin aviso de error y
+  app respondiendo; el botón del informe copia la ruta del `.json`; `--cli` sigue copiando (hashes
+  idénticos). `config.ini` e `historial.tsv` del usuario restaurados tras las pruebas.
+- Aviso para futuras sesiones: mi primer diagnóstico (la ventana no cabía en pantalla) era **falso**
+  —medía la pantalla desde una consola DPI-unaware: 1536x864 es 1920x1080 al 125 %— y se revirtió
+  todo antes de seguir. Ver `errores.md`.
+- **Verificador independiente: PASS 95,9** (ronda 2; ronda 1 PASS 93,7 con 3 menores, corregidos),
+  ligado a `PasaFotos.exe` SHA-256 `E85EDDC1…1E66`. Evidencias en
+  `tools/evidencias/2026-12-06-pasafotos/` (con `verificador/` y `verificador2/`).
 ## 2026-12-05 (18) — Catálogo completo en ajustes_imagen
 
 - `apps/imagenes_ia/ajustes_imagen/` tenía OPENAI 2.5/GEMINI/QWEN/IMAGE 2. Ahora tiene los
