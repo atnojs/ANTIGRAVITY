@@ -1,3 +1,19 @@
+## 2026-12-06 — `IFileOpenDialog` heredando de `IFileDialog` desalinea la vtable: `GetResults` da E_INVALIDARG
+
+- **Síntoma:** en PASAFOTOS, elegir carpetas y pulsar «Añadir estas carpetas» cerraba el diálogo y
+  **no añadía ninguna carpeta**, sin ningún mensaje de error: el usuario lo describía como «no hace nada».
+- **Causa:** la interfaz se declaraba como `IFileOpenDialog : IFileDialog` (con `[ComImport]` en las
+  dos). `GetResults` acababa en una ranura equivocada de la vtable y devolvía `E_INVALIDARG`
+  (`System.ArgumentException: El valor no está dentro del intervalo esperado`). El
+  `catch { return new string[0]; }` de la app lo ocultaba.
+- **Solución:** declarar `IFileOpenDialog` **plana** (los 24 métodos de `IFileDialog` en orden y
+  después `GetResults`/`GetSelectedItems`, sin herencia); leer el resultado con tres caminos
+  (`GetResults` → `GetSelectedItems` → `GetResult`) y sacar `FOS_FILEMUSTEXIST` de las opciones.
+- **Cómo comprobarlo:** sonda que replica el COM y registra `Show`/`GetResults`. Con herencia:
+  `GetResults EX: System.ArgumentException`; con la interfaz plana: devuelve las rutas.
+- **Regla:** las interfaces COM derivadas de otra interfaz COM se declaran planas en .NET Framework,
+  y un `catch` vacío alrededor de una llamada COM convierte un fallo de interoperabilidad en un botón
+  que «no hace nada».
 ## 2026-12-06 — `Process.Start("explorer.exe", ruta)` puede morir con 0xc0000142 y bloquear la app
 
 - **Síntoma:** al pulsar «Abrir destino» en PASAFOTOS, Windows mostraba `explorer.exe - Error de la

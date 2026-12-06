@@ -5,6 +5,23 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-06 (3) — PASAFOTOS: «+ Añadir carpetas» abría en el servidor y no añadía nada
+
+- El usuario avisó de que seguía sin funcionar: «¿de qué me sirve que abra el explorador donde
+  están ya guardadas las carpetas?». Eran **dos** fallos reales:
+  1. `AnadirCarpetas()` abría el selector en `_destino` (la carpeta del servidor). Ahora abre en una
+     carpeta **local**: la última usada (`origen=` en `config.ini`), la primera de la lista o Imágenes.
+  2. Elegir una carpeta no añadía nada: `GetResults` devolvía `E_INVALIDARG` porque
+     `IFileOpenDialog` se declaraba heredando de `IFileDialog` y la vtable se desalineaba; el `catch`
+     vacío se lo tragaba. Ahora la interfaz es **plana** (26 métodos en orden) y los resultados se
+     leen con tres caminos: `GetResults` → `GetSelectedItems` → `GetResult`.
+- Verificado de punta a punta con UI Automation sobre el diálogo real
+  (`verificar-anadir-carpetas.ps1`, con su propio `PASAFOTOS_DATA`): antes abría en `…\destino` y
+  añadía 0; ahora abre en la carpeta local y añade las 2 elegidas. Commit `05aea964`.
+- **Verificador independiente: PASS 95,7** (ronda 4), ligado a `PasaFotos.exe` SHA-256
+  `9D2FCE7B…8FE2`. En el camino tumbó mi trabajo dos veces (ronda 3: 94,5 con 3 menores; ronda 4: un
+  menor documental); todo corregido. La sonda de diagnóstico (`probe2.cs`) y las mediciones quedan en
+  `tools/evidencias/2026-12-06-pasafotos/`.
 ## 2026-12-06 (2) — PASAFOTOS: «Abrir destino» ya no depende del Explorador
 
 - El usuario avisó de que al pulsar **Abrir destino** salía `explorer.exe - Error de la aplicación
