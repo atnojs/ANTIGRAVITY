@@ -3475,3 +3475,9 @@ las cabeceras.
 - **Verificación:** 30/30 facturas abren en Excel con `D2/D3/A7/A8/A12/B12/C12/D12/D26` correctos, área `A1:D30` y 1 página; 13/13 PDF de 1 página con nº, fecha, cliente, DNI e importe en el texto y revisión visual de 3. **Verificador independiente: PASS 94,9** (ronda 1 REWORK 93,6 por el concepto de la 205 sin constancia; cerrado con `DECISION_CONCEPTO_205.md`; quedan 2 menores justificados: `Lurdes` frente a `Lourdes` y el DNI duplicado preexistente). Acta en `tools/evidencias/2026-12-05-facturas-noviembre-2026/VERIFICACION.md`.
 - **Copia para el dueño:** `D:\Descargas\Facturas Noviembre 2026\` (30 xlsx + 13 pdf + `Resumen facturas noviembre 2026.xlsx` + `RESUMEN.md`).
 - **Evidencias:** `tools/evidencias/2026-12-05-facturas-noviembre-2026/` (hashes, diff, cuadre, render de PDF, autoevaluación).
+
+### 2026-12-08 — Chuleta pública de los 26 comandos de Windows
+- **Encargo:** «subela a mi servidor»: publicar la chuleta HTML de los 26 comandos de Windows (resumen del vídeo de EBM Informática).
+- **Publicado:** `webs/comandos-windows/index.html` → https://atnojs.es/webs/comandos-windows/ · commit `d508fa9a` · 59.497 bytes.
+- **Verificación:** PASS independiente `autocalidad-90` 97,6/100 sobre SHA-256 `6F9784ED…C90B7A3`; producción sirve ese mismo hash (HTTP 200, `last-modified` 23:08:31), 0 errores de consola y 0 desbordes a 1440/768/390.
+- **Evidencias:** `tools/evidencias/2026-12-08-comandos-windows/`.
