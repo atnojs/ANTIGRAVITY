@@ -1,0 +1,42 @@
+
+.family-game { color:#172728; max-width:860px; margin-inline:auto; line-height:1.55; font-size:clamp(1.125rem, 2.5vw, 1.32rem); }
+.family-game h1 { font-size:clamp(2rem, 6vw, 3.2rem); margin:.35em 0 .1em; }
+.family-game h2 { font-size:clamp(1.55rem, 4vw, 2.3rem); margin:0 0 .55em; }
+.family-game p { margin:.4em 0 1em; }
+.family-game button, .family-game select { min-height:48px; font-size:1.05rem; }
+.family-game select { border:2px solid #547074; border-radius:.6rem; padding:.45rem .6rem; background:#fff; color:#172728; max-width:100%; }
+.family-game label { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; font-weight:650; }
+.family-game :focus-visible { outline:3px solid #10668a; outline-offset:3px; }
+.family-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; margin:.75rem 0; }
+.family-panel { background:#fff; border:2px solid #698083; padding:clamp(.8rem, 3vw, 1.6rem); border-radius:1rem; margin-top:.7rem; }
+.family-count { font-weight:700; color:#26494d; }
+.family-choices, .family-deck { display:grid; gap:.7rem; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.family-choices .family-choice,.family-deck .family-card { border:2px solid #547074; border-radius:.7rem; color:#172728; background:#fff; padding:.55rem; min-height:64px; display:flex; align-items:center; justify-content:center; flex-direction:column; text-align:center; font-size:clamp(1.12rem,2.7vw,1.42rem); font-weight:650; white-space:normal; overflow-wrap:anywhere; cursor:pointer; }
+.family-choices .family-choice:hover:not([aria-disabled=true]),.family-deck .family-card:hover:not([aria-disabled=true]) { background:#dcf4f4; }
+.family-choices .is-right,.family-deck .is-right { color:#173c26; border-color:#287249; background:#ddf5e4; }
+.family-choices .is-tried { color:#494248; border-color:#786572; background:#f6eeef; }
+.family-choices button[aria-disabled=true],.family-deck button[aria-disabled=true] { cursor:default; }
+.family-choice small,.family-card small { font-size:.78rem; font-weight:650; }
+.family-feedback { min-height:1.4em; font-weight:680; }
+.family-hint { color:#172728; border-left:.35rem solid #a47713; background:#fff5d6; padding:.65rem .85rem; }
+.family-deck { grid-template-columns:repeat(4,minmax(0,1fr)); gap:.55rem; }
+.family-deck .family-card { min-height:114px; justify-content:center; font-size:clamp(.78rem,2.5vw,1.15rem); line-height:1.25; padding:.25rem; }
+.family-deck .family-card:not(.is-open) { color:#fff; background:#29565b; }
+.family-card b { font-size:1.9rem; }
+.family-picture { display:block; font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif; font-size:1.9em; line-height:1.2; margin-bottom:.12em; }
+.family-home-preview { display:grid; place-items:center; font-size:3.2rem; font-weight:700; min-height:120px; color:#21474a; }
+.family-print { color:#141414; font:16pt/1.35 Arial,sans-serif; }
+.family-print h2 { font:bold 24pt/1.2 Arial,sans-serif; border-bottom:.4mm solid #222; padding-bottom:3mm; }
+.family-print ol { padding-left:8mm; }
+.family-print li { padding:2mm 0 3mm; border-bottom:.2mm solid #bbb; break-inside:avoid; }
+.family-print-options { display:flex; flex-wrap:wrap; gap:1.5mm 5mm; margin-top:1mm; }
+.family-print-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.family-print-cards div { min-height:43mm; border:.35mm dashed #555; display:flex; flex-direction:column; text-align:center; align-items:center; justify-content:center; padding:2mm; break-inside:avoid; }
+@media (max-width:480px) { .family-deck { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:365px) { .family-choices { grid-template-columns:1fr; } }
+.family-search { border:2px solid #698083; background:#fff; border-radius:.8rem; padding:.75rem 1rem; margin:.6rem 0 1rem; }
+.family-search input { font:inherit; min-width:0; width:min(100%, 22rem); min-height:48px; color:#172728; background:#fff; border:2px solid #547074; border-radius:.6rem; padding:.35rem .65rem; }
+.family-game .family-source { font-size:1rem; margin:.3em 0; }
+.family-source a { color:#095b72; text-decoration:underline; text-underline-offset:.14em; }
+.family-print .family-print-source { font-size:10pt; }
+.family-print .family-print-source a { color:inherit; }

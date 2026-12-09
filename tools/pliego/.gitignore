@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env*
+perfil-*/
+prueba-interacciones-*/
+*.tsbuildinfo
+lab-prueba.pdf
+prueba-dom.txt
+qa-tableros-dom.txt

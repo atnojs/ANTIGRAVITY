@@ -1,0 +1,5 @@
+.dots-point-target { cursor: pointer; }
+.dots-point-target:focus-visible { outline: none; stroke: var(--color-ink); stroke-width: 2.5; stroke-dasharray: 4 3; }
+.dots-generation-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.dots-generation-controls select, .dots-generation-controls button, .dots-template-item { min-height: 44px; }
+.dots-generation-controls select { padding: .3rem .6rem; }

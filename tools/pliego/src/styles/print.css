@@ -1,0 +1,321 @@
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+.print-portal {
+  display: none;
+}
+
+/* Vista previa escalada dentro del modal de impresión */
+.print-preview-frame {
+  background-color: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-stock);
+  padding: var(--space-md);
+  overflow: auto;
+  max-height: 64vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.print-preview-a4 {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 12mm;
+  background-color: var(--color-print-paper);
+  color: var(--color-print-ink);
+  box-shadow: var(--shadow-card);
+  border: var(--rule-hair) solid var(--color-rule);
+  transform-origin: top center;
+  zoom: 0.44;
+  flex-shrink: 0;
+}
+
+/* Hojas físicas compartidas entre vista previa e impresión real */
+.print-sheet-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4mm;
+  padding-bottom: 2.5mm;
+  margin-bottom: 4mm;
+  border-bottom: 0.4mm solid var(--color-print-ink);
+}
+
+.print-sheet-title {
+  font-family: var(--font-display);
+  font-size: 15pt;
+  font-weight: 600;
+  color: var(--color-print-ink);
+  margin: 0;
+}
+
+.print-sheet-meta {
+  font-family: var(--font-mono);
+  font-size: 8.5pt;
+  color: var(--color-print-muted);
+}
+
+.print-footer-note {
+  margin-top: 3mm;
+  font-size: 8pt;
+  color: var(--color-print-muted);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Sudoku A4 */
+.sudoku-print-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10mm;
+  align-items: center;
+}
+
+.sudoku-print-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sudoku-print-card--single {
+  padding-top: 10mm;
+}
+
+.sudoku-print-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  border: 0.65mm solid var(--color-print-ink);
+  background-color: var(--color-print-paper);
+}
+
+.sudoku-print-grid--large {
+  width: 128mm;
+  height: 128mm;
+}
+
+.sudoku-print-grid--duo {
+  width: 92mm;
+  height: 92mm;
+}
+
+.sudoku-print-grid--solution {
+  width: 82mm;
+  height: 82mm;
+}
+
+.sudoku-print-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 0.25mm solid var(--color-print-rule);
+  border-bottom: 0.25mm solid var(--color-print-rule);
+  font-family: var(--font-mono);
+  font-size: 15pt;
+  font-weight: 500;
+  color: var(--color-print-ink);
+}
+
+.sudoku-print-grid--duo .sudoku-print-cell {
+  font-size: 12pt;
+}
+
+.sudoku-print-grid--solution .sudoku-print-cell {
+  font-size: 10.5pt;
+}
+
+.sudoku-print-cell--given {
+  font-weight: 600;
+}
+
+.sudoku-print-cell--solved {
+  color: var(--color-print-muted);
+}
+
+.sudoku-print-cell--box-right {
+  border-right: 0.65mm solid var(--color-print-ink);
+}
+
+.sudoku-print-cell--box-bottom {
+  border-bottom: 0.65mm solid var(--color-print-ink);
+}
+
+.sudoku-print-cell--last-col {
+  border-right: 0;
+}
+
+.sudoku-print-cell--last-row {
+  border-bottom: 0;
+}
+
+/* Sopa de letras: tamaños exactos 1/4 folio, 1/2 folio y 1 folio */
+.ws-sheet-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(2, 90mm);
+  gap: 5mm;
+  justify-content: center;
+}
+
+.ws-sheet-grid-2 {
+  display: flex;
+  flex-direction: column;
+  gap: 6mm;
+  align-items: center;
+}
+
+.ws-print-box {
+  background-color: var(--color-print-paper);
+  color: var(--color-print-ink);
+  display: flex;
+  flex-direction: column;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ws-print-pequena {
+  width: 90mm;
+  min-height: 129mm;
+  padding: 4mm;
+  border: 0.35mm dashed var(--color-print-rule);
+}
+
+.ws-print-mediana {
+  width: 184mm;
+  min-height: 131mm;
+  padding: 5mm;
+  border: 0.35mm dashed var(--color-print-rule);
+}
+
+.ws-print-grande {
+  width: 184mm;
+  min-height: 266mm;
+  padding: 4mm;
+}
+
+.ws-print-body-mediana {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6mm;
+  align-items: start;
+}
+
+.ws-print-grid {
+  display: grid;
+  border: 0.5mm solid var(--color-print-ink);
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.ws-print-pequena .ws-print-cell {
+  width: 6.8mm;
+  height: 6.8mm;
+  font-size: 9.5pt;
+}
+
+.ws-print-mediana .ws-print-cell {
+  width: 7mm;
+  height: 7mm;
+  font-size: 10pt;
+}
+
+.ws-print-grande .ws-print-cell {
+  width: 9mm;
+  height: 9mm;
+  font-size: 12.5pt;
+}
+
+.ws-print-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--color-print-ink);
+  position: relative;
+}
+
+.ws-print-cell--marked {
+  background-color: var(--color-print-soft);
+  font-weight: 700;
+  outline: 0.3mm solid var(--color-print-ink);
+}
+
+.ws-print-words {
+  margin-top: 3.5mm;
+  font-family: var(--font-mono);
+  color: var(--color-print-ink);
+  display: grid;
+  gap: 1.5mm 4mm;
+}
+
+.ws-print-pequena .ws-print-words {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  font-size: 8.5pt;
+}
+
+.ws-print-mediana .ws-print-words {
+  margin-top: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  font-size: 9.5pt;
+}
+
+.ws-print-grande .ws-print-words {
+  margin-top: 5mm;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  font-size: 10.5pt;
+}
+
+/* Unir los puntos A4 vectorial */
+.dots-print-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dots-print-svg {
+  width: 174mm;
+  height: 174mm;
+  border: 0.35mm solid var(--color-print-rule);
+  background-color: var(--color-print-paper);
+}
+
+.dots-print-caption {
+  margin-top: 4mm;
+  width: 174mm;
+  display: flex;
+  justify-content: space-between;
+  font-size: 9pt;
+  color: var(--color-print-muted);
+}
+
+.print-page-break {
+  break-before: page;
+  page-break-before: always;
+}
+
+@media print {
+  html,
+  body {
+    background: var(--color-print-paper) !important;
+    background-image: none !important;
+    color: var(--color-print-ink) !important;
+  }
+
+  .app-shell,
+  .modal-backdrop,
+  .toast-stack {
+    display: none !important;
+  }
+
+  .print-portal {
+    display: block !important;
+    position: static;
+    width: 100%;
+    background-color: var(--color-print-paper);
+    color: var(--color-print-ink);
+  }
+}
