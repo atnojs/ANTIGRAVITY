@@ -23,12 +23,12 @@ export function TopBar({ activeView, onNavigate, onOpenAuth }: TopBarProps) {
           type="button"
           className="brand-btn"
           onClick={() => onNavigate('inicio')}
-          aria-label="Ir al inicio de Pliego"
+          aria-label="Ir al inicio de Pasatiempos"
         >
           <span className="brand-mark" aria-hidden="true">
             <Grid3X3 size={18} />
           </span>
-          <span>Pliego</span>
+          <span>Pasatiempos</span>
         </button>
 
         <nav className="nav-pills" aria-label="Navegación principal">

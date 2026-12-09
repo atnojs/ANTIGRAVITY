@@ -232,7 +232,7 @@ function AppShell() {
         </main>
 
         <footer className="footer-bar">
-          <span>Pliego — Pasatiempos para jugar o imprimir en A4.</span>
+          <span>Pasatiempos para jugar o imprimir en A4.</span>
           <span>Compatible con Hostinger + Supabase gratuito.</span>
         </footer>
       </div>

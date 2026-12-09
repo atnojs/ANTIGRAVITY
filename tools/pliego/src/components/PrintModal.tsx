@@ -133,7 +133,7 @@ function WordSearchPrintSheet({
       )}
 
       <div className="print-footer-note">
-        <span>Pliego · Pasatiempos imprimibles</span>
+        <span>Pasatiempos imprimibles</span>
         <span>{words.length} palabras</span>
       </div>
     </article>
@@ -337,7 +337,7 @@ export function PrintModal({ job, onClose }: PrintModalProps) {
           </svg>
           <div className="dots-print-caption">
             <span>Une los puntos del 1 al {job.drawing.points.length} en orden.</span>
-            <span>Pliego · Hoja A4</span>
+            <span>Pasatiempos · Hoja A4</span>
           </div>
         </section>
 
