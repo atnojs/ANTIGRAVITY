@@ -82,7 +82,10 @@
     const ZONE_POLL_MS = 2500;
     const ZONE_TIMEOUT_MS = 480000;
 
-    const modelById = (id) => MODEL_BY_ID.get(id) || MODELS[0];
+    // Un id que no esté en el catálogo cae al modelo POR DEFECTO, no al primero
+    // de la lista: si no, al reordenar el selector un chip antiguo mostraría el
+    // nombre de otro modelo (pasó al colocar Nano Banana 3 en cabeza).
+    const modelById = (id) => MODEL_BY_ID.get(id) || MODEL_BY_ID.get(DEFAULT_MODEL) || MODELS[0];
     const isFlowModel = (id) => modelById(id).provider === 'flow';
     const videoById = (id) => VIDEO_BY_ID.get(id) || VIDEO_MODELS[0];
 
@@ -350,6 +353,8 @@
         if (els.resolutionControl) els.resolutionControl.hidden = video || flow;
         if (els.resolutionSelect) els.resolutionSelect.disabled = video || flow;
         if (els.countControl) els.countControl.hidden = video || series || state.mode === 'edit' || !flow;
+        // Con un modelo directo solo hay una imagen por trabajo, igual que en el
+        // estudio: la cantidad 1–4 es exclusiva del motor Flow.
         if (!flow && state.count !== 1) {
             state.count = 1;
             if (els.countChips) {
@@ -360,8 +365,6 @@
                 });
             }
         }
-        // Con un modelo directo solo hay una imagen por trabajo, igual que en el
-        // estudio: la cantidad 1–4 es exclusiva del motor Flow.
         // El aviso se repinta también con Flow: si no, al cambiar entre modelos de
         // Google (Nano Banana 3, 2, Pro, Lite) se quedaba escrito el nombre anterior.
         if (!video) {
