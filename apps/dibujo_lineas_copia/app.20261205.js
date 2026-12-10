@@ -636,3 +636,4 @@ function addFileToQueue(file) {
 
     loadAndRenderHistory();
 });
+

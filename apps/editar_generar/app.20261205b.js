@@ -2394,3 +2394,4 @@ root.render(<App />);
     window.addEventListener('scroll', hide, true);
     window.addEventListener('resize', hide);
 })();
+
