@@ -40,7 +40,7 @@ Chrome con depuración: `--remote-debugging-port=9333` (interacción por CDP, si
 | Sin scroll horizontal | `_verif_anchos_nb3.js` | 1440: 1425==1425 · 768: 753==753 · 390: 390==390 |
 | Producción | `https://atnojs.es/apps/flow_studio_hoola/?cb=<guid>` | 200, chip NB3, `?v=3`, `x-hcdn-cache-status: DYNAMIC`, índice y JS byte-idénticos al repo |
 
-Capturas: `captura-escritorio.png`, `captura-tablet.png`, `captura-movil.png`, `selector-modelos.png`, `selector-modelos-movil.png`, `nb3-antes-despues.png`.
+Capturas: `captura-escritorio.png`, `captura-tablet.png`, `captura-movil.png`, `selector-modelos.png`, `selector-modelos-movil.png`, `nb3-antes-despues.png`. Se quedan solo en la copia local del encargo porque `.gitignore` excluye `*.png`; los scripts de arriba las reproducen.
 
 ## Rondas del gate
 
