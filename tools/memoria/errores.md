@@ -1,3 +1,29 @@
+## 2026-12-10 — Flow cambió el control de proporción y las imágenes salían en 16:9 aunque la app pidiera 9:16
+
+- **Síntoma:** en `apps/editar_generar` (y en cualquier app con modelos Flow) se elegía 9:16 y la
+  imagen salía apaisada; el historial la etiquetaba con el formato pedido, así que parecía cosa de la
+  app. Medido sobre el historial real: del 2026-10-28 al 2026-12-02 el AR se respetaba (10/10);
+  desde el 2026-12-04 fallan 7 de 7 (p. ej. pedido 9:16 → 1399×787 = 16:9).
+- **Causa:** Google Flow retiró el grupo de proporciones del panel de ajustes. Ahora es un
+  desplegable `button[aria-label^="Relación de aspecto"]` con opciones
+  `[role="menuitemradio"]` («9:16 Historias», «3:4 Retrato», «1:1 Perfil»…). El worker de Flow
+  (`E:\herramientas\google-flow\flow_provider\configure.py`) seguía buscando
+  `[role="radio"]:has-text("9:16")`, no lo encontraba y **seguía con el 16:9 por defecto sin
+  fallar**: `_click_radio` imprime un aviso y continúa. Además cambiar de modelo **cierra** el panel
+  de ajustes, así que el orden importa. La app, por su parte, guardaba `selectedAR` (lo pedido) en
+  lugar del formato real del archivo y devolvía el selector a 1:1 tras cada generación.
+- **Solución:** worker → proporción por el desplegable, aplicada **al final** y reabriendo el panel
+  tras elegir modelo, con verificación (`aria-label` o la miniatura `crop_9_16` del chip) y error
+  explícito si no se aplica. App → se guarda el AR y las dimensiones **reales** (`measureImage` +
+  `getClosestAspectRatio`), aviso si el modelo devolvió otro formato, el selector conserva lo elegido
+  y «Nuevas» pasa el formato de la imagen como override (el `setState` no se aplica en el acto).
+  Las etiquetas del historial leen el formato del propio archivo, así que también corrigen lo viejo.
+- **Cómo comprobarlo:** `python flow.py image --ratio 9:16 …` debe dar 768×1376 (antes 1376×768).
+  En producción: Editar + 2 imágenes + 9:16 → imagen de 768×1376 y tarjeta «9:16».
+- **Regla:** un selector de UI que falla en silencio («se mantiene el valor por defecto») convierte
+  un cambio de Google en un producto que miente. Todo parámetro pedido al usuario se verifica tras
+  aplicarlo y, si no se pudo, se falla: nunca se genera con otro valor y se etiqueta con el pedido.
+
 ## 2026-12-06 — `IFileOpenDialog` heredando de `IFileDialog` desalinea la vtable: `GetResults` da E_INVALIDARG
 
 - **Síntoma:** en PASAFOTOS, elegir carpetas y pulsar «Añadir estas carpetas» cerraba el diálogo y

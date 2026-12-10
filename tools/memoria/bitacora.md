@@ -5,6 +5,41 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-10 (2) — editar_generar: el formato (AR) elegido no se respetaba
+
+- El usuario reportó que la app no respeta el AR seleccionado. Sus dos últimas generaciones
+  (2026-12-10 19:16 y 19:18, Editar con 2 imágenes, 9:16, NANO BANANA 3) habían devuelto 1399×787
+  (16:9) pero el historial las etiquetaba «9:16».
+- **Causa doble:**
+  1. **Flow cambió la UI el 2026-12-04**: la proporción ya no es un grupo de radios del panel de
+     ajustes, sino un desplegable (`button[aria-label^="Relación de aspecto"]` + opciones
+     `[role=menuitemradio]`). El worker (`E:\herramientas\google-flow\flow_provider\configure.py`)
+     buscaba los radios viejos, no los encontraba y **continuaba con el 16:9 por defecto sin error**.
+     Comprobado con una sonda de solo lectura: el panel actual solo ofrece Imagen/Vídeo, 1K/4K,
+     Bajo/Medio/Alto y x1–x4; ninguna proporción.
+  2. **App:** guardaba el AR pedido en vez del real, y el `finally` de `handleGenerate` devolvía el
+     selector a 1:1 tras cada generación (la siguiente salía en 1:1 sin avisar).
+- **Arreglo:**
+  - Worker: `_set_aspect_ratio()` usa el desplegable, va **después** del modelo (elegir modelo cierra
+    el panel, se reabre), verifica el cambio y lanza error si Flow no lo aplica. `_open_tune` mira
+    visibilidad, no `count()`.
+  - App (`apps/editar_generar/app.20261205b.js`): se mide la imagen devuelta (`measureImage`) y se
+    guarda su AR + width/height reales; aviso ámbar si el modelo devolvió otro formato; el selector
+    conserva el AR elegido; «Nuevas» pasa el formato de la imagen como override; las etiquetas de
+    tarjeta y lightbox leen el formato del archivo (corrige también el historial viejo); el prompt de
+    Flow lleva «Formato X:Y.». `index.html` sube a `?v=20261210b`.
+- **Verificado:** `flow.py image --ratio 9:16` → 768×1376, con y sin referencias. En producción
+  (Chrome, flujo real de Editar con 2 imágenes y 9:16) → 768×1376, tarjeta «9:16», selector sigue en
+  9:16, 0 errores de consola; tras recargar, las dos imágenes viejas pasan a etiquetarse «16:9» (su
+  formato real). Móvil 393 px sin scroll horizontal. Evidencias en
+  `tools/evidencias/2026-12-10-editar-generar-ar/`.
+- **Commits:** `66b70ac5` (app). El worker vive fuera del repo
+  (`E:\herramientas\google-flow`), cambio sin commit en su propio git; copia previa en
+  `_diag/configure.py.bak-20261210`. **Si el worker corre en otro PC, hay que replicar
+  `configure.py` allí.**
+- **Pendiente relacionado:** `select_video_mode` sigue buscando los radios viejos para la proporción
+  del vídeo (mismo fallo latente; no se tocó por no poder probarlo sin gastar puntos de Veo).
+
 ## 2026-12-06 (3) — PASAFOTOS: «+ Añadir carpetas» abría en el servidor y no añadía nada
 
 - El usuario avisó de que seguía sin funcionar: «¿de qué me sirve que abra el explorador donde
