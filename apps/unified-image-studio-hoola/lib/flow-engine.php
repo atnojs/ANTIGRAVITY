@@ -646,4 +646,3 @@ function uis_flow_delete(PDO $db, string $id): array
     $db->prepare('DELETE FROM flow_jobs WHERE id = ?')->execute([$id]);
     return ['ok' => true];
 }
-

@@ -610,4 +610,3 @@ export function pointInLayer(layer, point) {
 
 export const renderer = new Renderer();
 export { getResource };
-
