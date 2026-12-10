@@ -77,6 +77,13 @@ for (const app of ['unified-image-studio', 'unified-image-studio-hoola']) {
     if (/from '\.\/core/.test(src)) {
       ok(/from '\.\/core\.20261205\.js\?v=1'/.test(src), `${app}/${f}: importa otro core distinto`);
     }
+    // D1: render y persist deben usar la MISMA versión en toda la app.
+    for (const dep of ['render', 'persist']) {
+      const re = new RegExp("from '\\.\\/" + dep + "[^']*'", 'g');
+      for (const m of src.match(re) || []) {
+        ok(m.includes('?v=20261210'), `${app}/${f}: ${dep} con versión distinta (${m})`);
+      }
+    }
   }
 }
 

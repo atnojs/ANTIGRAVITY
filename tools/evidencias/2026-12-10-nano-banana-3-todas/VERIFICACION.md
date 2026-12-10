@@ -1,7 +1,7 @@
 # NANO BANANA 3 en todas las apps con selector
 
 - **Encargo:** añadir el modelo `Nano Banana 3` (motor Google Flow, gratis, cola del PC) a todas las apps/webs con selector, como se hizo en `apps/flow_studio_hoola`, y actualizar la skill.
-- **Versión evaluada:** árbol de trabajo de `main` (commit pendiente en el momento de escribir este informe; el SHA se añade al publicar).
+- **Versión evaluada:** commit de código `bcab4c72` (sobre `fa898c01`). El SHA se fija aquí; el commit de evidencia que contiene este informe es posterior y no cambia el código de las apps.
 - **Veredicto de autoevaluación:** **ENTREGO 94,4/100** (A1–A10 abajo) a falta del PASS independiente.
 - **Alcance:** 35 apps con selector (7 con conector Flow propio + 28 con el puente compartido). Las webs no tienen selector: no hay cambios en `webs/`.
 
@@ -10,7 +10,7 @@
 | Archivo / grupo | Cambio |
 |---|---|
 | `skills/POLITICA_modelos-imagen.md` | Fuente única: 11 modelos (7 API + 4 Flow), NANO BANANA 3 primero, 4 Flow libres, puente nuevo. |
-| `skills/SKILL_GOOGLE_FLOW.md`, `SKILL_MAESTRA.md`, `SKILL_CREAR.md`, `HERMES_BOOTSTRAP.md` | Catálogo, orden, compuerta y puente actualizados a 11 modelos / 4 Flow. |
+| `skills/SKILL_GOOGLE_FLOW.md`, `SKILL_MAESTRA.md`, `SKILL_CREAR.md`, `HERMES_BOOTSTRAP.md`, `SKILL_unified-image-studio-hoola.md` | Catálogo, orden, compuerta, puente y manual de la app actualizados a 11 modelos / 4 Flow. |
 | `.claude/skills/*/SKILL.md` (22 punteros) | Regenerados con `php tools/generar-punteros-skills.php`; `--check` queda a 0 desactualizados. |
 | `apps/_shared/flow-models-bridge.20261210.js` | Puente nuevo: inyecta los 4 Flow y etiqueta NANO BANANA 3. 28 apps lo cargan. |
 | `apps/_shared/flow-client.20261210.js` | Cliente nuevo con el mapa `flow-nano-banana-3 → Nano Banana 3`. |
@@ -34,7 +34,8 @@
 Al probar el clic de NB3, el botón quedaba activo pero el aviso seguía diciendo «Nano Banana 2 Lite» y el estado de la app no cambiaba. La causa era la documentada en `autocalidad-90` §8-bis: `app` importaba `core.20261205.js?v=1` mientras `ui`, `render`, `tools`, `persist`, `exporter`, `flow` y `ai` importaban `core.20261103b.js`/`core.js?v=12`. Eran **dos módulos y dos estados**: la UI pintaba el botón, pero la generación leía el estado viejo.
 
 - Se unificaron las importaciones de `core` a `core.20261205.js?v=1` en las dos apps (los ficheros solo difieren en el modelo por defecto) y las de `ai` a la misma versión (`?v=13` / `?v=20261210`).
-- Verificado: al pulsar NB3 el aviso pasa a «Nano Banana 3 en tu PC con Google Flow…» y el botón queda como único activo.
+- **Ronda del verificador (D1):** en `fa898c01` detectó que `render` y `persist` seguían cargándose dos veces: `app` los pedía con `?v=20261210`, pero `ai`/`flow` (persist) y `tools`/`exporter` (render) con la versión antigua. Se alinearon **todas** las importaciones de `render` y `persist` a `?v=20261210` en ambas apps.
+- Verificado: al pulsar NB3 el aviso pasa a «Nano Banana 3 en tu PC con Google Flow…», el botón queda como único activo y cada módulo `/assets/js/` se carga **una sola vez** (`_verif_modulos_nb3.js`: 9 módulos, 0 duplicados en cada app).
 
 ## Evidencia reproducible
 
@@ -49,6 +50,7 @@ Chrome headless con CDP en `127.0.0.1:9333` y perfil propio `tools/_chrome_nb3`.
 | Contrato servidor | `php tools/evidencias/2026-12-10-nano-banana-3-todas/_verif_cola_nb3_todas.php` | `CONTRATO SERVIDOR NANO BANANA 3 OK` |
 | Contrato estático | `node .../_verif_nb3_static.js` | `ESTÁTICO OK · apps con puente=28 · apps propias=7` |
 | Runtime 35 apps | `node .../_verif_runtime_nb3.js` | 35/35 con 4 Flow, 35/35 con NB3 como único activo, 0 errores JS |
+| Módulos únicos | `node .../_verif_modulos_nb3.js` | 9 módulos por Unified, 0 duplicados; `modulos.json` |
 | Puente (fetch interceptado) | incluido en el runtime | 28 apps envían `model: "Nano Banana 3"` |
 | Geometría 3 anchos | `node .../_verif_geometria_nb3.js` | 12/12 sin desborde; ver tabla |
 | Capturas | `node .../_verif_capturas_nb3.js` | 6 recortes del selector y 12 capturas de página |
@@ -82,19 +84,20 @@ Con puente compartido (28): `angulos_de_camara`, `banco_de_imagenes`, `clonador`
 | Criterio | Nota | Evidencia |
 |---|---:|---|
 | A1 Cobertura | 9,7 | 35/35 apps con 4 Flow; skill y 22 punteros; `flow_studio_hoola` ya lo tenía y se conserva. |
-| A2 Corrección | 9,4 | Clic NB3 único activo, payload `Nano Banana 3` en 28 puentes, colas y motores OK, 0 errores JS. Generación real no ejecutada (limitación 1). |
+| A2 Corrección | 9,4 | Clic NB3 único activo, payload `Nano Banana 3` en 28 puentes, colas y motores OK, 0 errores JS, módulos `render`/`persist` con una sola instancia. Generación real no ejecutada (limitación 1). |
 | A3 Verificación real | 9,6 | Runtime con Chrome/CDP 35 apps, 12 medidas a 3 anchos, harness PHP, sintaxis, capturas. |
-| A4 Reglas del proyecto | 9,5 | Español, sin secretos, rutas explícitas, responsive, defecto intacto. |
+| A4 Reglas del proyecto | 9,4 | Español, sin secretos, rutas explícitas, responsive, defecto intacto, §8-bis de módulos único verificado. |
 | A5 Autoevaluación honesta | 9,3 | Se declaran limitaciones y el defecto de módulos encontrado. |
-| A6 Mejora residual | 9,2 | Se corrigió el doble estado de Unified, no solo el chip; quedan mejoras fuera de alcance (p. ej. derivar catálogos de una fuente única). |
+| A6 Mejora residual | 9,3 | Se corrigió el doble estado de Unified y la doble instancia de `render`/`persist` que detectó el verificador; quedan mejoras fuera de alcance (p. ej. derivar catálogos de una fuente única). |
 | A7 Calidad para el usuario | 9,4 | NB3 visible y seleccionable, aviso correcto, sin desbordes a 390. |
 | A8 Robustez | 9,2 | Fallback NB2, cola rechaza desconocidos, compuerta libre por prefijo, sin tocar el defecto. |
 | A9 Evidencia y trazabilidad | 9,5 | `runtime.json`, `geometria.json`, capturas, scripts reproducibles y este informe. |
 | A10 Claridad | 9,3 | Cambios quirúrgicos, comentarios puntuales y versiones de caché explícitas. |
 
-**Total truncado:** `(9,7×18 + 9,4×15 + 9,6×13 + 9,5×10 + 9,3×12 + 9,2×10 + 9,4×8 + 9,2×6 + 9,5×5 + 9,3×3) / 10 = 94,4`.
-**Defectos bloqueantes/mayores/medios:** 0. **Menores:** los reseñados en limitaciones (no verificable en este equipo).
+**Total truncado:** `(9,7×18 + 9,4×15 + 9,6×13 + 9,4×10 + 9,3×12 + 9,3×10 + 9,4×8 + 9,2×6 + 9,5×5 + 9,3×3) / 10 = 94,4`.
+**Defectos bloqueantes/mayores/medios:** 0 tras el rework. **Menores:** los reseñados en limitaciones (no verificable en este equipo).
 
 ## Verificación independiente
 
-Pendiente de la firma del verificador sobre el commit de código. El verificador debe reproducir el runtime, el contrato PHP y la geometría, y emitir PASS/REWORK con nota A1–A10.
+- **Ronda 1 (`fa898c01`): REWORK.** PASS no emitido. Defecto mayor D1 (dos instancias de `render` y `persist` en ambas Unified, regla §8-bis) y menor D2 (SHA final fuera del informe committed). Total 90,6 con A2/A4/A6 por debajo de 9,0.
+- **Ronda 2 (`bcab4c72`):** D1 corregido (todas las importaciones de `render`/`persist` a `?v=20261210`; `_verif_modulos_nb3.js` → 0 duplicados). D2 se cierra con el commit de evidencia que contiene el SHA final. Pendiente de la firma del verificador sobre el nuevo SHA.

@@ -1,0 +1,40 @@
+[
+  {
+    "app": "unified-image-studio",
+    "byPath": {
+      "/apps/unified-image-studio/assets/js/app.20261205b.js": 1,
+      "/apps/unified-image-studio/assets/js/core.20261205.js": 1,
+      "/apps/unified-image-studio/assets/js/tools.js": 1,
+      "/apps/unified-image-studio/assets/js/render.js": 1,
+      "/apps/unified-image-studio/assets/js/ui.js": 1,
+      "/apps/unified-image-studio/assets/js/persist.js": 1,
+      "/apps/unified-image-studio/assets/js/exporter.js": 1,
+      "/apps/unified-image-studio/assets/js/ai.js": 1,
+      "/apps/unified-image-studio/assets/js/flow.js": 1
+    },
+    "dup": [],
+    "note": "Nano Banana 3 en tu PC con Google Flow: no consume clave de API. Genera a ~1K; el formato se elige abajo.",
+    "active": [
+      "flow-nano-banana-3"
+    ]
+  },
+  {
+    "app": "unified-image-studio-hoola",
+    "byPath": {
+      "/apps/unified-image-studio-hoola/assets/js/app.20261205b.js": 1,
+      "/apps/unified-image-studio-hoola/assets/js/core.20261205.js": 1,
+      "/apps/unified-image-studio-hoola/assets/js/render.20261103b.js": 1,
+      "/apps/unified-image-studio-hoola/assets/js/tools.20261103b.js": 1,
+      "/apps/unified-image-studio-hoola/assets/js/ui.20261103b.js": 1,
+      "/apps/unified-image-studio-hoola/assets/js/persist.20261103b.js": 1,
+      "/apps/unified-image-studio-hoola/assets/js/exporter.20261103b.js": 1,
+      "/apps/unified-image-studio-hoola/assets/js/flow.20261103b.js": 1,
+      "/apps/unified-image-studio-hoola/assets/js/ai.20261103b.js": 1
+    },
+    "dup": [],
+    "note": "Nano Banana 3 en tu PC con Google Flow: no consume clave de API. Genera a ~1K; el formato se elige abajo.",
+    "active": [
+      "flow-nano-banana-3"
+    ]
+  }
+]
