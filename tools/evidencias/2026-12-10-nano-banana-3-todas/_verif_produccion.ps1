@@ -14,6 +14,14 @@ $apps = @(
   'json','outfit','prompts_predeterminados','protocolo_gemini_web','vestir_modelo'
 )
 $rows = @()
+$bridgeOk = $false
+try {
+    $b = Invoke-WebRequest ('https://atnojs.es/apps/_shared/flow-models-bridge.20261210.js?cb=' + [guid]::NewGuid().ToString('N')) -UseBasicParsing -TimeoutSec 30
+    $bridgeOk = ($b.StatusCode -eq 200) -and ($b.Content -match 'flow-nano-banana-3')
+    Write-Output ("Puente compartido: status={0} nb3={1}" -f $b.StatusCode, $bridgeOk)
+} catch {
+    Write-Output ("Puente compartido: ERR {0}" -f $_.Exception.Message)
+}
 foreach ($app in $apps) {
     $url = $base + $app + '/?cb=' + [guid]::NewGuid().ToString('N')
     try {
@@ -22,7 +30,7 @@ foreach ($app in $apps) {
         $hasNb3 = ($c -match 'flow-nano-banana-3|Nano Banana 3|NANO BANANA 3')
         $hasBridge = ($c -match 'flow-models-bridge\.20261210\.js')
         $hasVersion = ($c -match '20261210')
-        $ok = ($r.StatusCode -eq 200) -and $hasNb3
+        $ok = ($r.StatusCode -eq 200) -and ($hasNb3 -or ($hasBridge -and $bridgeOk))
         $rows += [pscustomobject]@{ app = $app; status = $r.StatusCode; nb3 = $hasNb3; bridge = $hasBridge; version = $hasVersion; ok = $ok }
         Write-Output ("{0} {1} status={2} nb3={3} bridge={4} v={5}" -f ($(if ($ok) { 'OK ' } else { 'REV' })), $app.PadRight(34), $r.StatusCode, $hasNb3, $hasBridge, $hasVersion)
     } catch {

@@ -1,0 +1,282 @@
+﻿[
+    {
+        "app":  "fusion_triple",
+        "status":  200,
+        "nb3":  true,
+        "bridge":  false,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "dibujo_lineas_copia",
+        "status":  200,
+        "nb3":  true,
+        "bridge":  false,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "imagenes_ia/combinar_imagenes",
+        "status":  200,
+        "nb3":  true,
+        "bridge":  false,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "unified-image-studio",
+        "status":  200,
+        "nb3":  true,
+        "bridge":  false,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "unified-image-studio-hoola",
+        "status":  200,
+        "nb3":  true,
+        "bridge":  false,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "flow_studio",
+        "status":  200,
+        "nb3":  true,
+        "bridge":  false,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "flow_studio_hoola",
+        "status":  200,
+        "nb3":  true,
+        "bridge":  false,
+        "version":  false,
+        "ok":  true
+    },
+    {
+        "app":  "angulos_de_camara",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "banco_de_imagenes",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "clonador",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "color",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "creador_memes",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "crear_historias",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "decorar_habitacion",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "dibujo_lineas",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "editar_generar",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "editar_generar_1",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "escenario_modelo",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "estilizador_prompt",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "estudio_imagenes",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "fotos_antonio",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "galletas_infografias",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "generador_ia",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "generador_ia_flux",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "generar_ai_studio",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "generar_imagene_personalizadas",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "imagenes_ia/ajustes_imagen",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "imagenes_ia/copiar_estilo",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "imagenes_ia/estilo_json",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "infografia-referencia",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "json",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "outfit",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "prompts_predeterminados",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "protocolo_gemini_web",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    },
+    {
+        "app":  "vestir_modelo",
+        "status":  200,
+        "nb3":  false,
+        "bridge":  true,
+        "version":  true,
+        "ok":  true
+    }
+]

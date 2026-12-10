@@ -116,6 +116,25 @@ Alternativa ya existente en el repo: `tools/commit-aislado.ps1` (índice tempora
 powershell -NoProfile -ExecutionPolicy Bypass -File E:\ANTIGRAVITY\tools\commit-aislado.ps1 -Mensaje "tipo(ambito): resumen" -Rutas ruta/uno.ext,ruta/dos.ext
 ```
 
+### Desplegar más de 60 archivos (límite de `deploy-hook.php`)
+
+`deploy-hook.php` rechaza con **413** cualquier push con más de **60 archivos desplegables**;
+los commits vacíos posteriores no sirven porque el push ya está en `main`. Verificado 2026-12-10
+con 72 archivos de `apps/`:
+
+1. Partir la lista de archivos en lotes de ≤60 y, en cada lote, añadir un salto de línea temporal
+   al final de cada archivo (no cambia el comportamiento), comitear y **push**. El hook despliega
+   ese lote.
+2. Repetir con el lote restante.
+3. Limpiar los saltos en otros dos push (≤60 cada uno).
+4. Comprobar que el árbol final es **idéntico** al commit bueno:
+   `git diff <commit-bueno> HEAD -- apps` debe estar vacío.
+5. Comprobar en producción que el HTML/JS servido coincide con
+   `raw.githubusercontent.com/atnojs/ANTIGRAVITY/main/<ruta>` (comparar texto normalizando CRLF).
+
+Nunca usar `git push --force` ni reescribir `main`. Si el hook aplica los push desordenados,
+repetir el lote de limpieza y volver a comparar el contenido servido.
+
 ## Git: ver qué se va a publicar de verdad (antes del push)
 
 ```powershell

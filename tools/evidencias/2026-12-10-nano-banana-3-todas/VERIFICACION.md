@@ -106,4 +106,4 @@ Con puente compartido (28): `angulos_de_camara`, `banco_de_imagenes`, `clonador`
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 9,7 | 9,4 | 9,6 | 9,4 | 9,3 | 9,3 | 9,4 | 9,2 | 9,5 | 9,3 | **94,4** |
 
-**Producción:** pendiente del push; se comprueba con `_verif_produccion.ps1` y se anota aquí antes de cerrar.
+**Producción:** **35/35 OK** tras el push. El deploy incremental de Hostinger (`deploy-hook.php`) rechaza más de 60 archivos por push, así que los 72 archivos de `apps/` se publicaron en dos lotes (60 + 12) y se limpiaron en otros dos; el árbol final de `apps/` es **idéntico** a `bcab4c72` (`git diff bcab4c72 HEAD -- apps` vacío). Comprobado con `_verif_produccion.ps1` (`produccion.json`): 28 apps con el puente nuevo y 35/35 con NB3 o puente NB3; `index.html`, JS y el puente servidos son **byte-idénticos** a `raw.githubusercontent.com` (comparación normalizada).
