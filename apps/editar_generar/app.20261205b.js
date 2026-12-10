@@ -100,6 +100,17 @@ const getClosestAspectRatio = (width, height) => {
     return targets.reduce((prev, curr) => Math.abs(curr.val - ratio) < Math.abs(prev.val - ratio) ? curr : prev).id;
 };
 
+// Dimensiones reales de la imagen que devuelve el modelo. La app guarda el
+// formato REAL, no el pedido: si el modelo ignora el elegido hay que decirlo en
+// vez de etiquetar la imagen con un formato que no tiene.
+const measureImage = (source) => new Promise((resolve) => {
+    if (!source) { resolve({ width: 0, height: 0 }); return; }
+    const img = new Image();
+    img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    img.onerror = () => resolve({ width: 0, height: 0 });
+    img.src = source;
+});
+
 const resizeImage = (base64Str, maxWidth = 1024, quality = 0.85) => {
     return new Promise((resolve) => {
         const img = new Image();
@@ -1012,8 +1023,15 @@ const generateImage = async (params) => {
             : '';
         const flowInstruction = [flowRole, basePrompt, styleSuffix].filter(Boolean).join('. ')
             || 'Crea una imagen de alta calidad a partir de la imagen adjunta.';
+        // El formato viaja también en el texto: el lienzo lo fija el panel de
+        // Flow y, si se quedara en el valor por defecto, el modelo al menos
+        // compone para el formato pedido.
+        const flowFormat = `Formato ${flowRatioFor(params.aspectRatio)}.`;
+        const flowPrompt = /[.!?]$/.test(flowInstruction)
+            ? `${flowInstruction} ${flowFormat}`
+            : `${flowInstruction}. ${flowFormat}`;
         return generateImageWithFlow({
-            prompt: flowInstruction,
+            prompt: flowPrompt,
             aspectRatio: params.aspectRatio,
             sourceImages,
             onStatus: params.onStatus
@@ -1185,6 +1203,11 @@ const CustomSelect = ({ options, value, onChange, className }) => {
 
 const ImageCard = ({ image, onDelete, onRegenerate, onEdit, onClick }) => {
     const [copied, setCopied] = useState(false);
+    // Formato leído de la propia imagen: manda sobre el guardado para que la
+    // etiqueta nunca anuncie un formato que el archivo no tiene (historial viejo
+    // incluido, cuando el modelo devolvía otro lienzo).
+    const [realAR, setRealAR] = useState(null);
+    const ratioLabel = realAR || image.aspectRatio;
     const handleDownload = (e) => {
         e.stopPropagation();
         const link = document.createElement('a');
@@ -1218,13 +1241,20 @@ const ImageCard = ({ image, onDelete, onRegenerate, onEdit, onClick }) => {
         <div onClick={() => onClick && onClick(image)} className="group relative glass rounded-[2.5rem] overflow-hidden flex flex-col glass-hover cursor-zoom-in border-white/10 shadow-2xl">
             <div className="absolute top-4 left-4 z-10">
                 <div className="px-3 py-1 glass rounded-full text-[9px] uppercase text-white/90 border-white/5 backdrop-blur-md btn-canon">
-                    {image.era && image.era.shortName && image.era.shortName !== 'Sin Era' ? `${image.era.shortName} | ` : ''}{image.style ? image.style.name : 'Estilo'} | {image.aspectRatio} | {getSizeLabel(image.size)} | {getModelLabel(image.model)}
+                    {image.era && image.era.shortName && image.era.shortName !== 'Sin Era' ? `${image.era.shortName} | ` : ''}{image.style ? image.style.name : 'Estilo'} | {ratioLabel} | {getSizeLabel(image.size)} | {getModelLabel(image.model)}
                 </div>
             </div>
             <div className="relative aspect-square bg-slate-950 overflow-hidden flex items-center justify-center">
                 <img
                     src={image.url}
                     alt={image.prompt}
+                    loading="lazy"
+                    onLoad={(e) => {
+                        const { naturalWidth, naturalHeight } = e.currentTarget;
+                        if (naturalWidth > 0 && naturalHeight > 0) {
+                            setRealAR(getClosestAspectRatio(naturalWidth, naturalHeight));
+                        }
+                    }}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-90 group-hover:opacity-100"
                 />
 
@@ -1367,7 +1397,12 @@ const App = () => {
     const [editImage, setEditImage] = useState(null);
     const [editInstruction, setEditInstruction] = useState('');
     const [error, setError] = useState(null);
+    // Aviso no bloqueante: p. ej. el modelo devolvió otro formato del pedido.
+    const [notice, setNotice] = useState(null);
     const [lightboxImage, setLightboxImage] = useState(null);
+    // Formato real de la imagen abierta en grande (medido al cargarla).
+    const [lightboxAR, setLightboxAR] = useState(null);
+    const openLightbox = (image) => { setLightboxAR(null); setLightboxImage(image); };
   // Modelo por defecto de esta app: OpenAI image 2 (gpt-image-2) en calidad baja.
   // El grupo IMAGE 2 va de menor a mayor: LOW, MEDIUM, HIGH.
   const [selectedModel, setSelectedModel] = useState('flow-nano-banana-2-lite');
@@ -1486,6 +1521,7 @@ const App = () => {
         if (m === 'text-to-image') { setRemixSource(null); setRemixRef(null); }
         if (m === 'remix') { setGenSource(null); setGenSource2(null); }
         setError(null);
+        setNotice(null);
     };
 
     // La imagen subida pertenece al modo activo (base al Editar, referencias al Generar).
@@ -1647,8 +1683,13 @@ const App = () => {
         }
     };
 
-    const handleGenerate = async (finalPrompt = prompt) => {
+    // 'options' permite fijar formato y resolución para ESTA generación sin
+    // depender del estado de React (que no se aplica en el acto): lo usa
+    // «Nuevas», que regenera con el formato de la imagen original.
+    const handleGenerate = async (finalPrompt = prompt, options = {}) => {
         const effectivePrompt = (typeof finalPrompt === 'string' ? finalPrompt : prompt).trim();
+        const arToUse = (options && options.aspectRatio) || selectedAR;
+        const resToUse = (options && options.resolution) || selectedRes;
         
         if (mode === 'text-to-image' && !effectivePrompt && !genSource && !genSource2) {
             setError("Escribe una descripción o sube una imagen de referencia antes de generar.");
@@ -1661,6 +1702,7 @@ const App = () => {
 
         setIsGenerating(true);
         setError(null);
+        setNotice(null);
         setPromptError(null);
         setProgress(0);
         setProgressStatus('Preparando...');
@@ -1697,6 +1739,8 @@ const App = () => {
             setProgress(10);
             const total = Math.max(1, Math.min(4, Number(imageCount) || 1));
             const created = [];
+            // Formatos que el modelo devolvió distintos del pedido.
+            const desajustes = [];
             let failure = null;
             for (let index = 0; index < total; index++) {
                 setProgressStatus(total > 1
@@ -1706,8 +1750,8 @@ const App = () => {
                     const imageUrl = await generateImage({
                         prompt: effectivePrompt,
                         styleSuffix: effectiveStyleSuffix,
-                        aspectRatio: selectedAR,
-                        resolution: selectedRes,
+                        aspectRatio: arToUse,
+                        resolution: resToUse,
                         sourceImages: finalSources,
                         sourceRole: sourceRole,
                         onStatus: setProgressStatus
@@ -1717,15 +1761,30 @@ const App = () => {
                         ? `Guardando imagen ${index + 1} de ${total}...`
                         : 'Guardando...');
 
+                    // El formato que se guarda es el REAL de la imagen: etiquetar
+                    // con el pedido ocultaba que el modelo había devuelto otro.
+                    // Con Flow el 21:9 se pide como 16:9 (su tope), y eso no es
+                    // un desajuste.
+                    const esperadoAR = isFlowModel(window.selectedModel) ? flowRatioFor(arToUse) : arToUse;
+                    const medida = await measureImage(imageUrl);
+                    const realAR = medida.width > 0 && medida.height > 0
+                        ? getClosestAspectRatio(medida.width, medida.height)
+                        : esperadoAR;
+                    if (realAR !== esperadoAR) {
+                        desajustes.push(`${medida.width}×${medida.height} (${realAR})`);
+                    }
+
                     const newImage = {
                         id: Math.random().toString(36).substring(7),
                         url: imageUrl,
                         prompt: effectivePrompt || (mode === 'remix' ? 'Edición de imagen' : 'Generación desde imagen de referencia'),
                         style: selectedStyle,
                         era: selectedEra,
-                        aspectRatio: selectedAR,
+                        aspectRatio: realAR,
                         model: selectedModel,
-                        size: selectedRes,
+                        size: resToUse,
+                        width: medida.width || null,
+                        height: medida.height || null,
                         mode: mode,
                         createdAt: Date.now()
                     };
@@ -1744,6 +1803,9 @@ const App = () => {
                 setImages(prev => [...created.slice().reverse(), ...prev]);
                 setLastResultId(created[created.length - 1].id);
             }
+            if (desajustes.length > 0) {
+                setNotice(`El modelo devolvió ${desajustes[0]} en vez del formato que pediste. La imagen se guarda con su formato real.`);
+            }
             if (failure) {
                 const detail = failure.message || "Error de generación";
                 setError(created.length > 0
@@ -1756,10 +1818,10 @@ const App = () => {
             setError(err.message || "Error de generación");
         } finally {
             setTimeout(() => { setIsGenerating(false); setProgress(0); setProgressStatus(''); }, 400);
-            // El prompt se conserva para poder reutilizarlo en la siguiente generación.
+            // El prompt y el formato se conservan para la siguiente generación:
+            // devolver el formato a 1:1 obligaba a volver a elegirlo cada vez.
             setSelectedStyle(STYLE_GROUPS.ilustracion[0]);
             setSelectedEra(HISTORICAL_ERAS[0]);
-            setSelectedAR(AspectRatio.SQUARE);
         }
     };
 
@@ -1791,8 +1853,14 @@ const App = () => {
         if (img.era) setSelectedEra(img.era);
         setSelectedAR(img.aspectRatio);
         if (img.model && img.model !== 'upscaler') setSelectedModel(img.model);
-        if (RESOLUTIONS.includes(Number(img.size))) setSelectedRes(Number(img.size));
-        handleGenerate(img.prompt);
+        const res = Number(img.size);
+        if (RESOLUTIONS.includes(res)) setSelectedRes(res);
+        // El estado de React no se aplica en el acto: sin pasar el formato como
+        // opción, «Nuevas» regeneraba con el formato del selector anterior.
+        handleGenerate(img.prompt, {
+            aspectRatio: img.aspectRatio,
+            resolution: RESOLUTIONS.includes(res) ? res : undefined
+        });
     };
 
     const handleOpenEdit = (img) => {
@@ -2148,7 +2216,9 @@ const App = () => {
                                     {ASPECT_RATIOS.map((ar) => (
                                         <button
                                             key={ar.id}
+                                            type="button"
                                             onClick={() => setSelectedAR(ar.id)}
+                                            aria-pressed={selectedAR === ar.id}
                                             className={`aspect-ratio-button ${selectedAR === ar.id ? 'active' : ''}`}
                                         >
                                             <div className="flex items-center justify-center">{ar.icon}</div>
@@ -2255,6 +2325,7 @@ const App = () => {
                                     {isGenerating ? 'PROCESANDO...' : (mode === 'remix' ? 'GENERAR EDICIÓN' : 'GENERAR IMAGEN')}
                                 </button>
                                 {error && <p className="btn-canon text-red-400 text-[11px] text-center mt-4">{error}</p>}
+                                {notice && <p className="btn-canon text-amber-300 text-[11px] text-center mt-2" role="status">{notice}</p>}
                             </div>
                         </aside>
 
@@ -2292,7 +2363,7 @@ const App = () => {
                                     >
                                         <div className="history-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-10">
                                             {images.map((img) => (
-                                                <ImageCard key={img.id} image={img} onDelete={handleDelete} onRegenerate={handleRegenerate} onEdit={handleOpenEdit} onClick={setLightboxImage} />
+                                                <ImageCard key={img.id} image={img} onDelete={handleDelete} onRegenerate={handleRegenerate} onEdit={handleOpenEdit} onClick={openLightbox} />
                                             ))}
                                         </div>
                                     </div>
@@ -2303,10 +2374,15 @@ const App = () => {
                         {lightboxImage && (
                             <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/95 backdrop-blur-2xl p-8 cursor-zoom-out" onClick={() => setLightboxImage(null)}>
                                 <div className="relative max-w-6xl w-full h-full flex flex-col items-center justify-center gap-8">
-                                    <img src={lightboxImage.url} className="max-w-full max-h-[85vh] object-contain rounded-[2.5rem] shadow-[0_0_100px_rgba(0,0,0,0.8)] border border-white/5" />
+                                    <img src={lightboxImage.url} onLoad={(e) => {
+                                        const { naturalWidth, naturalHeight } = e.currentTarget;
+                                        if (naturalWidth > 0 && naturalHeight > 0) {
+                                            setLightboxAR(getClosestAspectRatio(naturalWidth, naturalHeight));
+                                        }
+                                    }} className="max-w-full max-h-[85vh] object-contain rounded-[2.5rem] shadow-[0_0_100px_rgba(0,0,0,0.8)] border border-white/5" />
                                     <div className="glass px-8 py-4 rounded-full flex gap-10 text-[11px] text-gray-400 uppercase btn-canon" onClick={(e) => e.stopPropagation()}>
                                         {lightboxImage.era && lightboxImage.era.shortName && lightboxImage.era.shortName !== 'Sin Era' ? <span className="text-cyan-400">{lightboxImage.era.shortName}</span> : null}
-                                        <span className="text-cyan-400">{lightboxImage.aspectRatio}</span>
+                                        <span className="text-cyan-400">{lightboxAR || lightboxImage.aspectRatio}</span>
                                         <span className="text-cyan-400">{getModelLabel(lightboxImage.model)}</span>
                                         <span>RES: {getSizeLabel(lightboxImage.size)}{lightboxImage.width ? ` · ${lightboxImage.width}×${lightboxImage.height}` : ''}</span>
                                         <span className="text-gray-600">ID: {lightboxImage.id}</span>
