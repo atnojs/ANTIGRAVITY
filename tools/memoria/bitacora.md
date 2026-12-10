@@ -3481,3 +3481,13 @@ las cabeceras.
 - **Publicado:** `webs/comandos-windows/index.html` → https://atnojs.es/webs/comandos-windows/ · commit `d508fa9a` · 59.497 bytes.
 - **Verificación:** PASS independiente `autocalidad-90` 97,6/100 sobre SHA-256 `6F9784ED…C90B7A3`; producción sirve ese mismo hash (HTTP 200, `last-modified` 23:08:31), 0 errores de consola y 0 desbordes a 1440/768/390.
 - **Evidencias:** `tools/evidencias/2026-12-08-comandos-windows/`.
+
+### 2026-12-10 — NANO BANANA 3 en Flow Studio · Hoola
+- **Encargo:** «añade el modelo nano banana 3» a `apps/flow_studio_hoola` (motor Google Flow, gratis, cola del PC).
+- **Publicado:** chip NANO BANANA 3 primero en la fila FLOW · GOOGLE, catálogo `MODELS`, alias y lista blanca en `flow_queue.php`, entrada `20261210a`/`20261210b` en `version.txt` y `"Nano Banana 3"` en `IMAGE_MODELS` de `configure.py` (worker del PC, fuera del repo). Commits `cf7b1199`, `1402b32e`, `2efbfea5` → https://atnojs.es/apps/flow_studio_hoola/
+- **De paso:** el aviso bajo el selector ya se repinta al cambiar de modelo de Flow (antes se quedaba el nombre anterior) y un id desconocido cae al modelo por defecto en vez de al primero del catálogo.
+- **Verificación:** 3 rondas de verificador independiente; **PASS 93,4** sobre `2efbfea5` (ronda 1 92,5 → ronda 2 92,7 → ronda 3 93,4). Producción sirve `?v=3` con índice y JS byte-idénticos al repo (`x-hcdn-cache-status: DYNAMIC`). 0 errores de consola, 0 desbordes a 1440/768/390.
+- **Residuo declarado:** 6 chips del contrato canónico sin entrada en `MODELS` (preexistente, exige derivar `MODELS` de `lib/canonical-image-model.php`); ticket aparte.
+- **No verificable desde el portátil:** el nombre literal en el menú de Flow (worker en el PC de trabajo). Si Flow lo renombró, el trabajo falla con aviso y no genera con otro modelo.
+- **Evidencias:** `tools/evidencias/2026-12-10-nano-banana-3/` (capturas, scripts de verificación, `VERIFICACION.md`).
+
