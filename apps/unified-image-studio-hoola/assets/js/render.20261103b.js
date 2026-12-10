@@ -2,7 +2,7 @@
    render.js — motor de dibujo, viewport y composición
    ============================================================ */
 
-import { state, clamp, getResource, imageFor, getLayer, zonaColor } from './core.20261103b.js?v=20261103b';
+import { state, clamp, getResource, imageFor, getLayer, zonaColor } from './core.20261205.js?v=1';
 
 const HANDLE_DEFS = [
   ['nw', -1, -1], ['n', 0, -1], ['ne', 1, -1],

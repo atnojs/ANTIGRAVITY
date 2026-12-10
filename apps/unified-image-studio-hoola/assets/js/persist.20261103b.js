@@ -4,7 +4,7 @@
 
 import {
   state, emit, addResource, markSaved, setSaveState, uid, SCHEMA,
-} from './core.20261103b.js?v=20261103b';
+} from './core.20261205.js?v=1';
 
 const DB_NAME = 'unified-image-studio-hoola';
 const DB_VERSION = 1;

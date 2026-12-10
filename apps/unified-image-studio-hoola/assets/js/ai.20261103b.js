@@ -2,13 +2,14 @@
    ai.js — catálogo de modelos y trabajos de los proveedores directos
    ============================================================ */
 
-import { state, emit, uid, getResource, blobToBase64, dataUrlToBlob } from './core.20261103b.js?v=20261103b';
+import { state, emit, uid, getResource, blobToBase64, dataUrlToBlob } from './core.20261205.js?v=1';
 import { server } from './persist.20261103b.js?v=20261103b';
 
 /* Catálogo espejo del contrato canónico del servidor
    (lib/canonical-image-model.php) más el motor Flow, que se ejecuta en el PC.
    Los modelos de Flow van primero: es el motor preferente del estudio. */
 export const MODELS = [
+  { id: 'flow-nano-banana-3', group: 'FLOW · GOOGLE', label: 'NANO BANANA 3', provider: 'flow', model: 'Nano Banana 3', note: 'Nano Banana 3 en tu PC con Google Flow: la generación más nueva de Google, sin clave ni coste por imagen.' },
   { id: 'flow-nano-banana-2', group: 'FLOW · GOOGLE', label: 'NANO BANANA 2', provider: 'flow', model: 'Nano Banana 2', note: 'Nano Banana 2 en tu PC con Google Flow. Es el modelo inicial de un trabajo nuevo.' },
   { id: 'flow-nano-banana-pro', group: 'FLOW · GOOGLE', label: 'NANO BANANA PRO', provider: 'flow', model: 'Nano Banana Pro', note: 'Nano Banana Pro con Flow: más detalle, tarda algo más.' },
   { id: 'flow-nano-banana-2-lite', group: 'FLOW · GOOGLE', label: 'NANO BANANA 2 LITE', provider: 'flow', model: 'Nano Banana 2 Lite', note: 'Nano Banana 2 Lite con Flow: el más rápido.' },
@@ -26,7 +27,7 @@ export const MODELS = [
   { id: 'openai-image-2-high', group: 'IMAGE 2', label: 'HIGH', provider: 'openai', model: 'gpt-image-2', quality: 'high', note: 'gpt-image-2 en calidad alta: más detalle.' },
 ];
 
-export const modelById = (id) => MODELS.find((m) => m.id === id) || MODELS[0];
+export const modelById = (id) => MODELS.find((m) => m.id === id) || MODELS.find((m) => m.id === 'flow-nano-banana-2') || MODELS[0];
 
 export const ASPECTS = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9'];
 

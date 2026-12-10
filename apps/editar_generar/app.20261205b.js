@@ -62,11 +62,13 @@ const MODEL_LABELS = {
     'flux-fast': 'FLUX FAST',
     'mai-pro': 'MAI PRO',
     'flux-quality': 'FLUX QUALITY',
+    'flow-nano-banana-3': 'FLOW NANO BANANA 3',
     'flow-nano-banana-2': 'FLOW NANO BANANA 2',
     'flow-nano-banana-pro': 'FLOW NANO BANANA PRO',
     'flow-nano-banana-2-lite': 'FLOW NANO BANANA 2 LITE',
     'openai-image-2-6-sunburst': '2.6 SUNBURST',
     'openai-image-2-6-flare': '2.6 FLARE',
+    'flow-nano-banana-3': 'NANO BANANA 3',
     'flow-nano-banana-2': 'NANO BANANA 2',
     'flow-nano-banana-pro': 'NANO BANANA PRO',
     'flow-nano-banana-2-lite': 'NANO BANANA 2 LITE',
@@ -602,6 +604,7 @@ const supportsResolution = (modelId) => /^(openai-|flux-)/.test(String(modelId |
 // del worker y se consulta el estado hasta que el resultado está listo. Son
 // gratis (no gastan clave) y por eso el conector mantiene la conexión viva.
 const FLOW_MODEL_NAMES = {
+    'flow-nano-banana-3': 'Nano Banana 3',
     'flow-nano-banana-2': 'Nano Banana 2',
     'flow-nano-banana-pro': 'Nano Banana Pro',
     'flow-nano-banana-2-lite': 'Nano Banana 2 Lite'
@@ -764,6 +767,7 @@ window.MODEL_TOOLTIP_TEXTS = {
     'flux-quality': 'FLUX 3.1 Quality. Tipografía y detalle fino a 1K/2K/4K (~$0,03 a 1K).',
     'openai-image-2-6-sunburst': 'GPT Image 2.6 Sunburst max. El techo de calidad; para la imagen final.',
     'openai-image-2-6-flare': 'GPT Image 2.6 Flare max. Casi la calidad de Sunburst, ~50% más rápido.',
+    'flow-nano-banana-3': 'Flow · Nano Banana 3 · la generación más nueva de Google, gratis en el PC. Usa tu imagen como referencia y no gasta clave de API.',
     'flow-nano-banana-2': 'Flow · Nano Banana 2 · gratis en el PC. Usa tu imagen como referencia y no gasta clave de API.',
     'flow-nano-banana-pro': 'Flow · Nano Banana Pro · más detalle y consistencia, algo más lento. Gratis en el PC.',
     'flow-nano-banana-2-lite': 'Flow · Nano Banana 2 Lite · el más rápido de los tres. Gratis en el PC.',
@@ -2217,7 +2221,7 @@ const App = () => {
                                     { provider: 'MICROSOFT', models: [{ id: 'mai-flash', name: 'FLASH' }, { id: 'mai-pro', name: 'PRO' }] },
                                     { provider: 'FLUX', models: [{ id: 'flux-fast', name: 'FAST' }, { id: 'flux-quality', name: 'QUALITY' }] }
                                   ],
-                                  [{ provider: 'FLOW', models: [{ id: 'flow-nano-banana-2', name: 'NANO BANANA 2' }, { id: 'flow-nano-banana-pro', name: 'NANO BANANA PRO' }, { id: 'flow-nano-banana-2-lite', name: 'NANO BANANA 2 LITE' }] }]
+                                  [{ provider: 'FLOW', models: [{ id: 'flow-nano-banana-3', name: 'NANO BANANA 3' }, { id: 'flow-nano-banana-2', name: 'NANO BANANA 2' }, { id: 'flow-nano-banana-pro', name: 'NANO BANANA PRO' }, { id: 'flow-nano-banana-2-lite', name: 'NANO BANANA 2 LITE' }] }]
                                 ].map((row, rowIndex) => (
                                   <div className="model-provider-row" key={rowIndex}>
                                     {row.map(group => (

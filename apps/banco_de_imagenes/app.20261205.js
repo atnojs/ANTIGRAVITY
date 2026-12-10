@@ -524,7 +524,8 @@ const MODEL_LABELS = {
     'openai-xhigh': 'XHIGH',
     'openai-max-flare': 'MAX FLARE',
     'openai-max-sunburst': 'MAX SUNBURST',
-    'qwen-pro': 'QWEN 3 PRO'
+    'qwen-pro': 'QWEN 3 PRO',
+    'flow-nano-banana-3': 'NANO BANANA 3'
 };
 
 // Tooltips del selector de modelos (popup hover)
@@ -535,6 +536,7 @@ window.MODEL_TOOLTIP_TEXTS = {
     'mai-pro': 'mai-image-2.7 · máxima edición',
     'flux-fast': 'flux-3.1-fast · rápido',
     'flux-quality': 'flux-3.1-quality · detalle fino',
+    'flow-nano-banana-3': 'Flow · Nano Banana 3 (la generación más nueva, gratis en el PC)',
     'flow-nano-banana-2': 'flow-nano-banana-2',
     'flow-nano-banana-pro': 'flow-nano-banana-pro',
     'flow-nano-banana-2-lite': 'flow-nano-banana-2-lite',
@@ -557,7 +559,7 @@ const ModelSelector = ({ selectedModel, onChange, disabled }) => {
         { provider: 'OPENAI', models: [{ id: 'openai-image-2-low', label: 'IMAGE 2 LOW' }, { id: 'openai-image-2-6-sunburst', label: 'SUNBURST' }, { id: 'openai-image-2-6-flare', label: 'FLARE' }] },
         { provider: 'MICROSOFT', models: [{ id: 'mai-flash', label: 'FLASH' }, { id: 'mai-pro', label: 'PRO' }] },
         { provider: 'FLUX', models: [{ id: 'flux-fast', label: 'FAST' }, { id: 'flux-quality', label: 'QUALITY' }] },
-        { provider: 'FLOW', models: [{ id: 'flow-nano-banana-2', label: 'NANO BANANA 2' }, { id: 'flow-nano-banana-pro', label: 'NANO BANANA PRO' }, { id: 'flow-nano-banana-2-lite', label: 'NANO BANANA 2 LITE' }] }
+        { provider: 'FLOW', models: [{ id: 'flow-nano-banana-3', label: 'NANO BANANA 3' }, { id: 'flow-nano-banana-2', label: 'NANO BANANA 2' }, { id: 'flow-nano-banana-pro', label: 'NANO BANANA PRO' }, { id: 'flow-nano-banana-2-lite', label: 'NANO BANANA 2 LITE' }] }
     ];
     return (
         <div className="mt-3">

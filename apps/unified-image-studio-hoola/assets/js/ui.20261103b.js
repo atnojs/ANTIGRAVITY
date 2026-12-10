@@ -6,8 +6,8 @@ import {
   state, emit, on, getLayer, selectLayer, removeLayer, duplicateLayer, reorderLayer,
   moveLayerTo, mutate, getResource, fmtDate, fmtBytes, canUndo, canRedo,
   clamp, LIMITS,
-} from './core.20261103b.js?v=20261103b';
-import { modelById, catalog } from './ai.20261103b.js?v=20261103b';
+} from './core.20261205.js?v=1';
+import { modelById, catalog } from './ai.20261103b.js?v=20261210';
 
 export const $ = (id) => document.getElementById(id);
 export const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));

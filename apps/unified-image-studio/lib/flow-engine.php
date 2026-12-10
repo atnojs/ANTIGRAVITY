@@ -42,6 +42,7 @@ const UIS_FLOW_RETENTION = 7 * 86400;
 function uis_flow_image_models(): array
 {
     return [
+        'flow-nano-banana-3'      => ['label' => 'NANO BANANA 3', 'flow' => 'Nano Banana 3'],
         'flow-nano-banana-2'      => ['label' => 'NANO BANANA 2', 'flow' => 'Nano Banana 2'],
         'flow-nano-banana-pro'    => ['label' => 'NANO BANANA PRO', 'flow' => 'Nano Banana Pro'],
         'flow-nano-banana-2-lite' => ['label' => 'NANO BANANA 2 LITE', 'flow' => 'Nano Banana 2 Lite'],

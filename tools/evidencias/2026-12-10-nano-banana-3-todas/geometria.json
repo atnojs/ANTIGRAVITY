@@ -1,0 +1,206 @@
+[
+  {
+    "app": "fusion_triple",
+    "width": 1440,
+    "label": "escritorio",
+    "scrollWidth": 1425,
+    "clientWidth": 1425,
+    "overflow": 0,
+    "rows": 1,
+    "out": [],
+    "note": "",
+    "group": {
+      "w": 693,
+      "h": 45
+    },
+    "active": "true",
+    "file": "fusion_triple-escritorio.png"
+  },
+  {
+    "app": "fusion_triple",
+    "width": 768,
+    "label": "tablet",
+    "scrollWidth": 753,
+    "clientWidth": 753,
+    "overflow": 0,
+    "rows": 2,
+    "out": [],
+    "note": "",
+    "group": {
+      "w": 681,
+      "h": 86
+    },
+    "active": "true",
+    "file": "fusion_triple-tablet.png"
+  },
+  {
+    "app": "fusion_triple",
+    "width": 390,
+    "label": "movil",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "overflow": 0,
+    "rows": 2,
+    "out": [],
+    "note": "",
+    "group": {
+      "w": 334,
+      "h": 78
+    },
+    "active": "true",
+    "file": "fusion_triple-movil.png"
+  },
+  {
+    "app": "flow_studio",
+    "width": 1440,
+    "label": "escritorio",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflow": 0,
+    "rows": 2,
+    "out": [],
+    "note": "",
+    "group": {
+      "w": 344,
+      "h": 73
+    },
+    "active": null,
+    "file": "flow_studio-escritorio.png"
+  },
+  {
+    "app": "flow_studio",
+    "width": 768,
+    "label": "tablet",
+    "scrollWidth": 753,
+    "clientWidth": 753,
+    "overflow": 0,
+    "rows": 1,
+    "out": [],
+    "note": "",
+    "group": {
+      "w": 646,
+      "h": 33
+    },
+    "active": null,
+    "file": "flow_studio-tablet.png"
+  },
+  {
+    "app": "flow_studio",
+    "width": 390,
+    "label": "movil",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "overflow": 0,
+    "rows": 2,
+    "out": [],
+    "note": "",
+    "group": {
+      "w": 322,
+      "h": 69
+    },
+    "active": null,
+    "file": "flow_studio-movil.png"
+  },
+  {
+    "app": "unified-image-studio-hoola",
+    "width": 1440,
+    "label": "escritorio",
+    "scrollWidth": 1440,
+    "clientWidth": 1440,
+    "overflow": 0,
+    "rows": 3,
+    "out": [],
+    "note": "Nano Banana 3 en tu PC con Google Flow: no consume clave de API. Genera a ~1K; el formato se elige abajo.",
+    "group": {
+      "w": 252,
+      "h": 98
+    },
+    "active": "true",
+    "file": "unified-image-studio-hoola-escritorio.png"
+  },
+  {
+    "app": "unified-image-studio-hoola",
+    "width": 768,
+    "label": "tablet",
+    "scrollWidth": 768,
+    "clientWidth": 768,
+    "overflow": 0,
+    "rows": 2,
+    "out": [],
+    "note": "Nano Banana 3 en tu PC con Google Flow: no consume clave de API. Genera a ~1K; el formato se elige abajo.",
+    "group": {
+      "w": 278,
+      "h": 67
+    },
+    "active": "true",
+    "file": "unified-image-studio-hoola-tablet.png"
+  },
+  {
+    "app": "unified-image-studio-hoola",
+    "width": 390,
+    "label": "movil",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "overflow": 0,
+    "rows": 2,
+    "out": [],
+    "note": "Nano Banana 3 en tu PC con Google Flow: no consume clave de API. Genera a ~1K; el formato se elige abajo.",
+    "group": {
+      "w": 288,
+      "h": 89
+    },
+    "active": "true",
+    "file": "unified-image-studio-hoola-movil.png"
+  },
+  {
+    "app": "color",
+    "width": 1440,
+    "label": "escritorio",
+    "scrollWidth": 1425,
+    "clientWidth": 1425,
+    "overflow": 0,
+    "rows": 1,
+    "out": [],
+    "note": "",
+    "group": {
+      "w": 539,
+      "h": 52
+    },
+    "active": "true",
+    "file": "color-escritorio.png"
+  },
+  {
+    "app": "color",
+    "width": 768,
+    "label": "tablet",
+    "scrollWidth": 753,
+    "clientWidth": 753,
+    "overflow": 0,
+    "rows": 1,
+    "out": [],
+    "note": "",
+    "group": {
+      "w": 539,
+      "h": 52
+    },
+    "active": "true",
+    "file": "color-tablet.png"
+  },
+  {
+    "app": "color",
+    "width": 390,
+    "label": "movil",
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "overflow": 0,
+    "rows": 2,
+    "out": [],
+    "note": "",
+    "group": {
+      "w": 327,
+      "h": 95
+    },
+    "active": "true",
+    "file": "color-movil.png"
+  }
+]

@@ -34,7 +34,11 @@ document.addEventListener('DOMContentLoaded', () => {
         'qwen-pro': 'QWEN 3 PRO',
         'openai-image-2-low': 'IMAGE 2 LOW',
         'openai-image-2': 'IMAGE 2 MEDIUM',
-        'openai-image-2-high': 'IMAGE 2 HIGH'
+        'openai-image-2-high': 'IMAGE 2 HIGH',
+        'flow-nano-banana-3': 'NANO BANANA 3',
+        'flow-nano-banana-2': 'NANO BANANA 2',
+        'flow-nano-banana-pro': 'NANO BANANA PRO',
+        'flow-nano-banana-2-lite': 'NANO BANANA 2 LITE'
     };
 
     // --- SELECTOR DE MODELO (12 botones, IMAGE 2 LOW activo por defecto) ---

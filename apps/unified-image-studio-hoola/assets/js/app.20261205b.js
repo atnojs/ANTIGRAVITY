@@ -10,32 +10,32 @@ import {
   deserializeProject, dataUrlToBlob, serializeProject,
   ensureMaskZones, createMaskZone, removeMaskZone, maskZoneStrokes, zonaColor,
 } from './core.20261205.js?v=1';
-import { renderer } from './render.20261103b.js?v=20261103b';
-import { initTools, setTool } from './tools.20261103b.js?v=20261103b';
+import { renderer } from './render.20261103b.js?v=20261210';
+import { initTools, setTool } from './tools.20261103b.js?v=20261210';
 import {
   $, $$, el, toast, openModal, closeModal, closeTopModal, anyModalOpen, confirmDialog,
   showLoading, hideLoading, updateTopbar, updateSaveState, updateViewportUI, setEmptyState,
   renderLayers, renderLayerProps, renderRefs, renderVersions, renderProjects, renderAssets,
   renderRecipes, setActiveModel, switchLeftTab, switchRightTab, setToolUI, paintStorageInfo,
-} from './ui.20261103b.js?v=20261103b';
+} from './ui.20261103b.js?v=20261210';
 import {
   server, saveNow, scheduleSave, listProjects, loadProject, deleteProject, saveVersion,
   listVersions, deleteVersion, storageInfo, clearLocalCache, uploadResource, lastProjectId, idb,
   fetchVersionDoc,
-} from './persist.20261103b.js?v=20261103b';
+} from './persist.20261103b.js?v=20261210';
 import {
   downloadExport, copyToClipboard, downloadProject, exportImage, canvasToBlob, estimateExport,
-} from './exporter.20261103b.js?v=20261103b';
+} from './exporter.20261103b.js?v=20261210';
 import {
   MODELS, modelById, loadCatalog, catalog, generate,
   recoverPendingJobs, resumeJob, resourceToDataUrl, clearDataUrlCache, onJob, currentJob,
   esperarTrabajoLibre,
-} from './ai.20261103b.js?v=20261103b';
+} from './ai.20261103b.js?v=20261210';
 import {
   FLOW_IMAGE_RATIOS, DEFAULT_FLOW_VIDEO_MODEL,
   flowState, refreshFlowState, listFlowJobs, createFlowImage, createFlowVideo,
   statusFlowJobs, retryFlowJob, deleteFlowJob, cancelFlowJob, downloadFlowJob, fetchFlowBlob,
-} from './flow.20261103b.js?v=20261103b';
+} from './flow.20261103b.js?v=20261210';
 
 const stageInner = $('stageInner');
 const canvasWrap = $('canvasWrap');

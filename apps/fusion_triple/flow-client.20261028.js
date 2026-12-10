@@ -30,7 +30,7 @@
 
     if (window.FlowClient) { return; }
 
-    var VERSION = '1.0.0';
+    var VERSION = '1.1.0';
 
     /* ── Rutas: la cola vive en la app hermana apps/flow_studio/ ── */
     var dir = String(location.pathname || '/').replace(/[^\/]*$/, '');
@@ -53,6 +53,7 @@
 
     /* Modelos de Flow: id del selector → nombre literal que valida la cola. */
     var MODELS = {
+        'flow-nano-banana-3': 'Nano Banana 3',
         'flow-nano-banana-2': 'Nano Banana 2',
         'flow-nano-banana-pro': 'Nano Banana Pro',
         'flow-nano-banana-2-lite': 'Nano Banana 2 Lite'

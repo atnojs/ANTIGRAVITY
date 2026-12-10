@@ -511,7 +511,7 @@ Al clonar el historial en una app nueva o existente:
 
 1. En apps con selector multimodelo, generar y editar imágenes con el modelo real que corresponda al botón elegido; nunca fijar un modelo ignorando la selección del usuario.
 2. Ofrecer el selector canónico descrito al final de esta skill, relación de aspecto y resolución `512`, `1024`, `2048` y `4096`.
-3. Catálogo vigente de modelos (2026-12-05; fuente única `skills/POLITICA_modelos-imagen.md`; referencias vivas: `apps/fusion_triple/` y `apps/editar_generar/image-models.php`):
+3. Catálogo vigente de modelos (2026-12-10; fuente única `skills/POLITICA_modelos-imagen.md`; referencias vivas: `apps/fusion_triple/` y `apps/editar_generar/image-models.php`):
 
    | Identificador (payload `model`) | Grupo · botón | Modelo enviado | `quality` | Resolución |
    |---|---|---|---|---|
@@ -527,11 +527,12 @@ Al clonar el historial en una app nueva o existente:
 
    | Identificador | Grupo · botón | Nombre en la cola | Coste |
    |---|---|---|---|
+   | `flow-nano-banana-3` | FLOW · NANO BANANA 3 | `Nano Banana 3` | gratis (PC) |
    | `flow-nano-banana-2` | FLOW · NANO BANANA 2 | `Nano Banana 2` | gratis (PC) |
    | `flow-nano-banana-pro` | FLOW · NANO BANANA PRO | `Nano Banana Pro` | gratis (PC) |
    | `flow-nano-banana-2-lite` | FLOW · NANO BANANA 2 LITE | `Nano Banana 2 Lite` | gratis (PC) |
 
-   `flow-nano-banana-2-lite` es el modelo por defecto de todas las apps (gratis en el PC). Los 6 API de pago van tras la compuerta; `openai-image-2-low` y los 3 Flow son libres. **Todas las apps con selector deben mostrar los 3 Flow**; si no tienen conector propio, cargar `/apps/_shared/flow-models-bridge.20261205l.js` (ver `SKILL_GOOGLE_FLOW.md`). Aliases de historial (`openai-image-2`, `openai-medium`, `gemini-*`, `qwen-pro`, etc.) se resuelven a los modelos nuevos, pero **no se muestran** en el selector.
+   `flow-nano-banana-2-lite` es el modelo por defecto de todas las apps (gratis en el PC). Los 6 API de pago van tras la compuerta; `openai-image-2-low` y los 4 Flow son libres. **Todas las apps con selector deben mostrar los 4 Flow**; si no tienen conector propio, cargar `/apps/_shared/flow-models-bridge.20261210.js` (ver `SKILL_GOOGLE_FLOW.md`). Aliases de historial (`openai-image-2`, `openai-medium`, `gemini-*`, `qwen-pro`, etc.) se resuelven a los modelos nuevos, pero **no se muestran** en el selector.
 
    Esta política está incrustada (sin saltos de lectura) en los 12 punteros de `.claude/skills/*/SKILL.md`. Su fuente única es `skills/POLITICA_modelos-imagen.md`: si cambia el catálogo, edítala ahí y ejecuta `php tools/generar-punteros-skills.php` para regenerar todos los punteros de una vez.
 4. La foto de referencia se edita SIEMPRE por `https://api.openai.com/v1/images/edits` (multipart) en los modelos de OpenAI. No enviar el parámetro `response_format`: la API actual lo rechaza con `400 Unknown parameter`. Si la respuesta trae una URL temporal en vez de `b64_json`, descargarla en el servidor antes de responder.
@@ -600,7 +601,7 @@ El campo selector de modelo IA es una **barra de toggles pill unificada** (estil
 - **Un solo contenedor por proveedor** de vidrio azulado `var(--card-bg)` con borde cian `var(--border)`, radio de píldora (`999px`), halo exterior suave y `gap:.35rem` entre botones. NO botones individuales separados fuera de la barra.
 - **Botones pill** con `padding:.5rem .85rem`, borde transparente por defecto, texto `var(--muted)`, tipografía Electrolize y `text-transform:uppercase`.
 - **Los botones de un grupo van SIEMPRE en línea**: el grupo nunca se comprime hasta apilarlos en columna, ni esconde botones detrás de un scroll interno (prohibido `overflow-x` en `.model-toggle-group`).
-- **El selector ocupa un MÍNIMO DE DOS LÍNEAS**: primera fila `OPENAI` (3) + `MICROSOFT` (2) + `FLUX` (2); segunda fila `FLOW` (3). La cabecera es `Modelo IA` seguida de **`Calidad / Precio`** (una sola vez, dentro de `.model-selector-label`). Nunca una sola línea comprimida.
+- **El selector ocupa un MÍNIMO DE DOS LÍNEAS**: primera fila `OPENAI` (3) + `MICROSOFT` (2) + `FLUX` (2); segunda fila `FLOW` (4). La cabecera es `Modelo IA` seguida de **`Calidad / Precio`** (una sola vez, dentro de `.model-selector-label`). Nunca una sola línea comprimida.
 - **Estados**: el segmento activo se resalta con gradiente `var(--contenedor) → var(--acc)` (cian) y texto `#CCFFFF` con glow; los inactivos, texto `var(--muted)` sobre fondo transparente.
 - **NO usar estados separados por proveedor**: el activo es único (sin clases de proveedor en el HTML).
 
@@ -611,7 +612,7 @@ La referencia vigente para el **catálogo y su orden** es `apps/dibujo_lineas_co
 1. Grupo `OPENAI`: `IMAGE 2 LOW` — `openai-image-2-low` — `gpt-image-2` / `low`; `SUNBURST` — `openai-image-2-6-sunburst` — `gpt-image-2.6-sunburst` / `max`; `FLARE` — `openai-image-2-6-flare` — `gpt-image-2.6-flare` / `max`.
 2. Grupo `MICROSOFT`: `FLASH` — `mai-flash` — `microsoft/mai-image-2.7-flash`; `PRO` — `mai-pro` — `microsoft/mai-image-2.7`.
 3. Grupo `FLUX`: `FAST` — `flux-fast` — `black-forest-labs/flux-3-1-image` / `low`; `QUALITY` — `flux-quality` — `black-forest-labs/flux-3-1-image` / `high`.
-4. Grupo `FLOW` (obligatorio en todas las apps, gratis): `NANO BANANA 2` — `flow-nano-banana-2`; `NANO BANANA PRO` — `flow-nano-banana-pro`; `NANO BANANA 2 LITE` — `flow-nano-banana-2-lite`. Si no hay conector propio, usar el puente `/apps/_shared/flow-models-bridge.20261205l.js`.
+4. Grupo `FLOW` (obligatorio en todas las apps, gratis): `NANO BANANA 3` — `flow-nano-banana-3`; `NANO BANANA 2` — `flow-nano-banana-2`; `NANO BANANA PRO` — `flow-nano-banana-pro`; `NANO BANANA 2 LITE` — `flow-nano-banana-2-lite`. Si no hay conector propio, usar el puente `/apps/_shared/flow-models-bridge.20261210.js`.
 
 Estado inicial: **`flow-nano-banana-2-lite` (FLOW · NANO BANANA 2 LITE) seleccionado en todas
 las apps** por petición expresa del usuario (2026-12-05), **salvo `apps/fusion_triple`**, que
@@ -654,6 +655,7 @@ Estructura canónica: primera `.model-provider-row` con `OPENAI` + `MICROSOFT` +
       <div class="model-provider-column">
         <span class="model-provider-title">FLOW</span>
         <div class="model-toggle-group">
+          <button type="button" class="model-toggle" data-model="flow-nano-banana-3" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana 3 (la generación más nueva, gratis en el PC)">NANO BANANA 3</button>
           <button type="button" class="model-toggle" data-model="flow-nano-banana-2" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana 2 (gratis en el PC, 2 referencias)">NANO BANANA 2</button>
           <button type="button" class="model-toggle" data-model="flow-nano-banana-pro" aria-pressed="false" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana Pro (más detalle en el PC)">NANO BANANA PRO</button>
           <button type="button" class="model-toggle active" data-model="flow-nano-banana-2-lite" aria-pressed="true" aria-describedby="model-tooltip" data-tooltip="Flow · Nano Banana 2 Lite (el más rápido en el PC)">NANO BANANA 2 LITE</button>
@@ -870,7 +872,7 @@ Fallback seguro para valores omitidos: `openai-image-2-low`. Los modelos de Open
 
 1. Confirmar que la app de referencia no aparece en el diff cuando solo es el origen visual.
 2. Probar que los grupos de toggles **no se comprimen**: cada grupo conserva el ancho de su contenido, los botones de un grupo van en una sola línea (salvo que el panel sea más estrecho que el grupo), el selector ocupa **como mínimo dos líneas**, y no hay scroll horizontal ni texto recortado. Medirlo en Chrome con `capturas-verificacion`, no a ojo.
-3. Verificar las etiquetas y los identificadores completos de cada grupo: `OPENAI` (`IMAGE 2 LOW`, `SUNBURST`, `FLARE`), `MICROSOFT` (`FLASH`, `PRO`), `FLUX` (`FAST`, `QUALITY`) y `FLOW` (`NANO BANANA 2`, `NANO BANANA PRO`, `NANO BANANA 2 LITE`). Cabecera `Modelo IA Calidad / Precio`; 10 botones, 6 candados API y Flow libre.
+3. Verificar las etiquetas y los identificadores completos de cada grupo: `OPENAI` (`IMAGE 2 LOW`, `SUNBURST`, `FLARE`), `MICROSOFT` (`FLASH`, `PRO`), `FLUX` (`FAST`, `QUALITY`) y `FLOW` (`NANO BANANA 3`, `NANO BANANA 2`, `NANO BANANA PRO`, `NANO BANANA 2 LITE`). Cabecera `Modelo IA Calidad / Precio`; 11 botones, 6 candados API y Flow libre.
 4. Probar estados normal, hover y activo: activo con gradiente `contenedor→cian` y texto `#CCFFFF`.
 5. Probar los cinco botones AR: icono y texto legibles, selección funcional y foco visible.
 6. Confirmar `flow-nano-banana-2-lite` (FLOW · NANO BANANA 2 LITE) como estado inicial y revisar el payload de todos los botones.

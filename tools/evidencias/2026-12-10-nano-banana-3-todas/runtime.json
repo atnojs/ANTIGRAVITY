@@ -1,0 +1,1675 @@
+[
+  {
+    "app": "fusion_triple",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/fusion_triple/",
+      "title": "Fusión Triple IA · Estilo, Identidad y Pose | atnojs.es",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": "flow-nano-banana-3",
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": null,
+    "errors": []
+  },
+  {
+    "app": "dibujo_lineas_copia",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/dibujo_lineas_copia/",
+      "title": "Imágenes Lineales",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": null,
+    "errors": []
+  },
+  {
+    "app": "imagenes_ia/combinar_imagenes",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/imagenes_ia/combinar_imagenes/",
+      "title": "Combinar Imágenes | atnojs.es",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": "flow-nano-banana-3",
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": null,
+    "errors": []
+  },
+  {
+    "app": "unified-image-studio",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/unified-image-studio/",
+      "title": "Unified Image Studio",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "Nano Banana 2 Lite · Nano Banana 2 Lite con Flow: el más rápido.",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "Nano Banana 3 en tu PC con Google Flow: no consume clave de API. Genera a ~1K; el formato se elige abajo.",
+      "flowBtns": 4
+    },
+    "bridgePayload": null,
+    "errors": []
+  },
+  {
+    "app": "unified-image-studio-hoola",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/unified-image-studio-hoola/",
+      "title": "Unified Image Studio · Hoola",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "Nano Banana 2 Lite · Nano Banana 2 Lite con Flow: el más rápido.",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "Nano Banana 3 en tu PC con Google Flow: no consume clave de API. Genera a ~1K; el formato se elige abajo.",
+      "flowBtns": 4
+    },
+    "bridgePayload": null,
+    "errors": []
+  },
+  {
+    "app": "flow_studio",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/flow_studio/",
+      "title": "Flow Studio · Imágenes gratis con Google Flow",
+      "flow": [
+        {
+          "id": "Nano Banana 3",
+          "label": "Nano Banana 3"
+        },
+        {
+          "id": "Nano Banana 2",
+          "label": "Nano Banana 2"
+        },
+        {
+          "id": "Nano Banana Pro",
+          "label": "Nano Banana Pro"
+        },
+        {
+          "id": "Nano Banana 2 Lite",
+          "label": "2 Lite"
+        }
+      ],
+      "note": "",
+      "hasChips": true
+    },
+    "click": {
+      "clicked": true,
+      "label": "Nano Banana 3",
+      "active": true,
+      "pressed": null
+    },
+    "after": {
+      "active": [
+        "Nano Banana 3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": null,
+    "errors": []
+  },
+  {
+    "app": "flow_studio_hoola",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/flow_studio_hoola/",
+      "title": "Flow Studio · Genera y edita imágenes con Google Flow y modelos directos",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "Flow · Nano Banana 2 Lite: en tu PC, sin clave ni coste por imagen.",
+      "hasChips": true
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "Flow · Nano Banana 3: en tu PC, sin clave ni coste por imagen.",
+      "flowBtns": 4
+    },
+    "bridgePayload": null,
+    "errors": []
+  },
+  {
+    "app": "angulos_de_camara",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/angulos_de_camara/",
+      "title": "Ángulos de Cámara",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "banco_de_imagenes",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/banco_de_imagenes/",
+      "title": "Banco de Imágenes AI Pro",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "clonador",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/clonador/",
+      "title": "Clonado Pro",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "color",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/color/",
+      "title": "Crea Paletas",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "creador_memes",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/creador_memes/",
+      "title": "Creador de Memes IA",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "crear_historias",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/crear_historias/",
+      "title": "StoryWeaver AI",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "decorar_habitacion",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/decorar_habitacion/",
+      "title": "Decorar Estancia · IA",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "dibujo_lineas",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/dibujo_lineas/",
+      "title": "Imágenes Lineales",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "editar_generar",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/editar_generar/",
+      "title": "DISEÑA COMO UN PRO | Edición y Generación de Imágenes con IA",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": "flow-nano-banana-3",
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "editar_generar_1",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/editar_generar_1/",
+      "title": "Image Studio Pro | Premium Edition",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "escenario_modelo",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/escenario_modelo/",
+      "title": "Composición Escenario — IA Fotográfica",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "estilizador_prompt",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/estilizador_prompt/",
+      "title": "Estilizador de Prompts",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "estudio_imagenes",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/estudio_imagenes/",
+      "title": "Estudio de Imágenes IA",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "fotos_antonio",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/fotos_antonio/",
+      "title": "Visual Identity Architect - Director de Arte",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "galletas_infografias",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/galletas_infografias/",
+      "title": "Galletas de Infografías · Antigravity",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "generador_ia",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/generador_ia/",
+      "title": "Generador de Imágenes IA",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "generador_ia_flux",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/generador_ia_flux/",
+      "title": "Generador de imágenes IA",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "generar_ai_studio",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/generar_ai_studio/",
+      "title": "AuraStudio — Premium AI Image Workspace",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "generar_imagene_personalizadas",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/generar_imagene_personalizadas/",
+      "title": "Galería de Prompts | AI Image Studio",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "imagenes_ia/ajustes_imagen",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/imagenes_ia/ajustes_imagen/",
+      "title": "Editor de Imágenes Local",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "imagenes_ia/copiar_estilo",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/imagenes_ia/copiar_estilo/",
+      "title": "Copiar Estilo",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": "openai-image-2-low",
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "imagenes_ia/estilo_json",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/imagenes_ia/estilo_json/",
+      "title": "Estilo JSON | atnojs.es",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": "flow-nano-banana-3",
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "infografia-referencia",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/infografia-referencia/",
+      "title": "Réplica Infográfica",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "json",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/json/",
+      "title": "Imagen → JSON → Prompt Universal",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "outfit",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/outfit/",
+      "title": "Cambio de Outfit",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "prompts_predeterminados",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/prompts_predeterminados/",
+      "title": "GalerÃ­a de Prompts | AI Image Studio",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "protocolo_gemini_web",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/protocolo_gemini_web/",
+      "title": "Protocolo Gemini - Clonado Técnico Pro",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  },
+  {
+    "app": "vestir_modelo",
+    "before": {
+      "url": "http://127.0.0.1:8099/apps/vestir_modelo/",
+      "title": "Vestir Modelo — IA",
+      "flow": [
+        {
+          "id": "flow-nano-banana-3",
+          "label": "NANO BANANA 3"
+        },
+        {
+          "id": "flow-nano-banana-2",
+          "label": "NANO BANANA 2"
+        },
+        {
+          "id": "flow-nano-banana-pro",
+          "label": "NANO BANANA PRO"
+        },
+        {
+          "id": "flow-nano-banana-2-lite",
+          "label": "NANO BANANA 2 LITE"
+        }
+      ],
+      "note": "",
+      "hasChips": false
+    },
+    "click": {
+      "clicked": true,
+      "label": "NANO BANANA 3",
+      "active": true,
+      "pressed": "true"
+    },
+    "after": {
+      "active": [
+        "flow-nano-banana-3"
+      ],
+      "selectedGlobal": null,
+      "note": "",
+      "flowBtns": 4
+    },
+    "bridgePayload": {
+      "prompt": "prueba nb3",
+      "ratio": "1:1",
+      "model": "Nano Banana 3",
+      "count": 1,
+      "refs": []
+    },
+    "errors": []
+  }
+]

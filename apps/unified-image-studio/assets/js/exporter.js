@@ -2,7 +2,7 @@
    exporter.js — formatos, escala, DPI real y portapapeles
    ============================================================ */
 
-import { state, emit, fmtBytes, serializeProject, clamp } from './core.js?v=12';
+import { state, emit, fmtBytes, serializeProject, clamp } from './core.20261205.js?v=1';
 import { renderer } from './render.js?v=12';
 
 const MIME_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };

@@ -59,6 +59,8 @@
 
     const state = {
         model: 'Nano Banana 2 Lite',
+        // NANO BANANA 3 es el modelo más nuevo del grupo FLOW. Se elige con su
+        // chip; el defecto de un trabajo nuevo sigue siendo 2 Lite (2026-12-10).
         ratio: '1:1',
         count: 1,
         busy: false,

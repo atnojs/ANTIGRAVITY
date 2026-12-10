@@ -131,6 +131,7 @@
     },
     {
       title: 'FLOW', hint: 'Gratis · PC', models: [
+        { id: 'flownb3', model: 'flow-nano-banana-3', label: 'NANO BANANA 3', tip: 'Flow · Nano Banana 3 (la generación más nueva, gratis en el PC)' },
         { id: 'flownb2', model: 'flow-nano-banana-2', label: 'NANO BANANA 2', tip: 'Flow · Nano Banana 2 (gratis en el PC)' },
         { id: 'flownbpro', model: 'flow-nano-banana-pro', label: 'NANO BANANA PRO', tip: 'Flow · Nano Banana Pro (más detalle en el PC)' },
         { id: 'flownb2lite', model: 'flow-nano-banana-2-lite', label: 'NANO BANANA 2 LITE', tip: 'Flow · Nano Banana 2 Lite (el más rápido en el PC)' }

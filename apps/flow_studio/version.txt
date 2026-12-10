@@ -1,1 +1,8 @@
+20261210a-flow-studio 2026-12-10
+Nuevo modelo NANO BANANA 3 en el selector de Flow Studio: primer chip del grupo,
+por ser la generacion mas nueva de Google. La cola lo acepta como "Nano Banana 3"
+y el worker lo pide literal al menu de Flow; si Flow lo renombra, el trabajo falla
+con aviso en vez de generar con otro modelo. El defecto de un trabajo nuevo sigue
+siendo NANO BANANA 2 LITE.
+
 flow-studio deploy 2026-10-26T05:00:00+00:00

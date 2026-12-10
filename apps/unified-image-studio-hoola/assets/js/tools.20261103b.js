@@ -5,7 +5,7 @@
 import {
   state, emit, getLayer, selectLayer, clamp, makeTextLayer, makeShapeLayer, addLayer,
   pushHistory, markDirty, ensureMaskZones, createMaskZone, findMaskZoneAt,
-} from './core.20261103b.js?v=20261103b';
+} from './core.20261205.js?v=1';
 import { renderer, hitTestHandle, pointInLayer } from './render.20261103b.js?v=20261103b';
 
 const SNAP_DEG = 15;

@@ -6,7 +6,7 @@
    desde cualquier ordenador, y cerrar la pestaña no cancela el trabajo.
    ============================================================ */
 
-import { emit } from './core.20261103b.js?v=20261103b';
+import { emit } from './core.20261205.js?v=1';
 import { server } from './persist.20261103b.js?v=20261103b';
 
 /* Contrato mínimo del cliente con el motor Flow. El catálogo visible de modelos

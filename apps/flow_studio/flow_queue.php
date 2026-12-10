@@ -336,7 +336,7 @@ if ($reqAction === 'request') {
             $ratio = '1:1';
         }
         $model = (string) ($body['model'] ?? 'Nano Banana 2');
-        if (!in_array($model, ['Nano Banana 2', 'Nano Banana Pro', 'Nano Banana 2 Lite'], true)) {
+        if (!in_array($model, ['Nano Banana 3', 'Nano Banana 2', 'Nano Banana Pro', 'Nano Banana 2 Lite'], true)) {
             $model = 'Nano Banana 2';
         }
         $count = (int) ($body['count'] ?? 1);

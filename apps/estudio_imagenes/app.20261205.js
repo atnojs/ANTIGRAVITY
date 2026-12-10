@@ -69,6 +69,7 @@
     'mai-pro': 'MAI PRO',
     'flux-fast': 'FLUX FAST',
     'flux-quality': 'FLUX QUALITY',
+    'flow-nano-banana-3': 'FLOW NANO BANANA 3',
     'flow-nano-banana-2': 'FLOW NANO BANANA 2',
     'flow-nano-banana-pro': 'FLOW NANO BANANA PRO',
     'flow-nano-banana-2-lite': 'FLOW NANO BANANA 2 LITE',

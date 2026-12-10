@@ -1238,7 +1238,7 @@ function App() {
                 { provider: 'OPENAI', models: [{ id: 'openai-image-2-low', label: 'IMAGE 2 LOW' }, { id: 'openai-image-2-6-sunburst', label: 'SUNBURST' }, { id: 'openai-image-2-6-flare', label: 'FLARE' }] },
                 { provider: 'MICROSOFT', models: [{ id: 'mai-flash', label: 'FLASH' }, { id: 'mai-pro', label: 'PRO' }] },
                 { provider: 'FLUX', models: [{ id: 'flux-fast', label: 'FAST' }, { id: 'flux-quality', label: 'QUALITY' }] },
-                { provider: 'FLOW', models: [{ id: 'flow-nano-banana-2', label: 'NANO BANANA 2' }, { id: 'flow-nano-banana-pro', label: 'NANO BANANA PRO' }, { id: 'flow-nano-banana-2-lite', label: 'NANO BANANA 2 LITE' }] },
+                { provider: 'FLOW', models: [{ id: 'flow-nano-banana-3', label: 'NANO BANANA 3' }, { id: 'flow-nano-banana-2', label: 'NANO BANANA 2' }, { id: 'flow-nano-banana-pro', label: 'NANO BANANA PRO' }, { id: 'flow-nano-banana-2-lite', label: 'NANO BANANA 2 LITE' }] },
               ].map((group) => (
                 <div className="model-provider-column" key={group.provider}>
                   <span className="model-provider-title block text-center mb-1">{group.provider}</span>
@@ -1435,6 +1435,7 @@ window.MODEL_TOOLTIP_TEXTS = {
     'mai-pro': 'mai-image-2.7 · máxima edición',
     'flux-fast': 'flux-3.1-fast · rápido',
     'flux-quality': 'flux-3.1-quality · detalle fino',
+    'flow-nano-banana-3': 'Flow · Nano Banana 3 (la generación más nueva, gratis)',
     'flow-nano-banana-2': 'Flow · Nano Banana 2 (gratis)',
     'flow-nano-banana-pro': 'Flow · Nano Banana Pro (gratis)',
     'flow-nano-banana-2-lite': 'Flow · Nano Banana 2 Lite (gratis)',

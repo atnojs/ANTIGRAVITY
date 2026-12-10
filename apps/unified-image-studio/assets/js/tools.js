@@ -5,7 +5,7 @@
 import {
   state, emit, getLayer, selectLayer, clamp, makeTextLayer, makeShapeLayer, addLayer,
   pushHistory, markDirty,
-} from './core.js?v=12';
+} from './core.20261205.js?v=1';
 import { renderer, hitTestHandle, pointInLayer } from './render.js?v=12';
 
 const SNAP_DEG = 15;

@@ -33,6 +33,7 @@ const MODEL_LABELS = {
     'openai-image-2-low': 'IMAGE 2 LOW',
     'openai-image-2': 'IMAGE 2 MEDIUM',
     'openai-image-2-high': 'IMAGE 2 HIGH',
+    'flow-nano-banana-3': 'NANO BANANA 3',
     'flow-nano-banana-2': 'NANO BANANA 2',
     'flow-nano-banana-pro': 'NANO BANANA PRO',
     'flow-nano-banana-2-lite': 'NANO BANANA 2 LITE'
@@ -42,6 +43,7 @@ const MODEL_LABELS = {
 // La cola valida nombres literales, no los ids: se traduce aquí. El conector
 // `flow-client.20261028.js` mantiene el latido y expone window.FlowClient.
 const FLOW_MODELS = {
+    'flow-nano-banana-3': 'Nano Banana 3',
     'flow-nano-banana-2': 'Nano Banana 2',
     'flow-nano-banana-pro': 'Nano Banana Pro',
     'flow-nano-banana-2-lite': 'Nano Banana 2 Lite'

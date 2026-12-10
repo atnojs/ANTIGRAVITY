@@ -165,7 +165,7 @@ de lado». Con archivos muy grandes, reducir antes de subir.
    sujeto + acción + escena + luz + estilo, y qué texto debe llevar (en español).
 3. Elegir **Modelo** con las píldoras. Camino simple si no hay PC de Flow: **IMAGE 2 · «LOW»**
    (sin compuerta; la sesión sigue siendo necesaria). Camino con PC encendido:
-   **FLOW · GOOGLE · «NANO BANANA 2»**.
+   **FLOW · GOOGLE · «NANO BANANA 3»** (la generación más nueva) o «NANO BANANA 2».
 4. **Proporción**: `1:1`, `4:5`, `3:4`, `2:3`, `16:9`, `9:16`, `3:2`, `4:3`, `21:9`. **Con Flow**, las
    que no admite (`4:5`, `2:3`, `3:2`, `21:9`) aparecen **desactivadas** en la lista: no se pueden
    elegir. Si alguna llegara al servidor con Flow, cae a `1:1`.
@@ -417,9 +417,10 @@ Libres = no piden contraseña. Protegidos = piden la contraseña de acceso al pu
 
 | Grupo | Etiqueta | Identificador | Compuerta | Cuándo recomendarlo |
 |---|---|---|---|---|
-| FLOW · GOOGLE | NANO BANANA 2 | `flow-nano-banana-2` | libre | Motor inicial de un trabajo nuevo (viene activo) |
+| FLOW · GOOGLE | NANO BANANA 3 | `flow-nano-banana-3` | libre | La generación más nueva; primera opción con el PC conectado |
+| FLOW · GOOGLE | NANO BANANA 2 | `flow-nano-banana-2` | libre | Generación anterior; alternativa si NB3 falla |
 | FLOW · GOOGLE | NANO BANANA PRO | `flow-nano-banana-pro` | libre | Más detalle, tarda algo más |
-| FLOW · GOOGLE | NANO BANANA 2 LITE | `flow-nano-banana-2-lite` | libre | El más rápido |
+| FLOW · GOOGLE | NANO BANANA 2 LITE | `flow-nano-banana-2-lite` | libre | El más rápido; modelo inicial de la app |
 | OPENAI | IMAGE 2 LOW | `openai-image-2-low` | libre | **El más simple y barato para empezar** |
 | OPENAI | SUNBURST | `openai-image-2-6-sunburst` | protegido | Máxima calidad de imagen |
 | OPENAI | FLARE | `openai-image-2-6-flare` | protegido | Casi Sunburst, más rápido |
@@ -431,8 +432,9 @@ Libres = no piden contraseña. Protegidos = piden la contraseña de acceso al pu
 | VÍDEO | VEO 3.1 QUALITY / OMNI FLASH | `veo-3.1-quality` / `omni-flash` | protegidos | Más calidad |
 
 **Contexto de proyecto:** la política general fija `flow-nano-banana-2-lite` como modelo por defecto;
-esta app arranca con **FLOW · NANO BANANA 2** porque Flow es su motor preferente y no gasta clave
-de API. Esa elección inicial no es un error: es el diseño de la app.
+esta app arranca con **FLOW · NANO BANANA 2 LITE** porque Flow es su motor preferente y no gasta clave
+de API. NANO BANANA 3 es la primera opción cuando se quiere la generación más nueva. Esa elección
+inicial no es un error: es el diseño de la app.
 
 ## Límites que hay que decir antes de que choque
 

@@ -56,6 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'openai-max-flare': 'MAX FLARE',
         'openai-max-sunburst': 'MAX SUNBURST',
         'qwen-pro': 'QWEN 3 PRO',
+        'flow-nano-banana-3': 'NANO BANANA 3',
         'flow-nano-banana-2': 'NANO BANANA 2',
         'flow-nano-banana-pro': 'NANO BANANA PRO',
         'flow-nano-banana-2-lite': 'NANO BANANA 2 LITE'
@@ -64,6 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ===== Modelos FLOW (Google Flow, gratis en el PC) =====
     // La cola antigua valida nombres literales, no los ids: se traduce aquí.
     const FLOW_MODELS = {
+        'flow-nano-banana-3': 'Nano Banana 3',
         'flow-nano-banana-2': 'Nano Banana 2',
         'flow-nano-banana-pro': 'Nano Banana Pro',
         'flow-nano-banana-2-lite': 'Nano Banana 2 Lite'

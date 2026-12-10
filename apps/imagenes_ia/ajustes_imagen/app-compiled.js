@@ -2837,7 +2837,7 @@ manualActions: [...manualActions],
   }, "Versi\xF3n guardada"))))))));
 };
 const modelLabel = (m) => {
-  const labels = { 'openai-image-2-low': 'IMAGE 2 LOW', 'openai-image-2-6-sunburst': 'SUNBURST', 'openai-image-2-6-flare': 'FLARE', 'mai-flash': 'FLASH', 'mai-pro': 'PRO', 'flux-fast': 'FAST', 'flux-quality': 'QUALITY', 'flow-nano-banana-2': 'FLOW NANO BANANA 2', 'flow-nano-banana-pro': 'FLOW NANO BANANA PRO', 'flow-nano-banana-2-lite': 'FLOW NANO BANANA 2 LITE' };
+  const labels = { 'openai-image-2-low': 'IMAGE 2 LOW', 'openai-image-2-6-sunburst': 'SUNBURST', 'openai-image-2-6-flare': 'FLARE', 'mai-flash': 'FLASH', 'mai-pro': 'PRO', 'flux-fast': 'FAST', 'flux-quality': 'QUALITY', 'flow-nano-banana-3': 'FLOW NANO BANANA 3', 'flow-nano-banana-2': 'FLOW NANO BANANA 2', 'flow-nano-banana-pro': 'FLOW NANO BANANA PRO', 'flow-nano-banana-2-lite': 'FLOW NANO BANANA 2 LITE' };
   return labels[m] || m;
 };
 const SliderControl = ({
