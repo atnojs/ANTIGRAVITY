@@ -1,3 +1,13 @@
+20261210a-flow-studio 2026-12-10
+Nuevo modelo NANO BANANA 3 en el grupo FLOW de Google: cuarto chip del motor
+gratuito, colocado el primero por ser el mas nuevo. Viaja por la misma cola
+(flow-nano-banana-3 -> "Nano Banana 3" en flow_queue.php) y el worker lo pide
+literal al menu de Flow; si Flow lo renombra, el trabajo falla con aviso en vez
+de generar con otro modelo. La compuerta ya lo deja libre por el prefijo flow-.
+No cambian el resto de modelos ni el predeterminado (NANO BANANA 2 LITE).
+De paso, el aviso bajo el selector se repinta al cambiar de modelo de Flow: antes
+se quedaba escrito el nombre del modelo anterior y parecia que el chip no aplicaba.
+
 20261109d-flow-studio 2026-11-09
 Cierra la puerta de al lado: apps/flow_studio/flow_queue.php escribia en la MISMA
 cola y su request no pedia sesion, asi que el cierre de 20261109c se esquivaba

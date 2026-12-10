@@ -27,6 +27,7 @@ const VIDEO_RATIOS = ['16:9', '9:16'];  // la UI de Flow solo ofrece estos dos e
 // modelos) → nombre literal que espera el menú de Google Flow. La interfaz
 // manda el id; el worker del PC sigue recibiendo el nombre de siempre.
 const IMAGE_MODEL_ALIASES = [
+    'flow-nano-banana-3' => 'Nano Banana 3',
     'flow-nano-banana-2' => 'Nano Banana 2',
     'flow-nano-banana-pro' => 'Nano Banana Pro',
     'flow-nano-banana-2-lite' => 'Nano Banana 2 Lite',
@@ -420,7 +421,7 @@ if ($reqAction === 'request') {
         }
         $model = (string) ($body['model'] ?? 'Nano Banana 2');
         $model = IMAGE_MODEL_ALIASES[$model] ?? $model;
-        if (!in_array($model, ['Nano Banana 2', 'Nano Banana Pro', 'Nano Banana 2 Lite'], true)) {
+        if (!in_array($model, ['Nano Banana 3', 'Nano Banana 2', 'Nano Banana Pro', 'Nano Banana 2 Lite'], true)) {
             $model = 'Nano Banana 2';
         }
         $count = (int) ($body['count'] ?? 1);

@@ -45,6 +45,7 @@
     // Los ids son los mismos del estudio: la compuerta compartida decide con
     // ellos qué modelos piden contraseña. Flow va primero: es el motor preferente.
     const MODELS = [
+        { id: 'flow-nano-banana-3', group: 'FLOW · GOOGLE', label: 'NANO BANANA 3', provider: 'flow', display: 'Flow · Nano Banana 3', note: 'Nano Banana 3 en tu PC con Google Flow: la generación más nueva de Google, sin clave ni coste por imagen.' },
         { id: 'flow-nano-banana-2', group: 'FLOW · GOOGLE', label: 'NANO BANANA 2', provider: 'flow', display: 'Flow · Nano Banana 2', note: 'Nano Banana 2 en tu PC con Google Flow. Es el modelo inicial de un trabajo nuevo.' },
         { id: 'flow-nano-banana-pro', group: 'FLOW · GOOGLE', label: 'NANO BANANA PRO', provider: 'flow', display: 'Flow · Nano Banana Pro', note: 'Nano Banana Pro con Flow: más detalle, tarda algo más.' },
         { id: 'flow-nano-banana-2-lite', group: 'FLOW · GOOGLE', label: 'NANO BANANA 2 LITE', provider: 'flow', display: 'Flow · Nano Banana 2 Lite', note: 'Nano Banana 2 Lite con Flow: el más rápido.' },
@@ -361,7 +362,9 @@
         }
         // Con un modelo directo solo hay una imagen por trabajo, igual que en el
         // estudio: la cantidad 1–4 es exclusiva del motor Flow.
-        if (!flow && state.mode !== 'video') {
+        // El aviso se repinta también con Flow: si no, al cambiar entre modelos de
+        // Google (Nano Banana 3, 2, Pro, Lite) se quedaba escrito el nombre anterior.
+        if (!video) {
             setModelNote();
         }
     }
