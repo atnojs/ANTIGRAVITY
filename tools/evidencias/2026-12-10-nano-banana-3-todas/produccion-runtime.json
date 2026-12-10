@@ -1,0 +1,36 @@
+[
+  {
+    "app": "fusion_triple",
+    "flow": [
+      "NANO BANANA 3",
+      "NANO BANANA 2",
+      "NANO BANANA PRO",
+      "NANO BANANA 2 LITE"
+    ],
+    "active": [
+      "flow-nano-banana-3"
+    ],
+    "note": ""
+  },
+  {
+    "app": "flow_studio",
+    "flow": [],
+    "active": [
+      "Nano Banana 3"
+    ],
+    "note": ""
+  },
+  {
+    "app": "unified-image-studio-hoola",
+    "flow": [
+      "NANO BANANA 3",
+      "NANO BANANA 2",
+      "NANO BANANA PRO",
+      "NANO BANANA 2 LITE"
+    ],
+    "active": [
+      "flow-nano-banana-3"
+    ],
+    "note": "Nano Banana 3 en tu PC con Google Flow: no consume clave de API. Genera a ~1K; el formato se elige abajo."
+  }
+]

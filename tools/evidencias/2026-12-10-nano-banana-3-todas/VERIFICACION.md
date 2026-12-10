@@ -53,6 +53,8 @@ Chrome headless con CDP en `127.0.0.1:9333` y perfil propio `tools/_chrome_nb3`.
 | Módulos únicos | `node .../_verif_modulos_nb3.js` | 9 módulos por Unified, 0 duplicados; `modulos.json` |
 | Puente (fetch interceptado) | incluido en el runtime | 28 apps envían `model: "Nano Banana 3"` |
 | Geometría 3 anchos | `node .../_verif_geometria_nb3.js` | 12/12 sin desborde; ver tabla |
+| Producción (HTTP) | `powershell .../_verif_produccion.ps1` | 35/35 OK; 28 puentes; servidos = GitHub raw |
+| Producción (Chrome) | `node .../_verif_produccion_runtime.js` | 3 apps, NB3 activo y aviso correcto |
 | Capturas | `node .../_verif_capturas_nb3.js` | 6 recortes del selector y 12 capturas de página |
 
 ### Geometría real (Chrome, CDP)
@@ -106,4 +108,4 @@ Con puente compartido (28): `angulos_de_camara`, `banco_de_imagenes`, `clonador`
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 9,7 | 9,4 | 9,6 | 9,4 | 9,3 | 9,3 | 9,4 | 9,2 | 9,5 | 9,3 | **94,4** |
 
-**Producción:** **35/35 OK** tras el push. El deploy incremental de Hostinger (`deploy-hook.php`) rechaza más de 60 archivos por push, así que los 72 archivos de `apps/` se publicaron en dos lotes (60 + 12) y se limpiaron en otros dos; el árbol final de `apps/` es **idéntico** a `bcab4c72` (`git diff bcab4c72 HEAD -- apps` vacío). Comprobado con `_verif_produccion.ps1` (`produccion.json`): 28 apps con el puente nuevo y 35/35 con NB3 o puente NB3; `index.html`, JS y el puente servidos son **byte-idénticos** a `raw.githubusercontent.com` (comparación normalizada).
+**Producción:** **35/35 OK** tras el push. El deploy incremental de Hostinger (`deploy-hook.php`) rechaza más de 60 archivos por push, así que los 72 archivos de `apps/` se publicaron en dos lotes (60 + 12) y se limpiaron en otros dos; el árbol final de `apps/` es **idéntico** a `bcab4c72` (`git diff bcab4c72 HEAD -- apps` vacío). Comprobado con `_verif_produccion.ps1` (`produccion.json`): 28 apps con el puente nuevo y 35/35 con NB3 o puente NB3; `index.html`, JS y el puente servidos son **byte-idénticos** a `raw.githubusercontent.com` (comparación normalizada). Además, en Chrome/CDP sobre la URL real (`_verif_produccion_runtime.js`, `produccion-runtime.json`): `fusion_triple` 4 Flow con NB3 activo, `flow_studio` NB3 activo y `unified-image-studio-hoola` 4 Flow con NB3 y aviso correcto; capturas `produccion-selector-*.png`.
