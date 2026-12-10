@@ -29,9 +29,11 @@ export function Cuaderno({mode}:{mode:Mode}){
   const {finishRound,resetHistory}=useRoundHistory(mode,modes[mode]); const {sheet,values,path,won}=round;
   useEffect(()=>{try{localStorage.setItem('pliego.cuaderno.1.'+mode,JSON.stringify(round))}catch{setNotice('El navegador no ha podido guardar la partida.')}},[round,mode]);
   function check(){
+    const filled={...values};
+    sheet.answers.forEach((answer,i)=>{if(answer && !filled[i]?.trim()) filled[i]=answer});
     const correct=mode==='lab'?sheet.clues[path[path.length-1]]==='B':
-      sheet.answers.every((v,i)=>normalize(values[i]||'')===normalize(v));
-    if(correct&&!won){finishRound();setRound({...round,won:true})}
+      sheet.answers.every((v,i)=>normalize(filled[i]||'')===normalize(v));
+    setRound({...round,values:filled,won:correct}); if(correct&&!won)finishRound();
     setNotice(correct?'¡Pasatiempo resuelto!':'Todavía quedan casillas por revisar.');
   }
   function enterValue(i:number,value:string,input:HTMLInputElement,enter=false){
@@ -42,6 +44,9 @@ export function Cuaderno({mode}:{mode:Mode}){
     if(complete){setNotice('¡Pasatiempo resuelto!');if(!won)finishRound();return}
     const full=editable.every(cell=>next[cell.index]);
     setNotice(full?'El tablero está lleno. Revisa las respuestas.':'');
+    if(!enter && (mode==='auto'||mode==='cuentas') && next[i].length===sheet.answers[i].length){
+      const fields=Array.from(input.closest('.cuadro')!.querySelectorAll('input')); fields.slice(fields.indexOf(input)+1).find(field=>!field.value)?.focus();
+    }
     if(enter){
       if(normalize(next[i])!==normalize(sheet.answers[i])){setNotice('Revisa esta casilla.');input.select();return}
       setNotice('Casilla correcta.');

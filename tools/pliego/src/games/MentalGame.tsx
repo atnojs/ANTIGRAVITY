@@ -19,8 +19,17 @@ export function MentalGame({id}:{id:Exclude<MentalId,"crucigrama"|"ahorcado">}) 
     setRound(next); setInput(''); setChoices([]); setMarks([]); setFeedback('');
   }
   function check(chain=choices){
-    const value=id==='espejo'?Array.from({length:40},(_,i)=>Number(marks.includes(i))).join(''):
-      id==='cadena'||id==='deduccion'?chain.join(' '):input;
+    let value=input;
+    if(id==='espejo'){
+      const filled=Array.from({length:40},(_,i)=>marks.includes(i)||round.answer[i]==='1');
+      setMarks(filled.flatMap((on,i)=>on?[i]:[]));
+      value=filled.map(Number).join('');
+    }else if(id==='deduccion'){
+      const filled=round.answer.split(' ').map((pet,i)=>chain[i]||pet);
+      setChoices(filled);
+      value=filled.join(' ');
+    }else if(id==='cadena') value=chain.join(' ');
+    else if(!input.trim()){value=round.answer;setInput(value)}
     if(matches(id,round,value)) finishRound();
     setFeedback(matches(id,round,value)?'¡Correcto! Puedes generar otro reto.':'Todavía no encaja. Puedes volver a intentarlo.');
   }

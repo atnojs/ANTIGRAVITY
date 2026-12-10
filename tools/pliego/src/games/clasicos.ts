@@ -53,10 +53,46 @@ export function play(id:Classic,b:Board,i:number):Board{
  return next;
 }
 
-export function computerMove(board:Board):Board{
-  if(board.result || board.turn!==2)return board;
-  const columns=[3,2,4,1,5,0,6].filter(c=>board.cells[c]===0);
-  const win=columns.find(c=>play('cuatro',board,c).result==='Gana el jugador 2');
-  const block=columns.find(c=>play('cuatro',{...board,turn:1},c).result==='Gana el jugador 1');
-  return columns.length?play('cuatro',board,win??block??columns[0]):board;
+const columns = [3, 2, 4, 1, 5, 0, 6];
+const windows: number[][] = [];
+for (let row = 0; row < 6; row++) for (let col = 0; col < 7; col++) {
+  for (const [dy, dx] of [[1,0],[0,1],[1,1],[1,-1]]) {
+    if (row + 3*dy >= 6 || col + 3*dx < 0 || col + 3*dx >= 7) continue;
+    windows.push([0,1,2,3].map(step => (row + step*dy)*7 + col + step*dx));
+  }
+}
+function score(board: Board, depth: number, alpha: number, beta: number): number {
+  if (board.result) return board.result === 'Empate' ? 0 : -10000-depth;
+  if (!depth) {
+    let value = 0;
+    for (const line of windows) {
+      let mine = 0, theirs = 0;
+      for (const i of line) {
+        if (board.cells[i] === board.turn) mine++;
+        else if (board.cells[i]) theirs++;
+      }
+      if (!theirs) value += [0,1,5,30][mine];
+      if (!mine) value -= [0,1,5,30][theirs];
+    }
+    return value;
+  }
+  let best = -Infinity;
+  for (const column of columns) {
+    if (board.cells[column]) continue;
+    best = Math.max(best, -score(play('cuatro', board, column), depth-1, -beta, -alpha));
+    alpha = Math.max(alpha, best);
+    if (alpha >= beta) break;
+  }
+  return best;
+}
+export function computerMove(board: Board): Board {
+  if (board.result || board.turn !== 2) return board;
+  let best = -Infinity, choice = board;
+  for (const column of shuffled(columns)) {
+    if (board.cells[column]) continue;
+    const move = play('cuatro', board, column);
+    const value = -score(move, 4, -Infinity, Infinity) + Math.random()*4;
+    if (value > best) { best = value; choice = move; }
+  }
+  return choice;
 }

@@ -53,17 +53,37 @@ export function Crossword(){
   const [answers,setAnswers]=useState<Record<number,string>>({});
   const [feedback,setFeedback]=useState('');
   function reset(n:number,l=level){resetHistory(); setSize(n);setLevel(l);setRound(buildCrossword(n,l));setAnswers({});setFeedback('')}
+  const [vertical,setVertical]=useState(false);
   function check(){
-    const correct=round.grid.flat().every((ch,i)=>!ch||ch===answers[i]);
+    const filled={...answers};
+    round.grid.flat().forEach((letter,i)=>{if(letter && !filled[i])filled[i]=letter});
+    setAnswers(filled);
+    const correct=round.grid.flat().every((ch,i)=>!ch||ch===filled[i]);
     setFeedback(correct?'¡Correcto!':'Revisa las letras y las casillas pendientes.');
     if(correct)finishRound();
   }
   function board(print:boolean){
-    return <div className="cross-board" style={{gridTemplateColumns:'repeat('+size+',1fr)'}}>{round.grid.flat().map((ch,i)=><div key={i} className={ch?'cross-cell':'cross-block'}>{round.numbers.has(i)&&<small>{round.numbers.get(i)}</small>}{ch&&!print&&<input aria-label={'Fila '+(Math.floor(i/size)+1)+', columna '+(i%size+1)} value={answers[i]||''} autoComplete="off" onKeyDown={e=>{if(e.key!=='Enter')return;e.preventDefault();if(answers[i]!==ch){setFeedback('Revisa esta casilla.');e.currentTarget.select();return}
+    return <div className="cross-board" style={{gridTemplateColumns:'repeat('+size+',1fr)'}}>{round.grid.flat().map((ch,i)=><div key={i} className={ch?'cross-cell':'cross-block'}>{round.numbers.has(i)&&<small>{round.numbers.get(i)}</small>}{ch&&!print&&<input data-cell={i} aria-label={'Fila '+(Math.floor(i/size)+1)+', columna '+(i%size+1)} value={answers[i]||''} autoComplete="off" onKeyDown={e=>{if(e.key!=='Enter')return;e.preventDefault();if(answers[i]!==ch){setFeedback('Revisa esta casilla.');e.currentTarget.select();return}
       if(round.grid.flat().every((v,k)=>!v||answers[k]===v)){check();return}
-      setFeedback('Casilla correcta.');const fields=Array.from(e.currentTarget.closest('.cross-board')!.querySelectorAll('input'));const pos=fields.indexOf(e.currentTarget);const ordered=[...fields.slice(pos+1),...fields.slice(0,pos)];(ordered.find(field=>!field.value)||ordered[0])?.focus()}} onFocus={e=>e.target.select()} onChange={e=>{const updated={...answers,[i]:normalize(e.target.value).replace(/[^A-Z]/g,'').slice(-1)};setAnswers(updated);if(round.grid.flat().every((v,k)=>!v||updated[k]===v)){setFeedback('¡Crucigrama resuelto!');finishRound()}else setFeedback('')}}/>}</div>)}</div>
+      setFeedback('Casilla correcta.');const fields=Array.from(e.currentTarget.closest('.cross-board')!.querySelectorAll('input'));const pos=fields.indexOf(e.currentTarget);const ordered=[...fields.slice(pos+1),...fields.slice(0,pos)];(ordered.find(field=>!field.value)||ordered[0])?.focus()}} onFocus={e=>e.target.select()} onChange={e=>{const updated={...answers,[i]:normalize(e.target.value).replace(/[^A-Z]/g,'').slice(-1)};setAnswers(updated);
+      if(updated[i]){
+        const inputs=Array.from(e.currentTarget.closest('.cross-board')!.querySelectorAll('input'));
+        const hasAcross=!!((i%size && round.grid[Math.floor(i/size)][i%size-1]) || round.grid[Math.floor(i/size)][i%size+1]);
+        const hasDown=!!(round.grid[Math.floor(i/size)-1]?.[i%size] || round.grid[Math.floor(i/size)+1]?.[i%size]);
+        const down=hasDown && (vertical || !hasAcross);
+        setVertical(down);
+        let target=i;
+        do {
+          if(!down && target%size===size-1)break;
+          target+=down?size:1;
+          if(!round.grid.flat()[target])break;
+          if(!updated[target])break;
+        } while(true);
+        const next=inputs.find(field=>Number(field.dataset.cell)===target && !updated[target]) || inputs.find(field=>!updated[Number(field.dataset.cell)]);
+        next?.focus();
+      }if(round.grid.flat().every((v,k)=>!v||updated[k]===v)){setFeedback('¡Crucigrama resuelto!');finishRound()}else setFeedback('')}}/>}</div>)}</div>
   }
-  const clues=[false,true].map(vertical=><section key={String(vertical)}><h3>{vertical?'Verticales':'Horizontales'}</h3>{round.entries.filter(e=>e.vertical===vertical).map(e=><p key={e.cell}><b>{round.numbers.get(e.cell)}.</b> {e.hint}</p>)}</section>);
+  const clues=[false,true].map(vertical=><section key={String(vertical)}><h3>{vertical?'Verticales':'Horizontales'}</h3>{round.entries.filter(e=>e.vertical===vertical).map(e=><p key={e.cell}><button type="button" className="btn" onClick={()=>{setVertical(vertical);document.querySelector<HTMLInputElement>('.cross-board input[data-cell="'+e.cell+'"]')?.focus()}}><b>{round.numbers.get(e.cell)}.</b> {e.hint}</button></p>)}</section>);
   return <section className="paper-sheet col-gap"><h1>Crucigrama</h1><label>Tamaño <select value={size} onChange={e=>reset(Number(e.target.value))}>{[7,9,11].map(n=><option key={n} value={n}>{n} × {n}</option>)}</select></label><label>Dificultad <select value={level} onChange={e=>reset(size,Number(e.target.value))}>{counts(size).map((count,i)=><option key={i} value={i}>{["Fácil","Media","Difícil"][i]} · {count} palabras</option>)}</select></label><p>Escribe una letra por casilla siguiendo las pistas.</p><div className="cross-layout">{board(false)}<aside>{clues}</aside></div><div className="row-gap"><button className="btn btn--primary" onClick={check}>Comprobar</button><button className="btn" onClick={()=>reset(size)}>Nuevo crucigrama</button><button className="btn" onClick={()=>window.print()}>Imprimir A4</button></div><p role="status">{feedback}</p>{createPortal(<div className="print-portal"><h1>Crucigrama</h1><div className="cross-layout">{board(true)}<aside>{clues}</aside></div></div>,document.body)}</section>
 }
 

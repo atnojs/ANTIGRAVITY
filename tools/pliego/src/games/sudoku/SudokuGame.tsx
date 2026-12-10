@@ -316,26 +316,11 @@ export function SudokuGame({
 
   function handleCheckBoard() {
     if (state.completed) return;
-    let errors = 0;
-    let filled = 0;
-    for (let r = 0; r < 9; r++) {
-      for (let c = 0; c < 9; c++) {
-        if (state.board[r][c] !== 0) {
-          filled++;
-          if (state.board[r][c] !== state.solution[r][c]) {
-            errors++;
-          }
-        }
-      }
-    }
-    if (errors > 0) {
-      onNotify(`Hay ${errors} ${errors === 1 ? 'número incorrecto' : 'números incorrectos'} en el tablero.`, 'error');
-    } else if (filled === 81) {
-      setState((prev) => ({ ...prev, completed: true }));
-      celebrate(); onNotify('¡Tablero perfecto! Has completado el sudoku.', 'success');
-    } else {
-      onNotify('Vas por buen camino: todas las casillas rellenas son correctas.', 'success');
-    }
+    const board = state.board.map((row,r)=>row.map((digit,c)=>digit || state.solution[r][c]));
+    const errors = board.reduce((count,row,r)=>count + row.filter((digit,c)=>digit !== state.solution[r][c]).length,0);
+    setState(prev=>({...prev,board,notes:createEmptyNotes(),completed:errors===0}));
+    if(errors) onNotify('Casillas rellenadas. Revisa los números incorrectos.', 'error');
+    else { celebrate(); onNotify('Sudoku completo.', 'success'); }
   }
 
   async function handleSaveProgress() {

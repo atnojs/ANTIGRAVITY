@@ -7,7 +7,7 @@ const icons=Array.from('🍎🍊🍋🍐🍏🍅🍆🥕🌽🥦🍄🌲🌵🌷
 const instructions={minas:'Descubre las 54 casillas libres. Cada número indica cuántas minas hay alrededor.',cuatro:'Dos personas por turnos. Pulsa una columna para dejar caer una ficha y alinea cuatro.',encaja:'Elige dos piezas para intercambiarlas y reconstruir la imagen.',desliza:'Pulsa una ficha junto al hueco para ordenar los números del 1 al 8.',doble:'Encuentra la figura que aparece dos veces.',unica:'Encuentra la única figura sin pareja.',visual:'Encuentra en el tablero la figura del modelo.'};
 export function ClassicBoard({id}:{id:Classic}){
  const {finishRound,resetHistory}=useRoundHistory(id,classics[id]); const key='pliego.clasicos.1.'+id;
- const [board,setBoard]=useState<Board>(()=>{try{const data=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(data?.cells)&&Array.isArray(data.revealed))return data}catch{}return createBoard(id)});
+ const [board,setBoard]=useState<Board>(()=>{try{const data=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(data?.cells)&&Array.isArray(data.revealed))return data}catch{}const fresh=createBoard(id); if(id==="cuatro" && localStorage.getItem("pliego.cuatro.rival")!=="dos") fresh.turn=Math.random()<0.5?1:2; return fresh});
  const [solo,setSolo]=useState(()=>localStorage.getItem('pliego.cuatro.rival')!=='dos');
  useEffect(()=>{
    if(id!=='cuatro'||!solo||board.turn!==2||board.result)return;
@@ -38,7 +38,7 @@ export function ClassicBoard({id}:{id:Classic}){
  {id==='cuatro'&&<label>Rival <select value={solo?'solo':'dos'} onChange={e=>{setSolo(e.target.value==='solo');localStorage.setItem('pliego.cuatro.rival',e.target.value)}}><option value="solo">Ordenador</option><option value="dos">Otra persona</option></select></label>}
  {id==='minas'&&board.result==='Has encontrado una mina'&&createPortal(<div className="game-result-backdrop"><section className="game-result-card" role="dialog" aria-modal="true" aria-label="Has tocado una mina"><h2>¡Has tocado una mina!</h2><button autoFocus className="btn btn--primary" onClick={()=>{resetHistory();setBoard(createBoard(id));setMessage('')}}>Empezar otra partida</button></section></div>,document.body)}
  {grid(false)}<p role="status">{board.result||message||(id==='cuatro'?'Turno del jugador '+board.turn:'')}</p>
- <div className="row-gap"><button className="btn" onClick={()=>{resetHistory();setBoard(createBoard(id));setMessage('')}}>Nuevo reto</button>{printable&&<button className="btn" onClick={()=>window.print()}>Imprimir A4</button>}</div>
+ <div className="row-gap"><button className="btn" onClick={()=>{resetHistory();setBoard({...createBoard(id),turn:id==="cuatro" && solo && Math.random()<0.5?2:1});setMessage('')}}>Nuevo reto</button>{printable&&<button className="btn" onClick={()=>window.print()}>Imprimir A4</button>}</div>
  {printable&&createPortal(<div className="print-portal"><h1>{classics[id]}</h1><p>{id==='cuatro'&&solo?'Coloca tu ficha. El ordenador responderá en su turno.':instructions[id]}{model}</p>{grid(true)}</div>,document.body)}</section>
 }
 function landscape(seed:number){
