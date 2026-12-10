@@ -2,7 +2,7 @@
 
 - **Encargo:** añadir el modelo `Nano Banana 3` (motor Google Flow, gratis, cola del PC) a todas las apps/webs con selector, como se hizo en `apps/flow_studio_hoola`, y actualizar la skill.
 - **Versión evaluada:** commit de código `bcab4c72` (sobre `fa898c01`). El SHA se fija aquí; el commit de evidencia que contiene este informe es posterior y no cambia el código de las apps.
-- **Veredicto de autoevaluación:** **ENTREGO 94,4/100** (A1–A10 abajo) a falta del PASS independiente.
+- **Veredicto de autoevaluación:** **ENTREGO 94,4/100** (A1–A10 abajo), confirmado por el verificador independiente con **PASS 94,4**.
 - **Alcance:** 35 apps con selector (7 con conector Flow propio + 28 con el puente compartido). Las webs no tienen selector: no hay cambios en `webs/`.
 
 ## Qué cambia
@@ -100,4 +100,10 @@ Con puente compartido (28): `angulos_de_camara`, `banco_de_imagenes`, `clonador`
 ## Verificación independiente
 
 - **Ronda 1 (`fa898c01`): REWORK.** PASS no emitido. Defecto mayor D1 (dos instancias de `render` y `persist` en ambas Unified, regla §8-bis) y menor D2 (SHA final fuera del informe committed). Total 90,6 con A2/A4/A6 por debajo de 9,0.
-- **Ronda 2 (`bcab4c72`):** D1 corregido (todas las importaciones de `render`/`persist` a `?v=20261210`; `_verif_modulos_nb3.js` → 0 duplicados). D2 se cierra con el commit de evidencia que contiene el SHA final. Pendiente de la firma del verificador sobre el nuevo SHA.
+- **Ronda 2 (`bcab4c72` / evidencia `2df395d3`): PASS 94,4.** D1 corregido y reproducido con CDP: 9 módulos por Unified, 0 duplicados, `#modelNote` = NB3. D2 cerrado: el informe committed liga el código a `bcab4c72`. Regresión completa: 35/35 apps, 28/28 payload, contratos PHP/estático, 12/12 geometría, 0 errores JS. 0 defectos bloqueantes, mayores, medios o menores.
+
+| A1 | A2 | A3 | A4 | A5 | A6 | A7 | A8 | A9 | A10 | Total |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 9,7 | 9,4 | 9,6 | 9,4 | 9,3 | 9,3 | 9,4 | 9,2 | 9,5 | 9,3 | **94,4** |
+
+**Producción:** pendiente del push; se comprueba con `_verif_produccion.ps1` y se anota aquí antes de cerrar.

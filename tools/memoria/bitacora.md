@@ -3491,3 +3491,14 @@ las cabeceras.
 - **No verificable desde el portátil:** el nombre literal en el menú de Flow (worker en el PC de trabajo). Si Flow lo renombró, el trabajo falla con aviso y no genera con otro modelo.
 - **Evidencias:** `tools/evidencias/2026-12-10-nano-banana-3/` (capturas, scripts de verificación, `VERIFICACION.md`).
 
+## 2026-12-10 (2) — NANO BANANA 3 en las 35 apps con selector
+
+- **Encargo:** «a `apps/flow_studio_hoola` se le añadió Nano Banana 3; mira cómo se hizo, actualiza la skill y añádelo a todas las apps/webs».
+- **Cómo se hizo:** se replicó la cadena de `flow_studio_hoola`: id `flow-nano-banana-3` → etiqueta `NANO BANANA 3` (primero del grupo FLOW) → nombre literal `Nano Banana 3` en la cola/motor. Se creó `apps/_shared/flow-models-bridge.20261210.js` + `flow-client.20261210.js` para las 28 apps con puente; las 7 con conector propio (fusión, dibujo, combinar, ambas Unified, Flow Studio y Hoola) recibieron chip y mapas; las React propias (banco, decorar, editar_generar/1, ajustes) añadieron NB3 a sus listas. `flow_studio/flow_queue.php` y los dos `flow-engine.php` aceptan el literal. El defecto (Lite) no cambia; `fusion_triple` sigue con `flux-quality`.
+- **Skill:** `POLITICA_modelos-imagen.md` pasa a 11 modelos (7 API + 4 Flow), NB3 primero y 4 Flow libres; actualizados `SKILL_GOOGLE_FLOW`, `SKILL_MAESTRA`, `SKILL_CREAR`, `HERMES_BOOTSTRAP`, el manual de Unified y los 22 punteros regenerados con `php tools/generar-punteros-skills.php` (0 desactualizados).
+- **Hallazgo:** las dos Unified tenían dos estados (`core` con dos versiones); además el verificador detectó que `render`/`persist` se cargaban dos veces. Se unificaron todas las importaciones a `core.20261205.js?v=1` y `render`/`persist` a `?v=20261210`: 9 módulos por app, 0 duplicados, y el aviso cambia a NB3 al pulsar.
+- **Verificación:** ronda 1 (`fa898c01`) REWORK 90,6 por D1; ronda 2 (`bcab4c72`/`2df395d3`) **PASS 94,4** con 0 defectos. 35/35 apps con 4 Flow y NB3 único activo, 28/28 puentes con `model:"Nano Banana 3"`, 0 errores JS, 12/12 medidas sin desborde a 1440/768/390, contratos PHP/estático OK.
+- **Commits:** `fa898c01` (modelo, skill, puente y apps), `bcab4c72` (una sola instancia de render/persist), `2df395d3` (evidencia y PASS). Publicación y comprobación de producción en el cierre de esta entrada.
+- **Limitación:** no se encoló una generación real en Flow (worker en el PC de trabajo) ni se pudo probar el nombre literal del menú; si Google lo renombró, el trabajo falla con aviso y no genera con otro modelo.
+- **Evidencias:** `tools/evidencias/2026-12-10-nano-banana-3-todas/` (`VERIFICACION.md`, `runtime.json`, `geometria.json`, `modulos.json`, capturas y scripts).
+
