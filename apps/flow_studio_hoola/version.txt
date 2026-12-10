@@ -1,3 +1,10 @@
+20261210b-flow-studio 2026-12-10
+Un id que no este en el catalogo cae ahora al modelo por defecto (Lite) y no al
+primer elemento de la lista: al poner Nano Banana 3 el primero, un chip antiguo
+sin entrada en MODELS mostraba el nombre del modelo nuevo mientras la cola
+degradaba la peticion a Nano Banana 2. Queda pendiente, fuera de este encargo,
+sincronizar esos 6 chips con el contrato canonico.
+
 20261210a-flow-studio 2026-12-10
 Nuevo modelo NANO BANANA 3 en el grupo FLOW de Google: cuarto chip del motor
 gratuito, colocado el primero por ser el mas nuevo. Viaja por la misma cola
@@ -7,9 +14,6 @@ de generar con otro modelo. La compuerta ya lo deja libre por el prefijo flow-.
 No cambian el resto de modelos ni el predeterminado (NANO BANANA 2 LITE).
 De paso, el aviso bajo el selector se repinta al cambiar de modelo de Flow: antes
 se quedaba escrito el nombre del modelo anterior y parecia que el chip no aplicaba.
-Ademas un id que no este en el catalogo cae ahora al modelo por defecto (Lite) y no
-al primer elemento de la lista: al poner Nano Banana 3 el primero, un chip antiguo
-sin entrada en MODELS mostraba el nombre del modelo nuevo.
 
 20261109d-flow-studio 2026-11-09
 Cierra la puerta de al lado: apps/flow_studio/flow_queue.php escribia en la MISMA
