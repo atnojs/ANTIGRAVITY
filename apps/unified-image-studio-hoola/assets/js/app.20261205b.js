@@ -3654,4 +3654,3 @@ document.addEventListener('DOMContentLoaded', () => {
 // Exponer un mínimo para depuración en consola (sin datos sensibles).
 window.__UIS__ = { state, renderer, importFiles, saveNow, exportImage, serializeProject, build: BUILD };
 window.__uisSincronizarRangos = () => sincronizarRangos();
-

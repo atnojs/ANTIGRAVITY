@@ -1235,4 +1235,3 @@ style.textContent = `.spin { animation: spin 1s linear infinite; } @keyframes sp
 document.head.appendChild(style);
 
 document.addEventListener('DOMContentLoaded', init);
-

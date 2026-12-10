@@ -391,4 +391,3 @@ Ensure the output is a complete, high-quality portrait that maintains the subjec
     loadHistory();
 });
 
-

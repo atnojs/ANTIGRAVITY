@@ -560,4 +560,3 @@ const modelTooltip = document.getElementById('model-tooltip');
     init();
   }
 })();
-

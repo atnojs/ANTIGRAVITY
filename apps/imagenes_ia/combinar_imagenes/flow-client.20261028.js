@@ -329,4 +329,3 @@
         imageToDataUrl: imageToDataUrl
     };
 })();
-

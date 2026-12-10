@@ -608,4 +608,3 @@ if ($reqAction === 'fail') {
 }
 
 respond(['ok' => false, 'error' => 'Acción desconocida: ' . $reqAction], 400);
-

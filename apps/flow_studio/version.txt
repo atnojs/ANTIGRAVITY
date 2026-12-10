@@ -6,4 +6,3 @@ con aviso en vez de generar con otro modelo. El defecto de un trabajo nuevo sigu
 siendo NANO BANANA 2 LITE.
 
 flow-studio deploy 2026-10-26T05:00:00+00:00
-
