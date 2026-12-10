@@ -7,7 +7,7 @@
    ============================================================ */
 
 import { emit } from './core.20261205.js?v=1';
-import { server } from './persist.js?v=12';
+import { server } from './persist.js?v=20261210';
 
 /* Contrato mínimo del cliente con el motor Flow. El catálogo visible de modelos
    vive en ai.js (selector y notas) y la autoridad de nombres es el servidor;

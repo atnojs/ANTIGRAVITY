@@ -3,7 +3,7 @@
    ============================================================ */
 
 import { state, emit, uid, getResource, blobToBase64, dataUrlToBlob } from './core.20261205.js?v=1';
-import { server } from './persist.20261103b.js?v=20261103b';
+import { server } from './persist.20261103b.js?v=20261210';
 
 /* Catálogo espejo del contrato canónico del servidor
    (lib/canonical-image-model.php) más el motor Flow, que se ejecuta en el PC.

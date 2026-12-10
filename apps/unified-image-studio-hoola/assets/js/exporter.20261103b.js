@@ -3,7 +3,7 @@
    ============================================================ */
 
 import { state, emit, fmtBytes, serializeProject, clamp } from './core.20261205.js?v=1';
-import { renderer } from './render.20261103b.js?v=20261103b';
+import { renderer } from './render.20261103b.js?v=20261210';
 
 const MIME_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 const FORMAT_LABEL = { 'image/png': 'PNG', 'image/jpeg': 'JPG', 'image/webp': 'WebP' };
