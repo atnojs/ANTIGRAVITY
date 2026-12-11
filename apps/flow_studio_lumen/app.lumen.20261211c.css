@@ -1530,6 +1530,9 @@ svg { flex: 0 0 auto; }
     padding: 22px 20px 16px;
     border-bottom: 1px solid var(--line);
 }
+.history-actions { display: flex; align-items: center; gap: 5px; }
+.history-clear { color: #ffc0c0; border-color: rgba(255, 107, 107, 0.25); }
+.history-clear:hover { color: #fff; border-color: rgba(255, 107, 107, 0.5); background: var(--danger-soft); }
 .history-eyebrow { font-family: var(--font-brand); font-size: 8.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--faint); }
 .history-head h2 { margin: 4px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.03em; }
 .history-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px; display: grid; align-content: start; gap: 6px; }
@@ -1552,7 +1555,9 @@ svg { flex: 0 0 auto; }
     border-radius: 7px;
     object-fit: cover;
     background: var(--panel-2);
+    cursor: zoom-in;
 }
+.history-item img:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .history-info { min-width: 0; }
 .history-info p {
     margin: 0 0 4px;

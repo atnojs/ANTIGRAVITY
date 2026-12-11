@@ -12,9 +12,15 @@
     const railClose = document.getElementById('btnRailClose');
     const railScrim = document.getElementById('railScrim');
     const historyPanel = document.getElementById('historyPanel');
+    const historyList = document.getElementById('historyList');
     const historyScrim = document.getElementById('historyScrim');
     const historyToggle = document.getElementById('btnHistory');
     const historyClose = document.getElementById('btnHistoryClose');
+    const historyClear = document.getElementById('btnHistoryClear');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const lightboxClose = document.getElementById('lightboxClose');
     const dock = document.getElementById('promptDock');
     const dockToggle = document.getElementById('btnDockToggle');
     const prompt = document.getElementById('prompt');
@@ -108,6 +114,66 @@
         historyToggle.addEventListener('click', () => window.setTimeout(syncHistoryScrim, 0));
     }
     syncHistoryScrim();
+
+    function openHistoryPreview(src, alt) {
+        if (!lightbox || !lightboxImg || !src) return;
+        lightboxImg.src = src;
+        lightboxImg.alt = alt || 'Imagen del historial';
+        if (lightboxCaption) lightboxCaption.textContent = alt || '';
+        lightbox.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        if (lightboxClose) lightboxClose.focus();
+    }
+
+    function labelHistoryImages() {
+        if (!historyList) return;
+        if (historyClear) historyClear.hidden = !historyList.querySelector('.history-item');
+        historyList.querySelectorAll('.history-item img').forEach((img) => {
+            img.tabIndex = 0;
+            img.setAttribute('role', 'button');
+            img.setAttribute('aria-label', `Ampliar imagen: ${img.alt || 'sin título'}`);
+        });
+    }
+
+    if (historyList) {
+        historyList.addEventListener('click', (event) => {
+            const img = event.target.closest ? event.target.closest('.history-item img') : null;
+            if (!img) return;
+            openHistoryPreview(img.currentSrc || img.src, img.alt);
+        });
+        historyList.addEventListener('keydown', (event) => {
+            const img = event.target.closest ? event.target.closest('.history-item img') : null;
+            if (!img) return;
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openHistoryPreview(img.currentSrc || img.src, img.alt);
+            }
+        });
+        if (window.MutationObserver) {
+            new MutationObserver(labelHistoryImages).observe(historyList, { childList: true, subtree: true });
+        }
+        labelHistoryImages();
+    }
+
+    if (historyClear) {
+        historyClear.addEventListener('click', async () => {
+            if (!window.confirm('¿Vaciar todo el historial de Lumen? Se borrarán las imágenes guardadas en el servidor y no se puede deshacer.')) return;
+            historyClear.disabled = true;
+            try {
+                const response = await fetch('history.php?action=clear', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    body: JSON.stringify({ app: 'flow_studio_lumen' }),
+                });
+                const payload = await response.json();
+                if (!response.ok || !payload.success) throw new Error(payload.error || `HTTP ${response.status}`);
+                window.location.reload();
+            } catch (err) {
+                historyClear.disabled = false;
+                window.alert('No se pudo vaciar el historial: ' + err.message);
+            }
+        });
+    }
 
     /* ------------------------------ prompt dock ------------------------------ */
 
