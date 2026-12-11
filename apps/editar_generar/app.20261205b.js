@@ -28,6 +28,7 @@ const Icon = ({ name, size = 24, className = '', ...rest }) => {
 };
 
 const Sparkles = (p) => <Icon name="sparkles" {...p} />;
+const Eraser = (p) => <Icon name="eraser" {...p} />;
 const Wand2 = (p) => <Icon name="wand-2" {...p} />;
 const ChevronLeft = (p) => <Icon name="chevron-left" {...p} />;
 const X = (p) => <Icon name="x" {...p} />;
@@ -630,6 +631,19 @@ const flowRatioFor = (aspectRatio) => {
 };
 const getFlowClient = () => (typeof window !== 'undefined' ? window.FlowClient : null);
 
+// Prompt canónico del recorte con fondo transparente (botón «QUITAR FONDO»).
+// Pide alfa explícito y conserva pelo, bordes y materiales. Se envía tal cual,
+// sin sufijo de estilo ni «Formato X:Y.»: el lienzo de Flow ya fija la
+// proporción y el worker falla si no la aplica. [IMAGE_REF] viaja literal.
+const BACKGROUND_REMOVAL_PROMPT = [
+    'Extract and isolate the main subject from [IMAGE_REF] onto a completely transparent background with the entire original background removed.',
+    'Keep the subject 100% identical and unmodified in appearance, preserving its exact features, colors, textures, lighting, perspective, and composition.',
+    'Handle the edges adaptively based on the subject type:',
+    '- If the subject is a person or animal: Preserve natural hair, curly strands, wisps, fur, or fibers with ultra-fine edge definition and natural transparency blending, without losing delicate strands or creating blocky cuts.',
+    '- If the subject is an object, product, or vehicle: Maintain crisp, sharp, clean outlines, natural hard/soft surface boundaries, and preserve any translucent parts or internal glass/materials cleanly.',
+    'Completely remove all background elements, surroundings, environmental lighting bleed, floors, and original shadows, replacing them entirely with absolute transparency. Clean, precise cutout with zero background remnants, halos, or fringe.'
+].join('\n\n');
+
 const generateImageWithFlow = async (params) => {
     const client = getFlowClient();
     if (!client) throw new Error('El conector de Flow no se ha cargado. Recarga la página.');
@@ -1027,9 +1041,13 @@ const generateImage = async (params) => {
         // Flow y, si se quedara en el valor por defecto, el modelo al menos
         // compone para el formato pedido.
         const flowFormat = `Formato ${flowRatioFor(params.aspectRatio)}.`;
-        const flowPrompt = /[.!?]$/.test(flowInstruction)
-            ? `${flowInstruction} ${flowFormat}`
-            : `${flowInstruction}. ${flowFormat}`;
+        // El botón «QUITAR FONDO» manda su prompt literal (sin sufijo de formato):
+        // el lienzo de Flow ya lleva la proporción y el worker la verifica.
+        const flowPrompt = params.exactPrompt
+            ? flowInstruction
+            : (/[.!?]$/.test(flowInstruction)
+                ? `${flowInstruction} ${flowFormat}`
+                : `${flowInstruction}. ${flowFormat}`);
         return generateImageWithFlow({
             prompt: flowPrompt,
             aspectRatio: params.aspectRatio,
@@ -1759,6 +1777,7 @@ const App = () => {
                         resolution: resToUse,
                         sourceImages: finalSources,
                         sourceRole: sourceRole,
+                        exactPrompt: Boolean(options && options.exactPrompt),
                         onStatus: setProgressStatus
                     });
 
@@ -2330,6 +2349,19 @@ const App = () => {
                             </div>
 
                             <div className="pt-6 order-last">
+                                {mode === 'remix' && (
+                                    <button
+                                        type="button"
+                                        onClick={() => { setPrompt(BACKGROUND_REMOVAL_PROMPT); handleGenerate(BACKGROUND_REMOVAL_PROMPT, { exactPrompt: true }); }}
+                                        disabled={isGenerating || !remixSource}
+                                        className="btn-canon w-full py-4 mb-3 rounded-[2rem] flex items-center justify-center gap-3 transition-all transform active:scale-95 disabled:opacity-20"
+                                        style={{ background: 'rgba(0,208,208,0.10)', border: '1px solid rgba(46,232,255,0.45)', color: '#9ff3ff' }}
+                                        title="Recorta el sujeto sobre fondo transparente con Nano Banana 3"
+                                    >
+                                        <Eraser size={18} />
+                                        QUITAR FONDO
+                                    </button>
+                                )}
                                 <button onClick={() => handleGenerate()} disabled={isGenerateDisabled} className="btn-canon w-full py-5 bg-gradient-to-r from-cyan-600 to-blue-700 hover:from-cyan-500 hover:to-blue-600 text-white rounded-[2rem] flex items-center justify-center gap-3 transition-all transform active:scale-95 shadow-[0_0_20px_rgba(46,232,255,0.3)] btn-3d disabled:opacity-20">
                                     {isGenerating ? <Loader2 className="animate-spin" size={20} /> : <Sparkles size={20} />}
                                     {isGenerating ? 'PROCESANDO...' : (mode === 'remix' ? 'GENERAR EDICIÓN' : 'GENERAR IMAGEN')}
