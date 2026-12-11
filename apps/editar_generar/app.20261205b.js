@@ -1035,8 +1035,12 @@ const generateImage = async (params) => {
         const flowRole = (asTransformReference && sourceImages.length > 1)
             ? 'La primera imagen es la base que se edita; la segunda es solo una referencia de estilo, colores e iluminación. No copies su composición ni su sujeto'
             : '';
-        const flowInstruction = [flowRole, basePrompt, styleSuffix].filter(Boolean).join('. ')
-            || 'Crea una imagen de alta calidad a partir de la imagen adjunta.';
+        // exactPrompt (botón «QUITAR FONDO»): SOLO el texto del usuario. Nada de
+        // rol inventado, ni sufijo del estilo elegido, ni de era, ni «Formato X:Y.».
+        const flowInstruction = params.exactPrompt
+            ? basePrompt
+            : ([flowRole, basePrompt, styleSuffix].filter(Boolean).join('. ')
+                || 'Crea una imagen de alta calidad a partir de la imagen adjunta.');
         // El formato viaja también en el texto: el lienzo lo fija el panel de
         // Flow y, si se quedara en el valor por defecto, el modelo al menos
         // compone para el formato pedido.
@@ -2352,11 +2356,27 @@ const App = () => {
                                 {mode === 'remix' && (
                                     <button
                                         type="button"
-                                        onClick={() => { setPrompt(BACKGROUND_REMOVAL_PROMPT); handleGenerate(BACKGROUND_REMOVAL_PROMPT, { exactPrompt: true }); }}
+                                        onClick={async () => {
+                                            // La transparencia REAL la da Nano Banana 3: los demás
+                                            // modelos pintan un damero opaco. Se selecciona pasando
+                                            // por la compuerta de modelos (pide la contraseña si toca).
+                                            if (window.selectedModel !== 'flow-nano-banana-3') {
+                                                const nb3 = document.querySelector('[data-model="flow-nano-banana-3"]');
+                                                if (nb3) nb3.click();
+                                                await new Promise(r => setTimeout(r, 250));
+                                            }
+                                            if (window.selectedModel !== 'flow-nano-banana-3') {
+                                                setError('QUITAR FONDO usa NANO BANANA 3: desbloquéalo con la contraseña y vuelve a pulsar.');
+                                                return;
+                                            }
+                                            setError(null);
+                                            setPrompt(BACKGROUND_REMOVAL_PROMPT);
+                                            handleGenerate(BACKGROUND_REMOVAL_PROMPT, { exactPrompt: true });
+                                        }}
                                         disabled={isGenerating || !remixSource}
                                         className="btn-canon w-full py-4 mb-3 rounded-[2rem] flex items-center justify-center gap-3 transition-all transform active:scale-95 disabled:opacity-20"
                                         style={{ background: 'rgba(0,208,208,0.10)', border: '1px solid rgba(46,232,255,0.45)', color: '#9ff3ff' }}
-                                        title="Recorta el sujeto sobre fondo transparente con Nano Banana 3"
+                                        title="Recorta el sujeto sobre fondo transparente con NANO BANANA 3"
                                     >
                                         <Eraser size={18} />
                                         QUITAR FONDO

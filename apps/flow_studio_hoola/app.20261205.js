@@ -2912,6 +2912,17 @@
     /** Botón «Quitar fondo»: pasa a Editar, carga el prompt y genera. */
     async function removeBackground() {
         if (state.busy || state.improveBusy) return;
+        // La transparencia REAL la da Nano Banana 3: el resto pinta un damero
+        // opaco. Se selecciona pasando por la compuerta (pide contraseña si toca).
+        if (state.model !== 'flow-nano-banana-3') {
+            const chip = document.querySelector('[data-model="flow-nano-banana-3"]');
+            if (chip) chip.click();
+            await new Promise((r) => setTimeout(r, 250));
+        }
+        if (state.model !== 'flow-nano-banana-3') {
+            setNote('QUITAR FONDO usa Nano Banana 3: desbloquéalo con la contraseña y vuelve a pulsar.', true);
+            return;
+        }
         if (state.mode !== 'edit') setMode('edit');
         if (!state.source) {
             setNote('Sube primero la imagen a la que quieres quitar el fondo.', true);
