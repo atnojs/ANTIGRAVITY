@@ -1,8 +1,8 @@
 /* ============================================================
-   Flow Studio — Google Flow + modelos directos de imagen
-   Imágenes (Flow, OpenAI, Gemini y Qwen) y vídeos (Veo) en la misma app.
-   El catálogo, los ids y la compuerta de contraseña son los MISMOS de
-   Unified Image Studio · Hoola (apps/_shared/model-gate.20261026b.js).
+   Flow Studio NB3 — Google Flow (Nano Banana 3) + modelos directos
+   Imágenes (Flow NB3/2/Lite/Pro, OpenAI, Microsoft y Flux) y vídeos (Veo).
+   El catálogo, los ids y la compuerta de contraseña son los canónicos de
+   POLITICA_modelos-imagen (apps/_shared/model-gate.pw.20261128.js).
    ============================================================ */
 (() => {
     'use strict';
@@ -10,7 +10,7 @@
     const API = 'flow_queue.php';
     const AI = 'proxy.php';
     const JOBS = 'api.php';
-    const PENDING_KEY = 'flowStudioPending';
+    const PENDING_KEY = 'flowStudioNb3Pending';
     const POLL_MS = 2500;
     // Los modelos directos se ejecutan dentro de la petición (el servidor llama
     // al proveedor y devuelve la imagen). Si el hosting corta antes, se sigue
@@ -63,8 +63,8 @@
         { id: 'openai-image-2-6-flare', group: 'OPENAI', label: 'FLARE', provider: 'openai', display: 'OpenAI · Flare', note: 'Flare API: máxima fidelidad fotorrealista.' },
         { id: 'mai-flash', group: 'MICROSOFT', label: 'FLASH', provider: 'microsoft', display: 'Microsoft · Flash', note: 'MAI Image Flash API: rápida y económica.' },
         { id: 'mai-pro', group: 'MICROSOFT', label: 'PRO', provider: 'microsoft', display: 'Microsoft · Pro', note: 'MAI Image Pro API: detalle alto en servidor.' },
-        { id: 'flux-fast', group: 'FLUX', label: 'FAST', provider: 'flux', display: 'Flux · Fast', note: 'Flux 2 Fast API: iteración ágil en servidor.' },
-        { id: 'flux-quality', group: 'FLUX', label: 'QUALITY', provider: 'flux', display: 'Flux · Quality', note: 'Flux 2 Quality API: acabados densos en servidor.' },
+        { id: 'flux-fast', group: 'FLUX', label: 'FAST', provider: 'flux', display: 'Flux · Fast', note: 'Flux 3.1 Fast API: iteración ágil en servidor.' },
+        { id: 'flux-quality', group: 'FLUX', label: 'QUALITY', provider: 'flux', display: 'Flux · Quality', note: 'Flux 3.1 Quality API: acabados densos en servidor.' },
     ];
     const MODEL_BY_ID = new Map(MODELS.map((model) => [model.id, model]));
     const DEFAULT_MODEL = 'flow-nano-banana-3';
@@ -229,7 +229,6 @@
         btnSeriesGenerate: $('#btnSeriesGenerate'),
         btnSeriesExport: $('#btnSeriesExport'),
         btnSeriesClear: $('#btnSeriesClear'),
-        countControl: $('#countControl'),
     };
 
     const state = {
@@ -650,12 +649,13 @@
         }[c]));
     }
 
-    /** Formato soportado por Flow más cercano al de la imagen que se edita. */
+    /** Formato soportado por el modelo activo más cercano al de la imagen que se edita. */
     function nearestRatio(width, height) {
         const aspect = (Number(width) || 1) / (Number(height) || 1);
+        const allowed = state.model === 'flow-nano-banana-3' ? Object.keys(RATIO_VALUES) : CLASSIC_RATIOS;
         let best = '1:1';
         let bestDistance = Infinity;
-        Object.keys(RATIO_VALUES).forEach((key) => {
+        allowed.forEach((key) => {
             const distance = Math.abs(Math.log(aspect / RATIO_VALUES[key]));
             if (distance < bestDistance) {
                 bestDistance = distance;
@@ -1459,7 +1459,7 @@
         els.btnGenerate.disabled = busy;
         els.btnLabel.textContent = busy ? 'PROCESANDO…' : COPY[state.mode].action;
         els.btnIcon.classList.toggle('spin-icon', busy);
-        [els.modeGenerate, els.modeEdit, els.modeVideo, els.modeSeries, els.sourcePick, els.sourceRemove, els.btnStoryboard, els.btnSeriesExport, els.btnVariants].forEach((el) => {
+        [els.modeGenerate, els.modeEdit, els.modeVideo, els.modeSeries, els.sourcePick, els.sourceRemove, els.btnStoryboard, els.btnSeriesExport, els.btnVariants, els.btnRemoveBg].forEach((el) => {
             if (el) el.disabled = busy;
         });
         updateSeriesUI();
@@ -1991,6 +1991,7 @@
         document.body.classList.toggle('is-series', series);
         if (els.seriesPanel) els.seriesPanel.classList.toggle('hidden', !series);
         if (els.btnVariants) els.btnVariants.hidden = next !== 'generate';
+        if (els.btnRemoveBg) els.btnRemoveBg.hidden = video || series;
         els.sourceControl.hidden = !editing;
         if (els.imageModelControl) els.imageModelControl.hidden = video;
         if (els.videoModelControl) els.videoModelControl.hidden = !video;
@@ -2076,7 +2077,7 @@
         if (!file) return;
         setSourceNote('Preparando la imagen…');
         try {
-            const prepared = await prepareImage(file, SOURCE_MAX_SIDE, SOURCE_QUALITY);
+            const prepared = await prepareImage(file, SOURCE_MAX_SIDE, SOURCE_QUALITY, state.model === 'flow-nano-banana-3');
             state.source = { ...prepared, name: file.name || '' };
             state.mask = null;
             state.ratio = nearestRatio(prepared.width, prepared.height);
@@ -2099,7 +2100,7 @@
         if (state.busy || !job || !job.url) return;
         try {
             const blob = await blobFromUrl(job.url);
-            const prepared = await prepareImage(blob, SOURCE_MAX_SIDE, SOURCE_QUALITY);
+            const prepared = await prepareImage(blob, SOURCE_MAX_SIDE, SOURCE_QUALITY, state.model === 'flow-nano-banana-3');
             state.source = { ...prepared, name: 'imagen-de-la-tarjeta.jpg' };
             state.mask = null;
             state.ratio = nearestRatio(prepared.width, prepared.height);
@@ -3841,7 +3842,7 @@
         }
         const jobs = [...state.jobs.values()];
         const payload = {
-            app: 'Flow Studio · Hoola',
+            app: 'Flow Studio NB3',
             tipo: 'storyboard',
             idea: els.seriesIdea ? els.seriesIdea.value.trim() : '',
             ratio: state.ratio,
@@ -3879,7 +3880,7 @@
         setSeriesNote('Guion vacío. Escribe otra idea y crea uno nuevo.');
     }
 
-    /** Genera con un proveedor directo (OpenAI, Gemini o Qwen) a través de api.php. */
+    /** Genera con un proveedor directo (OpenAI, Microsoft o Flux) a través de api.php. */
     async function generateDirect({ prompt, flowPrompt, refs, editing, model, mask, sourceDataUrl }) {
         setBusy(true);
         showOverlay();

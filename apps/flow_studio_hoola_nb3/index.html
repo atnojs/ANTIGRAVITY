@@ -331,7 +331,7 @@
                     <option value="2048">2048 · ≈4 MP</option>
                     <option value="4096">4096 · se ajusta a ≈4 MP</option>
                 </select>
-                <p class="refs-note">El servidor ajusta al formato: mínimo ≈1 MP y máximo ≈4 MP. En 1:1, 512 y 1024 salen a 1024, y 4096 se entrega a 2048. Con Flow no se elige: usa su resolución nativa (~1K).</p>
+                <p class="refs-note">El servidor ajusta al formato: mínimo ≈1 MP y máximo ≈4 MP. En 1:1, 512 y 1024 salen a 1024, y 4096 se entrega a 2048. Para Flow (Nano Banana 3), usa el bloque superior (1K/2K/4K, razonamiento y PNG).</p>
             </fieldset>
 
             <fieldset class="control" id="countControl">
@@ -405,7 +405,7 @@
     <div class="access-card">
         <button type="button" id="accessClose" class="access-close" aria-label="Cerrar">×</button>
         <h2 id="accessTitle">Acceso privado</h2>
-        <p id="accessDesc" class="access-desc">Escribe la contraseña de acceso del proyecto. Con sesión se usan los modelos directos (OpenAI, Gemini y Qwen) y se encola en Flow: encolar gasta la cuota de tu cuenta, así que ya no se acepta trabajo anónimo.</p>
+        <p id="accessDesc" class="access-desc">Escribe la contraseña de acceso del proyecto. Con sesión se usan los modelos directos (OpenAI, Microsoft y Flux) y se encola en Flow: encolar gasta la cuota de tu cuenta, así que ya no se acepta trabajo anónimo.</p>
         <form id="accessForm" novalidate>
             <label class="access-label" for="accessPassword">Contraseña de acceso</label>
             <input type="password" id="accessPassword" class="access-input" autocomplete="current-password"
@@ -489,7 +489,7 @@
 <script src="history-manager.js"></script>
 <!-- Compuerta compartida de modelos: contraseña de acceso al pulsar los caros -->
 <script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
-<script src="app.20261211.js?v=1"></script>
+<script src="app.20261211.js?v=2"></script>
 
 <!-- Ojo para ver/ocultar la contraseña en el modal de acceso y en la compuerta -->
 <script src="../_shared/password-eye.js?v=20261025b" defer></script>

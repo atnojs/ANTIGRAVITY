@@ -140,9 +140,8 @@ function buildStoryboardSystemPrompt(int $scenes, string $ratio, bool $character
         . 'Reglas: exactamente ' . $scenes . ' objetos en orden narrativo y con cierre; '
         . 'titulo de 2 a 5 palabras; '
         . 'narracion de 1 o 2 frases (10 a 25 palabras) en español de España, pensada como voz en off; '
-        . 'prompt de 35 a 55 palabras en español con la descripción visual completa para un modelo '
-        . 'de imagen (sujeto y acción, encuadre, iluminación, paleta y acabado), formato '
-        . $ratio . ' y sin texto en pantalla; '
+        . 'prompt de 35 a 55 palabras en español con la descripción visual completa para Nano Banana 3 '
+        . '(sujeto y acción, encuadre adaptado al formato ' . $ratio . ', iluminación, paleta coherente con códigos HEX si ayudan y acabado), sin texto en pantalla salvo indicación explícita; '
         . 'duracion en segundos, entero de 3 a 8. '
         . $personaje . ' '
         . 'Todo el texto generado debe estar obligatoriamente en español.';

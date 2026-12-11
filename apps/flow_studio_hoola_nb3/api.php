@@ -5,7 +5,7 @@ declare(strict_types=1);
  * api.php — modelos directos de Flow Studio.
  *
  * Aquí viven la sesión de acceso y los trabajos de los proveedores directos
- * (OpenAI, Gemini y Qwen). Es el MISMO contrato que Unified Image Studio · Hoola:
+ * (OpenAI, Microsoft y Flux). Es el MISMO contrato que Unified Image Studio · Hoola:
  *   - la contraseña es la de acceso del proyecto (PW_ACCESS, auth/lib.php);
  *   - los trabajos pasan por lib/jobs.php (idempotencia, presupuesto, registro)
  *     y el catálogo canónico de lib/canonical-image-model.php;
