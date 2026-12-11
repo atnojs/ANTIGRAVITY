@@ -1709,12 +1709,17 @@ const App = () => {
         try {
             const eraSuffix = (selectedEra && selectedEra.promptSuffix || '').trim();
             const styleSuffix = `${eraSuffix} ${(selectedStyle.promptSuffix || '').trim()}`.trim();
-            // El estilo por defecto (Fotorrealismo Ultra) no debe imponerse cuando
-            // se edita con una imagen de referencia: la referencia manda en el
-            // estilo y el sufijo fotorrealista hacía que el modelo la ignorara.
+            // El estilo por defecto (Fotorrealismo Ultra) no debe imponerse al
+            // EDITAR: su sufijo («hyper-photorealistic image… professional
+            // full-frame camera») redefine la escena y se come la instrucción.
+            // Caso real 2026-12-11: «elimina el fondo» con NANO BANANA 3 devolvía
+            // al perro sobre un fondo gris de estudio en vez de recortarlo.
+            // Antes solo se quitaba si había imagen de referencia (2026-12-10);
+            // ahora vale para cualquier edición. Si el usuario elige un estilo a
+            // mano, se respeta; la era elegida también.
             const defaultStyle = STYLE_GROUPS.fotografia[1];
             const styleIsDefault = !selectedStyle || selectedStyle.id === defaultStyle.id;
-            const effectiveStyleSuffix = (mode === 'remix' && remixRef && styleIsDefault)
+            const effectiveStyleSuffix = (mode === 'remix' && styleIsDefault)
                 ? eraSuffix
                 : styleSuffix;
             // Imagenes del modo: base obligatoria al Editar (con su referencia
