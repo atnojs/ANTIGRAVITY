@@ -5,6 +5,23 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-11 (5) — Gate del recorte de Flow: PASS tras la ronda 2
+
+- **Verificación independiente ronda 2: PASS 93,4/100** (A1–A6: 9,4 / 9,4 / 9,5 / 9,5 / 9,1 / 9,2).
+  Un solo defecto **Menor** (D5: cifras inconsistentes en la autoevaluación), corregido: total 93,9,
+  A1–A6 alineados con la tabla, «tres» mejoras declaradas y la ronda 1 marcada como histórica en
+  `RESULTADO.md` y `AUTOEVALUACION.md`.
+- **Commits de la ronda 2:** `692594f4` (token de la cola a SHA-256), `c5f22dd3` (app `?v=20261211b`
+  + estilo aplicado + copia `configure.20261211c` + memoria), `f799a091` (quitar el prefijo literal
+  del token de la documentación) y el de esta corrección de cifras. `origin/main..HEAD` vacío.
+- **Defectos D1–D4 de la ronda 1:** todos cerrados y reproducidos por el verificador (token viejo
+  403 / nuevo 200; sonda del modelo con hashes finales; historial 111 con las altas del usuario;
+  tarjeta «Original» y producción con `?v=20261211b`).
+- **Evidencias:** `tools/evidencias/2026-12-11-fondo-flow/verificador/INFORME-RONDA2.md` y
+  `INFORME.md` (ronda 1).
+
+---
+
 ## 2026-12-11 (4) — Token de la cola de Flow fuera del repo (bloqueante del verificador)
 
 - El verificador del gate (REWORK 78,0) detectó que el token del worker estaba **en claro** en dos

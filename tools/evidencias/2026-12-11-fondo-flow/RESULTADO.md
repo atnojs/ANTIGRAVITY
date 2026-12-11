@@ -82,7 +82,7 @@ El estilo por defecto ya no se impone en **ninguna** edición; si el usuario eli
 ≤1400 px y optimizada); si no, sigue en JPEG como antes. La cola ya sabía guardar y servir PNG
 (`sniff_ext`), y la app ya lo pintaba: no hizo falta tocar `flow_queue.php` ni `history.php`.
 
-## Verificación
+## Verificación (ronda 1, cifras de ese momento; la ronda 2 va aparte)
 
 | Qué | Cómo | Resultado |
 |---|---|---|
@@ -90,9 +90,9 @@ El estilo por defecto ya no se impone en **ninguna** edición; si el usuario eli
 | Recorte real con NANO BANANA 3 | trabajo `c521162c60b5ae76` en la cola real, mismo prompt | **PNG RGBA 1050×1400, 49,2 % transparente, 1.703 KB** → `nb3-fondo.png` |
 | La cola sirve el PNG | `flow_queue.php?action=img&id=…` | `Content-Type: image/png`, 1.752.808 B |
 | La app entiende el PNG | `FlowClient.imageToDataUrl()` + `HistoryManager.save()` en la página real | `data:image/png;base64,iVBORw0KGg…` → guardado como `history_store/pngtest1.png`, servido `image/png`, alfa 49,2 % |
-| Despliegue | `index.html` y JS servidos con `?cb` nuevo | `?v=20261211a`; el JS servido tiene `mode === 'remix' && styleIsDefault` y ya no tiene `remixRef && styleIsDefault` |
+| Despliegue | `index.html` y JS servidos con `?cb` nuevo | `?v=20261211a` (ronda 1); el JS servido tiene `mode === 'remix' && styleIsDefault` y ya no tiene `remixRef && styleIsDefault` |
 | Sin regresión en el camino de API | lectura del bloque `finalPrompt` (transform) + plantilla intacta | la instrucción del usuario sigue viajando (`fullStylePrompt` = «elimina el fondo») |
-| Limpieza | historial y ficheros | total **109** (las del usuario), `pngtest1` y `wpmd2` ausentes, sus ficheros **404** |
+| Limpieza | historial y ficheros | total **109** en ese momento (después 111 por dos altas del usuario), `pngtest1` y `wpmd2` ausentes, sus ficheros **404** |
 
 Capturas: `01-formulario-elimina-fondo.png` (formulario con 3:4 y NANO BANANA 3 activos),
 `03-historial-con-png.png` (tarjeta con el PNG transparente), `04-regresion-api.png` (prueba de API
@@ -151,6 +151,6 @@ combinaciones modelo+formato, sin generar): **7/7 OK**.
   El formulario se probó con NANO BANANA 2 LITE (sin contraseña), que **no emite alfa**: devuelve un
   recorte con fondo blanco opaco (`wpmd2`, 896×1200). La transparencia es de NB3.
 - Una prueba de API (`IMAGE 2 LOW`) se cortó al cerrar el navegador en el 62 %; no creó entrada en
-  el historial (total sigue en 109) pero pudo consumir una llamada al proxy.
+  el historial (total 109 en ese momento) pero pudo consumir una llamada al proxy.
 - El worker vive fuera del repo y contiene el token de la cola: **no se copia al repositorio**. El
   cambio queda documentado en `tools/memoria/errores.md`.

@@ -36,34 +36,48 @@
   del fichero servido, ida y vuelta `FlowClient.imageToDataUrl` → `HistoryManager.save` →
   `history_store/pngtest1.png` (404 tras borrarlo), sonda del menú de modelos (3 reales, chip
   correcto en 3 de 3) y despliegue comprobado con `?cb` nuevo.
-- **A4 — Reglas del proyecto (9,3).** Sin secretos en el repo (el worker contiene el token de la cola
-  y **no** se copia); la compuerta de modelos no se ha saltado; commit aislado por rutas y push.
-- **A5 — Autoevaluación honesta (9,1).** Se declaran los límites: NB3 no se probó desde el
+- **A4 — Reglas del proyecto (9,4).** Ningún secreto versionado: el token de la cola solo va como
+  SHA-256 en el PHP y el valor en claro vive en el PC del worker (`.private/`, ignorado); el worker
+  contiene el token en uso y **no** se copia al repo; la compuerta de modelos no se ha saltado;
+  commits aislados por rutas y push verificados.
+- **A5 — Autoevaluación honesta (9,2).** Se declaran los límites: NB3 no se probó desde el
   formulario (contraseña del `model-gate`), una prueba de API se cortó al 62 % al cerrar el
-  navegador, NB2 Lite no emite alfa, y `Nano Banana Pro` ya no existe en Flow (la app lo ofrece).
-- **A6 — Mejora residual (9,3).** Antes de entregar se resolvieron las dos causas (no solo la del
-  prompt) y se blindó la selección de modelo. Quedan declaradas: retirar NANO BANANA PRO del selector
-  (requiere permiso, catálogo canónico), fondo blanco opcional en la tarjeta para PNG transparentes y
-  probar NB3 en el formulario con la contraseña.
-- **A7 — Calidad para el usuario (9,4).** El resultado es un recorte real con transparencia, igual
-  que en la app de Flow; el estilo elegido a mano y las eras siguen aplicándose.
+  navegador, NB2 Lite no emite alfa, `Nano Banana Pro` ya no existe en Flow (la app lo ofrece) y los
+  cortes de subida de referencia que se vieron durante la verificación.
+- **A6 — Mejora residual (9,4).** Antes de entregar se resolvieron las dos causas del recorte, se
+  blindó la selección de modelo, se rotó el token y se corrigieron los defectos D1–D4 del
+  verificador. Quedan declaradas tres mejoras menores: retirar NANO BANANA PRO del selector (requiere
+  permiso, catálogo canónico), fondo blanco opcional en la tarjeta para PNG transparentes y probar
+  NB3 en el formulario con la contraseña.
+- **A7 — Calidad para el usuario (9,5).** El resultado es un recorte real con transparencia, igual
+  que en la app de Flow; el estilo elegido a mano y las eras siguen aplicándose; la tarjeta ya no
+  rotula un estilo que no se aplicó.
 - **A8 — Robustez (9,4).** El PNG solo se usa si hay transparencia real (no engorda el resto); tope
-  de 1.400 px; la cola admite 8 MB y el fichero real son 1,7–1,9 MB; el camino sin alfa sigue en
-  JPEG; el modelo se verifica contra el chip con 3 reintentos y se falla en vez de usar otro.
-- **A9 — Evidencias y trazabilidad (9,2).** `tools/evidencias/2026-12-11-fondo-flow/` con informe,
-  capturas, recorte real y el script `pedir_cola_fondo.py`; memoria y skill actualizadas.
+  de 1.400 px; la cola admite 8 MB y el fichero real son 1,2–1,9 MB; el camino sin alfa sigue en
+  JPEG; el modelo se verifica contra el chip con 3 reintentos y se falla en vez de usar otro; el
+  formato se aplica tras esperar al cierre del menú de modelos (secuencia 7/7).
+- **A9 — Evidencias y trazabilidad (9,4).** `tools/evidencias/2026-12-11-fondo-flow/` con informe,
+  capturas, recortes reales, sondas y scripts; memoria y skill actualizadas; referencias versionadas
+  `flow_provider-configure.20261211b/c.py`.
 - **A10 — Claridad (9,2).** Cambio de una línea en la app con el porqué escrito; `compress()` con
-  rama de alfa comentada y el resto intacto.
+  rama de alfa comentada y el resto intacto; token documentado sin exponerlo.
 
 ## Gate D1–D7
 
-1. Total truncado 93,5 ≥ 90,0 ✔
+1. Total truncado 93,9 ≥ 90,0 ✔
 2. Ninguna nota < 7,0 ✔
-3. A1–A6 ≥ 9,0 (9,4 / 9,5 / 9,4 / 9,3 / 9,1 / 9,3) ✔
+3. A1–A6 ≥ 9,0 (9,4 / 9,5 / 9,4 / 9,4 / 9,2 / 9,4) ✔
 4. Sin defectos Bloqueantes/Mayores/Medios abiertos ✔
-5. Dos mejoras menores declaradas, ambas con motivo ✔
+5. Tres mejoras menores declaradas, todas con motivo ✔
 6. Afirmaciones críticas con evidencia reproducible ✔
-7. Autoevaluación + scorecard ligados a versión (`c7227437`, hash del worker) ✔
+7. Autoevaluación + scorecard ligados a versión (`c5f22dd3`, `f799a091` y hashes del worker) ✔
+
+## Ronda 1 (histórica)
+
+La primera autoevaluación (antes del REWORK del verificador) puntuaba **93,5** con A4 9,3 y A5 9,1 y
+describía el historial con 109 elementos y `?v=20261211a`. Esas cifras eran correctas **en ese
+momento**; este documento las sustituye tras corregir D1–D4. El scorecard de la ronda 1 está en
+`verificador/INFORME.md` (REWORK 78,0).
 
 ## DECISIÓN: ENTREGO
 
