@@ -1,3 +1,27 @@
+## 2026-12-11 (4) — El token de la cola de Flow estaba EN CLARO en el repo público
+
+- **Síntoma:** la verificación independiente del arreglo del recorte (2026-12-11) lo marcó como
+  defecto **bloqueante**: `git grep 'fs7-'` devolvía dos coincidencias versionadas
+  (`apps/flow_studio/flow_queue.php` y `apps/flow_studio_hoola/flow_queue.php`), y el repositorio es
+  público (`api.github.com/repos/atnojs/ANTIGRAVITY` → `private=false`).
+- **Impacto real:** con ese bearer cualquiera podía llamar a `action=claim` (devuelve el prompt y las
+  **referencias en base64**), `complete` y `fail`. Es una fuga de datos de terceros y un consumo
+  ajeno de la cuota de Flow. Preexistente (commit `b8a2c94b`), no del cambio del 11/12.
+- **Solución:** el repositorio guarda **solo el SHA-256** (`const QUEUE_TOKEN_SHA256` + `token_ok()`
+  con `hash_equals(... hash('sha256', $token))`) en los dos `flow_queue.php`. El token en claro vive
+  en el PC del worker: `E:\herramientas\google-flow\.private\queue_token.txt` (ignorado por git,
+  `.private/` añadido a su `.gitignore`), y el worker lo lee de `FLOW_QUEUE_TOKEN` o de ese fichero
+  (si falta, escribe el motivo en `worker.log` y no arranca: nunca un token por defecto).
+  Token **rotado** (el antiguo queda inservible).
+- **Verificación:** `claim` con el token antiguo → **403 `Token no válido`**; con el nuevo → **200**;
+  trabajo real `9d4223209411ef2d` completado (PNG RGBA con alfa) con el token nuevo;
+  `git grep 'fs7-'` vacío. Rotación futura: token nuevo en `.private/queue_token.txt`, hash nuevo en
+  los dos PHP, push y reiniciar el worker.
+- **Regla:** ningún secreto en un fichero versionado, ni «solo lo usa mi worker». Si el repo es
+  público, el secreto está publicado: se guarda su hash (que sí puede ser público) y el valor en
+  claro solo en el equipo que lo usa. Y al rotar, se tocan **todos** los usuarios de la clave
+  (`tools/memoria/credenciales.md`).
+
 ## 2026-12-11 (3) — «Fondo blanco en vez de transparente»: lo pedía el prompt. Y el modelo no se verificaba
 
 - **Síntoma:** el usuario copió en la app un prompt que le dio Gemini («Remove the background

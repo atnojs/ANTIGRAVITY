@@ -4,20 +4,24 @@
 - **Encargo:** «ya funciona pero al pedirle que elimine el fondo con nano banana 3 mira lo que hizo
   (imagen 1), la imagen 2 es lo que hizo desde la app de flow. quiero que funcione igual que en la
   app de flow».
-- **Artefactos evaluados:**
-  1. `apps/editar_generar/app.20261205b.js` + `index.html` — commit **`c7227437`**, servido con
-     `?v=20261211a`.
-  2. `E:\herramientas\google-flow\flow_studio_worker.py` (worker de la cola, fuera del repo) —
-     SHA-256 `72125A882644BB4DD45E0530E8B085C7ACAA20E8FA081456E27E4A855DBE40EE`.
-  3. `E:\herramientas\google-flow\flow_provider\configure.py` (verificación del modelo) —
-     SHA-256 `3081391E470CE8044B2C55FDD6859AA00E8F1264E752C9ADF305E2BEB698303E`; copia de
-     referencia `tools/flow/flow_provider-configure.20261211b.py`.
-  4. Memoria y skill (`tools/memoria/errores.md`, `bitacora.md`, `skills/SKILL_GOOGLE_FLOW.md`).
-- **Verificador independiente:** `verificador-fondo-flow` → `verificador/INFORME.md`.
+- **Artefactos evaluados (ronda 2, tras REWORK del verificador):**
+  1. `apps/editar_generar/app.20261205b.js` + `index.html` — commits **`c7227437`** y el de D4,
+     servido con `?v=20261211b`.
+  2. `apps/flow_studio/flow_queue.php` + `apps/flow_studio_hoola/flow_queue.php` — commit
+     **`692594f4`**: el token pasa a SHA-256, sin secreto en el repo.
+  3. `E:\herramientas\google-flow\flow_studio_worker.py` — SHA-256
+     `0B7F34F6EADEB304EA6258FA8A1B8C433F6F6188F12DD6D4BA4DFD5348EC410C` (token desde fichero
+     privado/env, `compress()` con alfa, `log_modelo()`).
+  4. `E:\herramientas\google-flow\flow_provider\configure.py` — SHA-256
+     `ACE10C07B5D5490CBC13C478EF52E47B26C5A5B7286069D09376116EE1FD09A6`; copia
+     `tools/flow/flow_provider-configure.20261211c.py`.
+  5. Memoria y skill.
+- **Verificador independiente:** `verificador-fondo-flow` → `verificador/INFORME.md` (ronda 1:
+  REWORK 78,0; ronda 2: la actual).
 
 | A1 | A2 | A3 | A4 | A5 | A6 | A7 | A8 | A9 | A10 | Total (truncado) |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 9,4 | 9,5 | 9,4 | 9,3 | 9,1 | 9,3 | 9,4 | 9,4 | 9,3 | 9,2 | **93,5** |
+| 9,4 | 9,5 | 9,4 | 9,4 | 9,2 | 9,4 | 9,5 | 9,4 | 9,4 | 9,2 | **93,9** |
 
 ## Evidencia por criterio
 

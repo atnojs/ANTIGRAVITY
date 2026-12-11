@@ -1,0 +1,26 @@
+﻿=== sonda del modelo: 2026-12-11 21:02:53 ===
+configure.py SHA-256: ACE10C07B5D5490CBC13C478EF52E47B26C5A5B7286069D09376116EE1FD09A6
+flow_studio_worker.py SHA-256: 0B7F34F6EADEB304EA6258FA8A1B8C433F6F6188F12DD6D4BA4DFD5348EC410C
+
+=== menú de modelos de Flow ===
+    🍌 Nano Banana 2 Lite
+    🍌 Nano Banana 2.1
+    🍌 Nano Banana 3
+json: ["🍌 Nano Banana 2 Lite", "🍌 Nano Banana 2.1", "🍌 Nano Banana 3"]
+
+=== selección ===
+  modelo aplicado: 🍌 Nano Banana 3 crop_portrait x1 | 🍌 Nano Banana 3
+OK    pedido='Nano Banana 3'        chip='🍌 Nano Banana 3 crop_portrait x1'
+  modelo aplicado: 🍌 Nano Banana 2 Lite crop_portrait x1 | 🍌 Nano Banana 2 Lite
+OK    pedido='Nano Banana 2 Lite'   chip='🍌 Nano Banana 2 Lite crop_portrait x1'
+  aviso: Flow ya no llama «Nano Banana 2» al modelo; uso «Nano Banana 2.1».
+  modelo aplicado: 🍌 Nano Banana 2.1 crop_portrait x1 | 🍌 Nano Banana 2.1
+OK    pedido='Nano Banana 2'        chip='🍌 Nano Banana 2.1 crop_portrait x1'
+  aviso: modelo «Nano Banana Pro» fuera del menú (intento 1).
+  aviso: modelo «Nano Banana Pro» fuera del menú (intento 2).
+  aviso: modelo «Nano Banana Pro» fuera del menú (intento 3).
+FALLO pedido='Nano Banana Pro' excepcion: ValueError: modelo 'Nano Banana Pro' no aplicado por Flow (se ve «🍌 Nano Banana 2.1 crop_portrait x1 | 🍌 Nano Banana 2.1»). Válidos en el menú: ['Nano Banana 3', 'Nano Banana 2 Lite', 'Nano Banana 2']. No se genera para no usar otro modelo del pedido.
+  modelo aplicado: 🍌 Nano Banana 3 crop_portrait x1 | 🍌 Nano Banana 3
+OK    pedido='Nano Banana 3'        chip='🍌 Nano Banana 3 crop_portrait x1'
+
+RESULTADO: FALLOS: [('Nano Banana Pro', "modelo 'Nano Banana Pro' no aplicado por Flow (se ve «🍌 Nano Banana 2.1 crop_portrait x1 | 🍌 Nano Banana 2.1»). Válidos en el menú: ['Nano Banana 3', 'Nano Banana 2 Lite', 'Nano Banana 2']. No se genera para no usar otro modelo del pedido.")]

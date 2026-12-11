@@ -98,6 +98,52 @@ Capturas: `01-formulario-elimina-fondo.png` (formulario con 3:4 y NANO BANANA 3 
 `03-historial-con-png.png` (tarjeta con el PNG transparente), `04-regresion-api.png` (prueba de API
 abortada al cerrar el navegador; no llegó a guardar nada), `nb3-fondo.png` (recorte real).
 
+## Ronda 2 — tras la verificación independiente (REWORK 78,0)
+
+El verificador reprodujo el arreglo funcional y encontró un defecto **bloqueante preexistente** y
+tres menores. Corregido todo:
+
+### 1. Bloqueante — token de la cola en claro en un repo público
+
+- `apps/flow_studio/flow_queue.php` y `apps/flow_studio_hoola/flow_queue.php` llevaban
+  `const QUEUE_TOKEN = '…'` en texto plano. El repositorio es público, así que cualquiera podía
+  reclamar trabajos (devuelve prompt y referencias en base64), completarlos o marcarlos fallidos.
+- **Arreglo:** el repo guarda solo el **SHA-256** (`const QUEUE_TOKEN_SHA256` + `token_ok()`, que
+  compara `hash('sha256', $token)`). El token en claro vive solo en el PC del worker, en
+  `E:\herramientas\google-flow\.private\queue_token.txt` (ignorado por git), y el worker lo lee de
+  `FLOW_QUEUE_TOKEN` o de ese fichero (si falta, escribe el motivo en `worker.log` y no arranca).
+- **Rotación verificada:** token antiguo → **HTTP 403 `Token no válido`**; token nuevo → **HTTP 200**;
+  trabajo real `9d4223209411ef2d` completado con el token nuevo (PNG RGBA 1050×1400, 1.235 KB).
+  `git grep 'fs7-'` ya **no devuelve nada**.
+- Para rotar en el futuro: token nuevo en `.private/queue_token.txt`, nuevo hash en los dos
+  `flow_queue.php`, push y reiniciar el worker.
+
+### 2. Medio (D2) — la sonda del modelo era anterior al código final
+
+Re-ejecutada contra el código final y guardada con sello de hashes: `probe_modelo-salida-final.txt`
+(`configure.py` `ACE10C07B5D5490CBC13C478EF52E47B26C5A5B7286069D09376116EE1FD09A6`, worker
+`0B7F34F6EADEB304EA6258FA8A1B8C433F6F6188F12DD6D4BA4DFD5348EC410C`). Lista los **3** modelos y el
+error de PRO cita los 3 válidos: `['Nano Banana 3', 'Nano Banana 2 Lite', 'Nano Banana 2']`.
+
+### 3. Menor (D3) — el historial daba 111, no 109
+
+Al cerrar la verificación había **111** porque el usuario generó dos imágenes legítimas
+(`w1hhf` 20:38:04 y `7n029t` 20:50:51, esta última ya en PNG). Los ids de prueba (`pngtest1`,
+`wpmd2`, `lhqu8d`, `76bfpe`) siguen ausentes y con 404.
+
+### 4. Menor (D4) — la tarjeta rotulaba «Fotorrealismo Ultra» sin haberse aplicado
+
+La app guarda ahora el estilo **aplicado**: al editar con el estilo por defecto (que no se inyecta)
+la tarjeta dice `Original`. `index.html` sube a **`?v=20261211b`**.
+
+### 5. Regresión encontrada de paso y corregida
+
+El trabajo `80b8320368745a82` (21:00:50) falló con el error de proporción: al cambiar de modelo, el
+menú de modelos seguía cerrándose con su overlay encima y el clic del formato caía en él. Ahora
+`_select_model` espera a que el menú cierre (`_menu_modelos_abierto`) y `_abrir_menu_ratio` cierra
+cualquier otro menú antes de pulsar. Secuencia de estabilidad `probe_ratio_secuencia.py` (7
+combinaciones modelo+formato, sin generar): **7/7 OK**.
+
 ## Límites que se declaran
 
 - **NANO BANANA 3 está protegido por contraseña** en la app (`model-gate`), así que la generación

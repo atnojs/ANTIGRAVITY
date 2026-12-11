@@ -1783,7 +1783,12 @@ const App = () => {
                         id: Math.random().toString(36).substring(7),
                         url: imageUrl,
                         prompt: effectivePrompt || (mode === 'remix' ? 'Edición de imagen' : 'Generación desde imagen de referencia'),
-                        style: selectedStyle,
+                        // Se guarda el estilo que se aplicó de verdad: al editar con
+                        // el estilo por defecto no se inyecta sufijo, así que la
+                        // tarjeta no debe rotular «Fotorrealismo Ultra» (2026-12-11).
+                        style: (mode === 'remix' && styleIsDefault)
+                            ? { id: '', name: 'Original', promptSuffix: '' }
+                            : selectedStyle,
                         era: selectedEra,
                         aspectRatio: realAR,
                         model: selectedModel,

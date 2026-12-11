@@ -5,6 +5,28 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-11 (4) — Token de la cola de Flow fuera del repo (bloqueante del verificador)
+
+- El verificador del gate (REWORK 78,0) detectó que el token del worker estaba **en claro** en dos
+  ficheros versionados (`apps/flow_studio/flow_queue.php` y `apps/flow_studio_hoola/flow_queue.php`)
+  de un repositorio **público**: permitía `claim` (prompts y referencias ajenas en base64),
+  `complete` y `fail`. Preexistente.
+- **Arreglo:** en el repo solo va el **SHA-256** (`QUEUE_TOKEN_SHA256` + `token_ok()`); el token en
+  claro vive en `E:\herramientas\google-flow\.private\queue_token.txt` (ignorado) y el worker lo lee
+  de `FLOW_QUEUE_TOKEN` o de ese fichero. Token **rotado**; el antiguo da 403.
+- Verificado: antiguo 403 / nuevo 200, trabajo real `9d4223209411ef2d` OK (PNG RGBA) con el token
+  nuevo, `git grep 'fs7-'` vacío.
+- **Otros arreglos de la misma ronda:** sonda del modelo re-ejecutada contra el código final
+  (D2), historial a 111 por generaciones legítimas del usuario (D3) y la tarjeta del historial ya no
+  rotula «Fotorrealismo Ultra» cuando no se aplicó (D4, `?v=20261211b`). Y una regresión del cambio
+  de modelo: el overlay del menú tapaba el botón de formato → `80b8320368745a82` falló; ahora se
+  espera al cierre del menú y la secuencia modelo+formato da 7/7.
+- **Commits:** `692594f4` (token), el de la app de D4 y este de memoria.
+- **Pendiente:** decidir con el usuario si se retira NANO BANANA PRO del selector (ya no existe en
+  Flow) y probar NB3 desde el formulario (contraseña del `model-gate`).
+
+---
+
 ## 2026-12-11 (3) — «Fondo blanco, no transparente»: lo pedía el prompt; y el modelo ahora se verifica
 
 - El usuario pegó en la app un prompt que le dio Gemini y salió fondo blanco opaco; preguntó si se
