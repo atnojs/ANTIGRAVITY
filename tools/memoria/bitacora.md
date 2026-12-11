@@ -5,6 +5,20 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-11 (8) — Copia evolutiva `flow_studio_hoola_nb3` con capacidades completas de Nano Banana 3
+
+- **Petición:** crear una copia operativa de `apps/flow_studio_hoola` (`apps/flow_studio_hoola_nb3/`) manteniendo intacta la original, examinar en vivo las capacidades reales de Nano Banana 3 en Google Flow y llevarlas de extremo a extremo (UI, cola PHP, `proxy.php` y worker/CLI del PC), más desplegable AR de 2 columnas con usos, un único botón `QUITAR FONDO` y retirada de `Nano Banana Pro`.
+- **Sonda en vivo (`flow.google.com`):** verificado con perfil `flowbot-profile` que Nano Banana 3 en Flow cuesta `0 puntos` y expone 14 relaciones de aspecto en `[role="menuitemradio"]`, resolución nativa `1K` (`1344×756`) y `4K` (`2720×1530`), nivel de razonamiento `Bajo`/`Medio`/`Alto`, >2 referencias (hasta 14) y recorte/transparencia PNG.
+- **App (`apps/flow_studio_hoola_nb3/`):**
+  - `index.html`, `app.hoola.20261211.css`, `app.20261211.js`: selector con `flow-nano-banana-3` activo por defecto (retirado `nano-banana-pro`), desplegable de relación de aspecto de 2 columnas estilo Hoola con las 14 proporciones y usos (`Banner horizontal`, `Cine`, `Historias`, `Rascacielos`, etc.) + respaldo automático al cambiar de modelo/vídeo, controles NB3 (`1K`/`2K`/`4K` y razonamiento `Bajo`/`Medio`/`Alto`), hasta 14 referencias dinámicas conservando alfa PNG, atajos de prompt (`Texto exacto`, `Color HEX`, `Editar objeto`, `Consistencia ref`), único botón `QUITAR FONDO` sobre `GENERAR`/`EDITAR IMAGEN` e historial (`flow_studio_hoola_nb3`) y `PENDING_KEY` (`flowStudioNb3Pending`) aislados.
+  - `flow_queue.php` y `apps/flow_studio/flow_queue.php`: cola compartida con el worker del PC; 14 ratios para NB3, `MAX_REFS = 14`, `MAX_PROMPT = 2400`, paso de `resolution`/`thinking`/`outputFormat` en `claim`/`status` y techo de subida ampliado a `16 MB` en `complete`.
+  - `proxy.php`: `MAX_PROMPT = 2400`, soporte para los 14 formatos y system prompts (`improve` y `storyboard`) adaptados a NB3.
+- **Worker y CLI (`E:\herramientas\google-flow`):** `configure.py` soporta los 14 ratios NB3 más `--resolution` y `--thinking`; `download.py` prioriza el tile generado más reciente (`.first`) evitando capturar referencias subidas; `flow.py` y `flow_studio_worker.py` suben `MAX_REFS` a 14, pasan `--resolution`/`--thinking` y conservan alfa/PNG y escalado `1K`/`2K`/`4K` (`4096 px`).
+- **Verificación:** `php -l` (5 ficheros sin errores), `node --check`, `py_compile`, `git status apps/flow_studio_hoola` limpio (intacto), pruebas locales Playwright (1280/768/393) y verificación en producción `https://atnojs.es/apps/flow_studio_hoola_nb3/` (`200 OK`, `PC conectado`, 14 opciones AR en escritorio/móvil y generación/recorte PNG confirmados).
+- **Commits:** `75cff5c4`, `d9c27f4b`, `07619fdc`, `a8df5eae`.
+
+---
+
 ## 2026-12-11 (7) — Plantilla de informes y publicación del mapa de Nano Banana 3
 
 - **Petición:** crear una plantilla reutilizable de informes HTML y publicar el documento maestro de los cinco vídeos en Antigravity.
