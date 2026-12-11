@@ -12,7 +12,19 @@ declare(strict_types=1);
  * solo a través de ?action=img&id=... para no exponer el directorio.
  */
 
-const QUEUE_TOKEN = 'fs7-Qm4xV2tP9kR6wL1z';
+/**
+ * Token del worker. En el repositorio SOLO va su SHA-256, nunca el valor en claro:
+ * este repo es público. El token vive en el PC del worker
+ * (E:\herramientas\google-flow\.private\queue_token.txt). Para rotarlo: nuevo
+ * token en ese fichero, nuevo hash aquí y reiniciar el worker.
+ */
+const QUEUE_TOKEN_SHA256 = 'c7d3ba86d78dd0d64df59fcec4a05605a7483ecfa05e8f0b2dec8f450d835b68';
+
+/** Comprueba el token del worker contra el SHA-256 guardado (nunca en claro). */
+function token_ok(string $token): bool
+{
+    return $token !== '' && hash_equals(QUEUE_TOKEN_SHA256, hash('sha256', $token));
+}
 const MAX_PROMPT = 1200;
 const MAX_QUEUE = 12;
 const MAX_REFS = 2;                 // imágenes de referencia por trabajo
@@ -455,7 +467,7 @@ if ($reqAction === 'status') {
 
 // --- claim: el worker pide trabajo ---------------------------------------
 if ($reqAction === 'claim') {
-    if (!hash_equals(QUEUE_TOKEN, $token)) {
+    if (!token_ok($token)) {
         respond(['ok' => false, 'error' => 'Token no válido'], 403);
     }
     $result = with_lock(function () use ($queueFile, $refsDir) {
@@ -514,7 +526,7 @@ if ($reqAction === 'claim') {
 
 // --- complete: el worker sube el resultado --------------------------------
 if ($reqAction === 'complete') {
-    if (!hash_equals(QUEUE_TOKEN, $token)) {
+    if (!token_ok($token)) {
         respond(['ok' => false, 'error' => 'Token no válido'], 403);
     }
     $id = preg_replace('/[^a-f0-9]/', '', strtolower((string) ($body['id'] ?? '')));
@@ -582,7 +594,7 @@ if ($reqAction === 'complete') {
 
 // --- fail ---------------------------------------------------------------
 if ($reqAction === 'fail') {
-    if (!hash_equals(QUEUE_TOKEN, $token)) {
+    if (!token_ok($token)) {
         respond(['ok' => false, 'error' => 'Token no válido'], 403);
     }
     $id = preg_replace('/[^a-f0-9]/', '', strtolower((string) ($body['id'] ?? '')));
