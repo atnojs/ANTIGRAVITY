@@ -5,6 +5,37 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-11 (6) — Botón «Quitar fondo» en editar_generar y flow_studio_hoola
+
+- **Petición:** un botón en **ambas** apps que elimine el fondo con un prompt canónico (recorte con
+  alfa, conservando pelo/bordes/materiales translúcidos).
+- **editar_generar** (`app.20261205b.js`, `?v=20261211c`, commit `f475c052`): botón «QUITAR FONDO»
+  (solo en modo Editar, deshabilitado sin imagen base) junto a GENERAR EDICIÓN. Manda el prompt
+  **literal** (1.015 caracteres) sin sufijo de estilo ni «Formato X:Y.»: añadí `exactPrompt` a
+  `generateImage` y `handleGenerate`. El AR lo fija el panel del worker (que falla si no lo aplica).
+- **flow_studio_hoola** (`app.20261205.js`, `?v=4`, commit `1adf351d`): botón «QUITAR FONDO» en el
+  compositor; pasa a modo Editar, carga el prompt en el campo y llama a `generate()` (que pide la
+  contraseña de acceso como cualquier generación). Su envoltorio de edición ya prefija «Edita la
+  imagen adjunta manteniendo intacto…», igual que la prueba manual que le funcionó al usuario.
+- **Verificado (editar_generar):** el POST real lleva el prompt exacto (1.015 caracteres, `[IMAGE_REF]`
+  literal), 1 referencia, modelo FLOW; trabajo `138cf154b5f03815` → `OK 235KB` y tarjeta en el
+  historial; 0 errores de consola propios (el único error de consola fue un **504 del CDN** en
+  `flow_queue.php`). En hoola no se pudo generar: su `generate()` exige la contraseña de acceso.
+- **Robustez añadida al worker (fuera del repo):**
+  - `complete` reintenta **6 veces** con espera creciente: los 504/TLS intermitentes del CDN dejaban
+    el trabajo «running» aunque la imagen existiera (pasó con `322be7a93872d968`).
+  - **Guarda de perfil** en `flow_provider/browser.py`: una sonda que intente abrir Chrome mientras
+    el worker tiene el lock aborta con un mensaje claro (`FLOW_WORKER_JOB=1` deja pasar al hijo del
+    worker). Esto evita que una verificación rompa una generación en curso, que es lo que pasó hoy.
+- **Copias versionadas:** `tools/flow/flow_studio_worker.20261212.py` (SHA-256 `4150E71C…`) y
+  `tools/flow/flow_provider-browser.20261212.py` (SHA-256 `E1250BBF…`), sin token.
+- **Diagnóstico de los «tarda demasiado»:** dos trabajos del usuario fallaron con «Añadir a petición»
+  deshabilitado 180 s ×2 (subida de la referencia a Flow) mientras la verificación usaba el mismo
+  perfil; y el CDN de Hostinger devuelve 504/TLS intermitentes en `flow_queue.php`. Mitigado con los
+  reintentos y la guarda; el 504 es del hosting.
+
+---
+
 ## 2026-12-11 (5) — Gate del recorte de Flow: PASS tras la ronda 2
 
 - **Verificación independiente ronda 2: PASS 93,4/100** (A1–A6: 9,4 / 9,4 / 9,5 / 9,5 / 9,1 / 9,2).
