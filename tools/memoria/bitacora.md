@@ -5,6 +5,17 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-11 (7) — Plantilla de informes y publicación del mapa de Nano Banana 3
+
+- **Petición:** crear una plantilla reutilizable de informes HTML y publicar el documento maestro de los cinco vídeos en Antigravity.
+- **Plantilla:** `tools/plantillas/informe-antigravity/` (`plantilla.html`, `estilo.css`, `generar.py`, `ejemplo.json`, `LEEME.md`). Genera un HTML autocontenido desde JSON, sin JS ni dependencias; `tools/.htaccess` la mantiene fuera de la web. Probada con `ejemplo.json`; gate `autocalidad-90` PASS 94,7 con verificador independiente.
+- **Publicación:** `webs/nano-banana-3/index.html` + `nano-banana-3-mapa-completo.xlsx` (23.408 B, SHA-256 `BE20BC53…`). URL: https://atnojs.es/webs/nano-banana-3/. CTA de descarga, canonical y pie con vuelta al directorio.
+- **Verificado en producción:** HTTP 200, 70.524 B, marcadores «Descargar el Excel» y «el mapa completo»; xlsx 200 con el mismo tamaño; `x-hcdn-cache-status: DYNAMIC` y `last-modified` posterior al push.
+- **Commit:** `fa485641`.
+- **Nota:** no se toca el directorio raíz (`index.html` carga su estado desde `Paginas/nueva_pagina_principal/load_state.php`); el informe queda accesible por URL directa, pendiente de añadirlo al hub si se quiere.
+
+---
+
 ## 2026-12-11 (6) — Botón «Quitar fondo» en editar_generar y flow_studio_hoola
 
 - **Petición:** un botón en **ambas** apps que elimine el fondo con un prompt canónico (recorte con
