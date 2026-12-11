@@ -30,7 +30,10 @@ Una entrada por sesión de trabajo relevante.
   reales, tarjetas «9:16» y «3:4», persistencia tras recarga, 0 errores de consola, 768 y 393 px sin
   scroll horizontal. Las dos pruebas se borraron del historial (total 108, ficheros 404).
   Evidencias: `tools/evidencias/2026-12-11-flow-ar/`.
-- **Commits:** este commit (memoria + copia del configure + skill `google-flow`).
+- **Commits:** `36d89bb0` — `fix(flow): recuperar la proporcion de Flow en editar_generar (menu
+  pre-renderizado oculto)`: memoria (`errores.md`, `bitacora.md`, `pendientes.md`), aviso en
+  `skills/SKILL_GOOGLE_FLOW.md`, copia de referencia `tools/flow/flow_provider-configure.20261211.py`
+  y evidencias (`RESULTADO.md`, `AUTOEVALUACION.md`). App intacta (`66b70ac5`).
 - **Nota operativa:** las tareas `FlowStudioWorker` y `UisFlowAgent` se desactivaron mientras duró la
   sonda y se volvieron a habilitar al terminar (pid 16264, cola con `worker: true`).
 - **Hallazgo abierto (no tocado):** `tools/flow-agent/flow_provider/configure.py` (agente de Unified
