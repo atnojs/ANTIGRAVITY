@@ -44,9 +44,24 @@
         '3:2': '4:3', '5:4': '4:3', '21:9': '16:9', '4:1': '16:9', '8:1': '16:9',
         '2:3': '3:4', '4:5': '3:4', '1:4': '9:16', '1:8': '9:16',
     };
+    const RATIO_META = {
+        '8:1': 'Banner horizontal',
+        '1:8': 'Rascacielos',
+        '4:1': 'Panorámica',
+        '1:4': 'Banner vertical',
+        '21:9': 'Cine',
+        '9:16': 'Historias',
+        '16:9': 'Pantalla panorámica',
+        '2:3': 'Póster',
+        '3:2': 'Foto',
+        '3:4': 'Retrato',
+        '4:3': 'Televisión',
+        '4:5': 'Redes sociales',
+        '5:4': 'Impresión',
+        '1:1': 'Perfil',
+    };
     const FLOW_RESOLUTIONS = ['1K', '2K', '4K'];
     const THINKING_LEVELS = ['Bajo', 'Medio', 'Alto'];
-    const OUTPUT_FORMATS = ['jpg', 'png'];
     // Vídeo: la UI de Flow solo ofrece 16:9 y 9:16, y cada clip gasta puntos
     // de la cuenta de Google, así que el modo vídeo pide confirmación.
     const VIDEO_RATIOS = ['16:9', '9:16'];
@@ -56,7 +71,6 @@
     const MODELS = [
         { id: 'flow-nano-banana-3', group: 'FLOW · GOOGLE', label: 'NANO BANANA 3', provider: 'flow', display: 'Flow · Nano Banana 3', note: 'Nano Banana 3 en tu PC con Google Flow (0 puntos): 1K/2K/4K, 14 formatos, nivel de razonamiento y hasta 14 referencias.' },
         { id: 'flow-nano-banana-2', group: 'FLOW · GOOGLE', label: 'NANO BANANA 2', provider: 'flow', display: 'Flow · Nano Banana 2', note: 'Nano Banana 2.1 en tu PC con Google Flow: razonamiento ajustable.' },
-        { id: 'flow-nano-banana-pro', group: 'FLOW · GOOGLE', label: 'NANO BANANA PRO', provider: 'flow', display: 'Flow · Nano Banana Pro', note: 'Nano Banana Pro con Flow (según disponibilidad en cuenta).' },
         { id: 'flow-nano-banana-2-lite', group: 'FLOW · GOOGLE', label: 'NANO BANANA 2 LITE', provider: 'flow', display: 'Flow · Nano Banana 2 Lite', note: 'Nano Banana 2 Lite con Flow: generación rápida clásica.' },
         { id: 'openai-image-2-low', group: 'OPENAI', label: 'IMAGE 2 LOW', provider: 'openai', display: 'OpenAI · Image 2 Low', note: 'gpt-image-2 en calidad baja: la opción API más rápida y económica.' },
         { id: 'openai-image-2-6-sunburst', group: 'OPENAI', label: 'SUNBURST', provider: 'openai', display: 'OpenAI · Sunburst', note: 'Sunburst API: precisión en edición y consistencia de rostros.' },
@@ -104,15 +118,17 @@
         resolutionSelect: $('#resolutionSelect'),
         resolutionControl: $('#resolutionControl'),
         ratioChips: $('#ratioChips'),
-        ratioNb3Extra: $('#ratioNb3Extra'),
-        ratioExtraChips: $('#ratioExtraChips'),
+        nb3RatioDropdown: $('#nb3RatioDropdown'),
+        nb3RatioTrigger: $('#nb3RatioTrigger'),
+        nb3RatioTriggerIco: $('#nb3RatioTriggerIco'),
+        nb3RatioTriggerValue: $('#nb3RatioTriggerValue'),
+        nb3RatioTriggerUse: $('#nb3RatioTriggerUse'),
+        nb3RatioMenu: $('#nb3RatioMenu'),
         nb3Control: $('#nb3Control'),
         nb3ResolutionGroup: $('#nb3ResolutionGroup'),
         flowResolutionChips: $('#flowResolutionChips'),
         nb3ThinkingGroup: $('#nb3ThinkingGroup'),
         thinkingChips: $('#thinkingChips'),
-        nb3FormatGroup: $('#nb3FormatGroup'),
-        outputFormatChips: $('#outputFormatChips'),
         nb3Note: $('#nb3Note'),
         nb3Helpers: $('#nb3Helpers'),
         countChips: $('#countChips'),
@@ -399,15 +415,17 @@
         if (els.resolutionSelect) els.resolutionSelect.disabled = video || flow;
         if (els.countControl) els.countControl.hidden = video || series || state.mode === 'edit' || !flow;
 
-        if (els.ratioNb3Extra) els.ratioNb3Extra.hidden = video || !isNb3;
+        const useNb3Dropdown = !video && isNb3;
+        if (els.nb3RatioDropdown) els.nb3RatioDropdown.hidden = !useNb3Dropdown;
+        if (els.ratioChips) els.ratioChips.hidden = useNb3Dropdown;
+        if (!useNb3Dropdown) closeNb3RatioMenu();
         if (els.nb3Control) els.nb3Control.hidden = video || (!isNb3 && !isNb2);
         if (els.nb3ResolutionGroup) els.nb3ResolutionGroup.hidden = !isNb3;
-        if (els.nb3FormatGroup) els.nb3FormatGroup.hidden = !isNb3;
         if (els.nb3ThinkingGroup) els.nb3ThinkingGroup.hidden = !(isNb3 || isNb2);
         if (els.nb3Helpers) els.nb3Helpers.hidden = video || series;
         if (els.nb3Note) {
             els.nb3Note.textContent = isNb3
-                ? '4K y razonamiento Alto cuestan 0 puntos en Flow; activa PNG para recortes y transparencia real.'
+                ? '4K y razonamiento Alto cuestan 0 puntos en Flow; los recortes transparentes conservan PNG automáticamente.'
                 : 'Nano Banana 2.1 admite nivel de razonamiento Bajo, Medio o Alto en Flow.';
         }
 
@@ -665,15 +683,63 @@
         return best;
     }
 
+    function positionNb3RatioMenu() {
+        if (!els.nb3RatioMenu || !els.nb3RatioTrigger || els.nb3RatioMenu.classList.contains('hidden')) return;
+        if (els.nb3RatioMenu.parentNode !== document.body) {
+            document.body.appendChild(els.nb3RatioMenu);
+        }
+        const rect = els.nb3RatioTrigger.getBoundingClientRect();
+        const menuWidth = Math.min(390, Math.max(260, window.innerWidth - 24));
+        const maxH = Math.min(490, window.innerHeight - 24);
+        els.nb3RatioMenu.style.width = `${menuWidth}px`;
+        els.nb3RatioMenu.style.maxHeight = `${maxH}px`;
+        const menuHeight = Math.min(els.nb3RatioMenu.scrollHeight || 420, maxH);
+        const left = Math.max(12, Math.min(rect.left, window.innerWidth - menuWidth - 12));
+        const spaceBelow = window.innerHeight - rect.bottom - 12;
+        const spaceAbove = rect.top - 12;
+        let top = rect.bottom + 6;
+        if (spaceBelow < menuHeight && spaceAbove > spaceBelow) {
+            top = Math.max(12, rect.top - menuHeight - 6);
+        } else if (top + menuHeight > window.innerHeight - 12) {
+            top = Math.max(12, window.innerHeight - menuHeight - 12);
+        }
+        els.nb3RatioMenu.style.left = `${Math.round(left)}px`;
+        els.nb3RatioMenu.style.top = `${Math.round(top)}px`;
+    }
+
+    function openNb3RatioMenu() {
+        if (!els.nb3RatioMenu || !els.nb3RatioTrigger) return;
+        els.nb3RatioMenu.classList.remove('hidden');
+        els.nb3RatioTrigger.setAttribute('aria-expanded', 'true');
+        positionNb3RatioMenu();
+    }
+
+    function closeNb3RatioMenu() {
+        if (!els.nb3RatioMenu || !els.nb3RatioTrigger) return;
+        els.nb3RatioMenu.classList.add('hidden');
+        els.nb3RatioTrigger.setAttribute('aria-expanded', 'false');
+    }
+
     function setRatioChip(value) {
-        [els.ratioChips, els.ratioExtraChips].forEach((group) => {
-            if (!group) return;
-            group.querySelectorAll('.chip').forEach((chip) => {
+        if (els.ratioChips) {
+            els.ratioChips.querySelectorAll('.chip').forEach((chip) => {
                 const active = chip.dataset.ratio === value;
                 chip.classList.toggle('is-active', active);
                 chip.setAttribute('aria-pressed', String(active));
             });
-        });
+        }
+        if (els.nb3RatioMenu) {
+            els.nb3RatioMenu.querySelectorAll('.nb3-ratio-option').forEach((opt) => {
+                const active = opt.dataset.ratio === value;
+                opt.classList.toggle('is-active', active);
+                opt.setAttribute('aria-selected', String(active));
+            });
+        }
+        if (els.nb3RatioTriggerValue) els.nb3RatioTriggerValue.textContent = value;
+        if (els.nb3RatioTriggerUse) els.nb3RatioTriggerUse.textContent = RATIO_META[value] || '';
+        if (els.nb3RatioTriggerIco) {
+            els.nb3RatioTriggerIco.className = `ratio-ico r-${value.replace(':', '-')}`;
+        }
     }
 
     function setFlowResolutionChip(value) {
@@ -691,16 +757,6 @@
         if (!els.thinkingChips) return;
         els.thinkingChips.querySelectorAll('.chip').forEach((chip) => {
             const active = chip.dataset.thinking === state.thinking;
-            chip.classList.toggle('is-active', active);
-            chip.setAttribute('aria-pressed', String(active));
-        });
-    }
-
-    function setOutputFormatChip(value) {
-        state.outputFormat = OUTPUT_FORMATS.includes(value) ? value : 'jpg';
-        if (!els.outputFormatChips) return;
-        els.outputFormatChips.querySelectorAll('.chip').forEach((chip) => {
-            const active = chip.dataset.outputFmt === state.outputFormat;
             chip.classList.toggle('is-active', active);
             chip.setAttribute('aria-pressed', String(active));
         });
@@ -3157,16 +3213,21 @@
             setNote('QUITAR FONDO usa Nano Banana 3: desbloquéalo con la contraseña y vuelve a pulsar.', true);
             return;
         }
-        setOutputFormatChip('png');
+        state.outputFormat = 'png';
         if (state.mode !== 'edit') setMode('edit');
         if (!state.source) {
+            state.outputFormat = 'jpg';
             setNote('Sube primero la imagen a la que quieres quitar el fondo.', true);
             if (els.sourcePick) els.sourcePick.focus();
             return;
         }
         els.prompt.value = BACKGROUND_REMOVAL_PROMPT;
         if (els.charCount) els.charCount.textContent = String(BACKGROUND_REMOVAL_PROMPT.length);
-        await generate();
+        try {
+            await generate();
+        } finally {
+            state.outputFormat = 'jpg';
+        }
     }
 
     /* ------------------------------ variantes de plano ------------------------------
@@ -4104,9 +4165,8 @@
     els.prompt.addEventListener('input', updateCounter);
 
     chipGroup(els.modelChips, 'model', 'model', (v) => v, () => syncModelControls());
-    [els.ratioChips, els.ratioExtraChips].forEach((group) => {
-        if (!group) return;
-        group.addEventListener('click', (event) => {
+    if (els.ratioChips) {
+        els.ratioChips.addEventListener('click', (event) => {
             const chip = event.target.closest('.chip');
             if (!chip || chip.disabled) return;
             const value = chip.dataset.ratio;
@@ -4114,7 +4174,34 @@
             state.ratio = value;
             setRatioChip(value);
         });
-    });
+    }
+    if (els.nb3RatioTrigger && els.nb3RatioMenu) {
+        els.nb3RatioTrigger.addEventListener('click', (event) => {
+            event.stopPropagation();
+            if (els.nb3RatioMenu.classList.contains('hidden')) openNb3RatioMenu();
+            else closeNb3RatioMenu();
+        });
+        els.nb3RatioMenu.addEventListener('click', (event) => {
+            const opt = event.target.closest('.nb3-ratio-option[data-ratio]');
+            if (!opt) return;
+            const value = opt.dataset.ratio;
+            if (!value) return;
+            state.ratio = value;
+            setRatioChip(value);
+            closeNb3RatioMenu();
+            els.nb3RatioTrigger.focus();
+        });
+        document.addEventListener('click', (event) => {
+            if (!els.nb3RatioMenu.classList.contains('hidden')
+                && (!els.nb3RatioDropdown || !els.nb3RatioDropdown.contains(event.target))
+                && !els.nb3RatioMenu.contains(event.target)) {
+                closeNb3RatioMenu();
+            }
+        });
+        window.addEventListener('resize', positionNb3RatioMenu);
+        const composerScroll = document.querySelector('.composer-scroll');
+        if (composerScroll) composerScroll.addEventListener('scroll', positionNb3RatioMenu, { passive: true });
+    }
     if (els.flowResolutionChips) {
         els.flowResolutionChips.addEventListener('click', (event) => {
             const chip = event.target.closest('.chip[data-flow-res]');
@@ -4129,13 +4216,6 @@
             setThinkingChip(chip.dataset.thinking);
         });
     }
-    if (els.outputFormatChips) {
-        els.outputFormatChips.addEventListener('click', (event) => {
-            const chip = event.target.closest('.chip[data-output-fmt]');
-            if (!chip) return;
-            setOutputFormatChip(chip.dataset.outputFmt);
-        });
-    }
     if (els.nb3Helpers) {
         els.nb3Helpers.addEventListener('click', (event) => {
             const chip = event.target.closest('.nb3-helper-chip[data-nb3-snippet]');
@@ -4143,7 +4223,6 @@
             const snippet = chip.dataset.nb3Snippet || '';
             const cur = els.prompt.value.trim();
             els.prompt.value = cur ? (cur + snippet) : snippet.replace(/^,\s*/, '');
-            if (chip.dataset.nb3Png === '1') setOutputFormatChip('png');
             updateCounter();
             els.prompt.focus();
             setNote('Directiva Nano Banana 3 añadida al prompt.');
@@ -4493,7 +4572,8 @@
 
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
-            if (els.maskDialog && els.maskDialog.open) closeMaskModal();
+            if (els.nb3RatioMenu && !els.nb3RatioMenu.classList.contains('hidden')) closeNb3RatioMenu();
+            else if (els.maskDialog && els.maskDialog.open) closeMaskModal();
             else if (els.accessModal && !els.accessModal.classList.contains('hidden')) closeAccess(true);
             else if (state.upscaleMenu) closeUpscaleMenu();
             else if (!els.lightbox.classList.contains('hidden')) closeLightbox();
@@ -4559,9 +4639,9 @@
         updateComposerCopy();
         updateSeriesUI();
         setAccessButton();
+        setRatioChip(state.ratio);
         setFlowResolutionChip(state.flowResolution);
         setThinkingChip(state.thinking);
-        setOutputFormatChip(state.outputFormat);
         syncModelControls();
         await initHistory();
         paintRecentHistory();

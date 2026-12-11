@@ -150,7 +150,6 @@
             <div class="counter"><span id="charCount">0</span>/2400</div>
 
             <div class="nb3-helpers" id="nb3Helpers" aria-label="Atajos de prompt para Nano Banana 3">
-                <button type="button" class="nb3-helper-chip" data-nb3-snippet=", sujeto aislado sobre fondo completamente transparente PNG sin halos ni sombras" title="Añade recorte transparente y activa formato PNG" data-nb3-png="1">Fondo PNG</button>
                 <button type="button" class="nb3-helper-chip" data-nb3-snippet=', con el texto exacto "TÍTULO" en tipografía nítida y legible' title="Añade directiva de tipografía exacta">Texto exacto</button>
                 <button type="button" class="nb3-helper-chip" data-nb3-snippet=", usando el color exacto #00D0D0" title="Fija un color hexadecimal concreto">Color HEX</button>
                 <button type="button" class="nb3-helper-chip" data-nb3-snippet=", edita únicamente el objeto indicado manteniendo intactos luz y composición" title="Edición dirigida por objeto">Editar objeto</button>
@@ -236,7 +235,6 @@
                     <div class="chips">
                         <button type="button" class="chip is-active" data-model="flow-nano-banana-3" aria-pressed="true">NANO BANANA 3</button>
                         <button type="button" class="chip" data-model="flow-nano-banana-2" aria-pressed="false">NANO BANANA 2</button>
-                        <button type="button" class="chip" data-model="flow-nano-banana-pro" aria-pressed="false">NANO BANANA PRO</button>
                         <button type="button" class="chip" data-model="flow-nano-banana-2-lite" aria-pressed="false">NANO BANANA 2 LITE</button>
                     </div>
                     <p class="model-group-title">OPENAI <span class="legend-hint">API</span></p>
@@ -272,26 +270,84 @@
 
             <fieldset class="control">
                 <legend>Formato</legend>
-                <div class="chips" id="ratioChips">
+                <div class="nb3-ratio-dropdown" id="nb3RatioDropdown">
+                    <button type="button" id="nb3RatioTrigger" class="nb3-ratio-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="nb3RatioMenu">
+                        <span class="nb3-ratio-current">
+                            <span class="ratio-ico r-1-1" id="nb3RatioTriggerIco" aria-hidden="true"></span>
+                            <span class="nb3-ratio-current-text">
+                                <strong id="nb3RatioTriggerValue">1:1</strong>
+                                <small id="nb3RatioTriggerUse">Perfil</small>
+                            </span>
+                        </span>
+                        <svg class="nb3-ratio-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6"/>
+                        </svg>
+                    </button>
+                    <div id="nb3RatioMenu" class="nb3-ratio-menu hidden" role="listbox" aria-label="Relación de aspecto Nano Banana 3">
+                        <button type="button" class="nb3-ratio-option" role="option" data-ratio="8:1" aria-selected="false">
+                            <span class="ratio-ico r-8-1" aria-hidden="true"></span>
+                            <span class="nb3-opt-text"><strong>8:1</strong><small>Banner horizontal</small></span>
+                        </button>
+                        <button type="button" class="nb3-ratio-option" role="option" data-ratio="1:8" aria-selected="false">
+                            <span class="ratio-ico r-1-8" aria-hidden="true"></span>
+                            <span class="nb3-opt-text"><strong>1:8</strong><small>Rascacielos</small></span>
+                        </button>
+                        <button type="button" class="nb3-ratio-option" role="option" data-ratio="4:1" aria-selected="false">
+                            <span class="ratio-ico r-4-1" aria-hidden="true"></span>
+                            <span class="nb3-opt-text"><strong>4:1</strong><small>Panorámica</small></span>
+                        </button>
+                        <button type="button" class="nb3-ratio-option" role="option" data-ratio="1:4" aria-selected="false">
+                            <span class="ratio-ico r-1-4" aria-hidden="true"></span>
+                            <span class="nb3-opt-text"><strong>1:4</strong><small>Banner vertical</small></span>
+                        </button>
+                        <button type="button" class="nb3-ratio-option" role="option" data-ratio="21:9" aria-selected="false">
+                            <span class="ratio-ico r-21-9" aria-hidden="true"></span>
+                            <span class="nb3-opt-text"><strong>21:9</strong><small>Cine</small></span>
+                        </button>
+                        <button type="button" class="nb3-ratio-option" role="option" data-ratio="9:16" aria-selected="false">
+                            <span class="ratio-ico r-9-16" aria-hidden="true"></span>
+                            <span class="nb3-opt-text"><strong>9:16</strong><small>Historias</small></span>
+                        </button>
+                        <button type="button" class="nb3-ratio-option" role="option" data-ratio="16:9" aria-selected="false">
+                            <span class="ratio-ico r-16-9" aria-hidden="true"></span>
+                            <span class="nb3-opt-text"><strong>16:9</strong><small>Pantalla panorámica</small></span>
+                        </button>
+                        <button type="button" class="nb3-ratio-option" role="option" data-ratio="2:3" aria-selected="false">
+                            <span class="ratio-ico r-2-3" aria-hidden="true"></span>
+                            <span class="nb3-opt-text"><strong>2:3</strong><small>Póster</small></span>
+                        </button>
+                        <button type="button" class="nb3-ratio-option" role="option" data-ratio="3:2" aria-selected="false">
+                            <span class="ratio-ico r-3-2" aria-hidden="true"></span>
+                            <span class="nb3-opt-text"><strong>3:2</strong><small>Foto</small></span>
+                        </button>
+                        <button type="button" class="nb3-ratio-option" role="option" data-ratio="3:4" aria-selected="false">
+                            <span class="ratio-ico r-3-4" aria-hidden="true"></span>
+                            <span class="nb3-opt-text"><strong>3:4</strong><small>Retrato</small></span>
+                        </button>
+                        <button type="button" class="nb3-ratio-option" role="option" data-ratio="4:3" aria-selected="false">
+                            <span class="ratio-ico r-4-3" aria-hidden="true"></span>
+                            <span class="nb3-opt-text"><strong>4:3</strong><small>Televisión</small></span>
+                        </button>
+                        <button type="button" class="nb3-ratio-option" role="option" data-ratio="4:5" aria-selected="false">
+                            <span class="ratio-ico r-4-5" aria-hidden="true"></span>
+                            <span class="nb3-opt-text"><strong>4:5</strong><small>Redes sociales</small></span>
+                        </button>
+                        <button type="button" class="nb3-ratio-option" role="option" data-ratio="5:4" aria-selected="false">
+                            <span class="ratio-ico r-5-4" aria-hidden="true"></span>
+                            <span class="nb3-opt-text"><strong>5:4</strong><small>Impresión</small></span>
+                        </button>
+                        <button type="button" class="nb3-ratio-option is-active" role="option" data-ratio="1:1" aria-selected="true">
+                            <span class="ratio-ico r-1-1" aria-hidden="true"></span>
+                            <span class="nb3-opt-text"><strong>1:1</strong><small>Perfil</small></span>
+                        </button>
+                    </div>
+                </div>
+                <div class="chips" id="ratioChips" hidden>
                     <button type="button" class="chip is-active" data-ratio="1:1" aria-pressed="true"><span class="ratio-ico r-1-1" aria-hidden="true"></span>1:1</button>
                     <button type="button" class="chip" data-ratio="16:9" aria-pressed="false"><span class="ratio-ico r-16-9" aria-hidden="true"></span>16:9</button>
                     <button type="button" class="chip" data-ratio="9:16" aria-pressed="false"><span class="ratio-ico r-9-16" aria-hidden="true"></span>9:16</button>
                     <button type="button" class="chip" data-ratio="4:3" aria-pressed="false"><span class="ratio-ico r-4-3" aria-hidden="true"></span>4:3</button>
                     <button type="button" class="chip" data-ratio="3:4" aria-pressed="false"><span class="ratio-ico r-3-4" aria-hidden="true"></span>3:4</button>
-                </div>
-                <div class="nb3-ratios-wrap" id="ratioNb3Extra">
-                    <span class="nb3-sub-label">Formatos extra Nano Banana 3 · Foto, Cine y Banners</span>
-                    <div class="chips chips-nb3-ratios" id="ratioExtraChips" role="group" aria-label="Formatos panorámicos, foto y banners de Nano Banana 3">
-                        <button type="button" class="chip" data-ratio="3:2" aria-pressed="false" title="3:2 Foto"><span class="ratio-ico r-3-2" aria-hidden="true"></span>3:2</button>
-                        <button type="button" class="chip" data-ratio="2:3" aria-pressed="false" title="2:3 Póster"><span class="ratio-ico r-2-3" aria-hidden="true"></span>2:3</button>
-                        <button type="button" class="chip" data-ratio="4:5" aria-pressed="false" title="4:5 Redes sociales"><span class="ratio-ico r-4-5" aria-hidden="true"></span>4:5</button>
-                        <button type="button" class="chip" data-ratio="5:4" aria-pressed="false" title="5:4 Impresión"><span class="ratio-ico r-5-4" aria-hidden="true"></span>5:4</button>
-                        <button type="button" class="chip" data-ratio="21:9" aria-pressed="false" title="21:9 Cine"><span class="ratio-ico r-21-9" aria-hidden="true"></span>21:9</button>
-                        <button type="button" class="chip" data-ratio="4:1" aria-pressed="false" title="4:1 Panorámica"><span class="ratio-ico r-4-1" aria-hidden="true"></span>4:1</button>
-                        <button type="button" class="chip" data-ratio="8:1" aria-pressed="false" title="8:1 Banner horizontal"><span class="ratio-ico r-8-1" aria-hidden="true"></span>8:1</button>
-                        <button type="button" class="chip" data-ratio="1:4" aria-pressed="false" title="1:4 Banner vertical"><span class="ratio-ico r-1-4" aria-hidden="true"></span>1:4</button>
-                        <button type="button" class="chip" data-ratio="1:8" aria-pressed="false" title="1:8 Rascacielos"><span class="ratio-ico r-1-8" aria-hidden="true"></span>1:8</button>
-                    </div>
                 </div>
             </fieldset>
 
@@ -313,14 +369,7 @@
                         <button type="button" class="chip" data-thinking="Alto" aria-pressed="false" title="Muy exhaustivo para texto, capas o composición compleja">Alto · Exhaustivo</button>
                     </div>
                 </div>
-                <div class="nb3-group" id="nb3FormatGroup">
-                    <span class="nb3-sub-label">Entrega y transparencia</span>
-                    <div class="chips chips-2" id="outputFormatChips" role="group" aria-label="Formato de archivo devuelto">
-                        <button type="button" class="chip is-active" data-output-fmt="jpg" aria-pressed="true">JPG · Ligero</button>
-                        <button type="button" class="chip" data-output-fmt="png" aria-pressed="false">PNG · Sin fondo</button>
-                    </div>
-                </div>
-                <p class="refs-note" id="nb3Note" aria-live="polite">4K y razonamiento Alto cuestan 0 puntos en Flow; activa PNG para recortes y transparencia real.</p>
+                <p class="refs-note" id="nb3Note" aria-live="polite">4K y razonamiento Alto cuestan 0 puntos en Flow; los recortes transparentes conservan PNG automáticamente.</p>
             </fieldset>
 
             <fieldset class="control" id="resolutionControl">
@@ -331,7 +380,7 @@
                     <option value="2048">2048 · ≈4 MP</option>
                     <option value="4096">4096 · se ajusta a ≈4 MP</option>
                 </select>
-                <p class="refs-note">El servidor ajusta al formato: mínimo ≈1 MP y máximo ≈4 MP. En 1:1, 512 y 1024 salen a 1024, y 4096 se entrega a 2048. Para Flow (Nano Banana 3), usa el bloque superior (1K/2K/4K, razonamiento y PNG).</p>
+                <p class="refs-note">El servidor ajusta al formato: mínimo ≈1 MP y máximo ≈4 MP. En 1:1, 512 y 1024 salen a 1024, y 4096 se entrega a 2048. Para Flow (Nano Banana 3), usa el bloque superior (1K/2K/4K y razonamiento).</p>
             </fieldset>
 
             <fieldset class="control" id="countControl">
@@ -489,7 +538,7 @@
 <script src="history-manager.js"></script>
 <!-- Compuerta compartida de modelos: contraseña de acceso al pulsar los caros -->
 <script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
-<script src="app.20261211.js?v=2"></script>
+<script src="app.20261211.js?v=3"></script>
 
 <!-- Ojo para ver/ocultar la contraseña en el modal de acceso y en la compuerta -->
 <script src="../_shared/password-eye.js?v=20261025b" defer></script>
