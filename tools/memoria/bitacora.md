@@ -5,6 +5,17 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-11 (9) — Rediseño integral `flow_studio_atelier` (Obsidian Darkroom)
+
+- **Petición:** crear una tercera copia independiente de la app con rediseño completo UI/UX centrado en el lienzo manteniendo el 100 % de la funcionalidad e identificadores JS/backend (`flow_studio_hoola` y `flow_studio_hoola_nb3` intactas).
+- **Sistema visual y arquitectura (`apps/flow_studio_atelier/`):**
+  - `index.html` + `app.atelier.20261211.css`: paleta neutra Obsidian Darkroom (`#090a0d` / `#13151a`) con acento ámbar-oro (`#f5a623`), `Plus Jakarta Sans` + `JetBrains Mono`, barra superior con conmutador segmentado de modos (`Generar`, `Editar`, `Vídeo`, `Serie`), dock lateral izquierdo optimizado (`Prompt Dock`, par `Formato` + `Cantidad`, motor NB3 y `<details>` plegable para hasta 14 referencias) y lienzo galería protagonista (~73 % en escritorio).
+  - `app.20261211.js`: paridad `140/140` de IDs respecto a `flow_studio_hoola_nb3`, historial (`flow_studio_atelier`) y `PENDING_KEY` (`flowStudioAtelierPending`) aislados, más ajuste de scroll superior al cambiar a `Editar`/`Vídeo`/`Serie`.
+- **Verificación:** paridad `140/140` IDs, `php -l` (4 archivos PHP), `node --check`, Playwright local (`1280×800`, `768×1024`, `393×851`) y producción (`https://atnojs.es/apps/flow_studio_atelier/` → `200 OK`, `PC conectado`, `14` opciones en el desplegable AR y `0` overflow).
+- **Commit:** `35f92571`.
+
+---
+
 ## 2026-12-11 (8) — Copia evolutiva `flow_studio_hoola_nb3` con capacidades completas de Nano Banana 3
 
 - **Petición:** crear una copia operativa de `apps/flow_studio_hoola` (`apps/flow_studio_hoola_nb3/`) manteniendo intacta la original, examinar en vivo las capacidades reales de Nano Banana 3 en Google Flow y llevarlas de extremo a extremo (UI, cola PHP, `proxy.php` y worker/CLI del PC), más desplegable AR de 2 columnas con usos, un único botón `QUITAR FONDO` y retirada de `Nano Banana Pro`.

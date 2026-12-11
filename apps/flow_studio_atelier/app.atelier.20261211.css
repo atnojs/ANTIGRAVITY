@@ -1741,10 +1741,14 @@ body {
 }
 
 @media (max-width: 560px) {
+    .topbar { grid-template-columns: minmax(0, 1fr) auto; padding: 9px 10px; gap: 8px 6px; }
+    .brand { gap: 7px; }
+    .brand-mark { width: 26px; height: 26px; font-size: 13px; border-radius: 7px; }
+    .brand h1 { font-size: 13.5px; }
     .brand .tag-free { display: none; }
-    .status-pill { padding: 5px 9px; font-size: 11px; }
-    .ghost-btn { padding: 5px 9px; font-size: 11.5px; }
-    .topbar { padding: 10px 12px; gap: 8px; }
+    .topbar-actions { gap: 5px; }
+    .status-pill { padding: 4px 8px; min-height: 30px; font-size: 10.5px; gap: 5px; }
+    .ghost-btn { padding: 4px 8px; min-height: 30px; font-size: 11px; }
     .composer-scroll { padding: 14px; }
     .composer-actions { padding: 12px 14px; }
     .inspector-pair { grid-template-columns: 1fr; }
