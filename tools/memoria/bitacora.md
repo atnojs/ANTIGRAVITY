@@ -5,6 +5,32 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-11 (2) — editar_generar: «elimina el fondo» devolvía un fondo de estudio (y el JPEG mataba la transparencia)
+
+- El usuario prueba NANO BANANA 3 con «elimina el fondo» y recibe al perro sobre un fondo gris
+  (`i4g78r`, 3:4, 1050×1400). En la app de Flow, la misma foto da un PNG transparente.
+- **Dos causas:** (1) la app añadía el sufijo del estilo por defecto (Fotorrealismo Ultra) a toda
+  edición cuando había una sola imagen —el arreglo del 10/12 solo lo quitaba si había referencia— y
+  ese sufijo convierte «recorta» en «rehaz una foto de estudio»; (2) el worker guardaba siempre JPEG
+  (`convert('RGB')`), así que el alfa de un PNG de Flow se aplanaba.
+- **Cambios:** app `app.20261205b.js` (commit `c7227437`, `index.html` `?v=20261211a`): el estilo por
+  defecto no se impone en ninguna edición. Worker (fuera del repo): `compress()` conserva PNG con
+  alfa cuando hay transparencia real; si no, JPEG. Sin tocar `flow_queue.php` ni `history.php` (ya
+  aceptaban y servían PNG).
+- **Verificado:** POST real de la app → `prompt: "elimina el fondo. Formato 3:4."`; trabajo
+  `c521162c60b5ae76` con «Nano Banana 3» → PNG RGBA 1050×1400, 49,2 % transparente (1,70 MB); la app
+  lo pasa a `data:image/png` y el historial lo guarda como `.png` servido `image/png`. Con NANO
+  BANANA 2 LITE (único Flow sin contraseña) el resultado es un recorte con fondo blanco opaco: ese
+  modelo no emite alfa. Pruebas borradas (historial 109). Evidencias en
+  `tools/evidencias/2026-12-11-fondo-flow/`.
+- **Commits:** `c7227437` (app). El worker sigue fuera del repo y contiene el token de la cola: no
+  se versiona; el arreglo queda descrito en `errores.md`.
+- **Pendiente:** probar NANO BANANA 3 desde el formulario de la app (hace falta la contraseña del
+  `model-gate`); y decidir si en la tarjeta del historial conviene fondo blanco para los PNG
+  transparentes (hoy se ven sobre el fondo oscuro de la tarjeta).
+
+---
+
 ## 2026-12-11 — editar_generar: la proporción de Flow dejó de aplicarse (menú pre-renderizado oculto)
 
 - El usuario reporta el error exacto de la cola: `RuntimeError: ValueError: Flow no aplicó la

@@ -1,3 +1,30 @@
+## 2026-12-11 (2) — «Elimina el fondo» no lo hacía: el estilo por defecto y el JPEG se comían el recorte
+
+- **Síntoma:** en `apps/editar_generar` (Editar Imagen, NANO BANANA 3, 3:4, «elimina el fondo») el
+  resultado era el perro **sobre un fondo gris de estudio** (`i4g78r`, 1050×1400), no un recorte. En
+  la app de Flow, con la misma foto e instrucción, salía un PNG transparente.
+- **Causa 1 (app):** `handleGenerate` solo quitaba el sufijo del estilo por defecto (Fotorrealismo
+  Ultra) cuando había **imagen de referencia** (arreglo del 2026-12-10). Editando una sola imagen,
+  a Flow le llegaba `elimina el fondo. Hyper-photorealistic image, ultra-detailed skin…, shot on a
+  professional full-frame camera… Formato 3:4.`: el sufijo redefine la escena y el modelo rehace una
+  foto de estudio en vez de recortar.
+- **Causa 2 (worker):** `compress()` de `E:\herramientas\google-flow\flow_studio_worker.py` hacía
+  `im.convert('RGB')` y guardaba **JPEG siempre**, así que un PNG con alfa de Flow se aplanaba y el
+  recorte se perdía aunque el modelo lo hubiera hecho bien.
+- **Solución:** app → el estilo por defecto no se impone en **ninguna** edición (`mode === 'remix' &&
+  styleIsDefault`, commit `c7227437`, `?v=20261211a`); el estilo elegido a mano y la era siguen
+  aplicándose. Worker → `compress()` conserva **PNG con alfa** si hay transparencia real
+  (redimensiona a ≤1400 px y optimiza); si no, JPEG como antes. La cola (`sniff_ext`) y
+  `history.php` ya soportaban PNG: no hizo falta tocarlos.
+- **Verificación:** el POST real de la app lleva `prompt: "elimina el fondo. Formato 3:4."` (sin
+  sufijo). Trabajo `c521162c60b5ae76` con «Nano Banana 3» y ese prompt → **PNG RGBA 1050×1400, 49,2 %
+  transparente, 1.703 KB**. La app lo convierte con `FlowClient.imageToDataUrl` a
+  `data:image/png;base64,…` y `HistoryManager.save` lo guarda como `history_store/<id>.png` servido
+  `image/png`. Evidencia: `tools/evidencias/2026-12-11-fondo-flow/`.
+- **Ojo:** NANO BANANA 2 / 2 LITE **no emiten alfa**: con el mismo prompt devuelven un recorte con
+  fondo blanco opaco. La transparencia es de NANO BANANA 3 (y de PRO, por confirmar). No es un fallo
+  de la app.
+
 ## 2026-12-11 — El desplegable de proporción de Flow fallaba: el menú viene pre-renderizado oculto y el clic con `force` no elegía nada
 
 - **Síntoma:** `apps/editar_generar` dejó de generar con los modelos FLOW: la cola devolvía
