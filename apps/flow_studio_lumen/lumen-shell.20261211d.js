@@ -230,11 +230,42 @@
         if (!dockTouched) setDockCollapsed(event.matches, false);
     });
 
-    /* ------------------------------ atajos ------------------------------ */
+    /* ------------------------------ foco y atajos ------------------------------ */
+
+    function focusablesIn(container) {
+        if (!container) return [];
+        return [...container.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+            .filter((el) => !el.disabled && !el.hidden && el.getAttribute('aria-hidden') !== 'true' && el.getClientRects().length > 0);
+    }
+
+    function trapTab(container, event) {
+        const items = focusablesIn(container);
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (!container.contains(document.activeElement)) {
+            event.preventDefault();
+            first.focus();
+            return;
+        }
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    }
 
     document.addEventListener('keydown', (event) => {
         const target = event.target;
         const typing = target && target.closest && target.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]');
+
+        if (event.key === 'Tab') {
+            if (lightbox && !lightbox.classList.contains('hidden')) { trapTab(lightbox, event); return; }
+            if (historyPanel && historyPanel.classList.contains('is-open')) { trapTab(historyPanel, event); return; }
+            if (body.classList.contains('rail-open')) { trapTab(rail, event); return; }
+        }
 
         if (event.key === 'Escape' && body.classList.contains('rail-open')) {
             setRail(false, true);

@@ -1375,6 +1375,9 @@ svg { flex: 0 0 auto; }
 .btn-improve .spin-icon { animation: spin 1s linear infinite; }
 .improve-hint { margin-left: auto; color: var(--faint); font-size: 9.5px; white-space: nowrap; }
 
+body.is-series .improve-row { display: none; }
+body.is-series .improve-panel { display: none; }
+
 .improve-panel {
     margin-top: 8px;
     padding: 10px;
@@ -2204,7 +2207,21 @@ body.has-modal { overflow: hidden; }
 @media (max-width: 380px) {
     .mode-btn svg { display: none; }
     .mode-btn { font-size: 10px; }
-    .history-btn { display: none; }
+    /* A 320 px el historial debe seguir accesible: el estado pasa a punto
+       con el texto solo para lectores de pantalla y se recupera su hueco. */
+    .status-pill { padding: 7px 8px; }
+    .status-pill .txt {
+        position: absolute;
+        width: 1px; height: 1px;
+        padding: 0; margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+    }
+    .topbar-actions { gap: 4px; }
+    #btnAccess { padding: 7px 8px; }
+    .history-btn { display: inline-flex; }
     .btn-generate { min-width: 104px; }
     .btn-generate span { font-size: 9px; }
 }
