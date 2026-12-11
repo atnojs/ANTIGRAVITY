@@ -1,0 +1,24 @@
+20261211c-flow-studio-lumen 2026-12-11
+Rediseño integral "Flow Studio Lumen" sobre una copia independiente de
+flow_studio_hoola_nb3. No cambia la lógica de generación: cambia la interfaz,
+la jerarquía visual y el flujo de trabajo.
+- Lienzo protagonista: el inspector pasa a una columna lateral y la imagen ocupa
+  el centro, con cabecera fina, estado vacío editorial y tarjetas sin cromo.
+- Prompt dock inferior: prompt, contador, atajos NB3, mejorador, variantes y el
+  botón Generar viven en una barra siempre visible. Se pliega y se despliega.
+- Inspector ordenado: configuración, referencias, motor (Flow/OpenAI/Microsoft/
+  Flux), formato, capacidades NB3, resolución y cantidad, con scroll propio.
+- Móvil real: inspector en cajón deslizante con scrim, dock fijo inferior y
+  rejilla de una columna. Tablet y escritorio probados en 360, 390, 768, 900,
+  1024, 1280 y 1440 px sin scroll horizontal.
+- Historial lateral de gran formato (misma API y mismo HistoryManager), cajón
+  con scrim y eliminación por elemento.
+- Sistema visual Lumen: tinta obsidiana, superficies mate, cian Hoola #00D0D0
+  como acento funcional y verde #26C626 para lo gratuito/conectado. Inter para
+  la interfaz y Electrolize para marca y microetiquetas.
+- Accesibilidad: foco visible, etiquetas en controles, aria-live en resultados,
+  navegación por teclado, contraste revisado, prefers-reduced-motion y estados
+  de carga/error.
+- Backend intacto: api.php, proxy.php, flow_queue.php, history.php y lib/ son
+  copias del contrato de la app original. Historial aislado en
+  app=flow_studio_lumen y cola compartida con el worker del PC.
