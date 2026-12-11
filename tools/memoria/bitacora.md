@@ -38,6 +38,22 @@ Una entrada por sesión de trabajo relevante.
   - **Guarda de perfil** en `flow_provider/browser.py`: una sonda que intente abrir Chrome mientras
     el worker tiene el lock aborta con un mensaje claro (`FLOW_WORKER_JOB=1` deja pasar al hijo del
     worker). Esto evita que una verificación rompa una generación en curso, que es lo que pasó hoy.
+- **Ronda de verificación (REWORK 87,5 → corregido):**
+  - **D1:** con un estilo elegido (p. ej. «Anime Moderno») el botón seguía añadiéndolo al prompt.
+    Ahora `exactPrompt` manda **solo** el texto del usuario: sin rol inventado, sin estilo, sin era y
+    sin «Formato X:Y.» (`generateImage`, rama Flow).
+  - **D2:** con NANO BANANA 2 LITE el resultado era un JPEG opaco con un **damero pintado** (ese
+    modelo no emite alfa). El botón ahora **selecciona NANO BANANA 3** (pasando por la compuerta: si
+    está bloqueado aparece «MODELO PROTEGIDO» y hay que desbloquearlo; captura
+    `tools/evidencias/2026-12-12-cola/03-modal-nb3.png`). Si no se puede seleccionar, avisa y no
+    genera.
+  - **D3 (menor, por diseño):** en hoola el campo muestra el prompt exacto y el trabajo lleva su
+    envoltorio de edición («Edita la imagen adjunta manteniendo intacto…»), igual que la prueba
+    manual que funcionó.
+- **Despliegue comprobado:** `index.html` sirve `?v=20261211d` (editar_generar) y `?v=5` (hoola), y
+  el JS servido contiene `exactPrompt`, `nb3.click` y `data-model="flow-nano-banana-3"`. **Ojo con
+  las comprobaciones por script:** el CDN devuelve un reto antibot (403/HTML) cuando la petición no
+  lleva User-Agent de navegador; con UA de Chrome sí sirve el fichero real.
 - **Copias versionadas:** `tools/flow/flow_studio_worker.20261212.py` (SHA-256 `4150E71C…`) y
   `tools/flow/flow_provider-browser.20261212.py` (SHA-256 `E1250BBF…`), sin token.
 - **Diagnóstico de los «tarda demasiado»:** dos trabajos del usuario fallaron con «Añadir a petición»
