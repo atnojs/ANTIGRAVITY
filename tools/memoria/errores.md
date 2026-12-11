@@ -1,3 +1,36 @@
+## 2026-12-11 (3) — «Fondo blanco en vez de transparente»: lo pedía el prompt. Y el modelo no se verificaba
+
+- **Síntoma:** el usuario copió en la app un prompt que le dio Gemini («Remove the background
+  completely, leaving a pure solid white background (#FFFFFF)…») y obtuvo **fondo blanco opaco**;
+  esperaba transparencia como en la app de Flow. Preguntó si de verdad se estaba usando NANO BANANA 3.
+- **Causa:** el prompt **pide literalmente** un fondo blanco sólido (#FFFFFF). La app lo cumplió
+  (`w1hhf`: JPEG 1050×1400, esquinas 255,255,255). La transparencia solo sale si el prompt pide
+  **alfa** o no impone color de fondo: con «elimina el fondo y déjalo transparente» / «leaving it
+  fully transparent (alpha channel)» el mismo modelo devuelve **PNG RGBA con ~50 % de alfa**
+  (probado: `nb3-transparente.png` 52,5 % y `f9b0e43bac4a96a2` 1.939 KB).
+- **Hallazgo de paso (importante):** `_select_model` **no verificaba** que Flow hubiera aplicado el
+  modelo: si el ítem estaba bloqueado o el clic caía en una copia oculta del menú, se generaba con
+  el modelo anterior mientras la app lo etiquetaba con el pedido. Ahora lee el chip
+  («🍌 Nano Banana 3 …»), reintenta 3 veces y **falla** si no coincide. Además se descubrió que
+  **«Nano Banana Pro» ya no existe en Flow**: el menú tiene solo `Nano Banana 2 Lite`,
+  `Nano Banana 2.1` y `Nano Banana 3`. La app sigue ofreciendo NANO BANANA PRO y ahora dará un error
+  explícito («no aplicado por Flow… válidos: […]»), no una imagen de otro modelo.
+- **Solución:** `flow_provider/configure.py` → `_modelo_aplicado()` (lee el chip, porque cambiar de
+  modelo cierra el panel), `_modelo_en_texto()` (prefiere el nombre más largo: «Nano Banana 2» es
+  prefijo de «2 Lite»/«2.1»), `_menu_modelos_abierto()` + `_pulsar_modelo()` (menú visible y clic sin
+  `force`), `_open_tune()` devuelve bool y `_select_model` verifica con 3 intentos.
+  `flow_studio_worker.py` → `log_modelo()` deja en `worker.log` la línea «modelo aplicado/ya
+  aplicado» y `check_model_used()` también falla con «no aplicado por Flow». `IMAGE_MODELS` se
+  actualiza a los 3 reales.
+- **Verificación:** sonda `probe_modelo.py` → menú real (3 modelos) y chip correcto en 3 de 3
+  (`Nano Banana 3`, `Nano Banana 2 Lite`, `Nano Banana 2`→2.1); PRO falla a propósito.
+  `worker.log` del trabajo `f9b0e43bac4a96a2`: `modelo ya aplicado: 🍌 Nano Banana 3 …`.
+  Evidencia: `tools/evidencias/2026-12-11-fondo-flow/`. Copia de referencia:
+  `tools/flow/flow_provider-configure.20261211b.py` (SHA-256 `3081391E…B698303E`).
+- **Regla:** un prompt que fija el color del fondo **no** produce transparencia, y la transparencia
+  depende del modelo (NANO BANANA 3 sí; 2 / 2 Lite devuelven blanco opaco). Y todo parámetro que se
+  pide a un modelo (modelo, formato, cantidad) se verifica contra la UI antes de generar.
+
 ## 2026-12-11 (2) — «Elimina el fondo» no lo hacía: el estilo por defecto y el JPEG se comían el recorte
 
 - **Síntoma:** en `apps/editar_generar` (Editar Imagen, NANO BANANA 3, 3:4, «elimina el fondo») el

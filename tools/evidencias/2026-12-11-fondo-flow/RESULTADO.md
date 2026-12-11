@@ -23,6 +23,45 @@ transparentes).
    siempre: aunque Flow devolviera un PNG con alfa (lo hace con Nano Banana 3), el recorte se
    perdía y el historial guardaba un JPEG opaco.
 
+## Fondo blanco vs transparente (repregunta del usuario)
+
+El usuario pegó en la app el prompt que le dio Gemini:
+
+> Remove the background completely, **leaving a pure solid white background (#FFFFFF)**. Isolate the
+> woman in the foreground while keeping her exact facial features, expression, skin texture, clothing,
+> and every fine curl of her hair intact. Clean, sharp edges without halos or background artifacts.
+
+Ese prompt **pide un fondo blanco sólido**: la app lo cumplió. Resultado del usuario (`w1hhf`):
+JPEG 1050×1400, esquinas `(255,255,255)` — blanco puro, opaco.
+
+Con el mismo modelo y la misma foto, pidiendo alfa:
+
+| Prompt | Fichero | Medición |
+|---|---|---|
+| su prompt («pure solid white background») | `history_store/w1hhf.jpg` | JPEG RGB, esquinas **255,255,255** |
+| «…leaving it fully transparent (alpha channel, no white or coloured fill)…» | `nb3-transparente.png` | **PNG RGBA 1050×1400, 52,5 % transparente** |
+| «elimina el fondo. Formato 3:4.» | `nb3-fondo.png` | **PNG RGBA 1050×1400, 49,2 % transparente** |
+
+Conclusión: no es un fallo de la app ni del modelo. **La transparencia depende del prompt**; un prompt
+que fija el color de fondo produce un fondo opaco de ese color.
+
+## ¿Es de verdad Nano Banana 3?
+
+Sí, y ahora queda probado en el log y blindado en el código:
+
+- `probe_modelo.py` (sonda real, sin generar): el menú de Flow tiene **3 modelos** —`🍌 Nano Banana 2
+  Lite`, `🍌 Nano Banana 2.1`, `🍌 Nano Banana 3`— y el chip del panel queda en **`🍌 Nano Banana 3`**
+  al pedirlo (`chip-Nano-Banana-3.png`). «Nano Banana 2» se resuelve al alias `2.1`.
+- `worker.log` del trabajo real `f9b0e43bac4a96a2`: `modelo ya aplicado: 🍌 Nano Banana 3
+  crop_portrait x1` (línea nueva de `log_modelo()`), y el resultado es un PNG con alfa — cosa que
+  Nano Banana 2 / 2 Lite **no** hacen (devuelven blanco opaco).
+- `_select_model` ahora **verifica** el modelo en el chip, reintenta 3 veces y **falla** si no
+  coincide: nunca más se generaría con otro modelo y se etiquetaría con el pedido.
+- **Hallazgo:** `Nano Banana Pro` ya **no existe** en Flow. La app sigue ofreciendo NANO BANANA PRO;
+  ahora falla con un error explícito («no aplicado por Flow… válidos: [3, 2 Lite, 2]») en vez de
+  devolver una imagen de otro modelo. Retirarlo del selector requiere permiso del usuario (catálogo
+  canónico).
+
 ## Cambios
 
 ### App — `apps/editar_generar/app.20261205b.js` (commit `c7227437`, `index.html` a `?v=20261211a`)

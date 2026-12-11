@@ -5,6 +5,26 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-11 (3) — «Fondo blanco, no transparente»: lo pedía el prompt; y el modelo ahora se verifica
+
+- El usuario pegó en la app un prompt que le dio Gemini y salió fondo blanco opaco; preguntó si se
+  estaba usando NANO BANANA 3 de verdad. El prompt pedía **«leaving a pure solid white background
+  (#FFFFFF)»**: la app cumplió (`w1hhf`, JPEG con esquinas 255,255,255). Con un prompt que pide alfa
+  («leaving it fully transparent (alpha channel)») el mismo modelo devuelve **PNG RGBA con ~50 % de
+  transparencia** (`nb3-transparente.png` 52,5 %; trabajo `f9b0e43bac4a96a2` 1.939 KB).
+- **Hallazgo:** `_select_model` no verificaba el modelo aplicado (un ítem bloqueado o un clic en una
+  copia oculta del menú dejaba el modelo anterior y la app lo etiquetaba como el pedido). Ahora lee
+  el chip del panel, reintenta 3 veces y falla si no coincide; `worker.log` deja la línea «modelo
+  aplicado/ya aplicado». Y **«Nano Banana Pro» ya no existe en Flow**: el menú tiene 3 modelos
+  (2 Lite, 2.1 y 3). La app sigue ofreciendo NANO BANANA PRO → dará error explícito, no imagen de
+  otro modelo. Decidir con el usuario si se retira del selector (el catálogo no se toca sin permiso).
+- **Commits:** este commit (memoria, skill y copia `tools/flow/flow_provider-configure.20261211b.py`);
+  la app ya quedó publicada en `c7227437`, y el worker sigue fuera del repo.
+- **Evidencias:** `tools/evidencias/2026-12-11-fondo-flow/` (incluye `probe_modelo.py` real:
+  menú de 3 modelos y chip correcto en 3 de 3).
+
+---
+
 ## 2026-12-11 (2) — editar_generar: «elimina el fondo» devolvía un fondo de estudio (y el JPEG mataba la transparencia)
 
 - El usuario prueba NANO BANANA 3 con «elimina el fondo» y recibe al perro sobre un fondo gris
