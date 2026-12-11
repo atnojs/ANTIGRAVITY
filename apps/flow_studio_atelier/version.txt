@@ -1,0 +1,146 @@
+20261211b-flow-atelier 2026-12-11
+Rediseno integral "Flow Atelier" sobre una copia independiente de flow_studio_hoola_nb3:
+- Sistema visual neutro Obsidian Darkroom (#090a0d / #13151a / acento ambar #f5a623)
+  con Plus Jakarta Sans y JetBrains Mono para priorizar el lienzo fotografico.
+- Barra superior unificada con conmutador segmentado de modos (Generar, Editar,
+  Video, Serie) para ganar altura de lienzo y lectura directa.
+- Panel izquierdo optimizado con Prompt Dock unificado, inspector en par
+  Formato + Cantidad, motor NB3 (1K/2K/4K y razonamiento) y bloque plegable
+  para hasta 14 referencias; historial y estado aislados en flow_studio_atelier.
+
+20261211a-flow-studio-nb3 2026-12-11
+Copia evolutiva de flow_studio_hoola centrada en Google Flow Nano Banana 3:
+- Modelo por defecto: flow-nano-banana-3 sobre el selector canonico de 11 modelos
+  (FLOW 4, OPENAI 3, MICROSOFT 2, FLUX 2).
+- 14 proporciones completas de Nano Banana 3 (5 clasicas + 3:2, 2:3, 4:5, 5:4,
+  21:9, 4:1, 8:1, 1:4 y 1:8), con respaldo automatico al cambiar de modelo.
+- Panel de capacidades NB3: resolucion nativa (1K / 2K / 4K), nivel de
+  razonamiento (Bajo / Medio / Alto) y formato de entrega (JPG / PNG con
+  preservacion real de transparencia y tablero damero en tarjeta).
+- Multirreferencia dinamica hasta 14 imagenes en Nano Banana 3 (conservando
+  alfa en PNGs transparentes) y atajos de prompt NB3 (PNG, texto exacto, HEX,
+  edicion dirigida y consistencia multi-referencia).
+- Historial aislado en app=flow_studio_hoola_nb3 y cola compartida con el
+  worker del PC (../flow_studio/flow_store + flow_provider actualizado).
+
+20261210b-flow-studio 2026-12-10
+Un id que no este en el catalogo cae ahora al modelo por defecto (Lite) y no al
+primer elemento de la lista: al poner Nano Banana 3 el primero, un chip antiguo
+sin entrada en MODELS mostraba el nombre del modelo nuevo mientras la cola
+degradaba la peticion a Nano Banana 2. Queda pendiente, fuera de este encargo,
+sincronizar esos 6 chips con el contrato canonico.
+
+20261210a-flow-studio 2026-12-10
+Nuevo modelo NANO BANANA 3 en el grupo FLOW de Google: cuarto chip del motor
+gratuito, colocado el primero por ser el mas nuevo. Viaja por la misma cola
+(flow-nano-banana-3 -> "Nano Banana 3" en flow_queue.php) y el worker lo pide
+literal al menu de Flow; si Flow lo renombra, el trabajo falla con aviso en vez
+de generar con otro modelo. La compuerta ya lo deja libre por el prefijo flow-.
+No cambian el resto de modelos ni el predeterminado (NANO BANANA 2 LITE).
+De paso, el aviso bajo el selector se repinta al cambiar de modelo de Flow: antes
+se quedaba escrito el nombre del modelo anterior y parecia que el chip no aplicaba.
+
+20261109d-flow-studio 2026-11-09
+Cierra la puerta de al lado: apps/flow_studio/flow_queue.php escribia en la MISMA
+cola y su request no pedia sesion, asi que el cierre de 20261109c se esquivaba
+cambiando la URL. Ahora las dos exigen la sesion del proyecto. Ademas el modal de
+acceso deja de decir que Flow funciona sin sesion, un 401 invalida la sesion del
+cliente y los botones de serie y variantes piden la contrasena antes del overlay.
+
+20261109c-flow-studio 2026-11-09
+Encolar en Flow exige la contrasena de acceso. Hasta ahora cualquier persona
+podia enviar trabajos a la cola: llenarla o gastar la cuota del dia con dos
+videos. Ahora la app pide sesion antes de enviar y el servidor responde 401 si
+no la hay; status, ping e img siguen abiertos para poder seguir mirando.
+
+20261109b-flow-studio 2026-11-09
+Corrige 20261109a, que rompia el caso normal: al dejar de consultar los trabajos
+ya terminados, el recuento del sondeo se los saltaba y la pantalla se quedaba en
+"Generando 0 de 2" desde la segunda generacion de la misma pestana. Ahora, si no
+hay respuesta para un id no hay transicion de estado, pero si recuento.
+
+20261109a-flow-studio 2026-11-09
+Sondeo de la cola: solo se consultan los trabajos que siguen en curso. Antes se
+enviaban tambien los ya terminados y, a partir del trabajo 13 de la misma pestana,
+los nuevos quedaban fuera del limite de 12 ids del servidor: no recibian estado
+nunca y la pantalla se quedaba en "generando" para siempre. SUSTITUIDA por
+20261109b: dejaba de contar los trabajos ya terminados.
+
+20261104b-flow-studio 2026-11-04
+La barra espaciadora (y +, - y 0) ya no se interceptan al escribir en los prompts de zona del dialogo de mascara: los atajos de zoom/mover solo actuan fuera de los campos de texto.
+
+20261104a-flow-studio 2026-11-04
+La mascara se abre directamente en Pincel (varias zonas): el primer clic crea la zona 1 numerada. Círculo queda como modo de una sola zona, con aviso y boton para pasar a Pincel; el circulo tambien muestra el numero 1.
+
+20261103e-flow-studio 2026-11-03
+Zonas: dos clics separados crean dos zonas (el umbral de union era enorme y fusionaba casi todo en la zona 1); cerrar la mascara ya no borra el borrador; el clic en el fondo ya no cierra el dialogo.
+
+20261103d-flow-studio 2026-11-03
+Compatibilidad: una sola zona pintada SIN prompt de zona vuelve a usar el prompt principal (pincel unico de siempre). Con 2+ zonas o prompt propio se rellena zona a zona.
+
+20261103c-flow-studio 2026-11-03
+Interfaz: el texto de la mascara explica que con Pincel se marcan varias zonas y se rellenan juntas; el boton muestra «Aplicar N zonas» y el chip «Mascara: N zonas».
+
+20261103b-flow-studio 2026-11-03
+Reintento por zona: si el proveedor falla en una zona se reintenta una vez antes de avisar, para que una peticion perdida no deje una zona sin rellenar.
+
+20261103a-flow-studio 2026-11-03
+Mascara por zonas: se pintan varias zonas numeradas, cada una con su prompt, y se rellenan zona a zona (un trabajo por zona) componiendo una sola imagen. Incluye «Margen al aplicar» para objetos que sobresalen. Puerto desde Unified Image Studio 3.2.2.
+
+20261101-flow-studio 2026-11-01
+Arreglado el error «La imagen se subió pero no apareció 'Añadir a petición'; no
+quedó adjunta al prompt» al editar o generar con imagen de referencia.
+La causa estaba en el worker del PC: el botón «Añadir a petición» aparece al
+instante pero DESHABILITADO mientras Google Flow procesa el archivo, y el código
+anterior pulsaba antes de tiempo (o esperaba un texto que no siempre aparece),
+se comía 30 s de espera y abortaba el trabajo con un mensaje que no era cierto.
+Ahora el worker:
+ · espera a que el botón esté HABILITADO (hasta 3 min) y lee el error de Flow si
+   lo pinta, en vez de dar por hecho que «no apareció»;
+ · si la subida se atasca, cierra el panel y reintenta con una copia JPEG más
+   ligera (1400 px), que Flow procesa en segundos;
+ · comprueba que la referencia quedó adjunta antes de enviar el prompt y, si no,
+   lo reintenta en vez de seguir a ciegas;
+ · si aun así falla, guarda captura y copia de la imagen en _debug y devuelve un
+   mensaje con el motivo real.
+Verificado el 2026-11-01 con el flujo completo de «Editar» en producción
+(subir imagen, editarla y recibir el resultado): 55 s de punta a punta.
+Diagnóstico del caso concreto que había fallado: Google Flow rechaza ESA imagen
+por su filtro de contenido («No se ha podido subir la imagen»). Medido el
+2026-11-01: la foto original se rechaza siempre; el mismo recorte sin la menor
+sube a la primera. El bloqueo es de Flow, no de la app. La tarjeta de error ya
+no muestra el RuntimeError técnico: explica que Flow no acepta esa imagen y qué
+hacer (otra imagen, recortar la zona o generar sin referencia), y deja el
+detalle técnico en el tooltip (assets 20261101a).
+La cola de Google Flow sigue siendo la de siempre (flow_queue.php + worker del PC).
+
+20261029b-flow-studio 2026-10-29
+Flow Studio añade el MODO SERIE (guion + storyboard): escribes la idea, la IA la
+reparte en 3-8 escenas con narración y prompt visual, y «Generar escenas» las
+encola en UNA petición. El worker del PC las reclama juntas y las genera en un
+solo proyecto de Flow (un Chrome, una preparación) en vez de abrir uno por
+imagen. Las escenas se editan en el panel, el resultado cae al lienzo como
+tablero con su narración y se puede descargar el guion en JSON.
+El personaje se toma de «Referencias»: la imagen adjunta se envía como
+referencia a todas las escenas para mantener el mismo personaje.
+Cada tarjeta de vídeo tiene «Continuar escena»: toma su último fotograma y lo
+deja como fotograma inicial del siguiente clip, para alargar una escena sin
+volver a subir nada.
+Nuevas opciones del catálogo de Flow:
+ · «4 variantes» (Shot Explorer): cuatro encuadres de la misma escena —general,
+   medio, primer plano y contrapicado— en una sola petición.
+ · Máscara de pincel (Mask Magic) además del círculo: se pinta la zona a
+   cambiar y fuera de lo pintado la imagen se conserva píxel a píxel.
+   La máscara se puede ampliar (rueda, botones, pellizco o Espacio + arrastrar)
+   para marcar con precisión; con el pincel el cursor es un círculo del tamaño
+   real del trazo.
+ · Calidad de referencias elegible: Rápida 1280 (sube antes) o Máxima 2048
+   (mejor cara y textos, como recomienda la skill de Flow). Se recuerda.
+Velocidad (medido 2026-10-29, worker real):
+ · antes: 62 s por imagen y 82 s para dos (una sesión de Chrome y un proyecto
+   de Flow por imagen, prompt tecleado a 30 ms/carácter, sondeo de cola 6 s);
+ · ahora: 33 s para una imagen y 63 s para dos (45 s si la petición cae justo
+   en un relevo del worker).
+La cola reencola sola los trabajos atascados en «running» (10 min imagen,
+90 min vídeo) en vez de dejarlos colgados para siempre.
+La cola de Google Flow sigue siendo la de siempre (flow_queue.php + worker del PC).

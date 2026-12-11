@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow Atelier · Estudio creativo con Nano Banana 3 y modelos directos</title>
+<meta name="description" content="Flow Atelier: estudio de creación y edición visual con Google Flow Nano Banana 3 (hasta 4K, 14 formatos, nivel de razonamiento, recorte transparente y hasta 14 referencias), vídeos Veo, series con storyboard y modelos API directos.">
+<meta name="theme-color" content="#0c0d10">
+<meta property="og:title" content="Flow Atelier · Estudio visual con Nano Banana 3">
+<meta property="og:description" content="Lienzo protagonista calibrado para imagen: Nano Banana 3 en tu PC (1K/2K/4K, 14 formatos y hasta 14 referencias) junto a OpenAI, Microsoft y Flux.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c0d10'/%3E%3Cpath d='M18 46V18h26v7H26v6h13v7H26v8z' fill='%23f5a623'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.atelier.20261211.css?v=1">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <div class="brand-copy">
+            <h1>Flow Atelier</h1>
+            <span class="tag-free">NB3 · 4K</span>
+        </div>
+    </div>
+
+    <div class="mode-switch" role="group" aria-label="Modo de trabajo">
+        <button type="button" id="modeGenerate" class="mode-btn is-active" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5l2.6-1.5M17.2 9l2.6-1.5"/>
+                <circle cx="12" cy="12" r="3.4"/>
+            </svg>
+            <span>Generar</span>
+        </button>
+        <button type="button" id="modeEdit" class="mode-btn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/>
+                <path d="m13.5 6.5 3 3"/>
+            </svg>
+            <span>Editar</span>
+        </button>
+        <button type="button" id="modeVideo" class="mode-btn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5.5" width="18" height="13" rx="2.4"/>
+                <path d="M10.2 9.4v5.2l4.6-2.6z"/>
+            </svg>
+            <span>Vídeo</span>
+        </button>
+        <button type="button" id="modeSeries" class="mode-btn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2.2"/>
+                <path d="M8.5 5v14M15.5 5v14M3 12h18"/>
+            </svg>
+            <span>Serie</span>
+        </button>
+    </div>
+
+    <div class="topbar-actions">
+        <div id="workerStatus" class="status-pill" role="status" aria-live="polite">
+            <span class="dot" aria-hidden="true"></span>
+            <span class="txt">Comprobando PC…</span>
+        </div>
+        <button id="btnAccess" class="ghost-btn" type="button" aria-label="Iniciar sesión con la contraseña de acceso">Acceso</button>
+        <button id="btnHistory" class="ghost-btn" type="button" aria-controls="historyPanel" aria-expanded="false">Historial</button>
+    </div>
+</header>
+
+<main class="layout">
+
+    <section class="composer" aria-labelledby="composerTitle">
+        <div class="composer-scroll">
+            <div class="composer-head">
+                <h2 id="composerTitle">Describe la imagen</h2>
+                <p id="composerSub">Nano Banana 3 activo por defecto en tu PC (0 puntos: 1K/4K, razonamiento Bajo/Medio/Alto, 14 formatos y hasta 14 referencias) o modelos directos API en el servidor.</p>
+            </div>
+
+            <section id="seriesPanel" class="series-panel hidden" aria-labelledby="seriesTitle">
+                <div class="series-head">
+                    <h3 id="seriesTitle">Serie · guion y storyboard</h3>
+                    <p class="series-sub">Escribe la idea, crea el guion con IA y genera todas las escenas en un solo proyecto de Flow.</p>
+                </div>
+                <label class="sr-only" for="seriesIdea">Idea de la serie</label>
+                <textarea id="seriesIdea" class="series-idea" rows="3" maxlength="600" spellcheck="true"
+                    placeholder="Ej.: Una detective novata investiga robos en un mercadillo de barrio; tono de comedia ligera y colorido, final con moraleja"></textarea>
+                <div class="series-tools">
+                    <span class="series-tools-label">Escenas</span>
+                    <div class="chips" id="seriesCountChips" role="group" aria-label="Número de escenas del guion">
+                        <button type="button" class="chip" data-scenes="3" aria-pressed="false">3</button>
+                        <button type="button" class="chip" data-scenes="4" aria-pressed="false">4</button>
+                        <button type="button" class="chip is-active" data-scenes="5" aria-pressed="true">5</button>
+                        <button type="button" class="chip" data-scenes="6" aria-pressed="false">6</button>
+                    </div>
+                    <button type="button" id="btnStoryboard" class="btn-improve">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 5h16v14H4z"/>
+                            <path d="M4 10h16M9 10v9M15 10v9"/>
+                        </svg>
+                        <span id="btnStoryboardLabel">Crear guion con IA</span>
+                    </button>
+                </div>
+                <p class="refs-note" id="seriesNote" aria-live="polite">El personaje se coge de «Referencias»: si adjuntas una imagen, la usan todas las escenas.</p>
+                <div class="series-scenes" id="seriesScenes"></div>
+                <div class="series-actions" id="seriesActions" hidden>
+                    <button type="button" id="btnSeriesExport" class="ghost-btn small">Descargar guion (JSON)</button>
+                    <button type="button" id="btnSeriesClear" class="link-btn">Vaciar escenas</button>
+                </div>
+            </section>
+
+            <fieldset class="control source-control" id="sourceControl" hidden>
+                <legend>Imagen a editar <span class="legend-hint">obligatoria</span></legend>
+                <div class="source-slot" id="sourceSlot">
+                    <button type="button" class="source-pick" id="sourcePick" aria-label="Elegir la imagen que quieres editar o escalar">
+                        <span class="source-empty">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="16" rx="3"/>
+                                <circle cx="8.6" cy="9.4" r="1.5"/>
+                                <path d="m4.5 17.5 4.2-4.2 3.1 3.1 2.4-2.4 5.3 5.3"/>
+                            </svg>
+                            <strong>Arrastra una imagen o pulsa para elegir</strong>
+                            <span>PNG, JPG, WEBP o GIF · máx. 8 MB</span>
+                        </span>
+                        <img class="source-thumb" id="sourceThumb" alt="" hidden>
+                    </button>
+                    <span class="source-badge" id="sourceBadge" hidden></span>
+                    <button type="button" class="ref-remove" id="sourceRemove" aria-label="Quitar la imagen" hidden>×</button>
+                </div>
+                <p class="refs-note" id="sourceNote" aria-live="polite">Obligatoria para editar. También puedes escalarla sin pasar por Flow.</p>
+                <div class="source-upscale" id="sourceUpscale" hidden>
+                    <span class="source-upscale-label">Escalar sin pasar por Flow</span>
+                    <button type="button" class="chip" data-factor="2">2×</button>
+                    <button type="button" class="chip" data-factor="4">4×</button>
+                    <button type="button" class="chip" data-factor="8">8×</button>
+                </div>
+                <div class="source-mask" id="sourceMask" hidden>
+                    <div class="source-mask-head">
+                        <span class="source-mask-label">Zona a editar</span>
+                        <button type="button" class="chip" id="btnMaskEdit" aria-pressed="false">Crear máscara</button>
+                        <button type="button" class="link-btn" id="btnMaskClear" hidden>Quitar máscara</button>
+                    </div>
+                    <p class="refs-note" id="maskNote" aria-live="polite">Sin máscara: se edita toda la imagen.</p>
+                </div>
+                <input type="file" id="sourceInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+            </fieldset>
+
+            <div class="prompt-dock">
+                <label class="sr-only" for="prompt">Prompt de la imagen</label>
+                <textarea id="prompt" maxlength="2400" spellcheck="true"
+                    placeholder="Ej.: Bodegón editorial de cerámica artesanal sobre pizarra negra, luz lateral suave de estudio, grano sutil de película"></textarea>
+                <div class="prompt-dock-bar">
+                    <div class="nb3-helpers" id="nb3Helpers" aria-label="Atajos de prompt para Nano Banana 3">
+                        <button type="button" class="nb3-helper-chip" data-nb3-snippet=', con el texto exacto "TÍTULO" en tipografía nítida y legible' title="Añade directiva de tipografía exacta">Texto exacto</button>
+                        <button type="button" class="nb3-helper-chip" data-nb3-snippet=", usando el color exacto #F5A623" title="Fija un color hexadecimal concreto">Color HEX</button>
+                        <button type="button" class="nb3-helper-chip" data-nb3-snippet=", edita únicamente el objeto indicado manteniendo intactos luz y composición" title="Edición dirigida por objeto">Editar objeto</button>
+                        <button type="button" class="nb3-helper-chip" data-nb3-snippet=", manteniendo fidelidad exacta al personaje, rostro y materiales de las referencias" title="Consistencia multi-referencia">Consistencia ref</button>
+                    </div>
+                    <div class="counter"><span id="charCount">0</span>/2400</div>
+                </div>
+                <div class="improve-row">
+                    <button type="button" id="btnImprove" class="btn-improve">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/>
+                            <path d="M18 14.5l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8z"/>
+                        </svg>
+                        <span id="btnImproveLabel">Mejorar con IA</span>
+                    </button>
+                    <button type="button" id="btnVariants" class="ghost-btn small variants-btn"
+                        title="Genera cuatro encuadres distintos de la misma escena con Flow: general, medio, primer plano y contrapicado">
+                        4 variantes
+                    </button>
+                    <span class="improve-hint" id="improveHint">4 prompts</span>
+                </div>
+            </div>
+
+            <section id="improvePanel" class="improve-panel hidden" aria-labelledby="improveTitle">
+                <div class="improve-head">
+                    <h3 id="improveTitle">Elige un prompt</h3>
+                    <button type="button" id="btnImproveClose" class="ghost-btn small">Cerrar</button>
+                </div>
+                <div id="improveList" class="improve-list"></div>
+                <button type="button" id="btnRestorePrompt" class="link-btn hidden">Volver a mi idea original</button>
+            </section>
+
+            <fieldset class="control" id="imageModelControl">
+                <legend>Modelo IA <span class="legend-hint">Calidad / Precio</span></legend>
+                <div class="model-groups" id="modelChips">
+                    <div class="model-group">
+                        <p class="model-group-title">Flow · Google <span class="legend-hint">local · gratis</span></p>
+                        <div class="chips">
+                            <button type="button" class="chip is-active" data-model="flow-nano-banana-3" aria-pressed="true">Nano Banana 3</button>
+                            <button type="button" class="chip" data-model="flow-nano-banana-2" aria-pressed="false">Nano Banana 2</button>
+                            <button type="button" class="chip" data-model="flow-nano-banana-2-lite" aria-pressed="false">NB 2 Lite</button>
+                        </div>
+                    </div>
+                    <div class="model-group">
+                        <p class="model-group-title">OpenAI <span class="legend-hint">API</span></p>
+                        <div class="chips">
+                            <button type="button" class="chip" data-model="openai-image-2-low" aria-pressed="false">Image 2 Low</button>
+                            <button type="button" class="chip" data-model="openai-image-2-6-sunburst" aria-pressed="false">Sunburst</button>
+                            <button type="button" class="chip" data-model="openai-image-2-6-flare" aria-pressed="false">Flare</button>
+                        </div>
+                    </div>
+                    <div class="model-group">
+                        <p class="model-group-title">Microsoft <span class="legend-hint">API</span></p>
+                        <div class="chips">
+                            <button type="button" class="chip" data-model="mai-flash" aria-pressed="false">Flash</button>
+                            <button type="button" class="chip" data-model="mai-pro" aria-pressed="false">Pro</button>
+                        </div>
+                    </div>
+                    <div class="model-group">
+                        <p class="model-group-title">Flux <span class="legend-hint">API</span></p>
+                        <div class="chips">
+                            <button type="button" class="chip" data-model="flux-fast" aria-pressed="false">Fast</button>
+                            <button type="button" class="chip" data-model="flux-quality" aria-pressed="false">Quality</button>
+                        </div>
+                    </div>
+                </div>
+                <p class="refs-note" id="modelNote" aria-live="polite">Flow · Nano Banana 3 en tu PC, sin clave y con 0 puntos por imagen.</p>
+            </fieldset>
+
+            <fieldset class="control" id="videoModelControl" hidden>
+                <legend>Modelo de vídeo <span class="legend-hint">de menor a mayor capacidad</span></legend>
+                <div class="chips" id="videoModelChips">
+                    <button type="button" class="chip is-active" data-vmodel="veo-3.1-lite" aria-pressed="true" title="10 puntos por vídeo · 5 al día con los 50 de la cuenta">Veo 3.1 Lite</button>
+                    <button type="button" class="chip" data-vmodel="veo-3.1-fast" aria-pressed="false" title="El importe exacto lo marca Flow antes de generar">Veo 3.1 Fast</button>
+                    <button type="button" class="chip" data-vmodel="veo-3.1-quality" aria-pressed="false" title="Protegido: pide la contraseña de acceso">Veo 3.1 Quality</button>
+                    <button type="button" class="chip" data-vmodel="omni-flash" aria-pressed="false" title="Protegido: pide la contraseña de acceso">Omni Flash</button>
+                </div>
+                <p class="refs-note" id="videoHint">Veo 3.1 Lite gasta 10 puntos por vídeo (5 al día con los 50). En Fast, Quality y Omni Flash, Flow marca el importe antes de generar.</p>
+            </fieldset>
+
+            <div class="inspector-pair">
+                <fieldset class="control">
+                    <legend>Formato</legend>
+                    <div class="nb3-ratio-dropdown" id="nb3RatioDropdown">
+                        <button type="button" id="nb3RatioTrigger" class="nb3-ratio-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="nb3RatioMenu">
+                            <span class="nb3-ratio-current">
+                                <span class="ratio-ico r-1-1" id="nb3RatioTriggerIco" aria-hidden="true"></span>
+                                <span class="nb3-ratio-current-text">
+                                    <strong id="nb3RatioTriggerValue">1:1</strong>
+                                    <small id="nb3RatioTriggerUse">Perfil</small>
+                                </span>
+                            </span>
+                            <svg class="nb3-ratio-caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"/>
+                            </svg>
+                        </button>
+                        <div id="nb3RatioMenu" class="nb3-ratio-menu hidden" role="listbox" aria-label="Relación de aspecto Nano Banana 3">
+                            <button type="button" class="nb3-ratio-option" role="option" data-ratio="8:1" aria-selected="false">
+                                <span class="ratio-ico r-8-1" aria-hidden="true"></span>
+                                <span class="nb3-opt-text"><strong>8:1</strong><small>Banner horizontal</small></span>
+                            </button>
+                            <button type="button" class="nb3-ratio-option" role="option" data-ratio="1:8" aria-selected="false">
+                                <span class="ratio-ico r-1-8" aria-hidden="true"></span>
+                                <span class="nb3-opt-text"><strong>1:8</strong><small>Rascacielos</small></span>
+                            </button>
+                            <button type="button" class="nb3-ratio-option" role="option" data-ratio="4:1" aria-selected="false">
+                                <span class="ratio-ico r-4-1" aria-hidden="true"></span>
+                                <span class="nb3-opt-text"><strong>4:1</strong><small>Panorámica</small></span>
+                            </button>
+                            <button type="button" class="nb3-ratio-option" role="option" data-ratio="1:4" aria-selected="false">
+                                <span class="ratio-ico r-1-4" aria-hidden="true"></span>
+                                <span class="nb3-opt-text"><strong>1:4</strong><small>Banner vertical</small></span>
+                            </button>
+                            <button type="button" class="nb3-ratio-option" role="option" data-ratio="21:9" aria-selected="false">
+                                <span class="ratio-ico r-21-9" aria-hidden="true"></span>
+                                <span class="nb3-opt-text"><strong>21:9</strong><small>Cine</small></span>
+                            </button>
+                            <button type="button" class="nb3-ratio-option" role="option" data-ratio="9:16" aria-selected="false">
+                                <span class="ratio-ico r-9-16" aria-hidden="true"></span>
+                                <span class="nb3-opt-text"><strong>9:16</strong><small>Historias</small></span>
+                            </button>
+                            <button type="button" class="nb3-ratio-option" role="option" data-ratio="16:9" aria-selected="false">
+                                <span class="ratio-ico r-16-9" aria-hidden="true"></span>
+                                <span class="nb3-opt-text"><strong>16:9</strong><small>Pantalla panorámica</small></span>
+                            </button>
+                            <button type="button" class="nb3-ratio-option" role="option" data-ratio="2:3" aria-selected="false">
+                                <span class="ratio-ico r-2-3" aria-hidden="true"></span>
+                                <span class="nb3-opt-text"><strong>2:3</strong><small>Póster</small></span>
+                            </button>
+                            <button type="button" class="nb3-ratio-option" role="option" data-ratio="3:2" aria-selected="false">
+                                <span class="ratio-ico r-3-2" aria-hidden="true"></span>
+                                <span class="nb3-opt-text"><strong>3:2</strong><small>Foto</small></span>
+                            </button>
+                            <button type="button" class="nb3-ratio-option" role="option" data-ratio="3:4" aria-selected="false">
+                                <span class="ratio-ico r-3-4" aria-hidden="true"></span>
+                                <span class="nb3-opt-text"><strong>3:4</strong><small>Retrato</small></span>
+                            </button>
+                            <button type="button" class="nb3-ratio-option" role="option" data-ratio="4:3" aria-selected="false">
+                                <span class="ratio-ico r-4-3" aria-hidden="true"></span>
+                                <span class="nb3-opt-text"><strong>4:3</strong><small>Televisión</small></span>
+                            </button>
+                            <button type="button" class="nb3-ratio-option" role="option" data-ratio="4:5" aria-selected="false">
+                                <span class="ratio-ico r-4-5" aria-hidden="true"></span>
+                                <span class="nb3-opt-text"><strong>4:5</strong><small>Redes sociales</small></span>
+                            </button>
+                            <button type="button" class="nb3-ratio-option" role="option" data-ratio="5:4" aria-selected="false">
+                                <span class="ratio-ico r-5-4" aria-hidden="true"></span>
+                                <span class="nb3-opt-text"><strong>5:4</strong><small>Impresión</small></span>
+                            </button>
+                            <button type="button" class="nb3-ratio-option is-active" role="option" data-ratio="1:1" aria-selected="true">
+                                <span class="ratio-ico r-1-1" aria-hidden="true"></span>
+                                <span class="nb3-opt-text"><strong>1:1</strong><small>Perfil</small></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chips" id="ratioChips" hidden>
+                        <button type="button" class="chip is-active" data-ratio="1:1" aria-pressed="true"><span class="ratio-ico r-1-1" aria-hidden="true"></span>1:1</button>
+                        <button type="button" class="chip" data-ratio="16:9" aria-pressed="false"><span class="ratio-ico r-16-9" aria-hidden="true"></span>16:9</button>
+                        <button type="button" class="chip" data-ratio="9:16" aria-pressed="false"><span class="ratio-ico r-9-16" aria-hidden="true"></span>9:16</button>
+                        <button type="button" class="chip" data-ratio="4:3" aria-pressed="false"><span class="ratio-ico r-4-3" aria-hidden="true"></span>4:3</button>
+                        <button type="button" class="chip" data-ratio="3:4" aria-pressed="false"><span class="ratio-ico r-3-4" aria-hidden="true"></span>3:4</button>
+                    </div>
+                </fieldset>
+
+                <fieldset class="control" id="countControl">
+                    <legend>Cantidad <span class="legend-hint" id="countHint">Flow 1–4</span></legend>
+                    <div class="chips" id="countChips">
+                        <button type="button" class="chip is-active" data-count="1" aria-pressed="true">1</button>
+                        <button type="button" class="chip" data-count="2" aria-pressed="false">2</button>
+                        <button type="button" class="chip" data-count="3" aria-pressed="false">3</button>
+                        <button type="button" class="chip" data-count="4" aria-pressed="false">4</button>
+                    </div>
+                </fieldset>
+            </div>
+
+            <fieldset class="control nb3-control" id="nb3Control">
+                <legend>Motor Nano Banana 3 <span class="legend-hint">0 puntos</span></legend>
+                <div class="nb3-group" id="nb3ResolutionGroup">
+                    <span class="nb3-sub-label">Resolución</span>
+                    <div class="chips chips-3" id="flowResolutionChips" role="group" aria-label="Resolución en Google Flow">
+                        <button type="button" class="chip is-active" data-flow-res="1K" aria-pressed="true">1K · Nativa</button>
+                        <button type="button" class="chip" data-flow-res="2K" aria-pressed="false">2K · Alta</button>
+                        <button type="button" class="chip" data-flow-res="4K" aria-pressed="false">4K · Máxima</button>
+                    </div>
+                </div>
+                <div class="nb3-group" id="nb3ThinkingGroup">
+                    <span class="nb3-sub-label">Razonamiento</span>
+                    <div class="chips chips-3" id="thinkingChips" role="group" aria-label="Nivel de razonamiento de Nano Banana">
+                        <button type="button" class="chip is-active" data-thinking="Bajo" aria-pressed="true" title="Rápido y eficiente">Bajo · Rápido</button>
+                        <button type="button" class="chip" data-thinking="Medio" aria-pressed="false" title="Profundidad equilibrada">Medio</button>
+                        <button type="button" class="chip" data-thinking="Alto" aria-pressed="false" title="Muy exhaustivo para texto, capas o composición compleja">Alto · Exhaustivo</button>
+                    </div>
+                </div>
+                <p class="refs-note" id="nb3Note" aria-live="polite">4K y razonamiento Alto cuestan 0 puntos en Flow; los recortes transparentes conservan PNG automáticamente.</p>
+            </fieldset>
+
+            <fieldset class="control" id="resolutionControl">
+                <legend>Resolución API <span class="legend-hint">hasta ≈4 MP</span></legend>
+                <select id="resolutionSelect" class="select" aria-label="Resolución solicitada; el tamaño final depende del formato">
+                    <option value="512">512 · ≈1 MP</option>
+                    <option value="1024" selected>1024 · ≈1 MP</option>
+                    <option value="2048">2048 · ≈4 MP</option>
+                    <option value="4096">4096 · se ajusta a ≈4 MP</option>
+                </select>
+                <p class="refs-note">Ajuste automático según proporción: mínimo ≈1 MP y máximo ≈4 MP en modelos directos.</p>
+            </fieldset>
+
+            <details class="inspector-disclosure" open>
+                <summary>
+                    <span id="refsLegendText">Referencias</span>
+                    <span class="legend-hint" id="refsLegendHint">opcional · hasta 14</span>
+                </summary>
+                <fieldset class="control refs-control">
+                    <legend class="sr-only">Imágenes de referencia</legend>
+                    <div class="refs" id="refs">
+                        <div class="ref-slot" data-slot="0">
+                            <button type="button" class="ref-pick" aria-label="Añadir imagen de referencia 1">
+                                <span class="ref-empty">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="4" width="18" height="16" rx="3"/>
+                                        <circle cx="8.6" cy="9.4" r="1.5"/>
+                                        <path d="m4.5 17.5 4.2-4.2 3.1 3.1 2.4-2.4 5.3 5.3"/>
+                                    </svg>
+                                    <span class="ref-plus">+</span>
+                                    <span class="ref-label">Referencia 1</span>
+                                </span>
+                                <img class="ref-thumb" alt="" hidden>
+                            </button>
+                            <button type="button" class="ref-remove" aria-label="Quitar referencia 1" hidden>×</button>
+                        </div>
+                        <div class="ref-slot" data-slot="1">
+                            <button type="button" class="ref-pick" aria-label="Añadir imagen de referencia 2">
+                                <span class="ref-empty">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="3" y="4" width="18" height="16" rx="3"/>
+                                        <circle cx="8.6" cy="9.4" r="1.5"/>
+                                        <path d="m4.5 17.5 4.2-4.2 3.1 3.1 2.4-2.4 5.3 5.3"/>
+                                    </svg>
+                                    <span class="ref-plus">+</span>
+                                    <span class="ref-label">Referencia 2</span>
+                                </span>
+                                <img class="ref-thumb" alt="" hidden>
+                            </button>
+                            <button type="button" class="ref-remove" aria-label="Quitar referencia 2" hidden>×</button>
+                        </div>
+                    </div>
+                    <p class="refs-note" id="refsNote" aria-live="polite">Opcional: hasta 14 imágenes en Nano Banana 3. Puedes soltar varias a la vez.</p>
+                    <div class="refs-toolbar" id="refsToolbar">
+                        <button type="button" class="ghost-btn small" id="btnAddRefSlot">+ Añadir hueco (2/14)</button>
+                    </div>
+                    <div class="ref-quality" id="refQuality">
+                        <span class="ref-quality-label">Calidad</span>
+                        <div class="chips" id="refQualityChips" role="group" aria-label="Calidad de las imágenes de referencia">
+                            <button type="button" class="chip is-active" data-refside="1280" aria-pressed="true">Rápida · 1280</button>
+                            <button type="button" class="chip" data-refside="2048" aria-pressed="false">Máxima · 2048</button>
+                        </div>
+                    </div>
+                    <input type="file" id="refInput" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+                </fieldset>
+            </details>
+        </div>
+
+        <div class="composer-actions">
+            <button id="btnRemoveBg" class="btn-secondary-action" type="button" title="Recorta el sujeto sobre fondo transparente (con Nano Banana 3)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 20H8.5L3 14.5a2 2 0 0 1 0-2.8l7-7a2 2 0 0 1 2.8 0l7.2 7.2a2 2 0 0 1 0 2.8L13 20"/>
+                    <path d="M7 20 20 7"/>
+                </svg>
+                <span>Quitar fondo</span>
+            </button>
+            <button id="btnGenerate" class="btn-generate" type="button">
+                <svg id="btnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5l2.6-1.5M17.2 9l2.6-1.5"/>
+                    <circle cx="12" cy="12" r="3.4"/>
+                </svg>
+                <span id="btnLabel">GENERAR</span>
+            </button>
+
+            <p class="queue-note" id="queueNote"></p>
+        </div>
+    </section>
+
+    <section class="studio" aria-labelledby="studioTitle">
+        <div class="studio-head">
+            <div class="studio-head-title">
+                <h2 id="studioTitle">Lienzo</h2>
+                <span class="studio-count" id="studioCount"></span>
+            </div>
+            <div class="studio-tools">
+                <button type="button" id="btnClear" class="ghost-btn small">Limpiar</button>
+            </div>
+        </div>
+
+        <div id="grid" class="grid" aria-live="polite">
+            <div class="empty" id="emptyState">
+                <strong id="emptyTitle">Tu lienzo está listo</strong>
+                <p id="emptyText">Escribe una idea en el panel lateral, ajusta proporción o resolución 4K y pulsa Generar. Las imágenes aparecen aquí a tamaño galería.</p>
+                <div class="examples" id="emptyExamples">
+                    <button type="button" class="example" data-example="Portaaviones nuclear navegando al atardecer, cazas aparcados en la cubierta, estela de espuma, fotografía militar realista">Portaaviones al atardecer</button>
+                    <button type="button" class="example" data-example="Calle de Tokio de noche bajo la lluvia, letreros de neón reflejados en el asfalto, plano cinematográfico">Tokio bajo la lluvia</button>
+                    <button type="button" class="example" data-example="Retrato de una anciana leyendo en una biblioteca, luz de ventana lateral, estilo fotográfico, alto detalle">Retrato en biblioteca</button>
+                    <button type="button" class="example" data-example="Bodegón publicitario de un frasco de perfume sobre mármol oscuro, iluminación de estudio cálida y sutiles reflejos dorados">Bodegón de producto</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<aside id="historyPanel" class="history-panel" aria-label="Historial de imágenes" aria-hidden="true" inert>
+    <div class="history-head">
+        <h2>Historial</h2>
+        <button type="button" id="btnHistoryClose" class="ghost-btn small">Cerrar</button>
+    </div>
+    <div class="history-list" id="historyList">
+        <p class="history-empty">Cargando historial…</p>
+    </div>
+</aside>
+
+<div id="accessModal" class="access-modal hidden" role="dialog" aria-modal="true" aria-labelledby="accessTitle" aria-describedby="accessDesc">
+    <div class="access-backdrop" data-access-close="1"></div>
+    <div class="access-card">
+        <button type="button" id="accessClose" class="access-close" aria-label="Cerrar">×</button>
+        <h2 id="accessTitle">Acceso privado</h2>
+        <p id="accessDesc" class="access-desc">Escribe la contraseña de acceso del proyecto. Con sesión se usan los modelos directos (OpenAI, Microsoft y Flux) y se encola en Flow.</p>
+        <form id="accessForm" novalidate>
+            <label class="access-label" for="accessPassword">Contraseña de acceso</label>
+            <input type="password" id="accessPassword" class="access-input" autocomplete="current-password"
+                maxlength="128" spellcheck="false">
+            <p id="accessError" class="access-error" role="alert" aria-live="assertive"></p>
+            <div class="access-actions">
+                <button type="button" id="accessCancel" class="ghost-btn">Seguir sin sesión</button>
+                <button type="submit" id="accessSubmit" class="access-submit">Entrar</button>
+            </div>
+        </form>
+        <button type="button" id="accessLogout" class="access-submit access-logout" hidden>Cerrar sesión</button>
+        <p class="access-note">Es la misma contraseña de la compuerta de modelos. El desbloqueo dura esta pestaña del navegador.</p>
+    </div>
+</div>
+
+<dialog id="maskDialog" class="mask-dialog" aria-labelledby="maskTitle" aria-describedby="maskDesc">
+    <div class="mask-card">
+        <button type="button" id="maskClose" class="access-close" aria-label="Cerrar">×</button>
+        <h2 id="maskTitle">Máscara de edición</h2>
+        <p id="maskDesc" class="mask-desc">Marca una o varias zonas con el pincel: cada zona se numera sola y guarda su propio prompt, y todas se rellenan juntas en una sola generación. Con el círculo se marca una única zona. El resto de la imagen se conserva tal cual, píxel a píxel, y el resultado mantiene el tamaño de la imagen original.</p>
+        <div class="mask-tools" role="group" aria-label="Herramienta de máscara">
+            <button type="button" id="maskToolCircle" class="chip" aria-pressed="false">Círculo · 1 zona</button>
+            <button type="button" id="maskToolBrush" class="chip is-active" aria-pressed="true">Pincel · varias zonas</button>
+            <button type="button" id="maskUndo" class="link-btn" hidden>Deshacer trazo</button>
+            <button type="button" id="maskResetBrush" class="link-btn" hidden>Borrar pintado</button>
+            <div class="mask-zoom" role="group" aria-label="Zoom de la imagen">
+                <button type="button" id="maskZoomOut" class="mask-zoom-btn" aria-label="Alejar">−</button>
+                <output id="maskZoomValue" aria-live="polite">100 %</output>
+                <button type="button" id="maskZoomIn" class="mask-zoom-btn" aria-label="Acercar">+</button>
+                <button type="button" id="maskZoomReset" class="link-btn">1×</button>
+            </div>
+        </div>
+        <div class="mask-stage" id="maskStage">
+            <img id="maskImage" alt="Imagen que se va a editar" draggable="false">
+            <canvas id="maskCanvas" aria-hidden="true"></canvas>
+            <span class="brush-cursor" id="brushCursor" hidden aria-hidden="true"></span>
+        </div>
+        <div class="mask-controls">
+            <label for="maskSize"><span id="maskSizeLabel">Tamaño del círculo</span> <output id="maskSizeValue" for="maskSize">35 %</output></label>
+            <input type="range" id="maskSize" min="5" max="100" step="1" value="35">
+            <label for="maskMargin"><span>Margen al aplicar</span> <output id="maskMarginValue" for="maskMargin">50 %</output></label>
+            <input type="range" id="maskMargin" min="0" max="100" step="5" value="50">
+        </div>
+        <p class="mask-hint" id="maskHint">Desliza para cambiar el tamaño y arrastra el círculo para moverlo.</p>
+        <section class="mask-zones" id="maskZonesPanel" hidden aria-label="Zonas de la máscara">
+            <div class="mask-zones-head">
+                <span>Zonas de la máscara <output id="maskZoneCount">0</output></span>
+                <button type="button" class="link-btn" id="maskAddZone">＋ Zona</button>
+            </div>
+            <div class="mask-zone-list" id="maskZoneList"></div>
+            <p class="mask-hint">Cada zona se numera sola (1, 2, 3…). Pinta separado del resto para crear una zona nueva; «＋ Zona» arma el siguiente trazo. Cada zona se rellena con su propio prompt.</p>
+        </section>
+        <div class="mask-actions">
+            <button type="button" class="ghost-btn" id="maskCancel">Cancelar</button>
+            <button type="button" class="access-submit" id="maskApply">Aplicar máscara</button>
+        </div>
+    </div>
+</dialog>
+
+<div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Imagen ampliada">
+    <button type="button" id="lightboxClose" class="lightbox-close" aria-label="Cerrar">×</button>
+    <img id="lightboxImg" alt="">
+    <p class="lightbox-caption" id="lightboxCaption"></p>
+</div>
+
+<div class="loading-overlay hidden" id="loadingOverlay" role="status" aria-live="polite">
+    <div class="spinner-triple" aria-hidden="true">
+        <div class="ring ring-1"></div>
+        <div class="ring ring-2"></div>
+        <div class="ring ring-3"></div>
+    </div>
+    <p class="loading-text" id="loadingText">IA generando obra maestra…</p>
+    <p class="loading-sub" id="loadingSub">Flow está trabajando en tu PC. Puedes seguir en segundo plano.</p>
+    <button type="button" id="btnHideOverlay" class="ghost-btn small">Seguir en segundo plano</button>
+</div>
+
+<noscript>
+    <p style="padding:24px;color:#f4f4f6">Flow Atelier necesita JavaScript para conectar con el estudio de generación.</p>
+</noscript>
+
+<script src="history-manager.js"></script>
+<script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
+<script src="app.20261211.js?v=1"></script>
+<script src="../_shared/password-eye.js?v=20261025b" defer></script>
+<script src="lightbox-zoom.20261026.js?v=20261026" defer></script>
+</body>
+</html>
