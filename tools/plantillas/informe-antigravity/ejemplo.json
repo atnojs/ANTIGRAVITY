@@ -1,0 +1,68 @@
+{
+  "titulo": "Informe de ejemplo · cómo usar la plantilla",
+  "descripcion": "Ejemplo mínimo de informe generado con la plantilla Antigravity: tabla, nota, lista y fuentes.",
+  "kicker": "Ejemplo",
+  "fecha": "11 de diciembre de 2026",
+  "resumen": "1 tabla · 1 nota · 4 fuentes",
+  "h1_linea1": "Informe de ejemplo:",
+  "h1_linea2": "así se usa la plantilla",
+  "lede": "Este archivo demuestra el formato completo: portada, índice automático, secciones con tablas y notas, y un bloque final de fuentes. Copia <code>ejemplo.json</code>, cambia los datos y ejecuta el generador.",
+  "meta": [
+    ["4", "bloques"],
+    ["1", "tabla"],
+    ["4", "fuentes"]
+  ],
+  "secciones": [
+    {
+      "numero": "01",
+      "id": "tabla",
+      "titulo": "Una tabla de ejemplo",
+      "intro": "La primera columna se renderiza como cabecera de fila; el resto, como celdas. Las celdas admiten HTML en línea.",
+      "bloques": [
+        {
+          "tipo": "tabla",
+          "cabeceras": ["Opción", "Dónde está", "Plan", "Nota"],
+          "filas": [
+            ["Generar", "Caja de prompt", "Gratis", "Texto normal"],
+            ["Editar", "Menú del editor", "Parcial", "Con <b>negrita</b> y <code>código</code>"],
+            ["Exportar", "Menú de descarga", "Gratis", "—"]
+          ],
+          "aviso": "En móvil, desliza la tabla en horizontal.",
+          "ancho_min": 720
+        },
+        {
+          "tipo": "nota",
+          "html": "<b>Nota:</b> este bloque sirve para la lectura rápida o el aviso importante de la sección."
+        }
+      ]
+    },
+    {
+      "numero": "02",
+      "id": "lista",
+      "titulo": "Una lista de pasos",
+      "intro": "Los pasos se numeran solos con la clase <code>route</code>.",
+      "bloques": [
+        {
+          "tipo": "lista",
+          "items": [
+            "Copia <code>ejemplo.json</code> y cambia el título.",
+            "Sustituye las secciones por las tuyas.",
+            "Ejecuta <code>python generar.py datos.json informe.html</code>.",
+            "Abre el HTML en el navegador y revisa móvil y escritorio."
+          ]
+        },
+        {
+          "tipo": "html",
+          "html": "<div class=\"note-box\"><b>Regla:</b> un informe, una fuente de datos. Si el HTML y el Excel salen del mismo JSON, no se pueden contradecir.</div>"
+        }
+      ]
+    }
+  ],
+  "fuentes": [
+    {"titulo": "Plantilla Antigravity", "url": "https://atnojs.es/", "fecha": "2026-12-11", "aporta": "Origen del diseño y los tokens."},
+    {"titulo": "Documentación de Google Fonts", "url": "https://fonts.google.com/specimen/Electrolize", "fecha": "consultado 2026-12-11", "aporta": "Tipografía Electrolize."},
+    {"titulo": "MDN · tablas accesibles", "url": "https://developer.mozilla.org/es/docs/Learn/HTML/Tables/Advanced", "fecha": "consultado 2026-12-11", "aporta": "Buenas prácticas de cabeceras y alcance."},
+    {"titulo": "Ejemplo de fuente sin enlace", "url": "https://example.com", "fecha": "—", "aporta": "Sustituye esta fila por tus fuentes reales."}
+  ],
+  "pie": "<p><b>Informe de ejemplo</b> — generado con la plantilla <code>tools/plantillas/informe-antigravity</code>.</p><p>Borra estas líneas y escribe el pie real del informe.</p>"
+}

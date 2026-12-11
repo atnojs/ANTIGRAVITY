@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nano Banana 3 · el mapa completo (5 vídeos, 3 superficies)</title>
+<meta name="description" content="Documento único con todo lo verificado sobre Nano Banana 3: mapa entre apps, las 8 herramientas de Flow, las 6 pestañas de Gemini, planes y los 13 avisos de los 5 vídeos.">
+<link rel="canonical" href="https://atnojs.es/webs/nano-banana-3/">
+<meta name="color-scheme" content="dark light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Electrolize&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#05080b; --bg2:#070d11; --panel:#0a1318; --panel2:#0d1a21;
+  --line:#16303b; --line2:#1f4350;
+  --txt:#dce8ef; --muted:#8ea4b0; --dim:#607684;
+  --cyan:#00d0d0; --green:#26c626; --amber:#ffb020; --red:#ff5d5d;
+  --radius:16px;
+}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:
+    radial-gradient(900px 500px at 12% -8%, rgba(0,208,208,.12), transparent 62%),
+    radial-gradient(700px 420px at 92% 4%, rgba(38,198,38,.09), transparent 60%),
+    linear-gradient(180deg,#060b0f 0%,#05080b 55%,#04070a 100%);
+  color:var(--txt); font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:16px; line-height:1.58; overflow-x:hidden;
+}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-999px;top:0;background:var(--cyan);color:#00201f;padding:10px 16px;z-index:99;font-weight:700}
+.skip:focus{left:8px;top:8px}
+a{color:#7fe9e9}
+a:hover{color:#b6ffff}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* hero */
+.hero{padding:54px 0 10px}
+.kicker{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.kicker .chip{border:1px solid var(--line2);border-radius:999px;padding:5px 11px;background:rgba(0,208,208,.06);color:#8fe9e9}
+h1{font-family:Electrolize,Inter,sans-serif;font-weight:400;font-size:clamp(34px,5.4vw,60px);line-height:1.04;margin:18px 0 14px;letter-spacing:-.5px}
+h1 .grad{background:linear-gradient(96deg,#00d0d0 0%,#5ce0a8 48%,#26c626 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(17px,1.6vw,19.5px);color:#b9cbd5;max-width:74ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:18px;margin-top:22px;font-size:13px;color:var(--dim)}
+.meta b{color:var(--txt);font-weight:600}
+
+/* toc */
+.toc{position:sticky;top:0;z-index:20;background:rgba(5,8,11,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);margin-top:28px}
+.toc ul{display:flex;gap:6px;overflow-x:auto;list-style:none;margin:0;padding:10px 0;scrollbar-width:none}
+.toc li a{display:block;white-space:nowrap;padding:7px 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-size:13.5px}
+.toc li a:hover{background:rgba(0,208,208,.1);color:#c9fbfb}
+
+/* sections */
+section{padding:52px 0 6px;scroll-margin-top:64px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.sec-num{font-family:Electrolize,monospace;color:var(--cyan);font-size:14px;letter-spacing:.18em}
+h2{font-family:Electrolize,Inter,sans-serif;font-weight:400;font-size:clamp(24px,3vw,32px);margin:0;letter-spacing:-.2px}
+.sub{color:var(--muted);max-width:78ch;margin:6px 0 22px;font-size:15.5px}
+
+/* deck */
+.deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:8px}
+.deck .d{position:relative;background:linear-gradient(180deg,rgba(0,208,208,.07),rgba(13,26,33,.55));border:1px solid var(--line2);border-radius:var(--radius);padding:20px 20px 18px;overflow:hidden}
+.deck .d::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--green))}
+.deck h3{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 8px;font-weight:600}
+.deck .app{font-family:Electrolize,sans-serif;font-size:22px;color:#eafcff;display:block;margin-bottom:8px}
+.deck p{margin:0;color:#a9bdc7;font-size:14.5px}
+
+/* matrix */
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 14px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{font-style:normal;font-size:17px;line-height:1}
+.table-wrap{overflow:auto;border:1px solid var(--line2);border-radius:var(--radius);background:rgba(9,18,24,.72);max-height:80vh;box-shadow:0 24px 60px -30px rgba(0,0,0,.9)}
+.table-wrap.small{max-height:none}
+table{width:100%;border-collapse:separate;border-spacing:0}
+.matrix{min-width:940px;font-size:14px}
+.matrix thead th{position:sticky;top:0;z-index:5;background:#0a151b;border-bottom:1px solid var(--line2);padding:13px 8px 11px;text-align:center;font-weight:600;font-size:13px;color:#cfe3ea}
+.matrix thead th.th-opt{left:0;z-index:7;text-align:left;padding-left:16px;min-width:300px;width:300px;position:sticky}
+.matrix thead th .app{display:block;font-size:13.5px;color:#eafcff;letter-spacing:.01em}
+.matrix thead th .tag{display:block;font-size:10.5px;color:var(--dim);font-weight:500;margin-top:3px;text-transform:uppercase;letter-spacing:.06em}
+.matrix tbody th.rowhead{position:sticky;left:0;z-index:3;background:#081116;text-align:left;padding:11px 16px;border-bottom:1px solid #10242d;vertical-align:top;min-width:300px;width:300px}
+.matrix tbody th.rowhead .opt{display:block;font-weight:600;font-size:14.5px;color:#e6f4fa;line-height:1.3}
+.matrix tbody th.rowhead .note{display:block;font-weight:400;font-size:12px;color:var(--dim);margin-top:3px;line-height:1.35}
+.matrix td{text-align:center;padding:0;border-bottom:1px solid #10242d;border-left:1px solid #0d1f27;height:50px}
+.matrix td .dot{font-family:"Segoe UI Symbol","Apple Symbols",Inter,sans-serif;font-size:19px;line-height:1}
+.s-yes{color:var(--green);background:rgba(38,198,38,.07)}
+.s-part{color:var(--amber);background:rgba(255,176,32,.07)}
+.s-no{color:#5f7079;background:transparent}
+.s-nd{color:#3f4f58;background:transparent}
+.matrix tbody tr:hover td{background:rgba(0,208,208,.06)}
+.matrix tbody tr:hover th.rowhead{background:#0b1a21}
+.matrix tr.grp th{background:linear-gradient(90deg,rgba(0,208,208,.14),rgba(0,208,208,.02) 70%,transparent);border-top:1px solid var(--line2);border-bottom:1px solid #0f2830;padding:9px 16px;text-align:left;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#77e6e6;font-weight:600}
+.scroll-hint{display:none;color:var(--dim);font-size:12.5px;margin:0 2px 8px}
+
+/* cards routes */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:linear-gradient(180deg,rgba(13,26,33,.9),rgba(8,17,22,.9));border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px 16px}
+.card header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.card h3{margin:0;font-size:17px;color:#eafcff;font-family:Electrolize,sans-serif;font-weight:400}
+.pill{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#9be9b7;border:1px solid rgba(38,198,38,.35);background:rgba(38,198,38,.08);padding:3px 8px;border-radius:999px;white-space:nowrap}
+.card ol{margin:0;padding-left:18px;color:#a9bdc7;font-size:14px}
+.card ol li{margin:5px 0}
+.card b{color:#dff7ff;font-weight:600}
+
+/* plain tables */
+table.plain{font-size:14px;min-width:720px}
+table.plain thead th{position:sticky;top:0;background:#0a151b;border-bottom:1px solid var(--line2);text-align:left;padding:11px 14px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9fb6c1}
+table.plain td,table.plain tbody th{border-bottom:1px solid #10242d;padding:11px 14px;vertical-align:top;text-align:left}
+table.plain tbody th{color:#e6f4fa;font-weight:600;width:210px}
+table.plain td{color:#a9bdc7}
+table.plain tr:hover td,table.plain tr:hover th{background:rgba(0,208,208,.04)}
+table.sources tbody th{width:340px;font-weight:500}
+table.sources a{text-decoration:none;border-bottom:1px dotted #2b6470}
+.nowrap{white-space:nowrap;color:var(--dim);font-size:12.5px}
+
+/* fixes */
+.fixes{display:grid;gap:12px}
+.fix{display:grid;grid-template-columns:1fr 1.45fr;gap:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:rgba(9,18,24,.6)}
+.fix>div{padding:16px 18px}
+.fix .says{background:rgba(255,93,93,.05);border-right:1px solid var(--line)}
+.fix .lbl{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#ff9a9a;font-weight:600}
+.fix .lblrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.tbadge{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#ffd9a1;border:1px solid rgba(255,176,32,.35);background:rgba(255,176,32,.08);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.fix .lbl.ok{color:#8fe9b0}
+.fix p{margin:0;font-size:14.5px;color:#c6d8e0}
+.fix .src{grid-column:1/-1;padding:8px 18px;border-top:1px solid var(--line);font-size:11.5px;color:var(--dim);letter-spacing:.03em}
+
+/* outside + note */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.chips span{border:1px solid var(--line2);background:rgba(13,26,33,.8);border-radius:999px;padding:7px 13px;font-size:13.5px;color:#b9cbd5}
+.note-box{border-left:2px solid var(--cyan);background:rgba(0,208,208,.05);padding:14px 18px;border-radius:0 12px 12px 0;color:#b9cbd5;font-size:14.5px;margin:16px 0}
+.note-box b{color:#dff7ff}
+
+details.method{margin-top:18px;border:1px solid var(--line);border-radius:12px;background:rgba(9,18,24,.5);padding:0 16px}
+details.method summary{cursor:pointer;padding:14px 0;color:#9fb6c1;font-size:13.5px}
+details.method div{padding:0 0 16px;color:var(--dim);font-size:13px}
+
+footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0 46px;color:var(--dim);font-size:12.5px}
+footer p{margin:4px 0}
+
+@media (max-width:900px){
+  .fix{grid-template-columns:1fr}
+  .fix .says{border-right:0;border-bottom:1px solid var(--line)}
+}
+@media (max-width:760px){
+  .wrap{padding:0 16px}
+  .hero{padding-top:34px}
+  section{padding-top:40px}
+  .matrix thead th.th-opt,.matrix tbody th.rowhead{min-width:220px;width:220px}
+  .matrix{min-width:800px}
+  .scroll-hint{display:block}
+  .meta{gap:10px}
+  table.plain{min-width:640px}
+}
+@media print{
+  :root{--bg:#fff;--bg2:#fff;--panel:#fff;--panel2:#fff;--line:#d6dde2;--line2:#c3ced5;--txt:#111;--muted:#4c5a63;--dim:#6b7880}
+  body{background:#fff;color:#111;font-size:10.5pt}
+  .toc,.skip,.scroll-hint{display:none!important}
+  .hero{padding-top:0}
+  h1 .grad{color:#0b6b6b;-webkit-text-fill-color:#0b6b6b}
+  .lede,.sub,.note,.card ol,.deck p,table.plain td,.fix p{color:#243038}
+  .table-wrap{max-height:none;overflow:visible;border-color:#c3ced5;background:#fff;box-shadow:none}
+  .matrix{min-width:0;font-size:8.5pt}
+  .matrix td{height:auto}
+  .matrix tbody tr{break-inside:avoid-page;page-break-inside:avoid}
+  .matrix thead th{background:#eef4f6;color:#111}
+  .matrix thead th,.matrix tbody th.rowhead{position:static}
+  .matrix tbody th.rowhead{background:#fff}
+  .matrix tr.grp th{background:#e8f3f4;color:#0b6b6b}
+  .matrix thead th .app{color:#111}
+  .matrix tbody th.rowhead .opt{color:#111}
+  .matrix tbody th.rowhead .note{color:#3d4a52}
+  .note-box{color:#1b2a33;background:#f2f9f9;border-left-color:#0b6b6b}
+  .note-box b{color:#111}
+  .kicker{color:#4c5a63}
+  .kicker .chip{color:#0b5f6b;background:#eef8f8;border-color:#b7d8dd}
+  .fix .lbl{color:#7a2b2b}
+  .fix .lbl.ok{color:#1c7a3c}
+  .tbadge{color:#6b4a00;border-color:#c9a45e;background:#fff6e0}
+  .fix .says{background:#fdf5f5}
+  .chips span{color:#111;background:#fff;border-color:#c3ced5}
+  .card b{color:#111}
+  .deck h3{color:#4c5a63}
+  table.plain thead th{background:#eef4f6;color:#111}
+  details.method summary{color:#111}
+  .s-yes{color:#1c7a3c;background:#eaf7ee}
+  .s-part{color:#8a5a00;background:#fff7e6}
+  .s-no,.s-nd{color:#8a949a}
+  .matrix td,.matrix tbody th.rowhead,table.plain td,table.plain tbody th{border-color:#d6dde2}
+  .card,.deck .d,.fix,details.method{border-color:#d6dde2;background:#fff}
+  .card h3,.deck .app,table.plain tbody th{color:#111}
+  .pill{border-color:#b7d8c3;color:#1c7a3c;background:#f0faf3}
+  tr,.card,.fix{break-inside:avoid}
+  a{color:#0b5f6b}
+}
+
+.numcell{color:var(--cyan);font-family:Electrolize,sans-serif;text-align:center;width:44px}
+.vurl{width:170px;font-family:Electrolize,sans-serif;font-weight:400;color:#9fe9ef;font-size:13px}
+.claim{width:280px}
+.srcell{color:var(--dim);font-size:12.5px;white-space:nowrap}
+table.vids{min-width:1100px}
+table.vids th:nth-child(4),table.vids td:nth-child(4){width:300px}
+table.vids th:nth-child(5),table.vids td:nth-child(5){width:320px}
+table.claims{min-width:1000px}
+section.merged{padding-top:44px}
+@media print{
+  .numcell{color:#0b5f6b}
+  .vurl{color:#0b5f6b}
+  .sec-num{color:#0b5f6b}
+  footer{break-inside:avoid;page-break-inside:avoid}
+}
+.cta-wrap{margin:20px 0 0}
+.cta{display:inline-block;padding:11px 18px;border-radius:999px;border:1px solid rgba(0,208,208,.55);background:rgba(0,208,208,.1);color:#c9fbfb;text-decoration:none;font-size:14px;letter-spacing:.02em}
+.cta:hover{background:rgba(0,208,208,.18);border-color:#00d0d0;color:#eafeff}
+@media print{.cta-wrap{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#mapa">Saltar al contenido</a>
+
+<header class="hero wrap">
+  <div class="kicker">
+    <span class="chip">Documento único</span>
+    <span>11 de diciembre de 2026</span>
+    <span>·</span>
+    <span>5 vídeos · 3 superficies · 13 avisos · 28 fuentes</span>
+  </div>
+  <h1>Nano Banana 3:<br><span class="grad">el mapa completo</span></h1>
+  <p class="lede">Todo lo que hay que saber para no perderse: qué opción vive en cada app, qué herramientas tiene Flow, qué pestañas y controles tiene la app de Gemini, qué planes hacen falta y dónde se quedan cortos los cinco vídeos. Un solo documento, con cada dato atado a su fuente.</p>
+  <div class="meta">
+    <span><b>5</b> vídeos</span>
+    <span><b>7</b> apps</span>
+    <span><b>8</b> herramientas de Flow</span>
+    <span><b>6</b> pestañas de Gemini</span>
+    <span><b>13</b> avisos</span>
+  </div>
+  <p class="cta-wrap"><a class="cta" href="nano-banana-3-mapa-completo.xlsx" download>Descargar el Excel · 9 hojas</a></p>
+</header>
+
+<nav class="toc" aria-label="Índice">
+  <div class="wrap"><ul>
+    <li><a href="#mapa">Mapa entre apps</a></li>
+    <li><a href="#planes">Planes</a></li>
+    <li><a href="#flow">Flow</a></li>
+    <li><a href="#gemini">App de Gemini</a></li>
+    <li><a href="#videos">Los 5 vídeos</a></li>
+    <li><a href="#avisos">13 avisos</a></li>
+    <li><a href="#fuentes">Fuentes</a></li>
+  </ul></div>
+</nav>
+
+<main class="wrap">
+  <section id="mapa" class="merged">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Qué opción vive en cada app</h2></div>
+    <p class="sub">La tabla madre: 22 opciones por 7 superficies. <b>●</b> disponible · <b>◐</b> parcial o con plan · <b>○</b> no · <b>–</b> sin dato oficial. La nota de cada fila explica el matiz.</p>
+    <p class="scroll-hint">En móvil, desliza la tabla en horizontal.</p>
+<div class="table-wrap" role="region" aria-label="Matriz de opciones por aplicación" tabindex="0">
+<table class="matrix">
+<caption class="sr-only">Qué opción de Nano Banana 3 está disponible en cada aplicación de Google. Leyenda: círculo relleno, disponible; medio círculo, parcial o solo con plan; círculo vacío, no disponible; guion, sin dato oficial.</caption>
+<thead><tr><th scope="col" class="th-opt">Opción</th>
+<th scope="col"><span class="app">Gemini app</span><span class="tag">Gratis con límites</span></th>
+<th scope="col"><span class="app">Google Search</span><span class="tag">AI Mode, 18+</span></th>
+<th scope="col"><span class="app">Gemini Notebook</span><span class="tag">Cuenta Google</span></th>
+<th scope="col"><span class="app">Google Flow</span><span class="tag">Gratis o plan</span></th>
+<th scope="col"><span class="app">Google Pics</span><span class="tag">Solo con plan</span></th>
+<th scope="col"><span class="app">Antigravity</span><span class="tag">Cuenta Google</span></th>
+<th scope="col"><span class="app">API / AI Studio</span><span class="tag">Pago por uso</span></th>
+</tr></thead><tbody>
+<tr class="grp"><th colspan="8" scope="colgroup">Crear y editar</th></tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Generar desde texto</span><span class="note">Texto → imagen. En Notebook solo existe como cómic.</span></th>
+<td class="s-yes" title="Sí · Barra lateral Imágenes"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Barra lateral Imágenes</span></td>
+<td class="s-yes" title="Sí"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí</span></td>
+<td class="s-part" title="Parcial · Solo a través de Cómic"><span class="dot" aria-hidden="true">◐</span><span class="sr-only">Parcial · Solo a través de Cómic</span></td>
+<td class="s-yes" title="Sí"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí</span></td>
+<td class="s-yes" title="Sí"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí</span></td>
+<td class="s-yes" title="Sí · El agente la genera"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · El agente la genera</span></td>
+<td class="s-yes" title="Sí"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Editar un objeto concreto</span><span class="note">Seleccionar una cosa y cambiarla sin tocar el resto.</span></th>
+<td class="s-yes" title="Sí · Herramienta Seleccionar"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Herramienta Seleccionar</span></td>
+<td class="s-part" title="Parcial · Por prompt, sin selector"><span class="dot" aria-hidden="true">◐</span><span class="sr-only">Parcial · Por prompt, sin selector</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-yes" title="Sí · Clic sobre el objeto"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Clic sobre el objeto</span></td>
+<td class="s-yes" title="Sí · Clic sobre el objeto"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Clic sobre el objeto</span></td>
+<td class="s-part" title="Parcial · Se lo pides al agente"><span class="dot" aria-hidden="true">◐</span><span class="sr-only">Parcial · Se lo pides al agente</span></td>
+<td class="s-yes" title="Sí · Máscara o prompt"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Máscara o prompt</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Máscara binaria</span><span class="note">Pintar en blanco y negro la zona exacta que se edita.</span></th>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-yes" title="Sí · PNG blanco/negro; base ≤ 2K"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · PNG blanco/negro; base ≤ 2K</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Separar en capas PNG</span><span class="note">Fondo + objetos en PNG transparentes, movibles por separado.</span></th>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-yes" title="Sí · Image Extract: hasta 6 capas"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Image Extract: hasta 6 capas</span></td>
+<td class="s-yes" title="Sí · Capas editables"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Capas editables</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-yes" title="Sí · 3–6 capas por petición"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · 3–6 capas por petición</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">SVG con capas y texto vivo</span><span class="note">Vector editable: texto, capas y efectos que se recalculan.</span></th>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-part" title="Parcial · SVG Editor: Plus/Pro/Ultra"><span class="dot" aria-hidden="true">◐</span><span class="sr-only">Parcial · SVG Editor: Plus/Pro/Ultra</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-yes" title="Sí · task=svg_layering"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · task=svg_layering</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Fondo transparente / recorte</span><span class="note">Stickers, iconos y productos sin fondo, en PNG.</span></th>
+<td class="s-yes" title="Sí · Se pide en el prompt"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Se pide en el prompt</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-yes" title="Sí · Extract / Remove background"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Extract / Remove background</span></td>
+<td class="s-yes" title="Sí · Quitar fondo en 1 clic"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Quitar fondo en 1 clic</span></td>
+<td class="s-yes" title="Sí · PNG en la carpeta del proyecto"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · PNG en la carpeta del proyecto</span></td>
+<td class="s-yes" title="Sí · background=transparent"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · background=transparent</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Color HEX y fuente por nombre</span><span class="note">Recolorear con un código exacto y elegir tipografía.</span></th>
+<td class="s-part" title="Parcial · En el prompt"><span class="dot" aria-hidden="true">◐</span><span class="sr-only">Parcial · En el prompt</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-yes" title="Sí · Selector HEX + cuentagotas"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Selector HEX + cuentagotas</span></td>
+<td class="s-yes" title="Sí · HEX + nombre de fuente"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · HEX + nombre de fuente</span></td>
+<td class="s-part" title="Parcial · En el prompt"><span class="dot" aria-hidden="true">◐</span><span class="sr-only">Parcial · En el prompt</span></td>
+<td class="s-part" title="Parcial · En el prompt"><span class="dot" aria-hidden="true">◐</span><span class="sr-only">Parcial · En el prompt</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Varias imágenes de referencia</span><span class="note">Mantener personaje, producto o marca entre imágenes.</span></th>
+<td class="s-yes" title="Sí · Subes las que quieras"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Subes las que quieras</span></td>
+<td class="s-part" title="Parcial · Una foto con + o Lens"><span class="dot" aria-hidden="true">◐</span><span class="sr-only">Parcial · Una foto con + o Lens</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-yes" title="Sí · Ingredientes y personajes"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Ingredientes y personajes</span></td>
+<td class="s-yes" title="Sí · Imágenes de referencia"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Imágenes de referencia</span></td>
+<td class="s-yes" title="Sí · Capturas o brand kit"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Capturas o brand kit</span></td>
+<td class="s-yes" title="Sí · Hasta 14 imágenes"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Hasta 14 imágenes</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Estilos guardados y plantillas</span><span class="note">Galería de estilos y estilo propio invocado con @nombre.</span></th>
+<td class="s-yes" title="Sí · Galería + @estilo"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Galería + @estilo</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-yes" title="Sí · Add Style"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Add Style</span></td>
+<td class="s-part" title="Parcial · Galería de ideas; sin estilos propios"><span class="dot" aria-hidden="true">◐</span><span class="sr-only">Parcial · Galería de ideas; sin estilos propios</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+</tr>
+<tr class="grp"><th colspan="8" scope="colgroup">Salidas y formatos</th></tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Varias propuestas por prompt</span><span class="note">Comparar cuatro o diez versiones de una vez.</span></th>
+<td class="s-yes" title="Sí · 4; 10 con Pro/Ultra"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · 4; 10 con Pro/Ultra</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-yes" title="Sí · El Agent genera variaciones"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · El Agent genera variaciones</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-nd" title="Sin dato · Según candidateCount"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato · Según candidateCount</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Cómic desde apuntes</span><span class="note">Viñetas con estilo, idioma, formato y longitud.</span></th>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-yes" title="Sí · Studio → Comic"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Studio → Comic</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Assets listos para código</span><span class="note">PNG que acaban en la carpeta del proyecto o en un pipeline.</span></th>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-part" title="Parcial · Descargas y los subes"><span class="dot" aria-hidden="true">◐</span><span class="sr-only">Parcial · Descargas y los subes</span></td>
+<td class="s-part" title="Parcial · Descargas y los subes"><span class="dot" aria-hidden="true">◐</span><span class="sr-only">Parcial · Descargas y los subes</span></td>
+<td class="s-yes" title="Sí · Los deja en el proyecto"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Los deja en el proyecto</span></td>
+<td class="s-yes" title="Sí · Pipeline"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Pipeline</span></td>
+</tr>
+<tr class="grp"><th colspan="8" scope="colgroup">Resolución y control técnico</th></tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">1K nativa</span><span class="note">Unos 1 MP; la base rápida y barata.</span></th>
+<td class="s-yes" title="Sí"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-yes" title="Sí · 20/día sin plan"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · 20/día sin plan</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-yes" title="Sí"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">2K nativa</span><span class="note">Unos 4 MP; texto denso y texturas finas.</span></th>
+<td class="s-part" title="Parcial · Descarga 2K con AI Plus o superior"><span class="dot" aria-hidden="true">◐</span><span class="sr-only">Parcial · Descarga 2K con AI Plus o superior</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-part" title="Parcial · 75/día Plus/Pro; 300 Ultra"><span class="dot" aria-hidden="true">◐</span><span class="sr-only">Parcial · 75/día Plus/Pro; 300 Ultra</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-yes" title="Sí"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Ampliar a 4K</span><span class="note">Unos 16 MP; impresión y marketing.</span></th>
+<td class="s-no" title="No · Tope de descarga: 2K"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No · Tope de descarga: 2K</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-part" title="Parcial · 200/día solo Ultra"><span class="dot" aria-hidden="true">◐</span><span class="sr-only">Parcial · 200/día solo Ultra</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-yes" title="Sí"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Ampliar a 8K</span><span class="note">Unos 67 MP; gran formato y arquitectura.</span></th>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-part" title="Parcial · 50/día; solo web y Ultra"><span class="dot" aria-hidden="true">◐</span><span class="sr-only">Parcial · 50/día; solo web y Ultra</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-yes" title="Sí · 11.340 tokens de imagen"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · 11.340 tokens de imagen</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Tamaño a medida (W×H)</span><span class="note">Píxeles exactos, no solo presets.</span></th>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-yes" title="Sí · ≈512²–2048²; 1:8–8:1"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · ≈512²–2048²; 1:8–8:1</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Relación de aspecto</span><span class="note">Del 1:1 al 21:9, y verticales extremos.</span></th>
+<td class="s-yes" title="Sí · 16:9, 4:3, 1:1, 3:4, 9:16"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · 16:9, 4:3, 1:1, 3:4, 9:16</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-part" title="Parcial · Formato del cómic"><span class="dot" aria-hidden="true">◐</span><span class="sr-only">Parcial · Formato del cómic</span></td>
+<td class="s-yes" title="Sí · Lienzos y recorte"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Lienzos y recorte</span></td>
+<td class="s-yes" title="Sí · Lienzos"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Lienzos</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-yes" title="Sí · 14 ratios + 1:8–8:1"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · 14 ratios + 1:8–8:1</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Nivel de razonamiento</span><span class="note">Más pensar para prompts complejos; menos para ir rápido.</span></th>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-yes" title="Sí · high / medium / minimal"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · high / medium / minimal</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Apoyo en búsqueda real</span><span class="note">Que el modelo consulte web o imágenes para acertar el sujeto.</span></th>
+<td class="s-part" title="Parcial · Conocimiento y búsqueda del modelo"><span class="dot" aria-hidden="true">◐</span><span class="sr-only">Parcial · Conocimiento y búsqueda del modelo</span></td>
+<td class="s-yes" title="Sí · Es búsqueda"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Es búsqueda</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-nd" title="Sin dato"><span class="dot" aria-hidden="true">–</span><span class="sr-only">Sin dato</span></td>
+<td class="s-yes" title="Sí · web_search / image_search"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · web_search / image_search</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Vídeo o YouTube como entrada</span><span class="note">Generar a partir de fotogramas de un vídeo.</span></th>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-yes" title="Sí · Vídeo local, GCS o YouTube"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Vídeo local, GCS o YouTube</span></td>
+</tr>
+<tr>
+<th scope="row" class="rowhead"><span class="opt">Lote y caché</span><span class="note">Procesar en batch a mitad de precio y reutilizar contexto.</span></th>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-no" title="No"><span class="dot" aria-hidden="true">○</span><span class="sr-only">No</span></td>
+<td class="s-yes" title="Sí · Batch −50%; caché implícita"><span class="dot" aria-hidden="true">●</span><span class="sr-only">Sí · Batch −50%; caché implícita</span></td>
+</tr>
+</tbody></table></div>
+    <div class="note-box"><b>La lectura rápida:</b> Gemini es para editar ya; Flow y Pics son los únicos que separan capas; el SVG vive en la API y en el SVG Editor de Flow; el 4K/8K real solo está en Flow (Ultra) y en la API. Para máscara, tamaño exacto o <i>thinking</i>, no hay atajo: API.</div>
+  </section>
+
+  <section id="planes">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Planes por app</h2></div>
+    <p class="sub">Quién entra, con qué resolución y con qué límite. Las cifras son las que publica Google; lo que no publica se marca como tal.</p>
+    <p class="scroll-hint">En móvil, desliza esta tabla para ver resolución y límites.</p>
+<div class="table-wrap small">
+<table class="plain">
+<thead><tr><th scope="col">Aplicación</th><th scope="col">Quién entra</th><th scope="col">Resolución</th><th scope="col">Límites</th></tr></thead><tbody>
+<tr><th scope="row">Gemini app</th><td>18+; gratis con límites</td><td>1K gratis; 2K con AI Plus o superior</td><td>4 imágenes por prompt; 10 con AI Pro o Ultra</td></tr>
+<tr><th scope="row">Google Search</th><td>18+ con AI Mode</td><td>Sin dato</td><td>Sin cifra publicada</td></tr>
+<tr><th scope="row">Gemini Notebook</th><td>Cuenta Google</td><td>Sin dato</td><td>Sin cifra publicada</td></tr>
+<tr><th scope="row">Google Flow</th><td>Gratis, AI Plus, Pro y Ultra</td><td>1K; 2K con plan; 4K y 8K solo Ultra</td><td>1K: 20 (gratis) / 150 (Plus y Pro) / 600 (Ultra). 2K: 75 (Plus y Pro) / 300 (Ultra). 4K: 200 (Ultra). 8K: 50 (Ultra, solo web)</td></tr>
+<tr><th scope="row">Google Pics</th><td>AI Pro, Ultra, AI Pro for Education y Workspace seleccionado</td><td>Sin tabla oficial</td><td>Descargar en alta resolución consume más cuota</td></tr>
+<tr><th scope="row">Antigravity</th><td>Cuenta personal de Google, sin configurar</td><td>Sin dato</td><td>Sin cifra publicada</td></tr>
+<tr><th scope="row">API / AI Studio</th><td>Pago por uso; AI Studio con clave o plan</td><td>Hasta 8K</td><td>1K 0,034 $; 2K 0,050 $; 4K 0,113 $; 8K 0,340 $ por imagen. Lote: −50%</td></tr>
+</tbody></table></div>
+    <div class="note-box"><b>Ojo:</b> en la app de Gemini el techo es 2K; en Flow, 4K y 8K son de Ultra (8K solo web); en la API pagas por nivel. Pics no tiene versión gratuita.</div>
+  </section>
+
+  <section id="flow">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Flow: las 8 herramientas y el editor</h2></div>
+    <p class="sub">Web y solo con plan (Plus, Pro o Ultra). Las cuatro primeras son las que más se enseñan en los vídeos; las otras cuatro completan el catálogo.</p>
+    <p class="scroll-hint">En móvil, desliza la tabla en horizontal.</p>
+<div class="table-wrap small"><table class="plain tools">
+<thead><tr><th scope="col">#</th><th scope="col">Herramienta</th><th scope="col">Qué hace</th><th scope="col">Cuota/día<br><span class="thsub">Plus/Pro · Ultra</span></th><th scope="col">En el vídeo</th></tr></thead><tbody>
+<tr><td class="num">1</td><th scope="row" class="tname">Image Extract</th><td>Separa la imagen en hasta 6 capas PNG transparentes y rellena el hueco. Vista Explode/Depth, 2D, descarga y reordena capas.</td><td class="nowrap2">30 / 120</td><td class="v-yes">Sí</td></tr>
+<tr><td class="num">2</td><th scope="row" class="tname">SVG Editor</th><td>Convierte la imagen en SVG con capas y texto editable; exporta SVG para Figma o Illustrator, o PNG plano.</td><td class="nowrap2">15 / 60</td><td class="v-yes">Sí</td></tr>
+<tr><td class="num">3</td><th scope="row" class="tname">Blueprint Editor</th><td>Foto de una habitación → plano 2D y 3D editable. Mueve muebles y cámara, y vuelve a renderizar la escena.</td><td class="nowrap2">–</td><td class="v-yes">Sí</td></tr>
+<tr><td class="num">4</td><th scope="row" class="tname">Parallax Poster</th><td>Póster plano → capas con profundidad 2.5D y animación por capa (entrada, bucle, salida). Exporta vídeo.</td><td class="nowrap2">–</td><td class="v-yes">Sí</td></tr>
+<tr><td class="num">5</td><th scope="row" class="tname">Sticker Maker</th><td>Recorta un sujeto y lo convierte en sticker: estilos, borde, materiales (vinilo, holográfico, dorado) y animación de despegue.</td><td class="nowrap2">–</td><td class="v-no">No</td></tr>
+<tr><td class="num">6</td><th scope="row" class="tname">Image Brush</th><td>Convierte objetos extraídos en pinceles: pintas y el objeto se repite por el lienzo.</td><td class="nowrap2">–</td><td class="v-no">No</td></tr>
+<tr><td class="num">7</td><th scope="row" class="tname">Collage</th><td>Recorta sujetos de varias fotos y los pega en un lienzo con cintas, sellos, bordes y opacidad.</td><td class="nowrap2">–</td><td class="v-no">No</td></tr>
+<tr><td class="num">8</td><th scope="row" class="tname">Form Fill</th><td>Mete texto o imagen dentro de una forma, con tipografía, color HEX y materiales (vinilo, arcilla, cromo).</td><td class="nowrap2">–</td><td class="v-no">No</td></tr>
+</tbody></table></div>
+    <p class="sub" style="margin-top:26px">El editor de imagen, herramienta a herramienta. Todo esto está en la versión gratuita salvo la resolución y el número de propuestas.</p>
+    <p class="scroll-hint">En móvil, desliza la tabla en horizontal.</p>
+<div class="table-wrap small"><table class="plain">
+<thead><tr><th scope="col">Opción</th><th scope="col">Dónde está</th><th scope="col">Disponible</th><th scope="col">Nota</th></tr></thead><tbody>
+<tr><th scope="row">Generar desde texto</th><td>Caja de prompt</td><td class="nowrap2">20/día gratis</td><td>150 Plus/Pro · 600 Ultra (1K)</td></tr>
+<tr><th scope="row">Elegir 1K o 2K</th><td>Ajustes del prompt</td><td class="nowrap2">1K sí · 2K con plan</td><td>2K: 75 Plus/Pro · 300 Ultra</td></tr>
+<tr><th scope="row">Nivel de razonamiento</th><td>Ajustes del prompt</td><td class="nowrap2">Sin dato</td><td>El vídeo lo muestra; la ayuda no lo documenta</td></tr>
+<tr><th scope="row">Detectar objetos</th><td>Clic sobre la imagen</td><td class="nowrap2">Sí</td><td>Segmentos al pasar el ratón</td></tr>
+<tr><th scope="row">Mover, escalar y rotar</th><td>Arrastrar el objeto</td><td class="nowrap2">Sí</td><td>El modelo recompone la escena</td></tr>
+<tr><th scope="row">Editar varios objetos</th><td>Cola de cambios</td><td class="nowrap2">Sí</td><td>Hasta 5 cambios por tanda</td></tr>
+<tr><th scope="row">Eliminar objeto</th><td>Menú del objeto</td><td class="nowrap2">Sí</td><td>Rellena el hueco con la escena</td></tr>
+<tr><th scope="row">Extraer objeto</th><td>Menú del objeto</td><td class="nowrap2">Sí</td><td>Lo saca como imagen aparte</td></tr>
+<tr><th scope="row">Eliminar fondo</th><td>Menú del objeto</td><td class="nowrap2">Sí</td><td>Lo deja sobre transparente</td></tr>
+<tr><th scope="row">Recolorear con HEX</th><td>Menú del objeto</td><td class="nowrap2">Sí</td><td>Mantiene luz y textura</td></tr>
+<tr><th scope="row">Editar con prompt</th><td>Menú del objeto</td><td class="nowrap2">Sí</td><td>Cambio localizado en ese objeto</td></tr>
+<tr><th scope="row">Recortar</th><td>Lateral de la imagen</td><td class="nowrap2">Sí</td><td>Cambia el encuadre</td></tr>
+<tr><th scope="row">Editar 5 imágenes a la vez</th><td>Selección múltiple</td><td class="nowrap2">Sí</td><td>El post oficial: hasta 5; el acceso por plan no se detalla</td></tr>
+<tr><th scope="row">Ampliar una capa</th><td>Panel de capas</td><td class="nowrap2">Sin dato</td><td>Solo visto en el vídeo</td></tr>
+<tr><th scope="row">Exportar PNG/JPEG</th><td>Menú de descarga</td><td class="nowrap2">Sí</td><td>También guarda en el grid del proyecto</td></tr>
+</tbody></table></div>
+    <div class="note-box"><b>La diferencia que más se confunde:</b> Image Extract devuelve <i>PNG</i> por capas (para mover y componer); SVG Editor devuelve <i>vector</i> con texto editable (para logos y Figma).</div>
+  </section>
+
+  <section id="gemini">
+    <div class="sec-head"><span class="sec-num">04</span><h2>La app de Gemini: 6 pestañas y 10 controles</h2></div>
+    <p class="sub">La otra mitad del modelo. Aquí no hay capas reales ni 4K: hay edición por objetos, estilos, plantillas y descarga en 1K o 2K.</p>
+    <p class="scroll-hint">En móvil, desliza la tabla en horizontal.</p>
+<div class="table-wrap small"><table class="plain">
+<thead><tr><th scope="col">Pestaña</th><th scope="col">En inglés</th><th scope="col">Qué hace</th><th scope="col">Plan</th><th scope="col">En el vídeo</th></tr></thead><tbody>
+<tr><th scope="row">Destacados</th><td class="dimcell">Featured</td><td>Galería de plantillas y estilos listos para empezar. Cambian según la cuenta y el país.</td><td class="nowrap2">Gratis</td><td class="v-yes">Sí</td></tr>
+<tr><th scope="row">Reestilizar</th><td class="dimcell">Restyle</td><td>Decenas de efectos: hora azul, carta de tarot, vista de pájaro, quitar fondo, retrato de estudio.</td><td class="nowrap2">Gratis</td><td class="v-yes">Sí</td></tr>
+<tr><th scope="row">Diseñar</th><td class="dimcell">Design</td><td>Plantillas de póster, logo, invitación y monograma; maqueta y escribe el texto por ti.</td><td class="nowrap2">Gratis</td><td class="v-yes">Sí</td></tr>
+<tr><th scope="row">Visualizar</th><td class="dimcell">Visualise</td><td>Producto en escena, materiales, escala, cenital (flat lay), figura de colección y pegatinas.</td><td class="nowrap2">Gratis</td><td class="v-yes">Sí</td></tr>
+<tr><th scope="row">Creadores</th><td class="dimcell">Creators</td><td>Estilos de artistas reales (Mini Me, cianotipo, etc.) aplicados a tu foto.</td><td class="nowrap2">Gratis</td><td class="v-yes">Sí</td></tr>
+<tr><th scope="row">GIFs</th><td class="dimcell">GIFs</td><td>GIF en bucle de unos 3 segundos a partir de una foto o un prompt. Solo en 8 países (España no está).</td><td class="nowrap2">Requiere plan</td><td class="v-no">No</td></tr>
+</tbody></table></div>
+    <p class="sub" style="margin-top:26px">El editor y los extras que el tercer y el cuarto vídeo usan a fondo.</p>
+    <p class="scroll-hint">En móvil, desliza la tabla en horizontal.</p>
+<div class="table-wrap small"><table class="plain">
+<thead><tr><th scope="col">Opción</th><th scope="col">Dónde está</th><th scope="col">Disponible</th><th scope="col">Qué hace</th></tr></thead><tbody>
+<tr><th scope="row">Describir</th><td>Caja de prompt del editor</td><td class="nowrap2">Gratis</td><td>Pides el cambio con palabras</td></tr>
+<tr><th scope="row">Seleccionar</th><td>Menú del editor</td><td class="nowrap2">Gratis</td><td>Puntos blancos por objeto; reescribes su descripción</td></tr>
+<tr><th scope="row">Añadir un objeto</th><td>Clic en cualquier punto</td><td class="nowrap2">Gratis</td><td>Respeta luz y sombra de la escena</td></tr>
+<tr><th scope="row">Borrar</th><td>Menú del editor</td><td class="nowrap2">Gratis</td><td>Pintas encima y reconstruye lo que había</td></tr>
+<tr><th scope="row">Cambiar tamaño</th><td>Menú del editor</td><td class="nowrap2">Gratis</td><td>16:9, 4:3, 1:1, 3:4 y 9:16; rellena lo que falta</td></tr>
+<tr><th scope="row">Cambiar estilo</th><td>Menú del editor</td><td class="nowrap2">Gratis</td><td>Presets, incluidos ángulos de cámara</td></tr>
+<tr><th scope="row">Combinar fotos</th><td>Subir 2+ imágenes</td><td class="nowrap2">Gratis</td><td>Integra sujetos, productos o un póster en otra escena</td></tr>
+<tr><th scope="row">Estilo reutilizable</th><td>@nombre del estilo</td><td class="nowrap2">Gratis</td><td>Se guarda y se aplica a cualquier imagen</td></tr>
+<tr><th scope="row">Descargar</th><td>Menú de la imagen</td><td class="nowrap2">1K gratis · 2K con plan</td><td>La app no pasa de 2K</td></tr>
+<tr><th scope="row">4 o 10 imágenes</th><td>Caja de prompt</td><td class="nowrap2">4 gratis · 10 Pro/Ultra</td><td>Para comparar versiones</td></tr>
+</tbody></table></div>
+    <div class="note-box"><b>Lo que la app no hace:</b> separar capas con transparencia (genera imágenes separadas, no capas), 4K/8K y máscaras binarias. Para eso, Flow, Pics o la API.</div>
+  </section>
+
+  <section id="videos">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Los 5 vídeos, de un vistazo</h2></div>
+    <p class="sub">Qué enseña cada uno, qué aporta y dónde se queda corto. Los avisos concretos, con fuente, están en la sección siguiente.</p>
+    <p class="scroll-hint">En móvil, desliza la tabla en horizontal.</p>
+<div class="table-wrap small"><table class="plain vids">
+<thead><tr><th scope="col">#</th><th scope="col">Vídeo</th><th scope="col">Foco</th><th scope="col">Qué aporta</th><th scope="col">Dónde falla</th></tr></thead><tbody>
+<tr><td class="numcell">1</td><th scope="row" class="vurl">youtu.be/OafnG4vCzcU</th><td>Dónde está cada función</td><td>Mapa entre 7 apps; correcciones de Pics y SVG; planes.</td><td>SVG sí está en Flow; Pics no está abandonada; Gemini no pasa de 2K.</td></tr>
+<tr><td class="numcell">2</td><th scope="row" class="vurl">youtu.be/nnalyGMzaK4</th><td>Las 8 herramientas de Flow</td><td>Recorrido de 4 herramientas, upscale por capa, 3D y Parallax.</td><td>«Solo con Pro» (hay 20/día gratis); Pro se retira el 22-dic.</td></tr>
+<tr><td class="numcell">3</td><th scope="row" class="vurl">youtu.be/XKuocZ2Fjmg</th><td>Tutorial de la app de Gemini</td><td>Flujo crear → editar → diseñar; 4 errores de prompt.</td><td>«Totalmente gratis» sin matices; el ángulo es un preset, no un extra.</td></tr>
+<tr><td class="numcell">4</td><th scope="row" class="vurl">youtu.be/JSRLwVJgjSk</th><td>Review de la app de Gemini</td><td>Consistencia en 3 ediciones, velocidad, GIF/vídeo, infografías, estilo propio.</td><td>«Corre sobre Gemini 4»; GIF gratis; estilos @ para vídeo y PDF.</td></tr>
+<tr><td class="numcell">5</td><th scope="row" class="vurl">youtu.be/lpXSWFa36dw</th><td>Prueba de capas en Gemini</td><td>Consistencia, estilos propios, GIF y experimento de «3 capas».</td><td>«Edición por capas» en la app: no son capas reales, son imágenes separadas.</td></tr>
+</tbody></table></div>
+  </section>
+
+  <section id="avisos">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Los 13 avisos</h2></div>
+    <p class="sub">Cada afirmación de los vídeos que no aguanta el contraste con la documentación, con lo que dicen las fuentes y de dónde sale. El número remite al vídeo de la tabla anterior.</p>
+    <p class="scroll-hint">En móvil, desliza la tabla en horizontal.</p>
+<div class="table-wrap small"><table class="plain claims">
+<thead><tr><th scope="col">Vídeo</th><th scope="col">Dice el vídeo</th><th scope="col">Lo que dicen las fuentes</th><th scope="col">Fuente</th></tr></thead><tbody>
+<tr><td class="numcell">1</td><th scope="row" class="claim">«El SVG solo se puede exportar por la API»</th><td>Flow tiene un <b>SVG Editor</b> para Plus, Pro y Ultra (15/60 usos al día). El SVG con capas y texto vivo sí está documentado en la API.</td><td class="srcell">Ayuda de Flow · 9to5Google</td></tr>
+<tr><td class="numcell">1</td><th scope="row" class="claim">«Google Pics está abandonada»</th><td>Pics recibió Nano Banana 3 el mismo día: capas, quitar fondo en un clic, referencias y galería. Eso sí, solo con plan.</td><td class="srcell">Blog de Workspace</td></tr>
+<tr><td class="numcell">1</td><th scope="row" class="claim">La app de Gemini como sustituta de todo</th><td>La app no separa capas y descarga como máximo <b>2K</b>; 4K/8K están en Flow (Ultra) y en la API.</td><td class="srcell">Ayuda de Gemini</td></tr>
+<tr><td class="numcell">2</td><th scope="row" class="claim">«Solo puedes generar imágenes en Flow con una cuenta Pro»</th><td>La ayuda da <b>20 imágenes 1K al día sin plan</b>; lo que exige plan son las 8 herramientas y las funciones avanzadas del editor (Pro/Ultra).</td><td class="srcell">Ayuda de Flow</td></tr>
+<tr><td class="numcell">2</td><th scope="row" class="claim">«Nano Banana Pro fue reemplazada por la 3»</th><td>Conviven: la 3 llega el 8 de diciembre y Pro <b>se retira el 22</b>.</td><td class="srcell">Ayuda de Flow</td></tr>
+<tr><td class="numcell">2</td><th scope="row" class="claim">«Upscale por capa» dentro de Image Extract</th><td>El vídeo lo enseña, pero ni la ayuda ni el blog de Labs describen un upscale por capa.</td><td class="srcell">Ayuda de Flow · vídeo</td></tr>
+<tr><td class="numcell">3</td><th scope="row" class="claim">«Totalmente gratis desde Gemini»</th><td>Sí para 18+, con cupo diario y 1K. El 2K, el GIF y las 10 imágenes son de pago (Plus/Pro/Ultra).</td><td class="srcell">Blog y ayuda de Gemini</td></tr>
+<tr><td class="numcell">3</td><th scope="row" class="claim">«Cambiar el ángulo de la cámara es un extra»</th><td>Es un <b>preset de Reestilizar</b> (vista de pájaro, ángulos altos y bajos), no una herramienta aparte.</td><td class="srcell">Guía de presets · Stork</td></tr>
+<tr><td class="numcell">4</td><th scope="row" class="claim">«Nano Banana 3 corre sobre Gemini 4»</th><td>El model card dice que es de la <b>serie Gemini 3</b> y que está adaptado de <b>Gemini 3.6 Flash</b>. Gemini 4 puede aportar piezas, no es la base.</td><td class="srcell">Model card de DeepMind</td></tr>
+<tr><td class="numcell">4</td><th scope="row" class="claim">«Los GIF están también para cuentas gratuitas»</th><td>El GIF <b>requiere plan de AI</b> y solo se crea en 8 países (Australia, Canadá, Francia, Alemania, Japón, Corea, Reino Unido y EE. UU.). España no está.</td><td class="srcell">Ayuda de Gemini</td></tr>
+<tr><td class="numcell">4</td><th scope="row" class="claim">«Los estilos con @ sirven para vídeo, presentaciones y PDF»</th><td>El blog solo documenta imágenes (invitaciones, posts, flyers y slides como imagen). Para vídeo o PDF no hay nada publicado.</td><td class="srcell">Blog de Gemini</td></tr>
+<tr><td class="numcell">5</td><th scope="row" class="claim">«Sepárame en tres capas esta fotografía»</th><td>La app no produce capas con transparencia ni posición: genera varias imágenes separadas que luego se recomponen. Las capas reales están en Pics, Flow y la API.</td><td class="srcell">Blog de Gemini · ayuda · Flow</td></tr>
+<tr><td class="numcell">5</td><th scope="row" class="claim">«Con Hydrogen en cuentas free se puede utilizar»</th><td>No hay documentación pública del selector Hydrogen en la app ni de que esté en el plan gratuito. Queda como <b>sin verificar</b>.</td><td class="srcell">—</td></tr>
+</tbody></table></div>
+  </section>
+
+  <section id="fuentes">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Fuentes</h2></div>
+    <p class="sub">Documentación oficial primero; prensa y guías solo para lo que Google no detalla. Consulta: 11 de diciembre de 2026.</p>
+    <p class="scroll-hint">En móvil, desliza esta tabla.</p>
+<div class="table-wrap small"><table class="plain sources">
+<thead><tr><th scope="col">Fuente</th><th scope="col">Fecha</th><th scope="col">Qué aporta</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://blog.google/innovation-and-ai/products/gemini-app/nano-banana-3-gemini-app/" target="_blank" rel="noopener noreferrer">Introducing Nano Banana 3 and a fresh new image experience in Gemini</a></th><td class="nowrap">2026-12-08</td><td>Editor de la app de Gemini, estilos, 4/10 imágenes, transparencia.</td></tr>
+<tr><th scope="row"><a href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-nano-banana-3" target="_blank" rel="noopener noreferrer">Introducing Nano Banana 3: precision and control at enterprise scale</a></th><td class="nowrap">2026-12-09</td><td>Capas, SVG, transparencia, precio 1K y disponibilidad empresarial.</td></tr>
+<tr><th scope="row"><a href="https://cloud.google.com/blog/topics/developers-practitioners/devs-guide-to-nano-banana-3" target="_blank" rel="noopener noreferrer">Developer's guide to Nano Banana 3</a></th><td class="nowrap">2026-12-09</td><td>Parámetros: image_size, thinking_level, máscaras, SVG, upscale, referencias.</td></tr>
+<tr><th scope="row"><a href="https://docs.cloud.google.com/gemini/platform/models/gemini/nano-banana-3" target="_blank" rel="noopener noreferrer">Gemini Nano Banana 3 · documentación del modelo</a></th><td class="nowrap">2026-12-10</td><td>Tabla de resoluciones y tokens, ratios, límites y formatos.</td></tr>
+<tr><th scope="row"><a href="https://support.google.com/flow/answer/16729550" target="_blank" rel="noopener noreferrer">Create &amp; edit images in Google Flow</a></th><td class="nowrap">consultado 2026-12-11</td><td>Herramientas de Flow, Image Extract, SVG Editor, cuotas por plan y 4K/8K.</td></tr>
+<tr><th scope="row"><a href="https://support.google.com/gemini/answer/14286560" target="_blank" rel="noopener noreferrer">Generate &amp; edit images with Gemini Apps</a></th><td class="nowrap">consultado 2026-12-11</td><td>Editor (Seleccionar, Reestilizar, Redimensionar, Borrar) y resolución de descarga.</td></tr>
+<tr><th scope="row"><a href="https://blog.google/products-and-platforms/products/workspace/nano-banana-google-pics/" target="_blank" rel="noopener noreferrer">Nano Banana 3 comes to Google Pics</a></th><td class="nowrap">2026-12-08</td><td>Capas, quitar fondo, referencias y planes que dan acceso a Pics.</td></tr>
+<tr><th scope="row"><a href="https://support.google.com/docs/answer/17256710" target="_blank" rel="noopener noreferrer">Learn about Google Pics availability</a></th><td class="nowrap">consultado 2026-12-11</td><td>Planes y cuentas con acceso; aviso de consumo al descargar en alta resolución.</td></tr>
+<tr><th scope="row"><a href="https://antigravity.google/blog/nano-banana-3/" target="_blank" rel="noopener noreferrer">Nano Banana 3 in Google Antigravity</a></th><td class="nowrap">2026-12-08</td><td>Subagente de imagen, PNG transparentes y referencias de marca.</td></tr>
+<tr><th scope="row"><a href="https://blog.google/innovation-and-ai/products/gemini-notebook/comic/" target="_blank" rel="noopener noreferrer">Create comics with Gemini Notebook</a></th><td class="nowrap">2026-12-08</td><td>Studio → Comic, con estilo, idioma, formato y longitud.</td></tr>
+<tr><th scope="row"><a href="https://9to5google.com/2026/12/08/nano-banana-3-launch/" target="_blank" rel="noopener noreferrer">Google rolling out Nano Banana 3, new Gemini app image editor</a></th><td class="nowrap">2026-12-08</td><td>Disponibilidad por tipo de usuario y SVG en API o Flow.</td></tr>
+<tr><th scope="row"><a href="https://shiftdelete.net/en/google-nano-banana-3-layers-transparent-backgrounds" target="_blank" rel="noopener noreferrer">Google Nano Banana 3 Adds Layers and Transparent Backgrounds</a></th><td class="nowrap">2026-12-08</td><td>Disponibilidad por plan, precios derivados y límites de Pics.</td></tr>
+<tr><th scope="row"><a href="https://www.tutkit.com/en/news/1371-nano-banana-3-gemini-edit-objects" target="_blank" rel="noopener noreferrer">Nano Banana 3: Changing individual objects in Gemini</a></th><td class="nowrap">2026-12</td><td>Contraste app de Gemini vs Pics: capas solo en Pics/Flow/API.</td></tr>
+<tr><th scope="row"><a href="https://youtu.be/OafnG4vCzcU" target="_blank" rel="noopener noreferrer">Vídeo analizado (transcripción automática en español)</a></th><td class="nowrap">consultado 2026-12-11</td><td>Origen del encargo: reparto de funciones entre las apps de Google.</td></tr>
+<tr><th scope="row"><a href="https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-nano-banana-3/" target="_blank" rel="noopener noreferrer">Bringing Nano Banana 3 to Google Flow</a></th><td class="nowrap">2026-12-08</td><td>Editor (selección, color, extracción, 5 imágenes), 8 Flow Tools, web-only.</td></tr>
+<tr><th scope="row"><a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/" target="_blank" rel="noopener noreferrer">Nano Banana 3 brings precise creative control to your images</a></th><td class="nowrap">2026-12-08</td><td>Capacidades del modelo y disponibilidad por producto.</td></tr>
+<tr><th scope="row"><a href="https://support.google.com/flow/answer/16352836" target="_blank" rel="noopener noreferrer">Learn about Google Flow models &amp; supported features</a></th><td class="nowrap">consultado 2026-12-11</td><td>Modelos de imagen y retirada de Nano Banana Pro el 22-dic.</td></tr>
+<tr><th scope="row"><a href="https://support.google.com/flow/answer/17104535" target="_blank" rel="noopener noreferrer">Create &amp; manage Tools in Google Flow</a></th><td class="nowrap">consultado 2026-12-11</td><td>Herramientas solo web/PC; crear herramientas requiere plan.</td></tr>
+<tr><th scope="row"><a href="https://x.com/FlowbyGoogle/status/2130435097681883138" target="_blank" rel="noopener noreferrer">Google Flow en X: «Introducing 8 new Google Flow Tools»</a></th><td class="nowrap">2026-12-08</td><td>Anuncio de las 8 herramientas y acceso para Pro/Ultra.</td></tr>
+<tr><th scope="row"><a href="https://ppc.land/google-flow-adds-nano-banana-3-taking-image-upscaling-to-8k/" target="_blank" rel="noopener noreferrer">Google Flow adds Nano Banana 3, taking image upscaling to 8K</a></th><td class="nowrap">2026-12-09</td><td>Análisis del post oficial: 5 imágenes, 14 referencias, 1K/2K/8K.</td></tr>
+<tr><th scope="row"><a href="https://rar.design/posts/google-flow-tools-nano-banana-3-guide" target="_blank" rel="noopener noreferrer">Google Flow 8 個新工具怎麼挑？</a></th><td class="nowrap">2026-12-10</td><td>Detalle de las 8 herramientas: nombres y flujos.</td></tr>
+<tr><th scope="row"><a href="https://youtu.be/nnalyGMzaK4" target="_blank" rel="noopener noreferrer">Vídeo analizado (transcripción automática en español)</a></th><td class="nowrap">consultado 2026-12-11</td><td>Origen del encargo: recorrido por el editor y 4 de las 8 herramientas.</td></tr>
+<tr><th scope="row"><a href="https://www.theaiimpact.co/guides/nano-banana-3" target="_blank" rel="noopener noreferrer">Nano Banana 3 cheat guide: every Gemini preset</a></th><td class="nowrap">2026-12-09</td><td>Pestañas (Featured, Restyle, Design, Visualise, Creators, GIFs) y catálogo de tiles.</td></tr>
+<tr><th scope="row"><a href="https://www.stork.ai/blog/nano-banana-3-brings-image-editing-to-gemini" target="_blank" rel="noopener noreferrer">Nano Banana 3 in Gemini: Image Generation and Editing Tested</a></th><td class="nowrap">2026-12-10</td><td>Confirma ángulos altos y bajos dentro de Reestilizar.</td></tr>
+<tr><th scope="row"><a href="https://youtu.be/XKuocZ2Fjmg" target="_blank" rel="noopener noreferrer">Vídeo analizado (transcripción automática en español)</a></th><td class="nowrap">consultado 2026-12-11</td><td>Origen del encargo: recorrido por la app y los cuatro errores de prompt.</td></tr>
+<tr><th scope="row"><a href="https://deepmind.google/models/model-cards/nano-banana-3/" target="_blank" rel="noopener noreferrer">Nano Banana 3 · Model Card</a></th><td class="nowrap">2026-12-08</td><td>Serie Gemini 3 y dependencia de Gemini 3.6 Flash.</td></tr>
+<tr><th scope="row"><a href="https://youtu.be/JSRLwVJgjSk" target="_blank" rel="noopener noreferrer">Review del cuarto vídeo (consistencia, GIF, estilos)</a></th><td class="nowrap">consultado 2026-12-11</td><td>Pruebas de velocidad, consistencia e infografías; afirmaciones corregidas.</td></tr>
+<tr><th scope="row"><a href="https://youtu.be/lpXSWFa36dw" target="_blank" rel="noopener noreferrer">Prueba de capas del quinto vídeo</a></th><td class="nowrap">consultado 2026-12-11</td><td>Experimento de «3 capas» en la app de Gemini.</td></tr>
+</tbody></table></div>
+    <details class="method">
+      <summary>Cómo se ha hecho y qué no se ha podido verificar</summary>
+      <div>
+        <p>Se leyeron las transcripciones automáticas de los cinco vídeos y se contrastó cada afirmación con el blog de Gemini, el blog de Google Labs, los blogs de Workspace y DeepMind, el model card, las páginas de ayuda de Gemini y Flow y dos guías de presets. Las tablas se generan desde una única fuente de datos para que HTML, Excel y dossier digan lo mismo.</p>
+        <p><b>Sin verificar:</b> la cifra exacta de imágenes diarias de la app de Gemini (Google no la publica); los límites de las seis herramientas de Flow sin cuota publicada; el selector Hydrogen en cuentas gratuitas; los nombres de los tiles «figura» y «tótem»; y el ranking de Arena que cita el cuarto vídeo.</p>
+        <p><b>Cambia rápido:</b> el despliegue empezó el 8 de diciembre de 2026 y sigue en curso; país, plan y cuenta cambian lo que ves.</p>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>Nano Banana 3 · el mapa completo</b> — documento del 11 de diciembre de 2026.</p>
+  <p>Cinco vídeos analizados, tres superficies (apps de Google, Flow y la app de Gemini), 13 avisos verificados y 28 fuentes. Publicado en atnojs.es · <a href="nano-banana-3-mapa-completo.xlsx" download>Descargar el Excel (9 hojas)</a> · <a href="https://atnojs.es/">Volver al directorio</a>.</p>
+</div></footer>
+</body>
+</html>
