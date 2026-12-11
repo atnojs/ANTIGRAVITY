@@ -102,6 +102,7 @@
         ratioChips: $('#ratioChips'),
         countChips: $('#countChips'),
         btnGenerate: $('#btnGenerate'),
+        btnRemoveBg: $('#btnRemoveBg'),
         btnLabel: $('#btnLabel'),
         btnIcon: $('#btnIcon'),
         queueNote: $('#queueNote'),
@@ -2896,6 +2897,32 @@
         return `Edita la imagen adjunta manteniendo intacto todo lo que no se indique${suffix}: ${clean}`;
     }
 
+    /* Prompt canónico del recorte con fondo transparente (botón «Quitar fondo»).
+       Pide alfa explícito y conserva pelo, bordes y materiales translúcidos.
+       [IMAGE_REF] viaja literal: el modelo lo tolera y no inventamos roles. */
+    const BACKGROUND_REMOVAL_PROMPT = [
+        'Extract and isolate the main subject from [IMAGE_REF] onto a completely transparent background with the entire original background removed.',
+        'Keep the subject 100% identical and unmodified in appearance, preserving its exact features, colors, textures, lighting, perspective, and composition.',
+        'Handle the edges adaptively based on the subject type:',
+        '- If the subject is a person or animal: Preserve natural hair, curly strands, wisps, fur, or fibers with ultra-fine edge definition and natural transparency blending, without losing delicate strands or creating blocky cuts.',
+        '- If the subject is an object, product, or vehicle: Maintain crisp, sharp, clean outlines, natural hard/soft surface boundaries, and preserve any translucent parts or internal glass/materials cleanly.',
+        'Completely remove all background elements, surroundings, environmental lighting bleed, floors, and original shadows, replacing them entirely with absolute transparency. Clean, precise cutout with zero background remnants, halos, or fringe.'
+    ].join('\n\n');
+
+    /** Botón «Quitar fondo»: pasa a Editar, carga el prompt y genera. */
+    async function removeBackground() {
+        if (state.busy || state.improveBusy) return;
+        if (state.mode !== 'edit') setMode('edit');
+        if (!state.source) {
+            setNote('Sube primero la imagen a la que quieres quitar el fondo.', true);
+            if (els.sourcePick) els.sourcePick.focus();
+            return;
+        }
+        els.prompt.value = BACKGROUND_REMOVAL_PROMPT;
+        if (els.charCount) els.charCount.textContent = String(BACKGROUND_REMOVAL_PROMPT.length);
+        await generate();
+    }
+
     /* ------------------------------ variantes de plano ------------------------------
        Shot Explorer: cuatro encuadres de la misma escena. Se encolan juntos en
        una sola petición y el worker los genera en un único proyecto de Flow. */
@@ -3877,6 +3904,9 @@
     if (els.modeEdit) els.modeEdit.addEventListener('click', () => setMode('edit'));
     if (els.modeVideo) els.modeVideo.addEventListener('click', () => setMode('video'));
     if (els.modeSeries) els.modeSeries.addEventListener('click', () => setMode('series'));
+
+    // Botón «Quitar fondo»: recorte con fondo transparente (prompt canónico).
+    if (els.btnRemoveBg) els.btnRemoveBg.addEventListener('click', () => { removeBackground(); });
 
     // --- Modo Serie ---------------------------------------------------------
     if (els.btnStoryboard) els.btnStoryboard.addEventListener('click', requestStoryboard);
