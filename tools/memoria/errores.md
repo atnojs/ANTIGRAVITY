@@ -1,3 +1,34 @@
+## 2026-12-11 — El desplegable de proporción de Flow fallaba: el menú viene pre-renderizado oculto y el clic con `force` no elegía nada
+
+- **Síntoma:** `apps/editar_generar` dejó de generar con los modelos FLOW: la cola devolvía
+  `RuntimeError: ValueError: Flow no aplicó la proporción 9:16; no se genera para no devolver una
+  imagen con otro formato. Revisa el desplegable «Relación de aspecto» de Flow.` El 11/12 fallaron
+  4 de 4 trabajos (3:4, 9:16, 3:4, 9:16) entre las 19:38 y las 19:45; el 10/12 el mismo worker sí
+  había generado 9:16 (768×1376).
+- **Causa:** Flow cambió el marcado del menú de proporción: ahora existe siempre en el DOM
+  (`.mat-mdc-menu-panel.aspect-ratio-menu-panel`) **con caja y `visibility: visible` aunque esté
+  cerrado**, distinguible solo por `opacity: 0`. `_set_aspect_ratio` buscaba
+  `[role="menuitemradio"]` en todo el documento, así que `is_visible()` (que no mira la opacidad)
+  daba por buena la copia oculta, y `click(force=True)` —que no comprueba el elemento en el punto—
+  pulsaba una zona tapada: el panel se cerraba sin seleccionar y la verificación fallaba. Además
+  la UI nueva añadió resolución 1K/4K y «Nivel de razonamiento», que cambiaron las posiciones.
+- **Solución:** en `E:\herramientas\google-flow\flow_provider\configure.py`, `_set_aspect_ratio`
+  reescrito: espera a que el panel esté **realmente abierto** (caja + `opacity > 0,5`), resuelve la
+  opción **dentro de ese panel** por JS, pulsa **sin `force`** (Playwright verifica el elemento en
+  el punto), confirma leyendo el `aria-label` del botón y, si al elegir se cierra el panel, lo
+  reabre para leerlo; 3 intentos y `ValueError` si no se aplica (nunca generar con otro formato).
+  Copia de referencia versionada: `tools/flow/flow_provider-configure.20261211.py` (SHA-256
+  `C72D7468…13B2C3`).
+- **Verificación:** sonda directa con las 5 proporciones (`9:16`, `3:4`, `1:1`, `4:3`, `16:9`):
+  las 5 se aplican y se leen de vuelta (≈6 s la primera, 0,5 s si ya estaba). End-to-end por la cola
+  real con el worker: 9:16 → 768×1376 (0,5581), 3:4 → 896×1200 (0,7467), ambas con tarjeta
+  «9:16 | 1024PX | NANO BANANA 2 LITE» y «3:4 …», persistidas tras recarga.
+  Evidencia: `tools/evidencias/2026-12-11-flow-ar/`.
+- **Regla:** un clic con `force=True` en un elemento que tiene caja pero está oculto por opacidad es
+  un falso positivo: no pulsa lo que se cree. Y un locator que busca `[role=…]` en todo el documento
+  puede coger copias pre-renderizadas; hay que acotarlo al contenedor que de verdad está abierto y
+  comprobar la opacidad, no solo `is_visible()`.
+
 ## 2026-12-10 — Flow cambió el control de proporción y las imágenes salían en 16:9 aunque la app pidiera 9:16
 
 - **Síntoma:** en `apps/editar_generar` (y en cualquier app con modelos Flow) se elegía 9:16 y la

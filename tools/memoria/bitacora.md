@@ -5,6 +5,41 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-11 — editar_generar: la proporción de Flow dejó de aplicarse (menú pre-renderizado oculto)
+
+- El usuario reporta el error exacto de la cola: `RuntimeError: ValueError: Flow no aplicó la
+  proporción 9:16; no se genera para no devolver una imagen con otro formato. Revisa el desplegable
+  «Relación de aspecto» de Flow.` En `worker.log`, 4 de 4 trabajos fallidos hoy (19:38 3:4, 19:39
+  9:16, 19:44 3:4, 19:45 9:16); el arreglo del 10/12 sí había funcionado ese día.
+- **Diagnóstico con sonda Playwright sobre el perfil real** (`probe_menu_ratio.py`): el menú de
+  proporción de Flow ahora se **pre-renderiza oculto pero con caja** (`.mat-mdc-menu-panel
+  .aspect-ratio-menu-panel`, `opacity: 0`): `is_visible()` lo daba por visible y
+  `element.click(force=True)` pulsaba una zona tapada, cerrando el panel sin elegir. Un clic normal
+  (sin `force`) sobre la opción sí aplica el cambio (comprobado: `aria-label` → «Relación de aspecto:
+  9:16», chip `crop_9_16`). La UI nueva añade además 1K/4K y «Nivel de razonamiento» (Bajo/Medio/Alto)
+  y el menú pasa a 18 proporciones en dos columnas (incluye 21:9, 4:5, 3:2…).
+- **Arreglo (worker de Flow, fuera del repo):** `flow_provider/configure.py` — `_set_aspect_ratio`
+  reescrito con helpers `_ratio_actual`, `_menu_ratio_abierto`, `_abrir_menu_ratio`,
+  `_pulsar_opcion_ratio`, `_confirmar_ratio`; abre el menú sin `force`, espera opacidad real, resuelve
+  la opción dentro del panel abierto, confirma por `aria-label`/chip reabriendo el panel si se cierra,
+  3 intentos y error explícito si no se aplica. Copia de referencia versionada en
+  `tools/flow/flow_provider-configure.20261211.py` (SHA-256 `C72D74684ABAA9BC88745A22BEC0AD2A92BA2DCC4ED4004807F24933CE13B2C3`).
+- **Verificado:** sonda con las 5 proporciones → 9:16, 3:4, 1:1, 4:3 y 16:9 se aplican y se leen de
+  vuelta. Cola real con el worker encendido desde la app en Chrome (producción, NANO BANANA 2 LITE):
+  9:16 → `768×1376` (0,5581) y 3:4 → `896×1200` (0,7467); historial con `aspectRatio` y width/height
+  reales, tarjetas «9:16» y «3:4», persistencia tras recarga, 0 errores de consola, 768 y 393 px sin
+  scroll horizontal. Las dos pruebas se borraron del historial (total 108, ficheros 404).
+  Evidencias: `tools/evidencias/2026-12-11-flow-ar/`.
+- **Commits:** este commit (memoria + copia del configure + skill `google-flow`).
+- **Nota operativa:** las tareas `FlowStudioWorker` y `UisFlowAgent` se desactivaron mientras duró la
+  sonda y se volvieron a habilitar al terminar (pid 16264, cola con `worker: true`).
+- **Hallazgo abierto (no tocado):** `tools/flow-agent/flow_provider/configure.py` (agente de Unified
+  Image Studio, mismo PC y **mismo perfil de Chrome**) sigue con el método viejo
+  `[role="radio"]:has-text("9:16")`: no falla, genera 16:9 y la app lo etiqueta como 9:16. Se puede
+  portar el mismo arreglo, pero requiere su propia verificación.
+
+---
+
 ## 2026-12-10 (2) — editar_generar: el formato (AR) elegido no se respetaba
 
 - El usuario reportó que la app no respeta el AR seleccionado. Sus dos últimas generaciones

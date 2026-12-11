@@ -5,6 +5,22 @@ Cuando se cierra, se mueve a `bitacora.md` y se borra de aquí.
 
 ---
 
+## 🎯 Unified Image Studio — su agente de Flow sigue sin aplicar la proporción (2026-12-11)
+
+- **Qué pasa:** `tools/flow-agent/flow_provider/configure.py` (agente `flow_agent.py` del PC para
+  Unified Image Studio) usa todavía `[role="radio"]:has-text("9:16")`, que la UI de Flow retiró el
+  2026-12. No da error: genera en 16:9 y la app lo etiqueta como lo pedido. Es el mismo fallo que se
+  corrigió en el worker de `editar_generar` el 2026-12-11.
+- **Siguiente paso:** portar `_set_aspect_ratio` + helpers desde
+  `tools/flow/flow_provider-configure.20261211.py` a `tools/flow-agent/flow_provider/configure.py`
+  (son copias distintas del mismo paquete) y verificarlo con una generación real 9:16 desde
+  Unified Image Studio midiendo el fichero. Ojo: ese agente y `FlowStudioWorker` comparten el perfil
+  `E:/herramientas/google-flow/session/flowbot-profile`, así que no pueden generar a la vez.
+- **Relacionado:** `select_video_mode` (en los dos paquetes) sigue buscando los radios viejos para la
+  proporción del vídeo; pendiente desde el 2026-12-10.
+
+---
+
 ## 🚀 Hostinger — el deploy Git falla al clonar GitHub (2026-12-05)
 
 - **Qué pasa:** el webhook de GitHub devuelve 200, pero la compilación de Hostinger falla con
