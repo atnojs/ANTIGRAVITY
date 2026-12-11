@@ -16,6 +16,33 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-11 (7) — «Quitar fondo»: PASS del gate (93,4) y notas de la verificación
+
+- **Verificación independiente ronda 2: PASS 93,4/100** (A1–A6: 9,5 · 9,4 · 9,4 · 9,7 · 9,0 · 9,2),
+  sin defectos Bloqueantes/Mayores/Medios. Reprodujo: prompt literal de 1.015 caracteres con «Anime
+  Moderno» seleccionado (el estilo NO se cuela; una generación normal en el mismo estado sí lo
+  incluye), el botón deja NANO BANANA 3 seleccionado y el modelo por defecto al cargar sigue siendo
+  NANO BANANA 2 LITE, y la compuerta sigue intacta (SUNBURST pide contraseña). El PNG real
+  `7n029t.png` acredita el alfa (65,97 % transparente). Informe:
+  `tools/evidencias/2026-12-12-cola/verificador2/INFORME.md`.
+- **M1 (menor):** la captura del modal de NB3 no se reproduce porque en producción
+  `ModelGate.isLocked('flow-nano-banana-3')` es **false** (los modelos FLOW son libres); no afecta a
+  la selección del modelo.
+- **M2 (menor, resuelto):** la copia versionada del worker se había quedado atrás porque **otra
+  sesión** sigue evolucionándolo (nueva app `flow_studio_hoola_nb3`, `MAX_REFS=14`, `compress` con
+  resolución y `force_png`). Copia actual del worker vivo:
+  `tools/flow/flow_studio_worker.20261212b.py` (SHA-256
+  `55419A027CEC72D29D8A294D01EF69BA7DD4C92607AE43D18112F1EBE40E7239`), y conserva todos los
+  arreglos de esta sesión (`attempts=6`, `FLOW_WORKER_JOB`, `log_modelo`, PNG con alfa, token desde
+  fichero privado).
+- **M3 (menor, por diseño):** en hoola el trabajo real lleva su envoltorio de edición («Edita la
+  imagen adjunta manteniendo intacto…»), que es lo mismo que la prueba manual que funcionó.
+- **Nota operativa:** el CDN de Hostinger devuelve retos antibot (403/HTML) y 504 intermitentes a
+  `flow_queue.php` cuando la petición no lleva User-Agent de navegador. Para comprobar ficheros
+  servidos por script, usar UA de Chrome; para la cola, el worker ya reintenta 6 veces.
+
+---
+
 ## 2026-12-11 (6) — Botón «Quitar fondo» en editar_generar y flow_studio_hoola
 
 - **Petición:** un botón en **ambas** apps que elimine el fondo con un prompt canónico (recorte con
