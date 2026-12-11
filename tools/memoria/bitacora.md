@@ -15,7 +15,7 @@ Una entrada por sesión de trabajo relevante.
   claro vive en `E:\herramientas\google-flow\.private\queue_token.txt` (ignorado) y el worker lo lee
   de `FLOW_QUEUE_TOKEN` o de ese fichero. Token **rotado**; el antiguo da 403.
 - Verificado: antiguo 403 / nuevo 200, trabajo real `9d4223209411ef2d` OK (PNG RGBA) con el token
-  nuevo, `git grep 'fs7-'` vacío.
+  nuevo, `git grep del prefijo del token` vacío.
 - **Otros arreglos de la misma ronda:** sonda del modelo re-ejecutada contra el código final
   (D2), historial a 111 por generaciones legítimas del usuario (D3) y la tarjeta del historial ya no
   rotula «Fotorrealismo Ultra» cuando no se aplicó (D4, `?v=20261211b`). Y una regresión del cambio

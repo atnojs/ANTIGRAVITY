@@ -114,7 +114,7 @@ tres menores. Corregido todo:
   `FLOW_QUEUE_TOKEN` o de ese fichero (si falta, escribe el motivo en `worker.log` y no arranca).
 - **Rotación verificada:** token antiguo → **HTTP 403 `Token no válido`**; token nuevo → **HTTP 200**;
   trabajo real `9d4223209411ef2d` completado con el token nuevo (PNG RGBA 1050×1400, 1.235 KB).
-  `git grep 'fs7-'` ya **no devuelve nada**.
+  `git grep del prefijo del token` ya **no devuelve nada**.
 - Para rotar en el futuro: token nuevo en `.private/queue_token.txt`, nuevo hash en los dos
   `flow_queue.php`, push y reiniciar el worker.
 

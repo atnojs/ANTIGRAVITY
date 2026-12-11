@@ -1,7 +1,7 @@
 ## 2026-12-11 (4) — El token de la cola de Flow estaba EN CLARO en el repo público
 
 - **Síntoma:** la verificación independiente del arreglo del recorte (2026-12-11) lo marcó como
-  defecto **bloqueante**: `git grep 'fs7-'` devolvía dos coincidencias versionadas
+  defecto **bloqueante**: `git grep del prefijo del token` devolvía dos coincidencias versionadas
   (`apps/flow_studio/flow_queue.php` y `apps/flow_studio_hoola/flow_queue.php`), y el repositorio es
   público (`api.github.com/repos/atnojs/ANTIGRAVITY` → `private=false`).
 - **Impacto real:** con ese bearer cualquiera podía llamar a `action=claim` (devuelve el prompt y las
@@ -15,7 +15,7 @@
   Token **rotado** (el antiguo queda inservible).
 - **Verificación:** `claim` con el token antiguo → **403 `Token no válido`**; con el nuevo → **200**;
   trabajo real `9d4223209411ef2d` completado (PNG RGBA con alfa) con el token nuevo;
-  `git grep 'fs7-'` vacío. Rotación futura: token nuevo en `.private/queue_token.txt`, hash nuevo en
+  `git grep del prefijo del token` vacío. Rotación futura: token nuevo en `.private/queue_token.txt`, hash nuevo en
   los dos PHP, push y reiniciar el worker.
 - **Regla:** ningún secreto en un fichero versionado, ni «solo lo usa mi worker». Si el repo es
   público, el secreto está publicado: se guarda su hash (que sí puede ser público) y el valor en
