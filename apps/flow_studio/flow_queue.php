@@ -512,8 +512,18 @@ if ($reqAction === 'claim') {
                     'prompt' => $j['prompt'],
                     'ratio' => $j['ratio'],
                     'model' => $j['model'],
+                    'mode' => $j['mode'] ?? 'generate',
                     'refs' => $refs,
                 ];
+                if (!empty($j['resolution'])) {
+                    $job['resolution'] = (string) $j['resolution'];
+                }
+                if (!empty($j['thinking'])) {
+                    $job['thinking'] = (string) $j['thinking'];
+                }
+                if (!empty($j['outputFormat'])) {
+                    $job['outputFormat'] = (string) $j['outputFormat'];
+                }
                 break;
             }
         }
@@ -558,8 +568,8 @@ if ($reqAction === 'complete') {
         if ($ext === null) {
             respond(['ok' => false, 'error' => 'El archivo no es una imagen'], 400);
         }
-        if (strlen($bytes) > 8 * 1024 * 1024) {
-            respond(['ok' => false, 'error' => 'Imagen demasiado grande'], 400);
+        if (strlen($bytes) > 16 * 1024 * 1024) {
+            respond(['ok' => false, 'error' => 'Imagen demasiado grande (máximo 16 MB)'], 400);
         }
     }
     $path = $imgDir . '/' . $id . '.' . $ext;
