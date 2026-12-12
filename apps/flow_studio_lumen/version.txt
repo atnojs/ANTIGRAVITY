@@ -1,4 +1,4 @@
-20261211d-flow-studio-lumen 2026-12-11
+20261211e-flow-studio-lumen 2026-12-11
 Rediseño integral "Flow Studio Lumen" sobre una copia independiente de
 flow_studio_hoola_nb3. No cambia la lógica de generación: cambia la interfaz,
 la jerarquía visual y el flujo de trabajo.

@@ -21,6 +21,8 @@
     const lightboxImg = document.getElementById('lightboxImg');
     const lightboxCaption = document.getElementById('lightboxCaption');
     const lightboxClose = document.getElementById('lightboxClose');
+    const grid = document.getElementById('grid');
+    let lightboxReturnFocus = null;
     const dock = document.getElementById('promptDock');
     const dockToggle = document.getElementById('btnDockToggle');
     const prompt = document.getElementById('prompt');
@@ -115,8 +117,9 @@
     }
     syncHistoryScrim();
 
-    function openHistoryPreview(src, alt) {
+    function openHistoryPreview(src, alt, trigger) {
         if (!lightbox || !lightboxImg || !src) return;
+        lightboxReturnFocus = trigger || document.activeElement;
         lightboxImg.src = src;
         lightboxImg.alt = alt || 'Imagen del historial';
         if (lightboxCaption) lightboxCaption.textContent = alt || '';
@@ -135,18 +138,72 @@
         });
     }
 
+    function labelCardImages() {
+        if (!grid) return;
+        grid.querySelectorAll('.card-media img').forEach((img) => {
+            img.tabIndex = 0;
+            img.setAttribute('role', 'button');
+            img.setAttribute('aria-label', `Ampliar imagen: ${img.alt || 'sin título'}`);
+        });
+    }
+
+    if (grid) {
+        grid.addEventListener('keydown', (event) => {
+            const img = event.target.closest ? event.target.closest('.card-media img') : null;
+            if (!img) return;
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                img.click();
+            }
+        });
+        if (window.MutationObserver) {
+            new MutationObserver(labelCardImages).observe(grid, { childList: true, subtree: true });
+        }
+        labelCardImages();
+    }
+
+    /* El lightbox debe devolver el foco a la imagen que lo abrió. */
+    document.addEventListener('click', (event) => {
+        const img = event.target.closest
+            ? event.target.closest('#grid .card-media img, #historyList .history-item img')
+            : null;
+        if (img) lightboxReturnFocus = img;
+    }, true);
+
+    let lightboxWasOpen = false;
+    function syncLightboxFocus() {
+        if (!lightbox) return;
+        const open = !lightbox.classList.contains('hidden');
+        if (!open && lightboxWasOpen) {
+            const target = lightboxReturnFocus;
+            if (target && document.contains(target) && target.getClientRects().length) {
+                try { target.focus({ preventScroll: true }); } catch { target.focus(); }
+            } else if (historyPanel && historyPanel.classList.contains('is-open') && historyClose) {
+                historyClose.focus();
+            } else if (prompt) {
+                prompt.focus();
+            }
+            lightboxReturnFocus = null;
+        }
+        lightboxWasOpen = open;
+    }
+    if (lightbox && window.MutationObserver) {
+        new MutationObserver(syncLightboxFocus).observe(lightbox, { attributes: true, attributeFilter: ['class'] });
+    }
+    syncLightboxFocus();
+
     if (historyList) {
         historyList.addEventListener('click', (event) => {
             const img = event.target.closest ? event.target.closest('.history-item img') : null;
             if (!img) return;
-            openHistoryPreview(img.currentSrc || img.src, img.alt);
+            openHistoryPreview(img.currentSrc || img.src, img.alt, img);
         });
         historyList.addEventListener('keydown', (event) => {
             const img = event.target.closest ? event.target.closest('.history-item img') : null;
             if (!img) return;
             if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
-                openHistoryPreview(img.currentSrc || img.src, img.alt);
+                openHistoryPreview(img.currentSrc || img.src, img.alt, img);
             }
         });
         if (window.MutationObserver) {
