@@ -5,6 +5,15 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-12 (1) — Publicación de la captura `Flow Studio Lovable`
+
+- **Petición:** commit y push de la carpeta `apps/Flow Studio Lovable/`.
+- **Publicado:** 34 archivos, 4.020.870 bytes; commit `67beb198` (`daa78c5a..67beb198`, `origin/main`). Es una **captura estática de Lovable** (HTML/CSS/JS descargados), no una app ejecutable: no hay `index.html`, la URL de carpeta da 403 y `atelier.html` carga como vista previa con recursos ausentes.
+- **Seguridad:** antes de publicar se redactaron 3 tokens de Lovable (`__lovable_token` en `atelier(1).html`; `data-context-token` en `atelier.html` y `saved_resource.html`). El commit no contiene JWT. Si esos enlaces siguen vigentes, conviene revocarlos/regenerarlos.
+- **Nota:** `unnamed.jpg` se añadió con `git add -f` porque la raíz ignora `*.jpg`; sin él la carpeta quedaba incompleta (33/34).
+
+---
+
 ## 2026-12-11 (10) — Rediseño integral `flow_studio_lumen` (Lumen Atelier)
 
 - **Petición:** crear una copia independiente de `apps/flow_studio_hoola_nb3/` con rediseño completo de UI/UX, manteniendo el 100 % de funcionalidad, IDs, `data-*`, eventos y contratos de backend (`proxy.php`, `flow_queue.php`, `history.php`, `api.php`).
