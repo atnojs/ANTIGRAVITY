@@ -15,6 +15,7 @@ Una entrada por sesión de trabajo relevante.
 - **Gate:** ronda 1 REWORK 88,9 (historial a 320, foco, Serie, informe); ronda 2 REWORK 91,4 (foco del lightbox, dock de Serie, 34×30); **ronda 3 PASS 94,4** para `371bbf58` (A1–A6 ≥ 9,0, sin defectos B/M/Med). Informe: `tools/evidencias/2026-12-11-flow-studio-lumen/VERIFICACION.md`.
 - **Limitación declarada:** no se ejecutó una generación real Flow/Veo; la credencial de acceso de `.private` fue rechazada (401) y no se hizo fuerza bruta. El modal, la compuerta, la cola y el 401 están verificados; el JS/backend de generación es el de la app original.
 - **Commits:** `ac131e26` (copia y rediseño), `3272c4cf` (historial: previsualizar/vaciar), `53793f64` (historial a 320, foco atrapado, Serie), `371bbf58` (foco del lightbox, dock de Serie, estado con forma).
+- **2026-12-12 — carpeta renombrada:** `apps/flow_studio_lumen/` pasa a `apps/Flow studio Deepseek/` (commit `9d88354c`, `git mv`). Producción verificada en `https://atnojs.es/apps/Flow%20studio%20Deepseek/` (`200`, `PC conectado`, consola 0). El contenido de la app no cambia: el id de historial sigue siendo `flow_studio_lumen` y los hashes de `371bbf58` se mantienen.
 
 ---
 
