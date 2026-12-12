@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<!-- saved from url=(1269)https://embed.lovable.app/document-preview/Atelier.html?lovableOpenLinksInNewTab=1#https%3A%2F%2Fid-preview-%2D8e6e2018-7a62-4820-ada3-f3b5bf5e2cbc.lovable.app%2F__l5e%2Fdocuments%2FAtelier.html%3F__lovable_token%3DREDACTED -->
+<html lang="en" style="touch-action: pan-x pan-y !important;"><script src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/libs/extend-native-history-api.js"></script><script src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/libs/requests.js"></script><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preview: Atelier.html</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #18181b;
+      color: #a1a1aa;
+      min-height: 100vh;
+    }
+    #spinner {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      pointer-events: none;
+      z-index: 10;
+    }
+    #spinner .dot {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #3f3f46;
+      border-top-color: #a1a1aa;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #container {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #container video { max-width: 100%; max-height: 100vh; }
+    #container audio { width: 100%; max-width: 500px; }
+    #container iframe, #container embed { width: 100%; height: 100vh; border: none; }
+    /* Direct child only: descendant matching leaks the full-viewport dark
+       style into pres nested in .md-wrapper / .nb-* wrappers. */
+    #container > pre {
+      background: #27272a;
+      color: #e4e4e7;
+      padding: 1.5rem;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      width: 100%;
+      height: 100vh;
+      overflow: auto;
+    }
+    #container > pre.code-preview {
+      color: #c9d1d9;
+      font-family: "Roboto Mono", Menlo, Monaco, Consolas, monospace;
+    }
+    /* highlight.js theme — matches Lovable code editor (PrismCodeTheme.ts) */
+    .hljs-comment, .hljs-quote { color: #8b949e; }
+    .hljs-string, .hljs-attr { color: #a5d6ff; }
+    .hljs-number, .hljs-literal { color: #79c0ff; }
+    .hljs-built_in, .hljs-type { color: #ffa657; }
+    .hljs-keyword, .hljs-selector-tag { color: oklch(0.833 0.145 321.434); }
+    .hljs-function, .hljs-title { color: #d2a8ff; }
+    .hljs-variable, .hljs-template-variable { color: #c9d1d9; }
+    .hljs-name, .hljs-tag { color: #7ee787; }
+    .hljs-attribute { color: #79c0ff; }
+    .hljs-regexp, .hljs-link { color: #a5d6ff; }
+    .hljs-symbol, .hljs-bullet { color: #ffa657; }
+    .hljs-deletion { color: #ff7b72; }
+    .hljs-addition { color: #7ee787; }
+    .doc-wrapper {
+      background: #52525b;
+      width: 100%;
+      height: 100vh;
+      overflow: auto;
+      /* Without a reserved gutter the fit oscillates: zoom hides the scrollbar, the wider pane re-zooms, it returns. */
+      scrollbar-gutter: stable;
+    }
+    /* docx-preview emits .docx-content-wrapper around the .docx-content sections. */
+    .doc-wrapper .docx-content-wrapper {
+      background: transparent;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .doc-wrapper .docx-content-wrapper > section.docx-content {
+      flex-shrink: 0;
+      margin: 0;
+    }
+    .sheet-wrapper {
+      background: #fff;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .sheet-wrapper table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: max-content;
+      min-width: 100%;
+      table-layout: fixed;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #37352f;
+    }
+    /* The renderer promotes the first row to <th> elements. */
+    .sheet-wrapper th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #f7f6f3;
+      font-weight: 500;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #9b9a97;
+      padding: 8px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e9e9e7;
+      border-right: 1px solid #e9e9e7;
+    }
+    .sheet-wrapper td {
+      padding: 8px 12px;
+      text-align: left;
+      border-bottom: 1px solid #ededec;
+      border-right: 1px solid #ededec;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sheet-wrapper td:empty {
+      background: #fafaf8;
+    }
+    .sheet-wrapper tr:nth-child(even) td {
+      background: #fafaf8;
+    }
+    .sheet-wrapper tr:hover td {
+      background: #f7f6f3;
+    }
+    .sheet-tabs {
+      display: flex;
+      gap: 0;
+      background: #f7f6f3;
+      border-top: 1px solid #e9e9e7;
+      padding: 0;
+      overflow-x: auto;
+      flex-shrink: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      scrollbar-width: none;
+    }
+    .sheet-tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .sheet-tab {
+      padding: 8px 16px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 400;
+      color: #9b9a97;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .sheet-tab:hover {
+      color: #37352f;
+      background: #efedea;
+    }
+    .sheet-tab-active {
+      color: #37352f;
+      font-weight: 500;
+      border-bottom-color: #37352f;
+    }
+    .pptx-wrapper {
+      width: 100%;
+      height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      background: #52525b;
+    }
+    .pptx-slide {
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      max-width: 100%;
+    }
+    .md-wrapper {
+      background: #fff;
+      color: #1f2328;
+      width: 100%;
+      height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overflow-wrap: break-word;
+      padding: 32px max(48px, calc((100% - 720px) / 2));
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    .md-wrapper h1, .md-wrapper h2, .md-wrapper h3,
+    .md-wrapper h4, .md-wrapper h5, .md-wrapper h6 {
+      margin-top: 24px;
+      margin-bottom: 16px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: #1f2328;
+    }
+    .md-wrapper h1 { font-size: 2em; padding-bottom: 0.3em; border-bottom: 1px solid #d1d9e0; }
+    .md-wrapper h2 { font-size: 1.5em; padding-bottom: 0.3em; border-bottom: 1px solid #d1d9e0; }
+    .md-wrapper h3 { font-size: 1.25em; }
+    .md-wrapper p { margin-bottom: 16px; }
+    .md-wrapper a { color: #0969da; text-decoration: none; }
+    .md-wrapper a:hover { text-decoration: underline; }
+    .md-wrapper code {
+      background: #eff1f3;
+      padding: 0.2em 0.4em;
+      border-radius: 6px;
+      font-size: 85%;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+    .md-wrapper pre {
+      background: #f6f8fa;
+      padding: 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin-bottom: 16px;
+    }
+    .md-wrapper pre code {
+      background: none;
+      padding: 0;
+      font-size: 85%;
+      line-height: 1.45;
+    }
+    .md-wrapper ul, .md-wrapper ol {
+      padding-left: 2em;
+      margin-bottom: 16px;
+    }
+    .md-wrapper li + li { margin-top: 4px; }
+    .md-wrapper blockquote {
+      padding: 0 1em;
+      color: #656d76;
+      border-left: 0.25em solid #d1d9e0;
+      margin-bottom: 16px;
+    }
+    /* .table-scroll is inserted by the markdown renderer around each table. */
+    .md-wrapper .table-scroll {
+      overflow-x: auto;
+      max-width: 100%;
+      margin-bottom: 16px;
+    }
+    .md-wrapper table {
+      border-collapse: collapse;
+      width: max-content;
+      min-width: 100%;
+    }
+    .md-wrapper th, .md-wrapper td {
+      border: 1px solid #d1d9e0;
+      padding: 6px 13px;
+    }
+    .md-wrapper th { font-weight: 600; background: #f6f8fa; }
+    .md-wrapper img { max-width: 100%; }
+    .md-wrapper hr { height: 0.25em; background: #d1d9e0; border: 0; margin: 24px 0; }
+    .mermaid-wrapper {
+      background: #fff;
+      width: 100%;
+      height: 100vh;
+      overflow: auto;
+      padding: 32px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    .mermaid-wrapper svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .pdf-wrapper {
+      width: 100%;
+      height: 100vh;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 0;
+      background: #52525b;
+    }
+    .pdf-wrapper canvas {
+      display: block;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .nb-wrapper {
+      background: #fff;
+      color: #1f2328;
+      width: 100%;
+      height: 100vh;
+      overflow: auto;
+      padding: 24px max(32px, calc((100% - 900px) / 2));
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .nb-cell {
+      margin-bottom: 2px;
+      border-left: 3px solid transparent;
+      transition: border-color 0.15s;
+    }
+    .nb-cell:hover { border-left-color: #0969da; }
+    .nb-md {
+      padding: 12px 16px;
+    }
+    .nb-md h1, .nb-md h2, .nb-md h3, .nb-md h4, .nb-md h5, .nb-md h6 {
+      margin-top: 20px; margin-bottom: 10px; font-weight: 600; line-height: 1.25; color: #1f2328;
+    }
+    .nb-md h1 { font-size: 1.8em; border-bottom: 2px solid #d1d9e0; padding-bottom: 0.3em; }
+    .nb-md h2 { font-size: 1.4em; border-bottom: 1px solid #d1d9e0; padding-bottom: 0.3em; }
+    .nb-md h3 { font-size: 1.2em; }
+    .nb-md p { margin-bottom: 12px; }
+    .nb-md a { color: #0969da; text-decoration: none; }
+    .nb-md a:hover { text-decoration: underline; }
+    .nb-md code {
+      background: #eff1f3; padding: 0.2em 0.4em; border-radius: 4px; font-size: 85%;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+    #container .nb-md pre {
+      background: #f6f8fa; padding: 12px 16px; border-radius: 6px;
+      overflow-x: auto; margin-bottom: 12px; border: 1px solid #e8ebef;
+      color: #1f2328; height: auto; width: auto;
+    }
+    .nb-md pre code { background: none; padding: 0; }
+    .nb-md ul, .nb-md ol { padding-left: 2em; margin-bottom: 12px; }
+    .nb-md li + li { margin-top: 4px; }
+    .nb-md img { max-width: 100%; border-radius: 4px; }
+    .nb-md table { border-collapse: collapse; margin-bottom: 12px; width: 100%; }
+    .nb-md th, .nb-md td { border: 1px solid #d1d9e0; padding: 6px 13px; }
+    .nb-md th { font-weight: 600; background: #f6f8fa; }
+    .nb-md blockquote {
+      padding: 0 1em; color: #656d76; border-left: 0.25em solid #d1d9e0; margin-bottom: 12px;
+    }
+    .nb-input-row { display: flex; gap: 0; align-items: stretch; }
+    .nb-prompt {
+      min-width: 58px; text-align: right; padding-right: 8px;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 12px; color: #57606a; padding-top: 10px; flex-shrink: 0;
+      user-select: none;
+    }
+    #container .nb-code {
+      flex: 1; min-width: 0;
+      background: #f6f8fa; border: 1px solid #d1d9e0; border-radius: 4px;
+      padding: 10px 14px; margin: 0;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 13px; line-height: 1.5; white-space: pre; word-break: normal;
+      color: #1f2328; overflow-x: auto; tab-size: 4;
+      height: auto;
+    }
+    .nb-code code { font-family: inherit; }
+    /* Light highlight.js theme for notebook code cells (GitHub-like) */
+    .nb-code .hljs-comment, .nb-code .hljs-quote { color: #6a737d; }
+    .nb-code .hljs-string, .nb-code .hljs-attr { color: #032f62; }
+    .nb-code .hljs-number, .nb-code .hljs-literal { color: #005cc5; }
+    .nb-code .hljs-built_in, .nb-code .hljs-type { color: #e36209; }
+    .nb-code .hljs-keyword, .nb-code .hljs-selector-tag { color: #d73a49; }
+    .nb-code .hljs-function, .nb-code .hljs-title { color: #6f42c1; }
+    .nb-code .hljs-variable, .nb-code .hljs-template-variable { color: #1f2328; }
+    .nb-code .hljs-name, .nb-code .hljs-tag { color: #22863a; }
+    .nb-code .hljs-attribute { color: #005cc5; }
+    .nb-code .hljs-regexp, .nb-code .hljs-link { color: #032f62; }
+    .nb-code .hljs-symbol, .nb-code .hljs-bullet { color: #e36209; }
+    .nb-code .hljs-deletion { color: #b31d28; }
+    .nb-code .hljs-addition { color: #22863a; }
+    .nb-code .hljs-meta { color: #6a737d; }
+    /* KaTeX overrides for notebook markdown cells */
+    .nb-md .katex-display { margin: 0.5em 0; overflow-x: auto; }
+    .nb-output {
+      margin-left: 58px; margin-top: 0; padding: 10px 14px;
+      border: 1px solid #e8ebef; border-top: none; border-radius: 0 0 4px 4px;
+      background: #fff;
+      font-size: 13px; line-height: 1.5;
+    }
+    #container .nb-output pre {
+      margin: 0; white-space: pre-wrap; word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 13px; color: #1f2328;
+      background: transparent; padding: 0;
+      height: auto; width: auto;
+    }
+    .nb-output img { max-width: 100%; display: block; margin: 4px 0; }
+    .nb-error { background: #fff5f5; border-color: #fecaca; }
+    #container .nb-error pre { color: #b91c1c; }
+    #container .nb-stream pre { color: #1f2328; }
+    .nb-html-output { overflow-x: auto; }
+    .nb-html-output table { border-collapse: collapse; font-size: 13px; }
+    .nb-html-output th, .nb-html-output td { border: 1px solid #d1d9e0; padding: 4px 10px; text-align: left; }
+    .nb-html-output th { background: #f6f8fa; font-weight: 600; }
+    .nb-html-output tr:nth-child(even) { background: #fafafa; }
+    #container .nb-raw {
+      background: #f6f8fa; border: 1px solid #d1d9e0; border-radius: 4px;
+      padding: 10px 14px; margin-left: 58px;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 13px; white-space: pre-wrap; color: #1f2328;
+      height: auto; width: auto;
+    }
+    .img-wrapper {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .img-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      width: 100%;
+      background-image:
+        linear-gradient(45deg, #27272a 25%, transparent 25%),
+        linear-gradient(-45deg, #27272a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #27272a 75%),
+        linear-gradient(-45deg, transparent 75%, #27272a 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      background-color: #3f3f46;
+    }
+    .img-stage img, .img-stage canvas {
+      max-width: 100%;
+      max-height: calc(100vh - 60px);
+      object-fit: contain;
+    }
+    .img-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: #27272a;
+      width: 100%;
+      flex-shrink: 0;
+    }
+    .img-btn {
+      padding: 4px 12px;
+      border: 1px solid #52525b;
+      border-radius: 6px;
+      background: #3f3f46;
+      color: #e4e4e7;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .img-btn:hover { background: #52525b; }
+    .img-btn-active {
+      background: #52525b;
+      border-color: #71717a;
+    }
+    .img-info {
+      margin-left: auto;
+      color: #a1a1aa;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+    #error {
+      color: #ef4444;
+      display: none;
+      text-align: center;
+      padding: 2rem;
+    }
+  </style>
+</head>
+<body __processed_0ac34dec-8ab7-48fc-8287-b94e82a8ca72__="true">
+  <div id="spinner" style="display: none;"><div class="dot"></div><span>Loading preview…</span></div>
+  <div id="container" data-preview-ready="true"><iframe sandbox="allow-scripts allow-forms allow-modals" src="./9aeaa3fd-0296-48f2-a0a8-c7354067863c.html" style="width: 100%; height: 100vh; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; display: block; background: rgb(255, 255, 255);"></iframe></div>
+  <div id="error"></div>
+  <script>
+  (function() {
+    var filename = "Atelier.html";
+    var container = document.getElementById("container");
+    var spinner = document.getElementById("spinner");
+    var errorEl = document.getElementById("error");
+
+    // An embedder that sizes this frame to the document's content (Markdown embeds) sets the epoch,
+    // and every message to it carries the epoch so a reloaded frame cannot answer for its successor.
+    var embedEpoch = (function() {
+      var value = new URLSearchParams(window.location.search).get("lovableEmbedEpoch");
+      return window.parent !== window && value && /^[A-Za-z0-9-]{1,64}$/.test(value) ? value : null;
+    })();
+    if (embedEpoch !== null) {
+      // The embedder draws its own placeholder over a page-coloured backdrop.
+      document.body.style.background = "transparent";
+      spinner.style.display = "none";
+    }
+
+    function markReady(el, attr, signal) {
+      window.requestAnimationFrame(function() {
+        window.requestAnimationFrame(function() {
+          el.setAttribute(attr, "true");
+          if (signal) notifyEmbedder(signal);
+        });
+      });
+    }
+
+    // Consumers: web/modules/files/DocumentPreviewThumbnail.tsx, view/DocumentEmbedFrame.tsx — keep in sync.
+    function notifyEmbedder(type) {
+      if (window.parent === window) return;
+      var message = { type: type, filename: filename };
+      if (embedEpoch !== null) message.epoch = embedEpoch;
+      window.parent.postMessage(message, "*");
+    }
+
+    // Lets the embedder wait for a real paint instead of a blind timer: heavy
+    // renderers resolve long after this frame's load event.
+    notifyEmbedder("lovable:document-preview-boot");
+
+    function show() {
+      spinner.style.display = "none";
+      markReady(container, "data-preview-ready", "lovable:document-preview-ready");
+    }
+
+    function showError(msg) {
+      spinner.style.display = "none";
+      errorEl.textContent = msg;
+      errorEl.style.display = "block";
+      // An embed swaps in its own card, so it hears the failure at once rather than after a paint a hidden tab never gets.
+      if (embedEpoch !== null) notifyEmbedder("lovable:document-preview-error");
+      markReady(errorEl, "data-preview-error", embedEpoch !== null ? null : "lovable:document-preview-error");
+    }
+
+    (function() {
+  document.documentElement.style.setProperty("touch-action", "pan-x pan-y", "important");
+  function preventPinch(event) {
+    event.preventDefault();
+  }
+  var options = { passive: false, capture: true };
+  document.addEventListener("gesturestart", preventPinch, options);
+  document.addEventListener("gesturechange", preventPinch, options);
+})();
+
+    function isRenderedFrame(source) {
+      var frames = container.getElementsByTagName("iframe");
+      for (var i = 0; i < frames.length; i++) {
+        if (frames[i].contentWindow === source) return true;
+      }
+      return false;
+    }
+
+    function httpHref(value) {
+      if (typeof value !== "string") return null;
+      try {
+        var url = new URL(value);
+        return url.protocol === "http:" || url.protocol === "https:" ? url.href : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // A click in the rendered frame also activates this window, so real clicks pass the gate
+    // and the relayed open lands inside the activation window. Consumer: web/modules/files/documentPreviewSrc.ts.
+    window.addEventListener("message", function(event) {
+      if (!event.data || event.data.type !== "lovable:document-preview-open-link") return;
+      if (!isRenderedFrame(event.source)) return;
+      if (navigator.userActivation && !navigator.userActivation.isActive) return;
+      var href = httpHref(event.data.href);
+      if (!href) return;
+      if (window.parent === window) {
+        window.open(href, "_blank", "noopener,noreferrer");
+      } else {
+        window.parent.postMessage({ type: "lovable:document-preview-open-link", filename: filename, href: href }, "*");
+      }
+    });
+
+    // The rendered document is an opaque frame the embedder cannot address, so its size reports and
+    // presses pass through here, and the embedder's size and scroll requests pass back down.
+    // Consumer: web/modules/files/view/DocumentEmbedFrame.tsx — keep the shapes in sync.
+    if (embedEpoch !== null) {
+      var sizeField = function(value) {
+        return typeof value === "number" && isFinite(value) && value >= 0 ? Math.min(Math.ceil(value), 100000) : 0;
+      };
+      window.addEventListener("message", function(event) {
+        var data = event.data;
+        if (!data || typeof data.type !== "string") return;
+        if (event.source === window.parent) {
+          if (data.type !== "lovable:request-preview-size" && data.type !== "lovable:document-preview-scroll") return;
+          var frames = container.getElementsByTagName("iframe");
+          for (var i = 0; i < frames.length; i++) {
+            if (frames[i].contentWindow) {
+              frames[i].contentWindow.postMessage({ type: data.type, scroll: data.scroll === true }, "*");
+            }
+          }
+          return;
+        }
+        if (!isRenderedFrame(event.source)) return;
+        if (data.type === "lovable:document-preview-pointerdown") {
+          // A script can post this unprompted; a real press in the rendered frame also activates this window.
+          if (!navigator.userActivation || !navigator.userActivation.isActive) return;
+          window.parent.postMessage({ type: data.type, filename: filename, epoch: embedEpoch }, "*");
+        } else if (data.type === "lovable:document-preview-size") {
+          window.parent.postMessage({
+            type: data.type,
+            filename: filename,
+            epoch: embedEpoch,
+            height: sizeField(data.height),
+            width: sizeField(data.width),
+            viewportHeight: sizeField(data.viewportHeight),
+            viewportWidth: sizeField(data.viewportWidth),
+            scrolls: data.scrolls === true
+          }, "*");
+        }
+      });
+    }
+
+
+
+
+    function loadScript(src, integrity, type) {
+      return new Promise(function(resolve, reject) {
+        var s = document.createElement("script");
+        if (type) s.type = type;
+        s.src = src;
+        if (integrity) {
+          s.integrity = integrity;
+          s.crossOrigin = "anonymous";
+        }
+        s.onload = resolve;
+        s.onerror = function() { reject(new Error("Failed to load: " + src)); };
+        document.head.appendChild(s);
+      });
+    }
+
+    function loadCSS(href, integrity) {
+      var link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = href;
+      link.integrity = integrity;
+      link.crossOrigin = "anonymous";
+      document.head.appendChild(link);
+    }
+
+    // Height + filename only, targetOrigin "*" (embedder origin unknowable). Consumer:
+    // web/modules/files/view/canvas/ArtifactNode.tsx EmbedContent — keep the shape in
+    // sync. Opt-in via query param so plain previews behave exactly as before.
+    if (window.parent !== window && typeof ResizeObserver !== "undefined" &&
+        location.search.indexOf("lovableSizeReport=1") !== -1) {
+      var lastReportedHeight = 0;
+      var reportSize = function() {
+        // Renderer wrappers are fixed at 100vh with overflow:auto, so content
+        // extent lives in their scrollHeight; documentElement would floor the
+        // measurement at the viewport and make nodes grow-only.
+        var height = 0;
+        if (container) {
+          for (var i = 0; i < container.children.length; i++) {
+            height = Math.max(height, container.children[i].scrollHeight);
+          }
+        }
+        if (height === 0) height = document.documentElement.scrollHeight;
+        height = Math.ceil(height);
+        if (Math.abs(height - lastReportedHeight) < 2) return;
+        lastReportedHeight = height;
+        window.parent.postMessage(
+          { type: "lovable:document-preview-size", filename: filename, height: height },
+          "*"
+        );
+      };
+      var scheduleReport = function() { window.requestAnimationFrame(reportSize); };
+      var observer = new ResizeObserver(scheduleReport);
+      observer.observe(document.documentElement);
+      if (container) {
+        observer.observe(container);
+        // Renderers inject content asynchronously without resizing the fixed
+        // wrappers; mutations and subresource loads are the growth signals.
+        new MutationObserver(scheduleReport).observe(container, { childList: true, subtree: true });
+      }
+      window.addEventListener("load", scheduleReport, true);
+      // The embedder asks for a re-report when its listener attaches after our
+      // first report; reset the dedup so the resend isn't suppressed.
+      window.addEventListener("message", function(event) {
+        if (event.source !== window.parent) return;
+        if (!event.data || event.data.type !== "lovable:request-preview-size") return;
+        lastReportedHeight = 0;
+        scheduleReport();
+      });
+    }
+
+    try {
+      
+    var proxyWorkerHost = "lovable.app";
+    var allowedPathRules = [{"prefix":"\u002f__l5e\u002fdocuments\u002f","sameHostOnly":false},{"prefix":"\u002f__l5e\u002fworkspace-documents\u002f","sameHostOnly":true}];
+    var assetUrl = decodeURIComponent(window.location.hash.slice(1));
+    var parsedAssetUrl = new URL(assetUrl);
+    var hasAllowedProtocol = parsedAssetUrl.protocol === "https:" || (proxyWorkerHost === "localhost" && parsedAssetUrl.protocol === "http:");
+    var matchedRule = null;
+    for (var i = 0; i < allowedPathRules.length; i++) {
+      if (parsedAssetUrl.pathname.startsWith(allowedPathRules[i].prefix)) { matchedRule = allowedPathRules[i]; break; }
+    }
+    var hasAllowedHost = matchedRule && (matchedRule.sameHostOnly
+      ? parsedAssetUrl.hostname === window.location.hostname
+      : parsedAssetUrl.hostname === proxyWorkerHost || parsedAssetUrl.hostname.endsWith("." + proxyWorkerHost));
+    if (!hasAllowedProtocol || !hasAllowedHost) {
+      throw new Error("Invalid document URL");
+    }
+    assetUrl = parsedAssetUrl.toString();
+      
+    // Injected into the rendered document via toString(), so it must stay self-contained.
+    // Popup-less sandbox and the shell's frame-src CSP block clicks in place. Mirror: web/modules/files/embedSrcDoc.ts.
+    var openExternalLinks = function() {
+      document.addEventListener("click", function(event) {
+        if (event.defaultPrevented) return;
+        var anchor = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+        if (!anchor) return;
+        var href = typeof anchor.href === "string" ? anchor.href : anchor.getAttribute("href");
+        var url;
+        try {
+          url = new URL(href, document.baseURI);
+        } catch (e) {
+          return;
+        }
+        if (url.protocol !== "http:" && url.protocol !== "https:") return;
+        if (url.origin === new URL(document.baseURI).origin) return;
+        event.preventDefault();
+        window.parent.postMessage({ type: "lovable:document-preview-open-link", href: url.href }, "*");
+      });
+    };
+    // Older frontends have no opener for the relay, so embedded shells wait for the frontend's opt-in.
+    var relayLinks = window.parent === window ||
+      new URLSearchParams(window.location.search).get("lovableOpenLinksInNewTab") === "1";
+
+    fetch(assetUrl)
+      .then(function(r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.text();
+      })
+      .then(function(html) {
+        // Inject <base> so relative URLs (./styles.css, ./image.png) resolve
+        // against the original document path instead of the blob: URL.
+        // This only modifies the in-memory copy used for the blob — the
+        // original file in R2 is never changed.
+        var basePath = assetUrl.substring(0, assetUrl.lastIndexOf("/") + 1);
+        var baseTag = '<base href="' + basePath + '">';
+        // The closing tag is split so it cannot end the shell's own script element.
+        var linkScript = relayLinks ? "<script>(" + openExternalLinks.toString() + ")();<\/script>" : "";
+        var pinchLockTag = "<script>" + "(function() {\n  document.documentElement.style.setProperty(\"touch-action\", \"pan-x pan-y\", \"important\");\n  function preventPinch(event) {\n    event.preventDefault();\n  }\n  var options = { passive: false, capture: true };\n  document.addEventListener(\"gesturestart\", preventPinch, options);\n  document.addEventListener(\"gesturechange\", preventPinch, options);\n})();" + "<\/script>";
+        var sizeReporterTag = embedEpoch !== null ? "<script>" + "(function() {\n  var root = document.documentElement;\n  var scrolls = false;\n  \u002f\u002f The frame is content-sized until the embedder caps it; only a capped frame may scroll.\n  var applyScroll = function() {\n    root.style.setProperty(\"overflow-x\", \"hidden\", \"important\");\n    root.style.setProperty(\"overflow-y\", scrolls ? \"auto\" : \"hidden\", \"important\");\n  };\n  applyScroll();\n  var last = \"\";\n  var resizeObserver;\n  var px = function(cs, name) { return parseFloat(cs[name]) || 0; };\n  var report = function() {\n    var body = document.body;\n    var height = 0;\n    var width = 0;\n    if (body) {\n      resizeObserver.observe(body);\n      \u002f\u002f Measured from the document edge: body margins and root spacing are part of what the frame must fit.\n      var rootCs = getComputedStyle(root);\n      var bodyCs = getComputedStyle(body);\n      var rootBox = root.getBoundingClientRect();\n      var top = rootBox.top - px(rootCs, \"marginTop\");\n      var left = rootBox.left - px(rootCs, \"marginLeft\");\n      var rootBottom = px(rootCs, \"paddingBottom\") + px(rootCs, \"borderBottomWidth\") + px(rootCs, \"marginBottom\");\n      var rootRight = px(rootCs, \"paddingRight\") + px(rootCs, \"borderRightWidth\") + px(rootCs, \"marginRight\");\n      var bodyEdgeBottom = px(bodyCs, \"paddingBottom\") + px(bodyCs, \"borderBottomWidth\");\n      var bodyMarginBottom = px(bodyCs, \"marginBottom\");\n      var bodyRight = px(bodyCs, \"paddingRight\") + px(bodyCs, \"borderRightWidth\") + px(bodyCs, \"marginRight\");\n      for (var i = 0; i \u003c body.children.length; i++) {\n        var el = body.children[i];\n        resizeObserver.observe(el);\n        var cs = getComputedStyle(el);\n        if (cs.display === \"none\") continue;\n        var box = el.getBoundingClientRect();\n        var trailBottom = 0;\n        var trailRight = 0;\n        if (cs.position !== \"absolute\" && cs.position !== \"fixed\") {\n          var marginBottom = px(cs, \"marginBottom\");\n          \u002f\u002f A child's bottom margin collapses into the body's unless body padding or border separates them.\n          trailBottom = (bodyEdgeBottom === 0 ? Math.max(marginBottom, bodyMarginBottom) : marginBottom + bodyEdgeBottom + bodyMarginBottom) + rootBottom;\n          trailRight = px(cs, \"marginRight\") + bodyRight + rootRight;\n        }\n        height = Math.max(height, box.height, box.bottom - top + trailBottom);\n        width = Math.max(width, box.width, box.right - left + trailRight);\n        if (cs.overflowY === \"visible\") height = Math.max(height, box.top - top + el.scrollHeight);\n        if (cs.overflowX === \"visible\") width = Math.max(width, box.left - left + el.scrollWidth);\n      }\n    }\n    var viewportHeight = root.clientHeight;\n    var viewportWidth = root.clientWidth;\n    if (root.scrollHeight \u003e viewportHeight) height = Math.max(height, root.scrollHeight);\n    if (root.scrollWidth \u003e viewportWidth) width = Math.max(width, root.scrollWidth);\n    if (height === 0) height = root.scrollHeight;\n    height = Math.ceil(height);\n    width = Math.ceil(width);\n    var key = height + \"x\" + width + \"x\" + viewportHeight + \"x\" + viewportWidth + \"x\" + scrolls;\n    if (key === last || height \u003c= 0) return;\n    last = key;\n    parent.postMessage({\n      type: \"lovable:document-preview-size\",\n      height: height,\n      width: width,\n      viewportHeight: viewportHeight,\n      viewportWidth: viewportWidth,\n      scrolls: scrolls\n    }, \"*\");\n  };\n  var pending = false;\n  var schedule = function() {\n    if (pending) return;\n    pending = true;\n    requestAnimationFrame(function() { pending = false; report(); });\n  };\n  resizeObserver = new ResizeObserver(schedule);\n  resizeObserver.observe(root);\n  \u002f\u002f For content outgrowing a fixed-size box, which resizes no observed box. The observer stays off until the\n  \u002f\u002f deferred measurement, so DOM changes alone trigger at most one measurement every 500 ms.\n  var mutationObserver = new MutationObserver(function() {\n    mutationObserver.disconnect();\n    setTimeout(function() {\n      mutationObserver.observe(root, { childList: true, subtree: true });\n      schedule();\n    }, 500);\n  });\n  mutationObserver.observe(root, { childList: true, subtree: true });\n  window.addEventListener(\"load\", schedule, true);\n  \u002f\u002f The root box is content-sized, so only the window sees the frame itself shrink below the content.\n  window.addEventListener(\"resize\", schedule);\n  window.addEventListener(\"message\", function(event) {\n    if (event.source !== parent || !event.data) return;\n    if (event.data.type === \"lovable:document-preview-scroll\") {\n      scrolls = event.data.scroll === true;\n      applyScroll();\n    } else if (event.data.type !== \"lovable:request-preview-size\") {\n      return;\n    }\n    last = \"\";\n    schedule();\n  });\n  \u002f\u002f Sent when the press grants user activation, which the relay requires: mouse on press, touch and pen on release.\n  var reportPress = function(event) {\n    if ((event.type === \"pointerdown\") === (event.pointerType === \"mouse\")) {\n      parent.postMessage({ type: \"lovable:document-preview-pointerdown\" }, \"*\");\n    }\n  };\n  document.addEventListener(\"pointerdown\", reportPress, true);\n  document.addEventListener(\"pointerup\", reportPress, true);\n  schedule();\n})();" + "<\/script>" : "";
+        var injected = baseTag + pinchLockTag + linkScript + sizeReporterTag;
+        if (html.indexOf("<head") !== -1) {
+          html = html.replace(/<head([^>]*)>/, "<head$1>" + injected);
+        } else {
+          html = injected + html;
+        }
+        var blob = new Blob([html], { type: "text/html; charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var iframe = document.createElement("iframe");
+        iframe.style.cssText = "width:100%;height:100vh;border:none;display:block;background:#fff;";
+        iframe.setAttribute("sandbox", "allow-scripts allow-forms allow-modals");
+        iframe.src = url;
+        iframe.onload = show;
+        iframe.onerror = function() { showError("Failed to load HTML file."); };
+        container.appendChild(iframe);
+      })
+      .catch(function() { showError("Failed to load HTML file."); });
+    } catch (e) {
+      showError("An unexpected error occurred.");
+    }
+  })();
+  </script>
+
+</body></html>
