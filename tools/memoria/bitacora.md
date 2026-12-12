@@ -5,6 +5,16 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-12 (2) — `Atelier.html` en `flow_studio_hoola_nb3`
+
+- **Petición:** subir `Atelier.html`, la app completa rediseñada, a la misma carpeta que `proxy.php` (`apps/flow_studio_hoola_nb3/`); no tocar `.php` ni `lightbox-zoom.js`.
+- **Publicado:** `apps/flow_studio_hoola_nb3/Atelier.html` (431.823 bytes), commit `4a0f821d` (`3251c55b..4a0f821d`, `origin/main`). URL: https://atnojs.es/apps/flow_studio_hoola_nb3/Atelier.html
+- **Adaptación para servidor:** se eliminó la CSP de vista previa de Lovable (`connect-src 'none'`, `form-action 'none'`), el banner «Vista previa local», los scripts de extensión de Chrome y el runtime `events`/`lovable.js`; se incrustó `css2` (fuentes) para que sea un único archivo; se redactó el token de preview (`data-context-token`) y se añadió un reset a modo Generar al cargar (la captura abría en Editar). Los enlaces del nav apuntan a `Atelier.html`.
+- **Verificación:** local con PHP/SQLite y producción; `PC conectado`, historial real visible, 0 errores de consola (solo el aviso de Chrome por el input de contraseña), 1440/390 sin desbordes; `api.php`, `history.php` y `flow_queue.php` responden 200. No se tocaron `.php` ni `lightbox-zoom.js`.
+- **Seguridad:** el archivo fuente en `D:\Escritorio\Flow Studio_1\atelier.html` conserva el token de preview de Lovable; el publicado no.
+
+---
+
 ## 2026-12-12 (1) — Publicación de la captura `Flow Studio Lovable`
 
 - **Petición:** commit y push de la carpeta `apps/Flow Studio Lovable/`.
