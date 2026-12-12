@@ -5,6 +5,19 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-11 (10) — Rediseño integral `flow_studio_lumen` (Lumen Atelier)
+
+- **Petición:** crear una copia independiente de `apps/flow_studio_hoola_nb3/` con rediseño completo de UI/UX, manteniendo el 100 % de funcionalidad, IDs, `data-*`, eventos y contratos de backend (`proxy.php`, `flow_queue.php`, `history.php`, `api.php`).
+- **Sistema visual (`apps/flow_studio_lumen/`):** tinta obsidiana (`#08090b` / `#0e1013`), superficies mate con hairlines, cian Hoola `#00D0D0` como acento y verde `#26C626` para gratis/conectado; Inter para la interfaz y Electrolize para marca/microetiquetas. Lienzo protagonista, inspector lateral con scroll propio, prompt dock inferior plegable, estado vacío editorial y biblioteca en cajón.
+- **Arquitectura:** barrera de tres zonas (inspector / lienzo / dock), cabecera fina con conmutador de modos, dock con prompt, contador, atajos NB3, mejorador, variantes y Generar siempre visible; en móvil el inspector pasa a cajón con scrim y el dock a barra fija. En Serie el dock se reduce a barra de acción (la idea vive en `#seriesIdea`).
+- **Integridad:** 140/140 IDs del HTML original conservados (10 nuevos de la capa de rediseño); 133 referencias `$('#...')` del JS, 132 presentes y `btnSeriesGenerate` ausente protegida con `if`; solo 5 líneas del JS cambian (claves de localStorage, app del historial y dos textos «izquierda» → «abajo»). Backend copiado idéntico (7/7 `php -l`), cola compartida y `history_store` aislado por `app=flow_studio_lumen`.
+- **Verificación:** Playwright en 320, 360, 390, 768, 1024, 1440 y 1920 sin scroll horizontal; consola 0 errores; modos, formato (14 opciones), 10 modelos, subida de fuente, máscara, historial, borrado/vaciado, lightbox con zoom por rueda y foco devuelto al disparador; 401 en cola anónima; producción `https://atnojs.es/apps/flow_studio_lumen/` con `PC conectado` y assets `app.lumen.20261211e.css` / `lumen-shell.20261211e.js`.
+- **Gate:** ronda 1 REWORK 88,9 (historial a 320, foco, Serie, informe); ronda 2 REWORK 91,4 (foco del lightbox, dock de Serie, 34×30); **ronda 3 PASS 94,4** para `371bbf58` (A1–A6 ≥ 9,0, sin defectos B/M/Med). Informe: `tools/evidencias/2026-12-11-flow-studio-lumen/VERIFICACION.md`.
+- **Limitación declarada:** no se ejecutó una generación real Flow/Veo; la credencial de acceso de `.private` fue rechazada (401) y no se hizo fuerza bruta. El modal, la compuerta, la cola y el 401 están verificados; el JS/backend de generación es el de la app original.
+- **Commits:** `ac131e26` (copia y rediseño), `3272c4cf` (historial: previsualizar/vaciar), `53793f64` (historial a 320, foco atrapado, Serie), `371bbf58` (foco del lightbox, dock de Serie, estado con forma).
+
+---
+
 ## 2026-12-11 (9) — Rediseño integral `flow_studio_atelier` (Obsidian Darkroom)
 
 - **Petición:** crear una tercera copia independiente de la app con rediseño completo UI/UX centrado en el lienzo manteniendo el 100 % de la funcionalidad e identificadores JS/backend (`flow_studio_hoola` y `flow_studio_hoola_nb3` intactas).
