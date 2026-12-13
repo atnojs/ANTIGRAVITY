@@ -17,8 +17,16 @@ Configuración (agente.json, en esta misma carpeta; fuera de git):
       "token": "...",                        # credencial del agente
       "flow_profile": "E:/herramientas/google-flow/session/flowbot-profile",
       "out_dir": "",                          # vacío = outputs/ del agente
-      "tmp_dir": ""                           # opcional: temporal propio si TEMP está restringido
+      "tmp_dir": "",                          # opcional: temporal propio si TEMP está restringido
+      "bases": [                              # opcional: varias apps con la misma cola del PC
+        {"base": "https://atnojs.es/apps/unified-image-studio/api.php", "token": "...", "label": "UIS"},
+        {"base": "https://atnojs.es/apps/unified-image-studio-hoola/api.php", "token": "...", "label": "UIS·Hoola"}
+      ]
     }
+
+    Con `bases` un solo PC con Flow atiende varias apps: reclama de la primera
+    que tenga trabajo y ejecuta de una en una con el mismo perfil de Chrome. Sin
+    `bases` se atiende únicamente `base`, como siempre.
 
 Reglas de seguridad:
   - El token nunca se imprime ni se escribe en logs.
@@ -48,12 +56,14 @@ LOCKFILE = os.path.join(AGENT_DIR, 'flow_agent.lock')
 FLOW_PY = os.path.join(AGENT_DIR, 'flow.py')
 LOCK_STALE_SEC = 3 * 60 * 60
 # Sello del build: permite saber qué versión está corriendo cuando hay dudas.
-AGENT_BUILD = 'v1.4.0 · 2026-10-27 · servicio permanente, cancelación fiable y lock robusto'
+AGENT_BUILD = 'v1.5.0 · 2026-12-13 · varias colas (bases) y registro en logs/agente.log'
 # Cada cuánto se pregunta al servidor si hay que parar (segundos).
 CANCEL_POLL_SEC = 3
 # Se activa cuando el último trabajo se aplazó por el perfil ocupado: conviene
 # esperar más antes de reclamar otro, para no consumir intentos en balde.
 _postponed = False
+# Resumen del último ciclo, para el registro periódico (qué cola se miró).
+_last_note = ''
 MAX_SIDE = 1400
 JPEG_QUALITY = 88
 MAX_REFS = 2
@@ -87,6 +97,29 @@ REF_MIME_EXT = {
 }
 
 
+def log(msg: str) -> None:
+    """Escribe en consola y en logs/agente.log, con rotación a 1 MB.
+
+    El agente corre con pythonw (sin consola): sin este fichero no queda rastro
+    de qué cola se consultó, cuándo se reclamó un trabajo ni por qué no se hizo.
+    Nunca se escribe la credencial.
+    """
+    print(msg)
+    try:
+        carpeta = os.path.join(AGENT_DIR, 'logs')
+        os.makedirs(carpeta, exist_ok=True)
+        ruta = os.path.join(carpeta, 'agente.log')
+        try:
+            if os.path.isfile(ruta) and os.path.getsize(ruta) > 1024 * 1024:
+                os.replace(ruta, ruta + '.1')
+        except OSError:
+            pass
+        with open(ruta, 'a', encoding='utf-8') as fh:
+            fh.write('%s %s\n' % (time.strftime('%Y-%m-%d %H:%M:%S'), msg))
+    except OSError:
+        pass
+
+
 def load_config() -> dict:
     if not os.path.isfile(CONFIG_FILE):
         raise SystemExit(
@@ -95,9 +128,34 @@ def load_config() -> dict:
         )
     with open(CONFIG_FILE, 'r', encoding='utf-8-sig') as fh:
         cfg = json.load(fh)
-    if not isinstance(cfg, dict) or not cfg.get('base') or not cfg.get('token'):
-        raise SystemExit('agente.json necesita "base" y "token".')
+    if not isinstance(cfg, dict):
+        raise SystemExit('agente.json debe ser un objeto JSON.')
+    if not (cfg.get('base') and cfg.get('token')) and not cfg.get('bases'):
+        raise SystemExit('agente.json necesita "base" y "token" (o una lista "bases").')
+    if not sources(cfg):
+        raise SystemExit('agente.json: ninguna entrada de "bases" tiene base y token.')
     return cfg
+
+
+def sources(cfg: dict) -> list:
+    """Colas que atiende este agente (una por app), con su credencial.
+
+    Cada app tiene su api.php y su propio token de agente; un solo PC con Flow
+    puede atenderlas todas declarándolas en `bases`. Si no hay `bases`, se usa
+    `base` + `token` como siempre.
+    """
+    out = []
+    for item in cfg.get('bases') or []:
+        if not isinstance(item, dict):
+            continue
+        base = str(item.get('base') or '').strip()
+        token = str(item.get('token') or '').strip()
+        if base and token:
+            out.append({'base': base, 'token': token, 'label': str(item.get('label') or base)})
+    if not out and cfg.get('base') and cfg.get('token'):
+        base = str(cfg['base']).strip()
+        out.append({'base': base, 'token': str(cfg['token']).strip(), 'label': base})
+    return out
 
 
 def api(cfg: dict, action: str, payload: dict | None = None, timeout: int = 60, extra_query: str = '') -> dict:
@@ -503,7 +561,7 @@ def materialize_refs(cfg: dict, job: dict) -> list[str]:
     return paths
 
 
-def cancel_requested(cfg: dict, jid: str) -> bool:
+def cancel_requested(src: dict, jid: str) -> bool:
     """Pregunta al servidor si hay que parar. Si no contesta, se sigue generando.
 
     Un fallo de red no debe abortar una generación en curso: solo se para cuando
@@ -511,7 +569,7 @@ def cancel_requested(cfg: dict, jid: str) -> bool:
     """
     try:
         datos = api_retry(
-            cfg, 'agent.cancelled', {'id': jid}, attempts=1, timeout=10,
+            src, 'agent.cancelled', {'id': jid}, attempts=1, timeout=10,
             extra_query='&id=' + urllib.parse.quote(jid, safe=''),
         )
         return bool(datos.get('cancel'))
@@ -519,7 +577,7 @@ def cancel_requested(cfg: dict, jid: str) -> bool:
         return False
 
 
-def generate(cfg: dict, job: dict, refs: list[str]) -> str:
+def generate(cfg: dict, src: dict, job: dict, refs: list) -> str:
     jid = job['id']
     folder = out_dir(cfg)
     if (job.get('type') or 'image') == 'video':
@@ -562,7 +620,7 @@ def generate(cfg: dict, job: dict, refs: list[str]) -> str:
     )
     while proc.poll() is None:
         time.sleep(CANCEL_POLL_SEC)
-        if cancel_requested(cfg, jid):
+        if cancel_requested(src, jid):
             proc.kill()
             try:
                 proc.communicate(timeout=20)
@@ -608,6 +666,7 @@ def compress_image(path: str) -> bytes:
 
 
 def work_once(cfg: dict) -> bool:
+    global _last_note
     profile = str(cfg.get('flow_profile') or '')
 
     # El perfil de Chrome solo lo puede usar un proceso a la vez. Si otro worker
@@ -617,19 +676,32 @@ def work_once(cfg: dict) -> bool:
     if profile:
         ocupado = chrome_using_profile(profile)
         if ocupado > 0:
-            print('perfil de Flow ocupado por %d Chrome: espero sin reclamar trabajo' % ocupado)
+            _last_note = 'perfil de Flow ocupado por %d Chrome' % ocupado
+            log('perfil de Flow ocupado por %d Chrome: espero sin reclamar trabajo' % ocupado)
             return False
 
-    try:
-        payload = api_retry(cfg, 'agent.claim', {}, attempts=2, timeout=45)
-    except RuntimeError as exc:
-        print('cola no disponible: %s' % exc)
-        return False
+    # Se pregunta a cada cola declarada, en orden: la primera que tenga trabajo
+    # se ejecuta. Así un solo PC con Flow atiende varias apps.
+    notas = []
+    for src in sources(cfg):
+        try:
+            payload = api_retry(src, 'agent.claim', {}, attempts=2, timeout=45)
+        except RuntimeError as exc:
+            notas.append('%s: error' % src['label'])
+            log('cola %s no disponible: %s' % (src['label'], exc))
+            continue
+        job = payload.get('job')
+        if job:
+            _last_note = '%s: trabajo %s' % (src['label'], job.get('id', '?'))
+            log('trabajo %s reclamado de %s' % (job.get('id', '?'), src['label']))
+            return process_job(cfg, src, job)
+        notas.append('%s: sin trabajo' % src['label'])
+    _last_note = ' · '.join(notas) if notas else 'sin colas'
+    return False
 
-    job = payload.get('job')
-    if not job:
-        return False
 
+def process_job(cfg: dict, src: dict, job: dict) -> bool:
+    profile = str(cfg.get('flow_profile') or '')
     jid = job['id']
     is_video = (job.get('type') or 'image') == 'video'
     refs: list[str] = []
@@ -642,21 +714,21 @@ def work_once(cfg: dict) -> bool:
                 'hay %d Chrome con el perfil de Flow abierto: ciérralos antes de generar' % open_chrome
             )
         refs = materialize_refs(cfg, job)
-        path = generate(cfg, job, refs)
+        path = generate(cfg, src, job, refs)
         if is_video:
             size = os.path.getsize(path)
             if size > MAX_VIDEO_BYTES:
                 raise RuntimeError('el vídeo pesa %.1f MB y el tope es 32 MB' % (size / 1048576.0))
             with open(path, 'rb') as fh:
                 raw = fh.read()
-            api_upload(cfg, 'agent.complete', jid, 'video', raw)
-            print('%s OK vídeo %.1f MB refs=%d' % (jid, size / 1048576.0, len(refs)))
+            api_upload(src, 'agent.complete', jid, 'video', raw)
+            log('%s OK vídeo %.1f MB refs=%d' % (jid, size / 1048576.0, len(refs)))
         else:
             raw = compress_image(path)
-            api_upload(cfg, 'agent.complete', jid, 'image', raw)
-            print('%s OK imagen %d KB refs=%d' % (jid, len(raw) // 1024, len(refs)))
+            api_upload(src, 'agent.complete', jid, 'image', raw)
+            log('%s OK imagen %d KB refs=%d' % (jid, len(raw) // 1024, len(refs)))
     except CancelledError:
-        print('%s cancelado: se cerró la generación y no se subió nada' % jid)
+        log('%s cancelado: se cerró la generación y no se subió nada' % jid)
     except TransientError as exc:
         # El perfil lo tenía otro proceso: se devuelve el trabajo a la cola y se
         # espera. No es un fallo del trabajo ni debe gastar un intento.
@@ -664,23 +736,23 @@ def work_once(cfg: dict) -> bool:
         _postponed = True
         motivo = ('%s' % exc)[:300]
         try:
-            salida = api_retry(cfg, 'agent.release', {'id': jid, 'error': motivo}, attempts=4)
+            salida = api_retry(src, 'agent.release', {'id': jid, 'error': motivo}, attempts=4)
             if salida.get('released', True):
-                print('%s aplazado: %s' % (jid, motivo))
+                log('%s aplazado: %s' % (jid, motivo))
             else:
-                print('%s aplazado %s veces: se marca como fallido' % (jid, salida.get('attempts', '?')))
+                log('%s aplazado %s veces: se marca como fallido' % (jid, salida.get('attempts', '?')))
         except Exception as report_exc:  # pylint: disable=broad-except
-            print('%s no se pudo aplazar (%s); se reintentará al caducar' % (jid, type(report_exc).__name__))
+            log('%s no se pudo aplazar (%s); se reintentará al caducar' % (jid, type(report_exc).__name__))
     except Exception as exc:  # noqa: BLE001 - el fallo se informa al servidor
         motivo = ('%s: %s' % (type(exc).__name__, exc))[:300]
         try:
-            api_retry(cfg, 'agent.fail', {'id': jid, 'error': motivo}, attempts=4)
+            api_retry(src, 'agent.fail', {'id': jid, 'error': motivo}, attempts=4)
         except Exception as report_exc:  # pylint: disable=broad-except
             # Si no se puede informar, el trabajo se quedará «pendiente de
             # comprobación» al caducar la ventana: nunca se reenvía solo.
-            print('%s no se pudo informar del fallo (%s)' % (jid, type(report_exc).__name__))
-        print('%s FALLÓ %s' % (jid, motivo))
-        print('  log completo: %s' % os.path.join(log_dir(), '%s.log' % jid))
+            log('%s no se pudo informar del fallo (%s)' % (jid, type(report_exc).__name__))
+        log('%s FALLÓ %s' % (jid, motivo))
+        log('  log completo: %s' % os.path.join(log_dir(), '%s.log' % jid))
     finally:
         for ref in refs:
             try:
@@ -692,13 +764,15 @@ def work_once(cfg: dict) -> bool:
 
 def show_status(cfg: dict) -> int:
     ok = True
-    try:
-        seen = api_retry(cfg, 'agent.heartbeat', {'note': 'status'}, attempts=2, timeout=20)
-        print('credencial: OK')
-        print('cola: %s trabajos pendientes' % seen.get('pending', '?'))
-    except Exception as exc:  # noqa: BLE001
-        print('credencial o servidor: FALLO (%s: %s)' % (type(exc).__name__, exc))
-        ok = False
+    for src in sources(cfg):
+        print('cola: %s' % src['label'])
+        try:
+            seen = api_retry(src, 'agent.heartbeat', {'note': 'status'}, attempts=2, timeout=20)
+            print('  credencial: OK')
+            print('  cola: %s trabajos pendientes' % seen.get('pending', '?'))
+        except Exception as exc:  # noqa: BLE001
+            print('  credencial o servidor: FALLO (%s: %s)' % (type(exc).__name__, exc))
+            ok = False
     profile = str(cfg.get('flow_profile') or '')
     if profile:
         abiertos = chrome_using_profile(profile)
@@ -730,16 +804,18 @@ def main() -> int:
     args = parser.parse_args()
 
     cfg = load_config()
-    print('Agente de Flow · %s' % AGENT_BUILD)
+    log('Agente de Flow · %s' % AGENT_BUILD)
+    log('colas: %s' % ' | '.join(src['label'] for src in sources(cfg)))
     if args.status:
         return show_status(cfg)
     if not os.path.isfile(FLOW_PY):
-        print('falta flow.py junto al agente (%s)' % FLOW_PY)
+        log('falta flow.py junto al agente (%s)' % FLOW_PY)
         return 4
     if not take_lock():
-        print('otro agente en marcha')
+        log('otro agente en marcha')
         return 0
     deadline = time.time() + (args.minutes * 60)
+    ciclos_vacios = 0
     try:
         if args.once:
             work_once(cfg)
@@ -749,17 +825,23 @@ def main() -> int:
             _postponed = False
             try:
                 if work_once(cfg):
+                    ciclos_vacios = 0
                     time.sleep(1)
                 elif _postponed:
                     # El perfil estaba ocupado: se da tiempo a que se libere.
-                    print('  espero 15 s antes de reintentar')
+                    log('  espero 15 s antes de reintentar')
                     time.sleep(15)
                 else:
+                    # Una línea por minuto aproximadamente: deja rastro de que el
+                    # agente está mirando TODAS sus colas cuando no hay trabajo.
+                    ciclos_vacios += 1
+                    if ciclos_vacios % 10 == 1:
+                        log('colas al día: %s' % (_last_note or 'sin trabajo'))
                     time.sleep(6)
             except Exception as exc:  # noqa: BLE001
                 # Un fallo inesperado no debe tumbar el servicio: se anota y se
                 # sigue. Si es la red, el próximo ciclo lo resolverá.
-                print('ciclo con error (%s): %s — sigo' % (type(exc).__name__, str(exc)[:160]))
+                log('ciclo con error (%s): %s — sigo' % (type(exc).__name__, str(exc)[:160]))
                 time.sleep(10)
         return 0
     finally:
