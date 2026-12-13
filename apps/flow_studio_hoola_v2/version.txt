@@ -1,3 +1,12 @@
+20261213e-flow-studio-v2 2026-12-13
+Rediseno «Aurora liquida» en la copia: fondo WebGL con shader de aurora en
+movimiento, cristal iridiscente, tipografia Instrument Serif + Space Grotesk +
+JetBrains Mono, panel de creacion y lienzo a la misma altura con scroll propio,
+sin hero (la app arranca en «Mesa de trabajo»), boton QUITAR FONDO mas grande y
+8 imagenes semilla en el historial. La app original sigue intacta.
+Assets: aurora.20261213d.css, aurora-bg.20261213.js, aurora-motion.20261213.js
+y app.20261213b.js. Base funcional: app.hoola.20261213a.css.
+
 20261213c-flow-studio-v2 2026-12-13
 COPIA NUEVA de apps/flow_studio_hoola con el rediseno "Estudio cinematografico".
 La app original queda intacta y sirviendo su version de siempre; todo el trabajo
