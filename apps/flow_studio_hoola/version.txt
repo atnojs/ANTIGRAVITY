@@ -1,3 +1,13 @@
+20261213b-flow-studio 2026-12-13
+Ronda del verificador independiente. Corrige lo que dependia del autor: copy
+«modelos de API» en las notas (ya no «modelos directos»), etiqueta legible en
+las tarjetas antiguas del historial (FLOWNANOBANANA3 -> «Flow · Nano Banana 3»),
+comentarios de version obsoletos y clave duplicada countControl en els.
+Asset nuevo app.20261213b.js por la cache por ruta de Hostinger; el CSS no
+cambia (app.hoola.20261213a.css). La generacion real sigue SIN verificar: la
+contrasena de .private/password-acceso.txt devuelve 401 y el usuario decidio
+omitir la prueba. Gate autocalidad-90: BLOCKED declarado, no PASS.
+
 20261213a-flow-studio 2026-12-13
 Corrige el catalogo de modelos: los 6 chips de API (SUNBURST, FLARE, FLASH,
 PRO, FAST y QUALITY) no tenian ficha en MODELS y caian al modelo por defecto,
