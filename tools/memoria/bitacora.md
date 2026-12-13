@@ -44,17 +44,14 @@ Una entrada por sesión de trabajo relevante.
   la sonda), o sea que el `.htaccess` llegó por una vía que **no** es el hook (subida manual u otro
   sincronizador). No se sabe cuál: no se debe contar con que un `.htaccess` se despliegue.
 - **Verificación independiente:** **PASS 92,9** sobre `219ee5ce` (A1 9,5 · A2 9,5 · A3 9,3 · A4 9,2 ·
-  A5 9,2 · A6 9,0 · A7 9,5 · A8 9,2 · A9 8,8 · A10 9,2), con 3 defectos menores: D1 (documentación
-  del `.htaccess`, corregido), D2 (precisar que el `.htaccess` de la app sí está versionado, sin
-  claves, corregido), D3 (`tools/flow-agent/agente.json.bak` con un token viejo en claro, borrado).
-  Evidencias del verificador en `tools/evidencias/2026-12-13-uis-arreglo/verificador/`; su exportación
-  salió idéntica byte a byte a la del autor (SHA-256 `d02cc624…805a7`).
-- **Commits:** `8cab6839` (CSP propia), `68d16eea` (caducidad de cola y refresco de la pastilla),
-  `cdef4588` (agente multi‑cola + log), `285662ce` (sonda, retirada después), `1e798b89` (data: URL),
-  `ae5b7f2f`/`219ee5ce` (memoria y evidencias), más el cierre de D1–D3.
-- **Pendiente:** averiguar por qué vía llegó el `.htaccess` a producción (el hook lo omite) y
-  llevarla a `errores.md`; llevar la caducidad de cola a `unified-image-studio-hoola`; y la
-  proporción de Flow (entrada del 2026-12-11).
+  A5 9,2 · A6 9,0 · A7 9,5 · A8 9,2 · A9 8,8 · A10 9,2), reafirmado sobre `301407f8` (mismo árbol de
+  `apps/`, comprobado con `git diff 219ee5ce..301407f8 -- apps/` vacío). Defectos menores: D1
+  (documentación del `.htaccess`, corregido), D2 (precisión: el `.htaccess` de la app sí está
+  versionado y sin claves; **el que no está en git es el `.htaccess` raíz**, que es donde viven
+  `PW_ACCESS`/`PW_EDIT` y las claves de API; corregido), D3 (`tools/flow-agent/agente.json.bak` con un
+  token viejo en claro, borrado), D4 (viñetas duplicadas en esta entrada, corregido) y D5 (capturas
+  del verificador sin versionar, declarado abajo). Su exportación salió idéntica byte a byte a la del
+  autor (SHA-256 `d02cc624…805a7`).
 - **Verificación.** Producción: importación visible (`20-prod-import.png`), 0 violaciones de CSP tras
   recargar, exportación descargada en disco (PNG válido, 1.323.946 bytes, `21-prod-export.png`), sin
   desbordes a 393 y 768 (`31-prod-movil.png`, `32-prod-tablet.png`). Local con PHP+SQLite real y
@@ -63,9 +60,17 @@ Una entrada por sesión de trabajo relevante.
   (`30-local-flow-conectado.png`). Agente: `logs/agente.log` con `colas: UIS | UIS · Hoola` y
   `colas al día: UIS: sin trabajo · UIS · Hoola: sin trabajo`. Caducidad de cola con prueba PHP
   (`probar-caducidad-cola.php`: 30 días → failed, 1 h → queued, running 5 h → unknown).
+- **Evidencias en local:** las capturas (`20-prod-import.png`, `21-prod-export.png`,
+  `30-local-flow-conectado.png`, `31-prod-movil.png`, `32-prod-tablet.png` y la carpeta
+  `verificador/`) viven en `tools/evidencias/2026-12-13-uis-arreglo/` **sin versionar**: el
+  `.gitignore` excluye `*.png` y el hook admite 12 MB por push (las 21 capturas suman 10,9 MB).
+  Versionados sí están los `.txt`/`.py`/`.js`/`.log` de la prueba y del verificador.
 - **Commits:** `8cab6839` (CSP propia), `68d16eea` (caducidad de cola y refresco de la pastilla),
   `cdef4588` (agente multi‑cola + log), `285662ce` (sonda, retirada después), `1e798b89` (data: URL),
-  `ae5b7f2f`/`219ee5ce` (memoria y evidencias), más el cierre de D1–D3.
+  `ae5b7f2f`/`219ee5ce` (memoria y evidencias), `083604b4`/`301407f8` (cierre de D1–D5).
+- **Pendiente:** averiguar por qué vía llegó el `.htaccess` a producción (el hook lo omite) y
+  llevarla a `errores.md`; llevar la caducidad de cola a `unified-image-studio-hoola`; y la
+  proporción de Flow (entrada del 2026-12-11).
 
 ---
 
