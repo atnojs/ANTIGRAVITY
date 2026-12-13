@@ -4041,3 +4041,10 @@ las cabeceras.
 - **Residuo:** la contraseña de edición de producción sigue usando la clave puente histórica; conviene cambiarla en el `.htaccess` (no se versiona).
 - **Evidencias:** `tools/evidencias/2026-12-13-nueva-pestana/` (antes/después, producción, Lighthouse y verificador) y comparativas en `D:\Descargas\comparativa_nueva_pestana_*.png`.
 
+### 2026-12-13 (corrección) — «Copia» era una copia: original restaurada
+- **Error:** interpreté «copia» como rediseñar en sitio y publiqué el rediseño sobre `webs/nueva_pestana`. No era lo pedido.
+- **Corrección:** la original se restauró desde `3815bf75` (commit `866e0db2`, más `b1a9c914` para forzar el despliegue del HTML restaurado). El rediseño vive ahora en `webs/nueva_pestana_rediseno/` (commits `d9692980` y `b1a9c914`), con su propio backend y una semilla de estado `semilla_copia.json`.
+- **URLs:** original https://atnojs.es/webs/nueva_pestana/ · copia https://atnojs.es/webs/nueva_pestana_rediseno/
+- **Verificación:** la original sirve de nuevo `web.css?v=3`/`web.js?v=3` y su estado 11/149; la copia sirve `web.20261213.*` y 11/149, 0 errores de consola y 0 desbordes a 1440/768/390. El estado de la original no cambió de contenido; solo la marca de actualización y las copias de seguridad de la prueba.
+- **Evidencias:** `tools/evidencias/2026-12-13-nueva-pestana/original-restaurada-1440-final.png`, `copia-1440.png`, `copia-390.png` y `VERIFICACION.md`.
+
