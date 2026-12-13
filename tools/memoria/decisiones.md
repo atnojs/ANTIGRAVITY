@@ -1,3 +1,10 @@
+## 2026-12-13 — flow_studio_hoola_v2: piel editorial, cian primario y menta de estado
+
+- **Decisión:** la copia usa la piel del `flow_studio_design_system.md` y las capturas: obsidiana `#0B1016`, paneles `#121922`, **cian `#22D3EE` como acción principal**, menta `#34D399` para «PC conectado», ámbar para bloqueos, coral/ámbar solo en el humo de fondo; Instrument Serif (marca y títulos de obra), Instrument Sans (UI) y Spline Sans Mono (metadatos).
+- **Por qué:** el `.md` se contradice (en la prosa dice esmeralda primario, pero el YAML dark y las cinco capturas usan cian). Manda lo que se ve: cian para acciones, menta para estado. El fondo pasa de WebGL violeta a tres capas CSS de humo (18–26 s) como pide el apartado de movimiento.
+- **Alcance:** solo piel; estructura, IDs y JS funcional intactos. Topbar completa, panel izquierdo 400 px, galería a 3 columnas en ≥1400, acciones fijas al pie en móvil.
+- **Verificación:** 1440/390 sin desbordes, consola limpia, Lighthouse 100/100/100/100. Commit `7f7c5689`.
+
 ## 2026-12-13 — flow_studio_hoola_v2: Nano Banana 3 por defecto, con los 14 formatos
 
 - **Decisión:** en la copia `apps/flow_studio_hoola_v2` el modelo por defecto es `flow-nano-banana-3` (gratis en Flow) y su selector de formato habilita los 14 AR; el resto de modelos Flow mantiene 5 y los de API, 10.

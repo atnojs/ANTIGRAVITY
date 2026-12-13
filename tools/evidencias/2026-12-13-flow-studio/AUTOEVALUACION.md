@@ -1,5 +1,7 @@
 # Autoevaluación `autocalidad-90` — Flow Studio · copia v2 «Aurora líquida»
 
+> **Actualización 2026-12-13 (k):** la copia lleva ahora la piel editorial del design system y las capturas (`7f7c5689`). Este informe sigue siendo la autoevaluación del rediseño Aurora (`5a21d97a`); el gate continúa **BLOCKED** por la generación real no ejecutada. No se declara PASS.
+
 - **Tarea:** crear una **copia** de `apps/flow_studio_hoola` con un rediseño creativo (dirección A, Aurora líquida), sin tocar la original.
 - **Autor:** lead (DSH). **Verificador independiente:** pendiente de una ronda sobre este diseño; el scorecard de `verificador-flow` (85,1) corresponde al diseño anterior.
 - **Versión evaluada:** commit `5a21d97a` (rama `main`).

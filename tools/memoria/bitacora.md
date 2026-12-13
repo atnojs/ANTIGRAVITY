@@ -5,6 +5,14 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-13 (9) — Flow Studio v2: piel editorial según el design system
+
+- **Petición:** «rehaz el estilo siguiendo estas capturas y el .md» (5 HTML de referencia + `flow_studio_design_system.md`).
+- **Diseño:** obsidiana `#0B1016`, paneles `#121922`, cian `#22D3EE` de acción, menta `#34D399` de estado, ámbar de bloqueo; Instrument Serif/Sans/Spline; topbar completa; humo coral/ámbar en CSS (fuera el shader WebGL); panel 400 px y galería a 3 columnas; tarjetas con título serif itálico; acciones fijas al pie en móvil; chips, formato, modales e historial en la misma piel.
+- **Decisión:** el `.md` dice «esmeralda primario» en la prosa pero su YAML y las capturas usan cian; se impone el cian y la menta queda para «PC conectado».
+- **Verificación:** 1440/390 sin scroll horizontal, 3 columnas, paneles 400/962 a la misma altura, consola limpia, Lighthouse 100/100/100/100. Commit `7f7c5689`.
+- **Gate:** sigue **BLOCKED** por la generación real no ejecutada.
+
 ## 2026-12-13 (8) — Un trabajo de Flow se colgó 30 min: timeout de 5 min y FAIL visible
 
 - **Incidencia:** el usuario esperó 5 minutos con «Generando…» y F5 no lo soltaba. El job `775181beda0e0041`
