@@ -212,6 +212,53 @@ body{max-width:1250px;margin:0 auto;padding:16px;background:transparent}
   #lightbox-zoom-hint{display:none!important}
   .lightbox::after{content:'Pellizca: zoom · Arrastra: mover · Toca: cerrar';position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:8px 14px;border:1px solid var(--border-cyan);border-radius:999px;background:rgba(0,8,14,.86);box-shadow:0 0 18px rgba(0,208,208,.3);color:#CCFFFF;font:11px var(--font);letter-spacing:.04em;white-space:nowrap;pointer-events:none;z-index:7}
 }
+
+/* ===== Campos tipo píldora (referencia de Antonio, 2026-12-13) ===== */
+.format-bar{border-radius:999px;padding:5px 7px;gap:7px}
+.format-bar select{border-radius:999px!important;background:rgba(0,208,208,.16)!important;color:#CCFFFF!important;padding:5px 9px!important}
+.format-bar input[type=range]{-webkit-appearance:none;appearance:none;height:7px;border-radius:999px;background:linear-gradient(90deg,var(--cyan),rgba(0,208,208,.32));outline:none;cursor:pointer}
+.format-bar input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--cyan);box-shadow:0 0 10px var(--pink-glow);cursor:pointer}
+.format-bar input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--cyan);cursor:pointer}
+.format-bar .bar-btn{border-radius:999px;padding:7px 16px}
+.res-bar{gap:6px}
+.res-bar .res-btn{border-radius:999px;border-width:1px;padding:7px 4px;background:rgba(0,16,24,.55)}
+.batch-toolbar{border-radius:999px;padding:7px 12px}
+.batch-delete-btn{border-radius:999px;padding:5px 12px}
+.history-clear-btn{border-radius:999px}
+.img-grid-actions .btn-xs{border-radius:999px}
+/* Los contenedores con scroll propio solo existen en la pantalla de dos columnas. */
+.results-scroll,.history-scroll,.uploaded-scroll{display:contents}
+
+/* ===== Pantalla en dos columnas (modo imágenes, escritorio ancho) ===== */
+@media(min-width:1000px){
+  main.is-images-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);grid-template-rows:auto minmax(0,1fr);gap:14px;align-items:stretch}
+  main.is-images-layout #mode-images-pane{display:contents}
+  main.is-images-layout #mode-images-pane>.columns{display:contents}
+  main.is-images-layout #upload-card{grid-column:1;grid-row:1;margin-bottom:0;align-self:start}
+  main.is-images-layout #convert-card{grid-column:1;grid-row:2;margin-bottom:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  main.is-images-layout #convert-card>.card-title,
+  main.is-images-layout #convert-card>.format-bar,
+  main.is-images-layout #convert-card>.res-bar,
+  main.is-images-layout #convert-card>.batch-toolbar{flex:0 0 auto}
+  main.is-images-layout .uploaded-scroll{display:block;flex:1 1 0;min-height:90px;overflow-y:auto;overscroll-behavior:contain}
+  main.is-images-layout #uploaded-img-grid{max-height:none!important;overflow:visible;grid-auto-rows:clamp(96px,16vh,150px)}
+  main.is-images-layout #uploaded-img-grid .img-grid-item{aspect-ratio:auto;height:100%}
+  main.is-images-layout .upload-zone{padding:12px 14px}
+  main.is-images-layout .upload-zone-icon{font-size:22px;margin-bottom:2px}
+  main.is-images-layout .upload-zone-text{font-size:12px}
+  main.is-images-layout .top-btn{min-width:0;padding:10px 10px;font-size:12px;letter-spacing:.02em}
+  main.is-images-layout #results-card{grid-column:2;grid-row:1 / span 2;margin-bottom:0;height:calc(100vh - 170px);min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  main.is-images-layout #results-card>.card-title{flex:0 0 auto}
+  main.is-images-layout .results-scroll{display:block;flex:0 0 auto;min-height:0;max-height:44%;overflow-y:auto;overscroll-behavior:contain;border-radius:var(--radius-sm)}
+  main.is-images-layout #convert-results-grid{max-height:none!important;overflow:visible}
+  main.is-images-layout #results-card>.section-divider{flex:0 0 auto;margin:10px 0}
+  main.is-images-layout #results-card>.history-heading{flex:0 0 auto}
+  main.is-images-layout .history-scroll{display:block;flex:1 1 0;min-height:120px;overflow-y:auto;overscroll-behavior:contain;border-radius:var(--radius-sm)}
+  main.is-images-layout .history-scroll::-webkit-scrollbar{width:8px}
+  main.is-images-layout .history-scroll::-webkit-scrollbar-track{background:rgba(0,16,24,.45);border-radius:999px}
+  main.is-images-layout .history-scroll::-webkit-scrollbar-thumb{background:var(--cyan);border-radius:999px;border:2px solid rgba(0,16,24,.45)}
+  main.is-images-layout #image-history-grid{max-height:none!important;overflow:visible}
+}
 </style>
 </head>
 <body>
@@ -222,15 +269,14 @@ body{max-width:1250px;margin:0 auto;padding:16px;background:transparent}
 </div>
 
 <main id="main-content">
-<!-- Top buttons -->
-<div class="top-buttons">
-  <button type="button" class="top-btn active" id="mode-images" aria-controls="mode-images-pane" aria-selected="true">SUBIR IMÁGENES</button>
-  <button type="button" class="top-btn" id="mode-video" aria-controls="mode-video-pane" aria-selected="false">SUBIR VÍDEOS</button>
-  <button type="button" class="top-btn" id="mode-audio" aria-controls="mode-audio-pane" aria-selected="false">SUBIR AUDIOS</button>
-</div>
-
 <!-- Upload zone -->
 <div class="card" id="upload-card">
+  <!-- Top buttons -->
+  <div class="top-buttons">
+    <button type="button" class="top-btn active" id="mode-images" aria-controls="mode-images-pane" aria-selected="true">SUBIR IMÁGENES</button>
+    <button type="button" class="top-btn" id="mode-video" aria-controls="mode-video-pane" aria-selected="false">SUBIR VÍDEOS</button>
+    <button type="button" class="top-btn" id="mode-audio" aria-controls="mode-audio-pane" aria-selected="false">SUBIR AUDIOS</button>
+  </div>
   <div class="upload-zone" id="main-upload-zone" role="button" tabindex="0" aria-label="Seleccionar archivos">
     <div class="upload-zone-icon">📁</div>
     <div class="upload-zone-text">Arrastra archivos aquí o <strong>haz clic</strong></div>
@@ -246,7 +292,7 @@ body{max-width:1250px;margin:0 auto;padding:16px;background:transparent}
   <!-- Two columns -->
   <div class="columns">
     <!-- LEFT: Convertir Formato -->
-    <div class="card">
+    <div class="card" id="convert-card">
       <div class="card-title">Convertir formato</div>
       <div class="format-bar">
         <select id="convert-img-format" aria-label="Formato de imagen de salida">
@@ -277,20 +323,26 @@ body{max-width:1250px;margin:0 auto;padding:16px;background:transparent}
           <button type="button" class="btn btn-sm batch-delete-btn" id="delete-selected-img-btn" disabled aria-disabled="true">Eliminar seleccionadas</button>
         </div>
       </div>
-      <div class="img-grid" id="uploaded-img-grid"></div>
+      <div class="uploaded-scroll">
+        <div class="img-grid" id="uploaded-img-grid"></div>
+      </div>
     </div>
 
     <!-- RIGHT: Imágenes Generadas -->
-    <div class="card">
+    <div class="card" id="results-card">
       <div class="card-title">Imágenes generadas</div>
-      <div class="img-grid" id="convert-results-grid" aria-live="polite"></div>
+      <div class="results-scroll">
+        <div class="img-grid" id="convert-results-grid" aria-live="polite"></div>
+      </div>
       <div id="convert-results-actions" style="display:none"></div>
       <hr class="section-divider">
       <div class="history-heading">
         <div class="card-title">Historial persistente de imágenes</div>
         <button type="button" class="history-clear-btn" id="clear-image-history-btn" disabled>Limpiar historial</button>
       </div>
-      <div class="img-grid" id="image-history-grid" aria-live="polite" aria-label="Historial de imágenes convertidas"></div>
+      <div class="history-scroll">
+        <div class="img-grid" id="image-history-grid" aria-live="polite" aria-label="Historial de imágenes convertidas"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -846,6 +898,14 @@ window.AntigravityLightbox = {
 let currentMode = 'images';
 const modes = ['images','video','audio'];
 
+/* La pantalla en dos columnas (mandos a la izquierda, resultados a la derecha)
+   solo se aplica en el modo imágenes; en vídeo y audio se mantiene el flujo normal. */
+function syncImagesLayout() {
+  const main = $('#main-content');
+  if (main) main.classList.toggle('is-images-layout', currentMode === 'images');
+}
+syncImagesLayout();
+
 $$('.top-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     $$('.top-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
@@ -853,6 +913,7 @@ $$('.top-btn').forEach(btn => {
     btn.setAttribute('aria-selected','true');
     const mode = btn.id.replace('mode-','');
     currentMode = mode;
+    syncImagesLayout();
     modes.forEach(m => {
       const pane = $(`#mode-${m}-pane`);
       if (pane) pane.style.display = m === mode ? '' : 'none';
