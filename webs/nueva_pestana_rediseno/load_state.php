@@ -23,6 +23,7 @@ header('Pragma: no-cache');
 header('Expires: 0');
 
 $ruta_archivo = __DIR__ . '/estado_nueva_pestaña.json';
+$ruta_semilla = __DIR__ . '/semilla_copia.json';
 $dir_copias   = __DIR__ . '/copias_estado_nueva_pestaña';
 $ruta_backup  = $dir_copias . '/estado_nueva_pestaña_backup.json';
 $sin_fecha    = '0000-00-00 00:00:00';
@@ -89,6 +90,17 @@ function resumen_estado($datos)
 // reescribe el fichero principal y le pondría la fecha de hoy.
 $principal = leer_estado($ruta_archivo);
 $respaldo  = leer_estado($ruta_backup);
+
+// La copia arranca con una semilla versionada (nombre ASCII, no ignorada por
+// Git) y, a partir de ahí, guarda en su propio fichero de estado.
+if ($principal === null) {
+    $semilla = leer_estado($ruta_semilla);
+    if ($semilla !== null) {
+        $principal = $semilla;
+        @copy($ruta_semilla, $ruta_archivo);
+        @chmod($ruta_archivo, 0666);
+    }
+}
 
 if ($respaldo !== null && fecha_estado($respaldo) > fecha_estado($principal)) {
     @copy($ruta_backup, $ruta_archivo);
