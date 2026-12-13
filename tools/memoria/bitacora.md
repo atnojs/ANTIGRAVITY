@@ -5,6 +5,30 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-13 (5) — `flow_studio_hoola`: el rediseño va a una copia; la original intacta
+
+- **Petición:** primero «edita esta app»; después la corrección expresa: «no quiero que edites la app,
+  haz una copia; la original debe permanecer como estaba; añade a la skill que no se modifica la
+  referencia».
+- **Error cometido:** las rondas `1221c931` y `b065d528` editaron y publicaron la app **original**.
+  Detectado por la corrección del usuario; se restauró desde `20258a2c`, se sacó el rediseño a
+  `apps/flow_studio_hoola_v2` y la original volvió a servir sus assets de siempre.
+- **Skill:** `SKILL_CREATIVE_WEB_APP_ARCHITECT.md` estrena «Regla de Oro 0 — se copia, no se edita la
+  referencia» + checklist de comprobación (commit `b7f60a50`).
+- **Copia:** `apps/flow_studio_hoola_v2` con backend propio copiado, **cola de Flow compartida**
+  (`flow_queue.php` → `apps/flow_studio/flow_store`, la misma que sondea el worker del PC) e historial
+  propio. 11 modelos canónicos, Flow primero y Nano Banana 2 Lite por defecto.
+- **Verificación:** la original en producción sirve `app.hoola.20261104a.css` + `app.20261205.js` y
+  ningún `20261213`; `git diff 20258a2c HEAD -- apps/flow_studio_hoola` vacío. La copia responde 200 con
+  `app.hoola.20261213a.css` + `app.20261213b.js`, consola limpia, sin scroll horizontal y masonry 3/2/1
+  (1440/768/390); Lighthouse 100/100/100/100; `flow_queue.php` ping y `api.php?action=state` OK.
+- **Gate:** **BLOCKED** declarado (86,1). La generación real no se ejecutó: la contraseña de
+  `.private/password-acceso.txt` devuelve 401 y el usuario decidió omitir la prueba. Autoevaluación:
+  `tools/evidencias/2026-12-13-flow-studio/AUTOEVALUACION.md`.
+- **Commits:** `279e5e83` (restauración + copia) y `b7f60a50` (skill).
+
+---
+
 ## 2026-12-13 (4) — `unified-image-studio`: el relleno de máscara, el pincel y los deslizadores
 
 - **Petición:** «la máscara no funciona: pinto la zona y al rellenar el relleno sale donde le da la
