@@ -759,8 +759,9 @@ export function measureTextLayer(layer) {
 
 /**
  * Ajusta `w`/`h` de la capa de texto a lo que ocupa de verdad.
- * Con `keepAnchor` se conserva el punto de anclaje de la alineación (centro del
- * texto, borde izquierdo o borde derecho), así el texto no se mueve al ceñir.
+ * Con `keepAnchor` se conserva el punto de anclaje: el horizontal según la
+ * alineación (centro del texto, borde izquierdo o derecho) y el vertical en el
+ * centro, que es donde se pinta el texto cuando la caja era más alta que él.
  */
 export function fitTextLayer(layer, { keepAnchor = true } = {}) {
   if (!layer || layer.type !== 'text') return false;
@@ -772,6 +773,9 @@ export function fitTextLayer(layer, { keepAnchor = true } = {}) {
     const align = layer.align === 'right' ? 'right' : layer.align === 'left' ? 'left' : 'center';
     if (align === 'center') layer.x = Math.round(layer.x + (layer.w - newW) / 2);
     else if (align === 'right') layer.x = Math.round(layer.x + (layer.w - newW));
+    // Vertical: el texto se pinta centrado en la caja, así que al cambiar el
+    // alto hay que mover `y` para que no dé un salto hacia arriba.
+    layer.y = Math.round(layer.y + (layer.h - newH) / 2);
   }
   layer.w = newW;
   layer.h = newH;

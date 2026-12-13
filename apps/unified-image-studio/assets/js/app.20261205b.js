@@ -126,6 +126,16 @@ async function boot() {
 
   renderer.fit();
   updateViewportUI(state.ui.zoom);
+  // La tipografía llega de Google Fonts: con la fuente de respaldo el texto se
+  // mide distinto. Cuando carga de verdad se vuelven a ceñir las cajas.
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(() => {
+      if (fitAllTextLayers()) {
+        renderLayers();
+        renderer.requestRender('fonts');
+      }
+    }).catch(() => {});
+  }
   // Arranque completado: el vigilante ya no debe mostrar el aviso.
   if (window.__UIS_DIAG__) window.__UIS_DIAG__.started = true;
 }
@@ -210,6 +220,8 @@ async function openProject(id, { silent = false } = {}) {
         });
         if (useServer && data.doc) {
           state.doc = data.doc;
+          // Igual que en la carga normal: las cajas de texto viejas se ciñen.
+          fitAllTextLayers();
           state.project.version = data.version || state.project.version;
           resetHistory();
           renderLayers();
