@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Space+Grotesk:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.hoola.20261213a.css">
-<link rel="stylesheet" href="aurora.20261213e.css">
+<link rel="stylesheet" href="aurora.20261213f.css">
 <style id="ag-model-gate-css">.ag-model-locked{position:relative!important}.ag-model-locked::after{content:"\1F512";position:absolute;top:.12rem;right:.3rem;font-size:.55rem;line-height:1;opacity:.9;pointer-events:none;filter:drop-shadow(0 0 3px rgba(0,208,208,.55))}.ag-model-locked:hover::after{opacity:1}[data-model]:focus-visible{outline:2px solid #26C626;outline-offset:2px}#ag-model-gate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:1rem;box-sizing:border-box;font-family:"Electrolize","Segoe UI",system-ui,-apple-system,sans-serif}#ag-model-gate[hidden]{display:none!important}#ag-model-gate *{box-sizing:border-box}#ag-model-gate .ag-gate__backdrop{position:absolute;inset:0;background:rgba(0,10,16,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#ag-model-gate .ag-gate__card{position:relative;width:min(94vw,430px);max-height:92vh;overflow:auto;padding:1.55rem 1.5rem 1.25rem;border-radius:18px;text-align:center;color:#E6FEFF;background:linear-gradient(160deg,rgba(5,28,36,.98),rgba(2,13,19,.99));border:1px solid rgba(0,208,208,.45);box-shadow:inset 0 0 0 1px rgba(38,198,38,.14),0 18px 60px rgba(0,0,0,.62),0 0 34px rgba(0,208,208,.22);animation:agGateIn .18s ease-out}@keyframes agGateIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){#ag-model-gate .ag-gate__card{animation:none}}#ag-model-gate .ag-gate__icon{font-size:1.9rem;line-height:1;margin-bottom:.5rem}#ag-model-gate .ag-gate__title{margin:0 0 .45rem;font-size:1.02rem;letter-spacing:.06em;text-transform:uppercase;color:#CCFFFF;text-shadow:0 0 10px rgba(0,208,208,.6)}#ag-model-gate .ag-gate__desc{margin:0 0 1rem;font-size:.83rem;line-height:1.5;color:#9FD8DE}#ag-model-gate .ag-gate__desc strong{color:#26C626;font-weight:600}#ag-model-gate .ag-gate__form{margin:0}#ag-model-gate .ag-gate__label{display:block;margin:0 0 .4rem;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#7FC8CF;text-align:left}#ag-model-gate .ag-gate__input{width:100%;padding:.7rem .9rem;border-radius:10px;font-size:1rem;font-family:inherit;letter-spacing:.3em;color:#EAFEFF;background:rgba(0,0,0,.45);border:1px solid rgba(0,208,208,.4);outline:none;transition:border-color .2s,box-shadow .2s}#ag-model-gate .ag-gate__input:focus{border-color:#00D0D0;box-shadow:0 0 0 3px rgba(0,208,208,.22)}#ag-model-gate .ag-gate__error{min-height:1.05rem;margin:.45rem 0 0;font-size:.75rem;color:#FF8080;text-align:left}#ag-model-gate .ag-gate__actions{display:flex;gap:.6rem;margin-top:1rem}#ag-model-gate .ag-gate__btn{flex:1 1 0;padding:.68rem .8rem;border-radius:10px;cursor:pointer;font-family:inherit;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid transparent;transition:transform .15s,box-shadow .2s,background .2s}#ag-model-gate .ag-gate__btn:focus-visible{outline:2px solid #26C626;outline-offset:2px}#ag-model-gate .ag-gate__btn--primary{color:#00201F;font-weight:700;background:linear-gradient(135deg,#00D0D0,#26C626);box-shadow:0 0 18px rgba(0,208,208,.35)}#ag-model-gate .ag-gate__btn--primary:hover{transform:translateY(-1px);box-shadow:0 0 24px rgba(38,198,38,.45)}#ag-model-gate .ag-gate__btn--ghost{color:#9FD8DE;background:rgba(255,255,255,.04);border-color:rgba(0,208,208,.3)}#ag-model-gate .ag-gate__btn--ghost:hover{background:rgba(255,255,255,.09)}#ag-model-gate .ag-gate__note{margin:1rem 0 0;font-size:.68rem;line-height:1.45;color:#6FA9B0}#ag-model-gate-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483001;padding:.6rem 1.1rem;border-radius:999px;font-size:.78rem;letter-spacing:.04em;color:#CCFFFF;background:rgba(3,24,31,.95);border:1px solid rgba(38,198,38,.55);box-shadow:0 0 22px rgba(38,198,38,.3);opacity:0;transition:opacity .25s ease;pointer-events:none;font-family:"Electrolize","Segoe UI",system-ui,sans-serif;max-width:92vw;text-align:center}#ag-model-gate-toast.ag-visible{opacity:1}</style></head>
 <body class="">
 
@@ -46,6 +46,37 @@
         <span class="brand-word">Flow <i>Studio</i></span>
     </a>
 
+    <div class="mode-switch top-modes" role="group" aria-label="Modo de trabajo">
+        <button type="button" id="modeGenerate" class="mode-btn is-active" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5l2.6-1.5M17.2 9l2.6-1.5"></path>
+                <circle cx="12" cy="12" r="3.4"></circle>
+            </svg>
+            <span>Generar</span>
+        </button>
+        <button type="button" id="modeEdit" class="mode-btn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"></path>
+                <path d="m13.5 6.5 3 3"></path>
+            </svg>
+            <span>Editar</span>
+        </button>
+        <button type="button" id="modeVideo" class="mode-btn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5.5" width="18" height="13" rx="2.4"></rect>
+                <path d="M10.2 9.4v5.2l4.6-2.6z"></path>
+            </svg>
+            <span>Vídeo</span>
+        </button>
+        <button type="button" id="modeSeries" class="mode-btn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2.2"></rect>
+                <path d="M8.5 5v14M15.5 5v14M3 12h18"></path>
+            </svg>
+            <span>Serie</span>
+        </button>
+    </div>
+
     <div class="bar-right">
         <div id="workerStatus" class="pc" role="status" aria-live="polite">
             <span class="led" aria-hidden="true"></span>
@@ -69,7 +100,7 @@
 
 <section class="workspace wrap" id="estudio" aria-label="Estudio de creación">
 
-    <section class="composer reveal glass panel panel-create" aria-labelledby="composerTitle">
+    <section class="composer reveal glass panel panel-create" aria-labelledby="composerTitle" aria-label="Panel de creación">
         <header class="panel-head">
             <div>
                 <p class="micro">Panel de creación</p>
@@ -79,37 +110,6 @@
             <span class="panel-num" aria-hidden="true">01</span>
         </header>
         <div class="composer-scroll">
-
-            <div class="mode-switch" role="group" aria-label="Modo de trabajo">
-                <button type="button" id="modeGenerate" class="mode-btn is-active" aria-pressed="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5l2.6-1.5M17.2 9l2.6-1.5"></path>
-                        <circle cx="12" cy="12" r="3.4"></circle>
-                    </svg>
-                    <span>Generar</span>
-                </button>
-                <button type="button" id="modeEdit" class="mode-btn" aria-pressed="false">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"></path>
-                        <path d="m13.5 6.5 3 3"></path>
-                    </svg>
-                    <span>Editar</span>
-                </button>
-                <button type="button" id="modeVideo" class="mode-btn" aria-pressed="false">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="5.5" width="18" height="13" rx="2.4"></rect>
-                        <path d="M10.2 9.4v5.2l4.6-2.6z"></path>
-                    </svg>
-                    <span>Vídeo</span>
-                </button>
-                <button type="button" id="modeSeries" class="mode-btn" aria-pressed="false">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="5" width="18" height="14" rx="2.2"></rect>
-                        <path d="M8.5 5v14M15.5 5v14M3 12h18"></path>
-                    </svg>
-                    <span>Serie</span>
-                </button>
-            </div>
 
             <section id="seriesPanel" class="series-panel hidden" aria-labelledby="seriesTitle">
                 <div class="series-head">
@@ -299,15 +299,78 @@
                 <p class="refs-note" id="videoHint">Veo 3.1 Lite gasta 10 puntos por vídeo (5 al día con los 50). En Fast, Quality y Omni Flash, Flow marca el importe antes de generar. QUALITY y OMNI FLASH piden la contraseña de acceso.</p>
             </fieldset>
 
-            <fieldset class="control">
-                <legend>Formato</legend>
-                <div class="chips" id="ratioChips">
-                    <button type="button" class="chip is-active" data-ratio="1:1" aria-pressed="true"><span class="ratio-ico r-1-1" aria-hidden="true"></span>1:1</button>
-                    <button type="button" class="chip" data-ratio="16:9" aria-pressed="false"><span class="ratio-ico r-16-9" aria-hidden="true"></span>16:9</button>
-                    <button type="button" class="chip" data-ratio="9:16" aria-pressed="false"><span class="ratio-ico r-9-16" aria-hidden="true"></span>9:16</button>
-                    <button type="button" class="chip" data-ratio="4:3" aria-pressed="false"><span class="ratio-ico r-4-3" aria-hidden="true"></span>4:3</button>
-                    <button type="button" class="chip" data-ratio="3:4" aria-pressed="false"><span class="ratio-ico r-3-4" aria-hidden="true"></span>3:4</button>
+            <fieldset class="control ratio-control" id="ratioControl">
+                <legend>Formato <span class="legend-hint">AR y uso</span></legend>
+                <button type="button" class="ratio-trigger" id="ratioTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="ratioChips">
+                    <span class="ratio-glyph" id="ratioTriggerGlyph" style="--w:1;--h:1" aria-hidden="true"></span>
+                    <span class="ratio-trigger-txt">
+                        <b id="ratioValue">1:1</b>
+                        <small id="ratioUse">Perfil</small>
+                    </span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6"></path>
+                    </svg>
+                </button>
+
+                <div class="ratio-menu" id="ratioChips" role="listbox" aria-label="Formato de la imagen" hidden="">
+                    <button type="button" class="chip ratio-opt" data-ratio="8:1" data-use="Banner horizontal" data-w="8" data-h="1" role="option" aria-selected="false" disabled="">
+                        <span class="ratio-glyph" style="--w:8;--h:1" aria-hidden="true"></span>
+                        <span class="ratio-opt-txt"><b>8:1</b><small>Banner horizontal</small></span>
+                    </button>
+                    <button type="button" class="chip ratio-opt" data-ratio="1:8" data-use="Rascacielos" data-w="1" data-h="8" role="option" aria-selected="false" disabled="">
+                        <span class="ratio-glyph" style="--w:1;--h:8" aria-hidden="true"></span>
+                        <span class="ratio-opt-txt"><b>1:8</b><small>Rascacielos</small></span>
+                    </button>
+                    <button type="button" class="chip ratio-opt" data-ratio="4:1" data-use="Panorámica" data-w="4" data-h="1" role="option" aria-selected="false" disabled="">
+                        <span class="ratio-glyph" style="--w:4;--h:1" aria-hidden="true"></span>
+                        <span class="ratio-opt-txt"><b>4:1</b><small>Panorámica</small></span>
+                    </button>
+                    <button type="button" class="chip ratio-opt" data-ratio="1:4" data-use="Banner vertical" data-w="1" data-h="4" role="option" aria-selected="false" disabled="">
+                        <span class="ratio-glyph" style="--w:1;--h:4" aria-hidden="true"></span>
+                        <span class="ratio-opt-txt"><b>1:4</b><small>Banner vertical</small></span>
+                    </button>
+                    <button type="button" class="chip ratio-opt" data-ratio="21:9" data-use="Cine" data-w="21" data-h="9" role="option" aria-selected="false" disabled="">
+                        <span class="ratio-glyph" style="--w:21;--h:9" aria-hidden="true"></span>
+                        <span class="ratio-opt-txt"><b>21:9</b><small>Cine</small></span>
+                    </button>
+                    <button type="button" class="chip ratio-opt" data-ratio="9:16" data-use="Historias" data-w="9" data-h="16" role="option" aria-selected="false">
+                        <span class="ratio-glyph" style="--w:9;--h:16" aria-hidden="true"></span>
+                        <span class="ratio-opt-txt"><b>9:16</b><small>Historias</small></span>
+                    </button>
+                    <button type="button" class="chip ratio-opt" data-ratio="16:9" data-use="Pantalla panorámica" data-w="16" data-h="9" role="option" aria-selected="false">
+                        <span class="ratio-glyph" style="--w:16;--h:9" aria-hidden="true"></span>
+                        <span class="ratio-opt-txt"><b>16:9</b><small>Pantalla panorámica</small></span>
+                    </button>
+                    <button type="button" class="chip ratio-opt" data-ratio="2:3" data-use="Póster" data-w="2" data-h="3" role="option" aria-selected="false" disabled="">
+                        <span class="ratio-glyph" style="--w:2;--h:3" aria-hidden="true"></span>
+                        <span class="ratio-opt-txt"><b>2:3</b><small>Póster</small></span>
+                    </button>
+                    <button type="button" class="chip ratio-opt" data-ratio="3:2" data-use="Foto" data-w="3" data-h="2" role="option" aria-selected="false" disabled="">
+                        <span class="ratio-glyph" style="--w:3;--h:2" aria-hidden="true"></span>
+                        <span class="ratio-opt-txt"><b>3:2</b><small>Foto</small></span>
+                    </button>
+                    <button type="button" class="chip ratio-opt" data-ratio="3:4" data-use="Retrato" data-w="3" data-h="4" role="option" aria-selected="false">
+                        <span class="ratio-glyph" style="--w:3;--h:4" aria-hidden="true"></span>
+                        <span class="ratio-opt-txt"><b>3:4</b><small>Retrato</small></span>
+                    </button>
+                    <button type="button" class="chip ratio-opt" data-ratio="4:3" data-use="Televisión" data-w="4" data-h="3" role="option" aria-selected="false">
+                        <span class="ratio-glyph" style="--w:4;--h:3" aria-hidden="true"></span>
+                        <span class="ratio-opt-txt"><b>4:3</b><small>Televisión</small></span>
+                    </button>
+                    <button type="button" class="chip ratio-opt" data-ratio="4:5" data-use="Redes sociales" data-w="4" data-h="5" role="option" aria-selected="false" disabled="">
+                        <span class="ratio-glyph" style="--w:4;--h:5" aria-hidden="true"></span>
+                        <span class="ratio-opt-txt"><b>4:5</b><small>Redes sociales</small></span>
+                    </button>
+                    <button type="button" class="chip ratio-opt" data-ratio="5:4" data-use="Impresión" data-w="5" data-h="4" role="option" aria-selected="false" disabled="">
+                        <span class="ratio-glyph" style="--w:5;--h:4" aria-hidden="true"></span>
+                        <span class="ratio-opt-txt"><b>5:4</b><small>Impresión</small></span>
+                    </button>
+                    <button type="button" class="chip ratio-opt is-active" data-ratio="1:1" data-use="Perfil" data-w="1" data-h="1" role="option" aria-selected="true" aria-pressed="true">
+                        <span class="ratio-glyph" style="--w:1;--h:1" aria-hidden="true"></span>
+                        <span class="ratio-opt-txt"><b>1:1</b><small>Perfil</small></span>
+                    </button>
                 </div>
+                <p class="ratio-hint" id="ratioHint">Flow: 5 formatos · API: 10 · 8:1, 4:1, 1:8 y 1:4 no están disponibles.</p>
             </fieldset>
 
             <div class="output-row">
@@ -493,6 +556,7 @@
 <!-- Fondo de aurora y revelados del rediseño -->
 <script src="aurora-bg.20261213.js" defer=""></script>
 <script src="aurora-motion.20261213.js" defer=""></script>
+<script src="ratio-menu.20261213.js" defer=""></script>
 
 
 </body></html>

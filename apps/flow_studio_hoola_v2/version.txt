@@ -1,3 +1,11 @@
+20261213g-flow-studio-v2 2026-12-13
+Modos (Generar, Editar, Video y Serie) a la barra superior y cabecera del panel
+oculta: la columna empieza por el campo de imagen a editar o por el prompt.
+Formato convertido en desplegable con los 14 AR de la referencia y su uso; solo
+se habilitan los que el motor puede generar (Flow 5, API 10); 8:1, 4:1, 1:8 y
+1:4 quedan desactivados porque ningun proveedor del catalogo los admite.
+Assets: aurora.20261213f.css y ratio-menu.20261213.js.
+
 20261213f-flow-studio-v2 2026-12-13
 Chips de modelo mas grandes y legibles (10,5 px, 32 px de alto, mas aire) y
 boton QUITAR FONDO a 58 px, con borde violeta, fondo iridiscente y halo; el
