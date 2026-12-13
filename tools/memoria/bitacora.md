@@ -30,7 +30,17 @@ Una entrada por sesión de trabajo relevante.
   PHP+SQLite: esquinas SE y NW en proporción con la esquina contraria fija (±2 px), borde este solo
   ancho, Shift+borde proporcional, texto escalando tipografía. Comparativas:
   `antes-despues-texto.png` y `antes-despues-esquina.png` en `tools/evidencias/2026-12-13-uis-texto/`.
-- **Commit:** `0327166a`.
+- **Verificación independiente:** primer veredicto **REWORK 89,9** con dos defectos medios y uno menor,
+  **corregidos en `3f18a182`**: (D1) `fitTextLayer` ajustaba `x` pero no `y`, así que al ceñir un texto
+  de dos líneas a uno el centro se iba 39 px arriba (y 111 px al abrir cajas viejas altas) — ahora `y`
+  se corrige en `(h_viejo − h_nuevo)/2`, medido Δcentro 0,0; (D2) la rama «cargar del servidor» de
+  `openProject` no ceñía los textos — ahora llama a `fitAllTextLayers()` (probado con una copia de
+  servidor manipulada: cajas de 900×300 → 161×78 y 369×78 al aceptar); (D3) la ayuda decía «Centrar»
+  y el lienzo se centra en el espacio útil (36 px más arriba por la reserva de las barras) — se
+  etiqueta «Ajustar al espacio (deja sitio a las barras)». Además las cajas se vuelven a ceñir cuando
+  termina de cargar la tipografía (`document.fonts.ready`).
+- **Commits:** `0327166a` (caja ceñida y esquinas proporcionales) y `3f18a182` (centro vertical,
+  rama servidor y ayuda).
 
 ---
 

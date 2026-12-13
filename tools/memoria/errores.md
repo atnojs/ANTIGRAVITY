@@ -11,6 +11,11 @@
   (`fitAllTextLayers()`), así los proyectos antiguos se corrigen solos. Medido: 819 → **369 × 78**.
 - **Regla:** ninguna caja de texto debe dimensionarse con un porcentaje del lienzo; se mide el texto.
   Y si la caja es un dato derivado, se recalcula al cargar, no se guarda como si fuera diseño.
+- **Corrección (verificación independiente):** el ceñido movía `x` pero **no `y`**, y el texto se pinta
+  centrado en la caja: al pasar de dos líneas a una el contenido saltaba 39 px hacia arriba (111 px al
+  abrir cajas viejas altas). Ahora `y` se ajusta en `(h_viejo − h_nuevo)/2`. Medido: Δcentro 0,0 en
+  ambos casos. Si algún día se decide anclar el texto arriba, este ajuste debe cambiar a la vez que
+  `paintText`.
 
 ## 2026-12-13 (8) — Los tiradores de esquina deformaban el objeto
 
