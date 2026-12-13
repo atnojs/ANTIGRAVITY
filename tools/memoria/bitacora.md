@@ -5,6 +5,14 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-13 (7) — Modos en la barra, sin cabeceras y Nano Banana 3 con 14 formatos
+
+- **Petición:** mover los 4 modos a la barra superior, borrar los textos de cabecera, dejar arriba el campo (imagen o prompt), sustituir los chips de formato por el desplegable de la referencia y usar NB3 por defecto porque es gratis y el mejor.
+- **UI:** modos en el topbar; cabeceras del panel y del lienzo ocultas (nodos preservados para no romper contador ni Limpiar); primer campo = `sourceControl` en Editar y `prompt` en Generar; desplegable de 14 AR con glifo y uso, flotante, con teclado y `Escape`.
+- **Datos:** NB3 por defecto (`app.20261213c.js`), 14 formatos para NB3, 5 para el resto de Flow y 10 para API; `flow_queue.php` valida por modelo y devuelve 400 en vez de remapear; el worker ya soporta `IMAGE_RATIOS_NB3`.
+- **Verificación:** producción con NB3 activo, 14 opciones y 8:1 seleccionable; Lite baja a 5 y cae a 1:1; 1440/390 sin desbordes ni errores de consola. Commit `2cf0535b`.
+- **Gate:** sigue **BLOCKED** por la generación real no ejecutada (401 de la contraseña).
+
 ## 2026-12-13 (6) — `flow_studio_hoola_v2`: Aurora líquida, sin hero y columnas iguales
 
 - **Petición:** «sé creativo, busca webs modernas con fondos en movimiento y difuminado»; después:

@@ -1,3 +1,10 @@
+## 2026-12-13 — flow_studio_hoola_v2: Nano Banana 3 por defecto, con los 14 formatos
+
+- **Decisión:** en la copia `apps/flow_studio_hoola_v2` el modelo por defecto es `flow-nano-banana-3` (gratis en Flow) y su selector de formato habilita los 14 AR; el resto de modelos Flow mantiene 5 y los de API, 10.
+- **Por qué:** petición expresa de Antonio tras comprobar en la UI de Flow que NB3 ofrece 8:1, 4:1, 21:9, 1:8, 1:4, etc. Es una excepción local a la regla «Flow Lite por defecto», no un cambio de política global.
+- **Backend:** `flow_queue.php` valida el formato según el modelo y responde 400 en vez de remapear a 1:1; el worker ya tiene `IMAGE_RATIOS_NB3` en `flow_provider/configure.py`.
+- **Verificación:** desplegable con 14 activos y 8:1 seleccionable en producción; al pasar a Lite quedan 5 y cae a 1:1. Commit `2cf0535b`.
+
 ## 2026-12-05 — Historial de Decorar Habitación: orden por fecha real, no por orden de estilo
 
 - **Decisión:** el historial de `apps/decorar_habitacion` se ordena por la imagen más reciente de cada estilo (`latestTs()`) y, dentro de cada estilo, de más nueva a más antigua; no por el orden fijo de `ROOM_CONFIG` ni por el primer elemento del array.
