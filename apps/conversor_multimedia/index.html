@@ -752,10 +752,12 @@ function openConvertLightbox(index) {
 
 function openImageHistoryLightbox(entryId) {
   const entries = historyEntries('image').filter(entry => historyUrl(entry));
+  /* El tamaño guardado en el historial no siempre coincide con el archivo servido
+     (el CDN de Hostinger recomprime PNG/JPEG), así que el visor solo muestra las
+     dimensiones reales de la imagen cargada. */
   const items = entries.map(entry => ({
     url: historyUrl(entry),
     name: historyName(entry),
-    size: Number(historyData(entry).size) || 0,
     download: () => downloadHistoryEntry(entry)
   }));
   const index = entries.findIndex(entry => entry.id === entryId);
