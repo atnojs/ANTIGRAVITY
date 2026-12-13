@@ -49,11 +49,13 @@ Una entrada por sesión de trabajo relevante.
   A5 9,5 · A6 9,0 · A7 9,5 · A8 9,0 · A9 9,5 · A10 9,5). La revisión del delta encontró cuatro
   defectos menores/medio, **todos corregidos**: D1 Escape dejaba el diálogo abierto; D2 «Números…» no
   heredaba el rectángulo; D3 (medio) abrir otro proyecto dejaba el marco viejo —riesgo de recortar el
-  documento nuevo con medidas del anterior—; D4 Escape no cerraba con el foco en un campo. Re-verificado
-  en producción: 1er Escape cierra el diálogo y el recorte sigue vivo, 2º lo cancela; los campos
-  heredan `1200 × 1180`; abrir otro proyecto (1024×1024 → 700×600) deja `crop=null`, barra oculta y
-  herramienta «select»; y Escape funciona con el foco en `#cropX`. Evidencias del verificador en
-  `E:\_verif_uis_tiradores\` (fuera del repo).
+  documento nuevo con medidas del anterior—; D4 Escape no cerraba con el foco en un campo.
+  **PASS 96,7 propio para el artefacto final `a4422dab`** (nueva evaluación del verificador, sin
+  defectos abiertos). Re-verificado en producción: 1er Escape cierra el diálogo y el recorte sigue
+  vivo, 2º lo cancela; los campos heredan `1200 × 1180`; abrir otro proyecto (1024×1024 → 700×600)
+  deja `crop=null`, barra oculta y herramienta «select»; importar y duplicar proyecto también; y
+  Escape funciona con el foco en `#cropX`. Evidencias del verificador en `E:\_verif_uis_tiradores\`
+  (fuera del repo).
 
 ---
 
