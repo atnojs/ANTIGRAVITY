@@ -1,3 +1,42 @@
+## 2026-12-13 (9) — La caja de una capa de texto nacía con el 80 % del lienzo
+
+- **Síntoma:** al añadir un texto corto («vaya mierda», 64 px) el recuadro de selección medía
+  **819 × 78 px** para un texto de ~367 px: casi todo el lienzo seleccionado por una palabra.
+- **Causa:** quien creaba la capa pasaba `width: Math.round(state.doc.width * 0.8)`
+  (`addTextFromPanel` y la herramienta de texto) y `makeTextLayer` lo aceptaba tal cual. La altura sí
+  era la del texto, pero el ancho era «el 80 % del documento».
+- **Solución:** `measureTextLayer()` + `fitTextLayer()` en `render.js` miden el texto con la misma
+  tipografía con la que se pinta y ajustan `w`/`h`; el punto de anclaje de la alineación se conserva
+  (el texto no se mueve al ceñir). Se aplica al crear, al editar en el panel y al abrir un documento
+  (`fitAllTextLayers()`), así los proyectos antiguos se corrigen solos. Medido: 819 → **369 × 78**.
+- **Regla:** ninguna caja de texto debe dimensionarse con un porcentaje del lienzo; se mide el texto.
+  Y si la caja es un dato derivado, se recalcula al cargar, no se guarda como si fuera diseño.
+
+## 2026-12-13 (8) — Los tiradores de esquina deformaban el objeto
+
+- **Síntoma:** arrastrar una esquina de una imagen cambiaba ancho y alto por separado: 584×1024
+  (proporción 0,570) → 395×835 (0,473). La imagen se aplastaba.
+- **Causa:** `applyResize()` solo respetaba la proporción si se pulsaba **Shift**; por defecto cada eje
+  se movía con su delta, también en las esquinas.
+- **Solución:** las **esquinas escalan siempre en proporción** (se calcula una escala única, mandando
+  el eje que más se ha movido); los **bordes** siguen cambiando solo ancho o alto, y con Shift+ borde
+  también escalan en proporción. En capas de texto la esquina escala la **tipografía** y la caja se
+  vuelve a ceñir. Comprobado: esquina 395×835 → 264×558 con la proporción intacta (0,473 → 0,473) y la
+  esquina contraria fija.
+- **Regla:** en un editor, esquina = escalar (uniforme) y borde = estirar (un eje). Si el gesto por
+  defecto deforma, el usuario rompe la imagen sin darse cuenta.
+
+## 2026-12-13 (7) — El zoom flotante tapaba los tiradores de la esquina inferior del lienzo
+
+- **Síntoma:** el tirador de la esquina inferior derecha de una imagen que ocupa todo el alto no se
+  podía agarrar: el clic movía el lienzo (pan) en vez de redimensionar.
+- **Causa:** `renderer.fit()` dejaba 32 px de margen por lado, así que la esquina del lienzo caía justo
+  debajo del widget de zoom (posición absoluta abajo a la derecha), que se comía el `pointerdown`.
+- **Solución:** `fit()` reserva siempre una banda inferior (72 px; 104 px con la barra de recorte) y
+  centra el lienzo en el espacio útil. Medido: la esquina pasa de estar tapada a ser agarrable.
+- **Regla:** si hay barras flotantes sobre el lienzo, el «ajustar al espacio» debe reservarles sitio;
+  no basta con que la imagen quepa, tienen que quedar visibles y agarrables sus tiradores.
+
 ## 2026-12-13 (6) — Un estado de herramienta sobrevive al cambiar de documento (`state.doc = …`)
 
 - **Síntoma:** con el marco de recorte activo en un documento de 1024×1024, abrir otro proyecto de

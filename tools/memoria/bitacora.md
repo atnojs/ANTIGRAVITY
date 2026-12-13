@@ -5,6 +5,35 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-13 (3) — `unified-image-studio`: caja de texto ceñida y esquinas proporcionales
+
+- **Petición:** «la caja del texto es muy, muy grande; debe ceñirse al espacio que ocupe el texto» y
+  «cuando tiro de los anclajes de las esquinas el objeto cambia de tamaño en todas las direcciones;
+  quiero que respete sus proporciones».
+- **Causa 1.** Las capas de texto se creaban con `width: doc.width * 0.8` (819 px en un lienzo de 1024)
+  aunque el texto midiera 367: el recuadro de selección ocupaba casi todo el documento.
+- **Arreglo 1.** `measureTextLayer()` + `fitTextLayer()` (render.js) miden el texto con la tipografía
+  real y ajustan `w`/`h` conservando el anclaje de la alineación; se aplica al crear, al editar en el
+  panel y al abrir un documento (`fitAllTextLayers()`), así los proyectos ya guardados se corrigen al
+  cargar. Medido en producción: 819 × 78 → **369 × 78**.
+- **Causa 2.** `applyResize()` solo mantenía la proporción con **Shift**; por defecto las esquinas
+  cambiaban ancho y alto por separado (584×1024 → 395×835, proporción 0,570 → 0,473).
+- **Arreglo 2.** Las esquinas escalan **siempre en proporción** (escala única, manda el eje que más se
+  mueve); los bordes cambian un solo eje y con Shift también escalan en proporción. En capas de texto
+  la esquina escala la **tipografía** y la caja se vuelve a ceñir. Verificado: 395×835 → 264×558 con
+  la proporción intacta y la esquina contraria fija; texto 64 px → 22 px con la caja ajustada.
+- **Hallazgo de paso.** La esquina inferior del lienzo quedaba bajo el widget de zoom y no se podía
+  agarrar (el clic movía el lienzo). `renderer.fit()` reserva ahora una banda inferior (72 px; 104 con
+  la barra de recorte) y centra el lienzo en el espacio útil.
+- **Verificación.** Producción: texto 369×78 (antes 819), capa antigua recargada y corregida sola,
+  esquina proporcional 0,473 → 0,473, y el panel de propiedades mostrando el nuevo `An`. Local con
+  PHP+SQLite: esquinas SE y NW en proporción con la esquina contraria fija (±2 px), borde este solo
+  ancho, Shift+borde proporcional, texto escalando tipografía. Comparativas:
+  `antes-despues-texto.png` y `antes-despues-esquina.png` en `tools/evidencias/2026-12-13-uis-texto/`.
+- **Commit:** `0327166a`.
+
+---
+
 ## 2026-12-13 (2) — `unified-image-studio`: recortar y redimensionar con tiradores
 
 - **Petición:** «quiero poder recortar y redimensionar usando los tiradores, no como ahora que me sale
