@@ -1,93 +1,129 @@
-CENTRO DE MANDO · EVIDENCIA DE VERIFICACIÓN
+CENTRO DE MANDO · EVIDENCIA DE VERIFICACIÓN (RONDA REWORK)
 Fecha: 2026-12-13 (Atlantic/Canary)
-Entorno: Windows, PHP 8.3.37, Chrome con emulación de viewport, servidor local 127.0.0.1:8120
-Datos servidos: 10 espacios, 149 accesos (19 items de nivel superior)
+Entorno: Windows · PHP 8.3.37 · Chrome con emulación de viewport · servidor local 127.0.0.1:8121
+Datos servidos: 10 espacios y 149 accesos (19 items de nivel superior).
+Contraseña local: PW_EDIT y NUEVA_PESTANA_PASSWORD definidos con el MISMO valor
+temporal de prueba (no se registra el valor; solo existió en el proceso PHP).
 
-1. MEDICIONES (document.documentElement)
+1. CAMBIOS DE ESTA RONDA
 
-| Viewport | scrollWidth | clientWidth | ¿Scroll horizontal? | Topbar | Hero | Grid espacios |
-|----------|-------------|-------------|---------------------|--------|------|---------------|
-| 1280x800 | 1265        | 1265        | No (igual)          | 78 px  | 692 px | 3 columnas |
-| 768x1024 | 753         | 753         | No (igual)          | 78 px  | 648 px | 2 columnas |
-| 390x844  | 390         | 390         | No (igual)          | 66 px  | 629 px | 1 columna  |
+- Buscador eliminado por completo: formulario, tarjeta, voz, lente, atajo «/» y su
+  CSS/JS. El héroe ya no tiene consola de búsqueda.
+- Héroe compacto: 440 px a 1280×800 (dentro del objetivo 420–480). El titular es
+  más pequeño y el resumen (carpetas, enlaces y última actualización con punto de
+  estado) queda a su derecha, sin tarjeta de estadísticas independiente.
+- Rejilla de espacios a 5 columnas en escritorio, 2 en tablet y 1 en móvil. Los
+  nombres largos envuelven en vez de recortarse.
+- Enlaces en mini-ficha: 5 por fila en escritorio, icono de 44 px, nombre a 14 px,
+  dominio a 11 px, hairline, pie con dominio + flecha, hover con elevación, borde
+  luminoso y barra turquesa; foco visible equivalente.
+- Arrastrar para reordenar: ratón (HTML5 drag), touch (asa con Pointer Events),
+  teclado Alt+↑/↓ y Alt+←/→, marcador de inserción before/after, auto-scroll,
+  Escape cancelar, movimiento dentro del mismo panel y entre paneles/directos,
+  guardado solo si cambia el orden y anuncio en aria-live.
 
-Nota: en 1280 y 768 el clientWidth es 15 px menor que el viewport por la barra de
-scroll vertical; scrollWidth y clientWidth coinciden, por lo que no hay desborde
-horizontal. En 390 coinciden los tres valores.
+2. MEDICIONES (document.documentElement / getBoundingClientRect)
 
-2. FLUJO FUNCIONAL RECORRIDO EN CHROME
+| Viewport | scrollWidth | clientWidth | ¿Scroll horizontal? | Topbar | Héroe | Espacios | Enlaces por fila |
+|----------|-------------|-------------|---------------------|--------|-------|----------|------------------|
+| 1280×800 | 1265        | 1265        | No (igual)          | 78 px  | 440 px | 5 cols   | 5 |
+| 768×1024 | 753         | 753         | No (igual)          | 78 px  | 446 px | 2 cols   | 2 |
+| 390×844  | 390         | 390         | No (igual)          | 66 px  | 372 px | 1 col    | 1 |
 
-- Carga inicial: 10 espacios, 149 accesos, última actualización 12 dic · 11:37.
-- Filtro en vivo: "gmail" → 0 espacios / 1 acceso + aviso de que el resultado está
-  en Accesos directos; "APPs" → 3 espacios abiertos y 55 coincidencias; "zzzz" →
-  estado sin resultados. Al limpiar, vuelve el estado normal.
-- Modo edición: contraseña incorrecta → error en línea "Contraseña incorrecta.
-  Inténtalo de nuevo." (sin recargar); contraseña correcta → dock de edición y
-  barras de edición por espacio.
-- Alta de enlace: "Prueba E2E Centro de Mando" → aparece en Accesos directos,
-  contador 150 y estado "Guardado". La petición POST guardó el JSON completo.
-- Recarga: el enlace de prueba seguía presente y la fecha pasó a "Hoy · 15:59".
-- Edición de enlace: título cambiado a "Prueba enlace editado" y guardado.
-- Borrado de enlace: confirmación propia, desaparece y el contador vuelve a 149.
-- Alta/edición/borrado de panel: se creó "Prueba panel E2E", se renombró a
-  "Prueba panel E2E editado" y se eliminó; el contador de espacios volvió a 10.
-- Copias: POST de guardado → tres copias listadas (151, 151 en uso, 150). Se
-  restauró la de 150: desapareció el segundo enlace de prueba, se mantuvo el
-  primero y se mostró el toast "Copia restaurada correctamente".
-- Teclado: "/" enfoca el buscador; Esc cierra el modal; Tab queda atrapado dentro
-  del modal (se comprobó el ciclo hasta el botón de cerrar); al cerrar, el foco
-  vuelve al botón "Editar" y el fondo deja de ser inert.
-- Reduced motion: con prefers-reduced-motion: reduce, Orbital.isRunning() = false,
-  los 24 elementos .reveal están visibles desde el primer frame y el halo no se
-  muestra.
-- Canvas: isRunning() true en reposo; al simular visibilitychange con
-  document.hidden = true pasa a false; al volver a visible se reanuda (true).
+Nota: en 1280/768 el clientWidth es 15 px menor por la barra de scroll vertical;
+scrollWidth y clientWidth coinciden. En 390 coinciden los tres valores.
+En 1280×800 la primera fila de espacios va de y=603 a y=782: cabe sin scroll.
+getComputedStyle de las rejillas: 1280 → espacios 219,2 px ×5 y enlaces 222,4 px
+×5; 768 → espacios 338,7 px ×2 y enlaces 340,7 px ×2; 390 → 354,4 px ×1.
 
-3. CONSOLA Y RED
+3. FLUJO FUNCIONAL
 
-- Consola final: 0 mensajes (ni errores ni avisos) en las tres cargas finales.
-- Red: 43 peticiones, todas 200 o 304 (documento, CSS, JS, fuentes, load_state e
-  iconos remotos). No hay 401/404 propios.
-- Los iconos remotos que fallan en otras redes tienen fallback de letra/monograma
-  implementado; en esta prueba todos cargaron (0 imágenes rotas en los 9 accesos
-  directos).
+- Filtro «APPs»: 3 espacios abiertos y **55 accesos visibles** (antes el estado
+  decía 0). El contador de la sección Accesos directos rotula «directos» y muestra
+  0 en ese filtro; «gmail» deja 0 espacios y 1 acceso visible.
+- Edición con contraseña correcta e incorrecta; error inline en la incorrecta.
+- Alta de enlace: 149→150, guardado en JSON, recarga y persistencia.
+- Segunda alta: 150→151; modal de copias con 3 estados (151, 151 en uso, 150);
+  restauración de la copia de 150: desaparece el segundo enlace, se mantiene el
+  primero y toast «Copia restaurada correctamente».
+- Borrado del enlace restante: vuelve a 149.
+- Arrastre ratón (Playwright HTML5): «Pasar archivos» de la posición 1 a la 3 de
+  APPs → orden Imprimir | Pasar archivos | Descargas | …; JSON y recarga lo
+  conservan.
+- Arrastre entre paneles: «Master IA» de Cursos a Varios (posición 5); JSON y
+  recarga lo conservan.
+- Touch (PointerEvent): «Hostinger» reordenado dentro de Varios a la posición 4;
+  guardado y anuncio.
+- Teclado: Alt+↓ sobre NoteBookLM en Varios → posición 2; Alt+→ → NoteBookLM
+  pasa a Webs posición 6; foco conservado y aria-live actualizado.
+- Auto-scroll: arrastre táctil simulado hasta y=810 → scrollY pasó de 706 a 818
+  sin perder el estado del arrastre; al soltar se limpiaron fantasma y marcadores.
+- Marcador: dragover sobre la mitad superior/inferior de una tarjeta produce
+  `.drop-before`/`.drop-after` (1 cada uno); sobre la placa de un espacio produce
+  `.is-drop-target` (1); Escape cancela y limpia `.is-dragging`/marcadores.
+- El estado final se repuso al baseline original (10/149, 11:37:38) para no dejar
+  datos de prueba.
 
-4. CONTRATO PHP
+4. SEMILLA, SEGURIDAD Y GIT
 
-- GET /apps/centro-mando/load_state.php → 200, application/json, columns presente.
-- GET load_state.php?copias=1 → {success, copias:[…]}.
-- POST validar_password.php (FormData) → 200 {success:true} con la clave correcta;
-  403 {success:false} con la incorrecta.
-- POST guardar_cambios.php (JSON) → {success:true, detalles, aviso} y crea
-  backup estático + copia con marca de tiempo.
-- Los cuatro PHP son idénticos byte a byte a los de webs/nueva_pestana (SHA-256
-  comprobado): load_state 8304092A07E5, guardar_cambios 42C879150ECA,
-  validar_password C6068AE8B43B, clave_panel 01B745EAE32C.
+- Primera siembra: se eliminaron el JSON y la carpeta de copias completa; GET
+  load_state.php devolvió 200 y creó estado_nueva_pestaña.json, el directorio
+  copias_estado_nueva_pestaña y estado_nueva_pestaña_backup.json (80.169 B).
+  load_state.php?copias=1 devolvió el backup como `actual:true`, 10/149.
+- PHP: `load_state.php` modificado a propósito (semilla + mkdir + comprobación de
+  escritura del backup), SHA 9A7BB9E3…; los otros tres son idénticos al original
+  (guardar_cambios 42C87915…, validar_password C6068AE8…, clave_panel 01B745EA…).
+  NOTA: en la ronda anterior se afirmó por error que los cuatro eran idénticos.
+- `.htaccess` añadido con `Require all denied` para `^estado.*\.json$` y rewrite
+  [F,L] para `copias_estado_nueva_pestaña/`, con respaldo `Order allow,deny` +
+  `Deny from all`. No hay Apache en este equipo: no se pudo ejecutar una prueba
+  real de denegación; PHP built-in sirve el fichero igualmente y esa limitación se
+  declara. El hook de despliegue no publica `.htaccess`; hay que subirlo a mano a
+  apps/centro-mando/. Además `.gitignore` ignora `.htaccess`, así que si se quiere
+  versionar hay que forzarlo o subirlo por FTP/SSH.
+- `estado_nueva_pestaña.json` NO está en el índice (`git ls-files` vacío) y está
+  ignorado por `**/estado_*.json`. No se ha añadido ni con `-f`. El estado final
+  tiene SHA 7AE00259D0093992… y 0 copias de prueba.
+- No se ha hecho commit ni push.
 
-5. ESTADO FINAL
+5. ACCESIBILIDAD, CONSOLA Y MOVIMIENTO
 
-- estado_nueva_pestaña.json restaurado al original: 19 items, 10 paneles, 149
-  enlaces, ultima_actualizacion 2026-12-12 11:37:38.
-- SHA-256 del estado final = 7AE00259D0093992155F1E84805284304D3E2AB2F664F602A291F23A21991BC2
-  (idéntico a estado-antes.json).
-- copias_estado_nueva_pestaña/ vacío (se retiraron las copias de prueba).
+- Lighthouse snapshot (Chrome, 1280): Accessibility 100, Best Practices 100,
+  SEO 100, Agentic 100. 31 auditorías pasan, 0 fallan; desaparece
+  label-content-name-mismatch tras quitar el aria-label redundante de las fichas.
+  Informe en lighthouse-report.html/json.
+- Contraste AA calculado: mínimo 6,72:1 (muted-2 sobre fondo); textos principales
+  8,4–18:1.
+- Textos de 8–8,5 px subidos a 10 px (brand__sub, stat/summary, section__kicker,
+  search-foot eliminado, footer, meta, dominios, labels de formulario, etc.).
+- `a.brand` ya no tiene aria-label: su nombre accesible es el texto visible
+  «MI PANEL CENTRO DE MANDO».
+- Botones de panel con aria-label contextual («Editar espacio Cursos», etc.);
+  acciones de enlace «Editar enlace X» / «Eliminar enlace X»; el plaque lleva
+  aria-expanded y aria-controls a un body siempre presente (oculto si está cerrado).
+- Reduced motion: `#orbital-canvas` computa `display:none`, rect 0×0,
+  Orbital.isRunning()=false, 23/23 reveals visibles y halo oculto.
+- Canvas normal: isRunning=true; simulación de pestaña oculta false; al volver true.
+- Consola final: 0 errores/0 warnings. Red final: documento, CSS, JS, orbital,
+  load_state, guardar/validar y copias 200; sin 401/404 propios. El 403 de la
+  prueba negativa de contraseña es esperado.
 
-6. CAPTURAS Y VÍDEO
+6. CAPTURAS
 
-- 01-escritorio.png (1280x800), 02-tablet.png (768x1024), 03-movil.png (390x844).
-- 04-edicion.png (1280x800) y 04b-edicion-movil.png (390x844, dock reordenado).
-- 05-copias.png (1280x800, listado con tres copias y botones Restaurar).
-- 06-movimiento.mp4: 6,00 s, H.264, 1280x800, 26,8 fps; incluye hover/tilt,
-  scroll con revelado y llegada a Accesos directos.
+- 01-escritorio.png (1280×800) · 09-heroe.png (héroe compacto)
+- 02-tablet.png (768×1024) · 03-movil.png (390×844)
+- 04-edicion.png (1280×800) · 04b-edicion-movil.png (390×844)
+- 05-copias.png (1280×800)
+- 07-arrastre-antes.png y 08-arrastre-despues.png (Cursos, 1280×800)
+- 10-espacios-5.png (5 columnas) · 11-enlaces-5.png (5 enlaces por fila)
+- 06-movimiento.mp4: 6,00 s, H.264, 1280×800 (héroe → scroll → rejilla/5).
+- Lighthouse: lighthouse-report.html / lighthouse-report.json.
 
-7. LÍMITES DECLARADOS
+7. LÍMITES
 
-- La voz no se probó con micrófono real (requiere permiso del usuario). El botón
-  existe, SpeechRecognition está inicializado y el fallback/errores están
-  implementados; si el navegador no lo soporta se oculta.
-- Lens abre https://lens.google.com/upload?hl=es en otra pestaña; no se subió una
-  imagen real.
-- La validación de contraseña usa el validar_password.php copiado, que comprueba
-  PW_EDIT mediante auth/lib.php; guardar_cambios.php comprueba
-  NUEVA_PESTANA_PASSWORD. En la prueba se definieron ambas variables de entorno con
-  el mismo valor temporal. En producción deben coincidir.
+- No hay Apache en el equipo: `.htaccess` no se puede probar ejecutando una
+  petición real; solo se ha revisado su sintaxis. Queda pendiente subirlo a mano.
+- La variante touch se probó con PointerEvent sintéticos (no hardware táctil
+  físico); el ratón se probó con Playwright y eventos HTML5 reales.
+- El JSON vivo del original no es el baseline: el original sirve 11 paneles/149
+  (panel COPIAS), mientras la semilla local es 10/149 y 2026-12-12 11:37:38.

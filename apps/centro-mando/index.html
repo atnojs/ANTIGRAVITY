@@ -33,7 +33,7 @@
   <!-- ===================== BARRA SUPERIOR ===================== -->
   <header class="topbar">
     <div class="topbar__inner shell">
-      <a class="brand" href="./" aria-label="Mi Panel, recargar el centro de mando">
+      <a class="brand" href="./" title="Ir al inicio">
         <span class="brand__mark" aria-hidden="true">
           <svg viewBox="0 0 40 40" class="brand__orbit">
             <ellipse cx="20" cy="20" rx="15" ry="6.4" transform="rotate(-28 20 20)" />
@@ -67,6 +67,7 @@
   </header>
 
   <main id="contenido" class="shell">
+    <p id="a11y-status" class="sr-only" role="status" aria-live="polite"></p>
     <!-- ===================== HÉROE ===================== -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__head">
@@ -88,98 +89,40 @@
           </p>
         </div>
 
-        <div class="hero__side reveal" aria-hidden="true">
-          <div class="orbit-figure">
-            <svg class="orbit-figure__svg" viewBox="0 0 340 340">
-              <circle class="orbit-ring orbit-ring--outer" cx="170" cy="170" r="142" />
-              <circle class="orbit-ring orbit-ring--mid" cx="170" cy="170" r="106" />
-              <ellipse class="orbit-ring orbit-ring--tilt" cx="170" cy="170" rx="150" ry="61"
-                transform="rotate(-24 170 170)" />
-              <line class="orbit-axis" x1="170" y1="18" x2="170" y2="322" />
-              <line class="orbit-axis" x1="18" y1="170" x2="322" y2="170" />
-              <g class="orbit-spin">
-                <circle cx="170" cy="28" r="8" class="orbit-dot-halo" />
-                <circle cx="170" cy="28" r="3.2" class="orbit-dot" />
-              </g>
-              <g class="orbit-spin orbit-spin--slow">
-                <circle cx="312" cy="170" r="2" class="orbit-dot orbit-dot--cold" />
-              </g>
-              <circle cx="170" cy="170" r="3.4" class="orbit-core" />
-            </svg>
-            <div class="orbit-figure__readout">
-              <span class="orbit-figure__coord">N 28°07′</span>
-              <span class="orbit-figure__coord orbit-figure__coord--right">O 15°25′</span>
-              <span class="orbit-figure__label">Orbital<br />Glass</span>
-              <span class="orbit-figure__code">SYS · 2026</span>
-            </div>
+        <div class="hero__summary reveal" role="group" aria-label="Resumen del panel">
+          <div class="summary__item">
+            <span id="stat-panels" class="summary__value" data-value="0">00</span>
+            <span class="summary__label">Carpetas</span>
+          </div>
+          <div class="summary__item">
+            <span id="stat-links" class="summary__value" data-value="0">000</span>
+            <span class="summary__label">Enlaces</span>
+          </div>
+          <div class="summary__item summary__item--update">
+            <span class="summary__label summary__label--status">
+              <span class="dot dot--ok" aria-hidden="true"></span>
+              Última actualización
+            </span>
+            <span id="last-saved" class="summary__date" aria-live="polite">Conectando…</span>
           </div>
         </div>
       </div>
 
-      <!-- Consola: buscador + resumen -->
-      <div class="console reveal">
-        <section class="search-card" aria-labelledby="search-label">
-          <form id="google-form" class="search-form" action="https://www.google.com/search" method="get"
-            target="_blank" rel="noopener" role="search">
-            <div class="search-card__top">
-              <label id="search-label" class="search-card__label" for="search-input">
-                <span class="search-card__dash" aria-hidden="true"></span>
-                Buscar en Google
-              </label>
-              <span class="search-card__hint" aria-hidden="true">GOOGLE · WEB</span>
-            </div>
-
-            <div class="search-shell">
-              <span class="search-shell__glyph" aria-hidden="true">
-                <svg class="icon"><use href="#i-search"></use></svg>
-              </span>
-              <input type="search" id="search-input" name="q" placeholder="Escribe una búsqueda…"
-                autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Buscar en Google" />
-              <kbd class="search-kbd" aria-hidden="true">/</kbd>
-              <div class="search-actions">
-                <button type="button" id="voice-btn" class="search-action" aria-label="Buscar por voz"
-                  title="Buscar por voz">
-                  <svg class="icon" aria-hidden="true"><use href="#i-mic"></use></svg>
-                </button>
-                <button type="button" id="lens-btn" class="search-action" aria-label="Buscar por imagen"
-                  title="Buscar por imagen">
-                  <svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg>
-                </button>
-                <button type="submit" id="search-btn" class="search-submit">
-                  <span>Buscar</span>
-                  <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
-                </button>
-              </div>
-            </div>
-
-            <p class="search-foot">
-              <span id="voice-status" class="search-foot__status" role="status" aria-live="polite">
-                Pulsa <kbd>/</kbd> para buscar desde cualquier punto.
-              </span>
-              <span class="search-foot__secure" aria-hidden="true">
-                <span class="dot dot--ok"></span> en línea
-              </span>
-            </p>
-          </form>
-        </section>
-
-        <section class="stats" aria-label="Resumen del panel">
-          <div class="stat">
-            <span class="stat__label">Espacios</span>
-            <span id="stat-panels" class="stat__value stat__value--count" data-value="0">00</span>
-            <span class="stat__note">colecciones activas</span>
-          </div>
-          <div class="stat">
-            <span class="stat__label">Accesos</span>
-            <span id="stat-links" class="stat__value stat__value--count" data-value="0">000</span>
-            <span class="stat__note">enlaces guardados</span>
-          </div>
-          <div class="stat stat--wide">
-            <span class="stat__label">Última actualización</span>
-            <span id="last-saved" class="stat__date" aria-live="polite">Conectando…</span>
-            <span class="stat__note"><span class="dot dot--ok"></span> estado sincronizado</span>
-          </div>
-        </section>
+      <div class="hero__orbit" aria-hidden="true">
+        <svg class="hero__orbit-svg" viewBox="0 0 340 340">
+          <circle class="orbit-ring orbit-ring--outer" cx="170" cy="170" r="142" />
+          <circle class="orbit-ring orbit-ring--mid" cx="170" cy="170" r="106" />
+          <ellipse class="orbit-ring orbit-ring--tilt" cx="170" cy="170" rx="150" ry="61"
+            transform="rotate(-24 170 170)" />
+          <g class="orbit-spin">
+            <circle cx="170" cy="28" r="8" class="orbit-dot-halo" />
+            <circle cx="170" cy="28" r="3.2" class="orbit-dot" />
+          </g>
+          <g class="orbit-spin orbit-spin--slow">
+            <circle cx="312" cy="170" r="2" class="orbit-dot orbit-dot--cold" />
+          </g>
+          <circle cx="170" cy="170" r="3.4" class="orbit-core" />
+        </svg>
       </div>
     </section>
 
@@ -232,7 +175,7 @@
           </div>
         </div>
         <div class="section__tools">
-          <span class="count-tag"><b id="link-count">0</b> enlaces</span>
+          <span class="count-tag"><b id="link-count">0</b> directos</span>
         </div>
       </header>
 
@@ -244,7 +187,7 @@
   <footer class="footer shell">
     <p class="footer__brand">Mi Panel <span aria-hidden="true">·</span> centro de mando orbital</p>
     <p class="footer__keys">
-      <kbd>/</kbd> buscar
+      <kbd>Alt</kbd> + <kbd>↑↓</kbd> reordenar
       <span aria-hidden="true">·</span>
       <kbd>Esc</kbd> cerrar
     </p>
@@ -564,6 +507,14 @@
       <path d="m12 3 9 5-9 5-9-5z" />
       <path d="m3 12 9 5 9-5" />
       <path d="m3 16 9 5 9-5" />
+    </symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24">
+      <circle cx="9" cy="6" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="6" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="9" cy="12" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="12" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="9" cy="18" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="18" r="1.35" fill="currentColor" stroke="none" />
     </symbol>
   </svg>
 
