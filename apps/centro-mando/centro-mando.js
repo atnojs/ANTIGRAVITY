@@ -37,7 +37,11 @@
     editDoneBtn: $('#edit-done-btn'),
     clockTime: $('#clock-time'),
     clockDate: $('#clock-date'),
-    a11yStatus: $('#a11y-status'),
+    searchForm: $('#google-form'),
+    searchInput: $('#search-input'),
+    voiceBtn: $('#voice-btn'),
+    lensBtn: $('#lens-btn'),
+    voiceStatus: $('#voice-status'),
     passwordModal: $('#password-modal'),
     passwordForm: $('#password-form'),
     passwordInput: $('#admin-password-input'),
@@ -94,13 +98,9 @@
     saveInFlight: null,
     saveQueued: false,
     toastTimers: new WeakMap(),
+    recognition: null,
+    voiceBusy: false,
     filterTimer: 0,
-    dragNativo: null,
-    dragPuntero: null,
-    drop: null,
-    dragGhost: null,
-    autoScrollRaf: 0,
-    ultimoPuntero: { x: 0, y: 0 },
     lastTrigger: null
   };
 
@@ -691,16 +691,12 @@
   function crearTile(tool, sourceArray, panelId, indice, animar) {
     const wrap = document.createElement('div');
     wrap.className = 'tile-wrap' + (animar ? ' reveal' : '');
-    wrap.dataset.toolId = String(tool.id || '');
-    wrap.dataset.panelId = panelId ? String(panelId) : '';
     if (animar) wrap.style.setProperty('--i', String(Math.min(indice, 6)));
 
     const enlace = document.createElement('a');
     enlace.className = 'tile-card tilt';
     enlace.dataset.id = tool.id;
-    if (state.editing) {
-      enlace.setAttribute('aria-keyshortcuts', 'Alt+ArrowUp Alt+ArrowDown Alt+ArrowLeft Alt+ArrowRight');
-    }
+    enlace.setAttribute('aria-label', `${tool.name || 'Enlace'}${tool.briefDescription ? '. ' + tool.briefDescription : ''}`);
 
     const destino = state.editing ? '' : urlSegura(tool.websiteUrl);
     if (destino) {
@@ -738,17 +734,9 @@
     dominio.textContent = dominioDe(tool.websiteUrl) || 'enlace local';
 
     bloque.appendChild(titulo);
+    bloque.appendChild(dominio);
     cabeza.appendChild(icono);
     cabeza.appendChild(bloque);
-
-    const pieTile = document.createElement('span');
-    pieTile.className = 'tile__foot';
-    const flecha = document.createElement('span');
-    flecha.className = 'tile__go';
-    flecha.setAttribute('aria-hidden', 'true');
-    flecha.appendChild(svgIcon('external'));
-    pieTile.appendChild(dominio);
-    pieTile.appendChild(flecha);
 
     const descripcion = document.createElement('span');
     descripcion.className = 'tile__desc';
@@ -758,9 +746,14 @@
       descripcion.hidden = true;
     }
 
+    const numero = document.createElement('span');
+    numero.className = 'tile__idx';
+    numero.setAttribute('aria-hidden', 'true');
+    numero.textContent = pad2(indice + 1);
+
     enlace.appendChild(cabeza);
     if (tool.briefDescription) enlace.appendChild(descripcion);
-    enlace.appendChild(pieTile);
+    enlace.appendChild(numero);
 
     if (state.editing) {
       const acciones = document.createElement('div');
@@ -769,7 +762,7 @@
       const editar = document.createElement('button');
       editar.type = 'button';
       editar.className = 'tile__action';
-      editar.setAttribute('aria-label', `Editar enlace ${tool.name || 'sin título'}`);
+      editar.setAttribute('aria-label', `Editar ${tool.name || 'enlace'}`);
       editar.title = 'Editar enlace';
       editar.appendChild(svgIcon('pencil'));
       editar.addEventListener('click', (evento) => {
@@ -781,7 +774,7 @@
       const borrar = document.createElement('button');
       borrar.type = 'button';
       borrar.className = 'tile__action tile__action--danger';
-      borrar.setAttribute('aria-label', `Eliminar enlace ${tool.name || 'sin título'}`);
+      borrar.setAttribute('aria-label', `Eliminar ${tool.name || 'enlace'}`);
       borrar.title = 'Eliminar enlace';
       borrar.appendChild(svgIcon('trash'));
       borrar.addEventListener('click', (evento) => {
@@ -794,27 +787,6 @@
       acciones.appendChild(borrar);
       wrap.appendChild(enlace);
       wrap.appendChild(acciones);
-
-      const asa = document.createElement('button');
-      asa.type = 'button';
-      asa.className = 'tile__drag';
-      asa.setAttribute('aria-label', `Reordenar ${tool.name || 'enlace'}`);
-      asa.title = 'Arrastrar para reordenar';
-      asa.setAttribute('draggable', 'false');
-      asa.appendChild(svgIcon('grip'));
-      asa.addEventListener('pointerdown', (evento) => {
-        iniciarArrastrePuntero(evento, tool, sourceArray, panelId, wrap);
-      });
-      asa.addEventListener('dragstart', (evento) => evento.preventDefault());
-      wrap.appendChild(asa);
-
-      if (!state.filter) {
-        wrap.draggable = true;
-        wrap.addEventListener('dragstart', (evento) => {
-          iniciarArrastreNativo(evento, tool, sourceArray, panelId, wrap);
-        });
-        wrap.addEventListener('dragend', finalizarArrastre);
-      }
     } else {
       wrap.appendChild(enlace);
     }
@@ -835,9 +807,8 @@
     const placa = document.createElement('button');
     placa.type = 'button';
     placa.className = 'space__plaque' + (abierto ? '' : ' tilt');
-    const bodyId = 'space-body-' + idSeguro(panel.id);
     placa.setAttribute('aria-expanded', String(abierto));
-    placa.setAttribute('aria-controls', bodyId);
+    if (abierto) placa.setAttribute('aria-controls', 'space-body-' + idSeguro(panel.id));
     if (consulta) placa.title = 'Ver el espacio completo';
 
     const top = document.createElement('span');
@@ -934,8 +905,6 @@
       const anadir = document.createElement('button');
       anadir.type = 'button';
       anadir.className = 'space__tool';
-      anadir.setAttribute('aria-label', `Añadir enlace al espacio ${panel.title}`);
-      anadir.title = 'Añadir enlace';
       anadir.appendChild(svgIcon('plus'));
       const textoAnadir = document.createElement('span');
       textoAnadir.textContent = 'Añadir enlace';
@@ -945,8 +914,6 @@
       const editar = document.createElement('button');
       editar.type = 'button';
       editar.className = 'space__tool';
-      editar.setAttribute('aria-label', `Editar espacio ${panel.title}`);
-      editar.title = 'Editar panel';
       editar.appendChild(svgIcon('pencil'));
       const textoEditar = document.createElement('span');
       textoEditar.textContent = 'Editar';
@@ -956,8 +923,6 @@
       const eliminar = document.createElement('button');
       eliminar.type = 'button';
       eliminar.className = 'space__tool space__tool--danger';
-      eliminar.setAttribute('aria-label', `Eliminar espacio ${panel.title}`);
-      eliminar.title = 'Eliminar panel';
       eliminar.appendChild(svgIcon('trash'));
       const textoEliminar = document.createElement('span');
       textoEliminar.textContent = 'Eliminar';
@@ -973,7 +938,7 @@
     if (abierto) {
       const cuerpo = document.createElement('div');
       cuerpo.className = 'space__body';
-      cuerpo.id = bodyId;
+      cuerpo.id = 'space-body-' + idSeguro(panel.id);
 
       const cabecera = document.createElement('div');
       cabecera.className = 'space__body-head';
@@ -1016,12 +981,6 @@
       }
 
       tarjeta.appendChild(cuerpo);
-    } else {
-      const cuerpoCerrado = document.createElement('div');
-      cuerpoCerrado.className = 'space__body';
-      cuerpoCerrado.id = bodyId;
-      cuerpoCerrado.hidden = true;
-      tarjeta.appendChild(cuerpoCerrado);
     }
 
     articulo.appendChild(tarjeta);
@@ -1037,426 +996,13 @@
     if (placa) placa.focus({ preventScroll: true });
   }
 
-  /* ===================== REORDENACIÓN ===================== */
-
-  function anunciar(texto) {
-    if (!dom.a11yStatus) return;
-    dom.a11yStatus.textContent = '';
-    window.setTimeout(() => {
-      dom.a11yStatus.textContent = texto;
-    }, 35);
-  }
-
-  function panelPorId(panelId) {
-    return state.panels.find((panel) => String(panel.id) === String(panelId)) || null;
-  }
-
-  function etiquetaPanel(panelId) {
-    const panel = panelPorId(panelId);
-    return panel ? `«${panel.title}»` : 'Accesos directos';
-  }
-
-  function enfocarTile(toolId) {
-    const wrap = Array.from(document.querySelectorAll('.tile-wrap'))
-      .find((item) => item.dataset.toolId === String(toolId));
-    const enlace = wrap && wrap.querySelector('.tile-card');
-    if (enlace) enlace.focus({ preventScroll: true });
-  }
-
-  function limpiarMarcasArrastre() {
-    $$('.tile-wrap.drop-before, .tile-wrap.drop-after').forEach((el) => {
-      el.classList.remove('drop-before', 'drop-after');
-    });
-    $$('.space.is-drop-target').forEach((el) => el.classList.remove('is-drop-target'));
-    dom.tilesGrid.classList.remove('is-drop-target');
-  }
-
-  function pararAutoScroll() {
-    if (ui.autoScrollRaf) window.cancelAnimationFrame(ui.autoScrollRaf);
-    ui.autoScrollRaf = 0;
-  }
-
-  function bucleAutoScroll() {
-    const activo = ui.dragNativo || ui.dragPuntero;
-    if (!activo) {
-      ui.autoScrollRaf = 0;
-      return;
-    }
-
-    const { x, y } = ui.ultimoPuntero;
-    if (y < 92) window.scrollBy(0, -18);
-    else if (y > window.innerHeight - 92) window.scrollBy(0, 18);
-
-    const destino = resolverDestino(x, y);
-    marcarDestino(destino);
-    ui.autoScrollRaf = window.requestAnimationFrame(bucleAutoScroll);
-  }
-
-  function iniciarAutoScroll() {
-    if (!ui.autoScrollRaf) ui.autoScrollRaf = window.requestAnimationFrame(bucleAutoScroll);
-  }
-
-  function crearFantasma(nombre, x, y) {
-    quitarFantasma();
-    const fantasma = document.createElement('div');
-    fantasma.className = 'drag-ghost';
-    fantasma.textContent = nombre;
-    document.body.appendChild(fantasma);
-    ui.dragGhost = fantasma;
-    moverFantasma(x, y);
-  }
-
-  function moverFantasma(x, y) {
-    if (!ui.dragGhost) return;
-    ui.dragGhost.style.transform = `translate3d(${x + 14}px, ${y + 14}px, 0)`;
-  }
-
-  function quitarFantasma() {
-    if (ui.dragGhost) ui.dragGhost.remove();
-    ui.dragGhost = null;
-  }
-
-  function resolverDestino(x, y) {
-    const el = document.elementFromPoint(x, y);
-    if (!el) return null;
-
-    const tile = el.closest('.tile-wrap');
-    if (tile && (dom.panelsContainer.contains(tile) || dom.tilesGrid.contains(tile))) {
-      const rect = tile.getBoundingClientRect();
-      const horizontal = window.innerWidth > 720;
-      const before = horizontal ? x < rect.left + rect.width / 2 : y < rect.top + rect.height / 2;
-      return {
-        tipo: 'tile',
-        wrap: tile,
-        before,
-        panelId: tile.dataset.panelId || '',
-        toolId: tile.dataset.toolId || ''
-      };
-    }
-
-    const space = el.closest('.space');
-    if (space && dom.panelsContainer.contains(space)) {
-      return { tipo: 'panel', space, panelId: space.dataset.id || '' };
-    }
-
-    if (el.closest('#tiles-grid')) return { tipo: 'direct' };
-    return null;
-  }
-
-  function marcarDestino(destino) {
-    limpiarMarcasArrastre();
-    ui.drop = destino;
-
-    if (!destino) return;
-    if (destino.tipo === 'tile') {
-      destino.wrap.classList.add(destino.before ? 'drop-before' : 'drop-after');
-    } else if (destino.tipo === 'panel') {
-      destino.space.classList.add('is-drop-target');
-    } else {
-      dom.tilesGrid.classList.add('is-drop-target');
-    }
-  }
-
-  function moverEnArray(sourceArray, toolId, targetArray, indice) {
-    const origen = sourceArray.findIndex((tool) => String(tool.id) === String(toolId));
-    if (origen === -1) return false;
-
-    let destino = Number.isInteger(indice) ? indice : targetArray.length;
-    if (sourceArray === targetArray) {
-      if (destino > origen) destino -= 1;
-      if (destino === origen) return false;
-    }
-
-    const [tool] = sourceArray.splice(origen, 1);
-    destino = Math.max(0, Math.min(destino, targetArray.length));
-    targetArray.splice(destino, 0, tool);
-    return true;
-  }
-
-  function moverHerramienta(sourceArray, toolId, targetArray, indice, targetPanelId) {
-    const origen = sourceArray.findIndex((tool) => String(tool.id) === String(toolId));
-    const nombre = origen === -1 ? 'El enlace' : (sourceArray[origen].name || 'El enlace');
-    const movido = moverEnArray(sourceArray, toolId, targetArray, indice);
-    if (!movido) {
-      anunciar('El enlace no ha cambiado de posición.');
-      return false;
-    }
-
-    if (targetPanelId) state.openPanels.add(String(targetPanelId));
-    renderizar();
-    enfocarTile(toolId);
-    solicitarGuardado();
-
-    const posicion = targetArray.findIndex((tool) => String(tool.id) === String(toolId)) + 1;
-    anunciar(`«${nombre}» movido a ${etiquetaPanel(targetPanelId)}, posición ${posicion}.`);
-    return true;
-  }
-
-  function moverPorDestino(destino) {
-    const arrastre = ui.dragNativo || ui.dragPuntero;
-    if (!arrastre || !destino) return false;
-
-    let targetArray = state.tools;
-    let targetPanelId = '';
-    let indice = state.tools.length;
-
-    if (destino.tipo === 'tile') {
-      targetPanelId = destino.panelId || '';
-      const panel = targetPanelId ? panelPorId(targetPanelId) : null;
-      targetArray = panel ? panel.tools : state.tools;
-      const posicion = targetArray.findIndex((tool) => String(tool.id) === String(destino.toolId));
-      indice = posicion === -1 ? targetArray.length : posicion + (destino.before ? 0 : 1);
-    } else if (destino.tipo === 'panel') {
-      const panel = panelPorId(destino.panelId);
-      if (!panel) return false;
-      targetPanelId = panel.id;
-      targetArray = panel.tools;
-      indice = targetArray.length;
-    }
-
-    return moverHerramienta(arrastre.sourceArray, arrastre.toolId, targetArray, indice, targetPanelId);
-  }
-
-  function limpiarArrastre() {
-    pararAutoScroll();
-    limpiarMarcasArrastre();
-    quitarFantasma();
-
-    const nativo = ui.dragNativo;
-    if (nativo && nativo.wrap) nativo.wrap.classList.remove('is-dragging');
-
-    const puntero = ui.dragPuntero;
-    if (puntero && puntero.wrap) puntero.wrap.classList.remove('is-dragging');
-    if (puntero && puntero.handle && puntero.pointerId !== undefined) {
-      try {
-        puntero.handle.releasePointerCapture(puntero.pointerId);
-      } catch (_) {
-        /* El puntero ya no está activo. */
-      }
-    }
-
-    ui.dragNativo = null;
-    ui.dragPuntero = null;
-    ui.drop = null;
-  }
-
-  function cancelarArrastre() {
-    const habia = Boolean(ui.dragNativo || ui.dragPuntero);
-    limpiarArrastre();
-    if (habia) anunciar('Arrastre cancelado.');
-  }
-
-  function iniciarArrastreNativo(evento, tool, sourceArray, panelId, wrap) {
-    if (!state.editing) {
-      evento.preventDefault();
-      return;
-    }
-    if (state.filter) {
-      evento.preventDefault();
-      anunciar('Limpia el filtro para poder reordenar.');
-      return;
-    }
-    if (evento.target.closest('button')) {
-      evento.preventDefault();
-      return;
-    }
-
-    evento.stopPropagation();
-    ui.dragNativo = {
-      toolId: String(tool.id),
-      sourceArray,
-      panelId: panelId ? String(panelId) : '',
-      wrap,
-      nombre: tool.name || 'Enlace'
-    };
-    ui.ultimoPuntero = { x: evento.clientX, y: evento.clientY };
-
-    try {
-      evento.dataTransfer.setData('text/plain', String(tool.id));
-      evento.dataTransfer.effectAllowed = 'move';
-    } catch (_) {
-      /* Algunos navegadores no exponen dataTransfer en eventos sintéticos. */
-    }
-
-    window.requestAnimationFrame(() => wrap.classList.add('is-dragging'));
-    iniciarAutoScroll();
-    anunciar(`Arrastrando «${tool.name || 'Enlace'}».`);
-  }
-
-  function finalizarArrastre() {
-    if (!ui.dragNativo && !ui.dragPuntero) return;
-    limpiarArrastre();
-  }
-
-  function iniciarArrastrePuntero(evento, tool, sourceArray, panelId, wrap) {
-    if (!state.editing) return;
-    if (state.filter) {
-      evento.preventDefault();
-      anunciar('Limpia el filtro para poder reordenar.');
-      return;
-    }
-    if (evento.pointerType === 'mouse' && evento.button !== 0) return;
-
-    evento.preventDefault();
-    evento.stopPropagation();
-
-    const handle = evento.currentTarget;
-    try {
-      handle.setPointerCapture(evento.pointerId);
-    } catch (_) {
-      /* Puntero sintético o ya liberado. */
-    }
-
-    ui.dragPuntero = {
-      toolId: String(tool.id),
-      sourceArray,
-      panelId: panelId ? String(panelId) : '',
-      wrap,
-      handle,
-      pointerId: evento.pointerId,
-      startX: evento.clientX,
-      startY: evento.clientY,
-      activo: false,
-      nombre: tool.name || 'Enlace'
-    };
-    ui.ultimoPuntero = { x: evento.clientX, y: evento.clientY };
-  }
-
-  function moverArrastrePuntero(evento) {
-    const arrastre = ui.dragPuntero;
-    if (!arrastre || evento.pointerId !== arrastre.pointerId) return;
-
-    const dx = evento.clientX - arrastre.startX;
-    const dy = evento.clientY - arrastre.startY;
-    ui.ultimoPuntero = { x: evento.clientX, y: evento.clientY };
-
-    if (!arrastre.activo) {
-      if (Math.hypot(dx, dy) < 7) return;
-      arrastre.activo = true;
-      arrastre.wrap.classList.add('is-dragging');
-      crearFantasma(arrastre.nombre, evento.clientX, evento.clientY);
-      iniciarAutoScroll();
-      anunciar(`Arrastrando «${arrastre.nombre}».`);
-    }
-
-    evento.preventDefault();
-    moverFantasma(evento.clientX, evento.clientY);
-    const destino = resolverDestino(evento.clientX, evento.clientY);
-    marcarDestino(destino);
-  }
-
-  function soltarArrastrePuntero(evento) {
-    const arrastre = ui.dragPuntero;
-    if (!arrastre || evento.pointerId !== arrastre.pointerId) return;
-
-    if (arrastre.activo) {
-      const destino = ui.drop || resolverDestino(evento.clientX, evento.clientY);
-      if (destino) moverPorDestino(destino);
-    }
-    limpiarArrastre();
-  }
-
-  function manejarTecladoReorden(evento) {
-    if (!state.editing || !evento.altKey) return;
-    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(evento.key)) return;
-
-    const enlace = evento.target.closest && evento.target.closest('.tile-card');
-    if (!enlace) return;
-    evento.preventDefault();
-
-    if (state.filter) {
-      anunciar('Limpia el filtro para poder reordenar.');
-      return;
-    }
-
-    const wrap = enlace.closest('.tile-wrap');
-    if (!wrap) return;
-    const toolId = wrap.dataset.toolId || '';
-    const panelId = wrap.dataset.panelId || '';
-    const panel = panelId ? panelPorId(panelId) : null;
-    const sourceArray = panel ? panel.tools : state.tools;
-    const origen = sourceArray.findIndex((tool) => String(tool.id) === String(toolId));
-    if (origen === -1) return;
-
-    if (evento.key === 'ArrowUp' || evento.key === 'ArrowDown') {
-      const destino = origen + (evento.key === 'ArrowUp' ? -1 : 1);
-      if (destino < 0 || destino >= sourceArray.length) {
-        anunciar(evento.key === 'ArrowUp' ? 'Ya está al principio.' : 'Ya está al final.');
-        return;
-      }
-      const [tool] = sourceArray.splice(origen, 1);
-      sourceArray.splice(destino, 0, tool);
-      renderizar();
-      enfocarTile(toolId);
-      solicitarGuardado();
-      anunciar(`«${tool.name || 'Enlace'}» movido a la posición ${destino + 1} de ${etiquetaPanel(panelId)}.`);
-      return;
-    }
-
-    const direccion = evento.key === 'ArrowRight' ? 1 : -1;
-    let destinoPanel = null;
-    if (panel) {
-      const indice = state.panels.findIndex((item) => item.id === panel.id);
-      destinoPanel = state.panels[indice + direccion] || null;
-    } else if (state.panels.length) {
-      destinoPanel = direccion > 0 ? state.panels[0] : state.panels[state.panels.length - 1];
-    }
-
-    if (!destinoPanel) {
-      anunciar(direccion > 0 ? 'No hay ningún espacio a la derecha.' : 'No hay ningún espacio a la izquierda.');
-      return;
-    }
-
-    moverHerramienta(
-      sourceArray,
-      toolId,
-      destinoPanel.tools,
-      destinoPanel.tools.length,
-      destinoPanel.id
-    );
-  }
-
-  function iniciarArrastreGlobal() {
-    document.addEventListener('dragover', (evento) => {
-      if (!ui.dragNativo) return;
-      evento.preventDefault();
-      ui.ultimoPuntero = { x: evento.clientX, y: evento.clientY };
-      const destino = resolverDestino(evento.clientX, evento.clientY);
-      if (destino) marcarDestino(destino);
-      else marcarDestino(null);
-    });
-
-    document.addEventListener('drop', (evento) => {
-      if (!ui.dragNativo) return;
-      evento.preventDefault();
-      const destino = ui.drop || resolverDestino(evento.clientX, evento.clientY);
-      if (destino) moverPorDestino(destino);
-      limpiarArrastre();
-    });
-
-    document.addEventListener('pointermove', moverArrastrePuntero, { passive: false });
-    document.addEventListener('pointerup', soltarArrastrePuntero);
-    document.addEventListener('pointercancel', (evento) => {
-      if (ui.dragPuntero && evento.pointerId === ui.dragPuntero.pointerId) cancelarArrastre();
-    });
-    document.addEventListener('keydown', manejarTecladoReorden);
-
-    document.addEventListener('keydown', (evento) => {
-      if (evento.key === 'Escape' && (ui.dragNativo || ui.dragPuntero)) {
-        evento.preventDefault();
-        cancelarArrastre();
-      }
-    });
-  }
-
   function renderizarEspacios() {
     const consulta = state.filter;
     dom.panelsContainer.replaceChildren();
     let visibles = 0;
-    let enlacesVisibles = 0;
 
     if (!state.panels.length) {
-      if (!state.loaded && !state.filter) return { espacios: 0, enlaces: 0 };
+      if (!state.loaded && !state.filter) return 0;
       const vacio = document.createElement('p');
       vacio.className = 'empty';
       vacio.textContent = consulta
@@ -1468,13 +1014,12 @@
         const coincidencia = panelCoincide(panel, consulta);
         if (!coincidencia.visible) return;
         visibles += 1;
-        enlacesVisibles += coincidencia.herramientas.length;
         dom.panelsContainer.appendChild(crearEspacio(panel, indice, consulta, coincidencia));
       });
     }
 
     dom.panelCount.textContent = String(visibles);
-    return { espacios: visibles, enlaces: enlacesVisibles };
+    return visibles;
   }
 
   function renderizarAccesos() {
@@ -1527,25 +1072,22 @@
   }
 
   function renderizar({ animarStats = false } = {}) {
-    const espacios = renderizarEspacios();
-    const accesosDirectos = renderizarAccesos();
-    const accesosVisibles = espacios.enlaces + accesosDirectos;
+    const espaciosVisibles = renderizarEspacios();
+    const accesosVisibles = renderizarAccesos();
     actualizarEstadisticas({ animar: animarStats });
 
     const hayFiltro = Boolean(state.filter);
     dom.filterClear.hidden = !hayFiltro;
 
     if (hayFiltro) {
-      const sinResultados = espacios.espacios === 0 && accesosVisibles === 0;
-      dom.filterEmpty.hidden = espacios.espacios > 0;
-      if (espacios.espacios === 0) {
+      const sinResultados = espaciosVisibles === 0 && accesosVisibles === 0;
+      dom.filterEmpty.hidden = espaciosVisibles > 0;
+      if (espaciosVisibles === 0) {
         dom.filterEmpty.textContent = sinResultados
           ? `Sin resultados para «${dom.filterInput.value.trim()}». Prueba con otra palabra.`
           : 'Ningún espacio coincide. Los resultados están en Accesos directos.';
       }
-      const textoEspacios = `${espacios.espacios} ${espacios.espacios === 1 ? 'espacio' : 'espacios'}`;
-      const textoAccesos = `${accesosVisibles} ${accesosVisibles === 1 ? 'acceso visible' : 'accesos visibles'}`;
-      dom.filterStatus.textContent = `${textoEspacios} y ${textoAccesos}.`;
+      dom.filterStatus.textContent = `${espaciosVisibles} espacios y ${accesosVisibles} accesos visibles.`;
     } else {
       dom.filterEmpty.hidden = true;
       dom.filterStatus.textContent = '';
@@ -2185,7 +1727,105 @@
 
   /* ===================== BUSCADOR Y VOZ ===================== */
 
+  function iniciarBuscador() {
+    const tactil = window.matchMedia('(hover: none)').matches;
+    const placeholderBase = tactil ? 'Buscar en Google…' : 'Escribe una búsqueda…';
+    dom.searchInput.placeholder = placeholderBase;
+
+    if (tactil) {
+      dom.voiceStatus.textContent = 'Escribe una búsqueda y pulsa Buscar.';
+    }
+
+    dom.searchForm.addEventListener('submit', (evento) => {
+      if (!dom.searchInput.value.trim()) {
+        evento.preventDefault();
+        dom.searchInput.focus();
+        toast('Escribe algo para buscar en Google.', { tipo: 'info' });
+      }
+    });
+
+    dom.lensBtn.addEventListener('click', () => {
+      window.open('https://lens.google.com/upload?hl=es', '_blank', 'noopener');
+    });
+
+    const Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Reconocimiento) {
+      dom.voiceBtn.hidden = true;
+      dom.voiceStatus.textContent = 'La búsqueda por voz no está disponible en este navegador.';
+      return;
+    }
+
+    try {
+      const reconocimiento = new Reconocimiento();
+      reconocimiento.lang = 'es-ES';
+      reconocimiento.continuous = false;
+      reconocimiento.interimResults = false;
+      ui.recognition = reconocimiento;
+
+      const reposo = () => {
+        ui.voiceBusy = false;
+        dom.voiceBtn.classList.remove('recording');
+        dom.searchInput.placeholder = placeholderBase;
+      };
+
+      reconocimiento.onstart = () => {
+        ui.voiceBusy = true;
+        dom.voiceBtn.classList.add('recording');
+        dom.searchInput.placeholder = 'Escuchando…';
+        dom.voiceStatus.textContent = 'Escuchando. Habla ahora.';
+      };
+
+      reconocimiento.onresult = (evento) => {
+        const texto = evento.results && evento.results[0] && evento.results[0][0]
+          ? evento.results[0][0].transcript
+          : '';
+        if (texto) {
+          dom.searchInput.value = texto;
+          dom.voiceStatus.textContent = `Buscando «${texto}»…`;
+          dom.searchForm.submit();
+        }
+      };
+
+      reconocimiento.onerror = (evento) => {
+        const errores = {
+          'not-allowed': 'No hay permiso para usar el micrófono.',
+          'service-not-allowed': 'El navegador no permite usar el micrófono.',
+          'no-speech': 'No se ha detectado ninguna voz.',
+          network: 'La búsqueda por voz necesita conexión.',
+          'audio-capture': 'No se encontró ningún micrófono.'
+        };
+        const mensaje = errores[evento.error] || 'No se pudo usar la búsqueda por voz.';
+        dom.voiceStatus.textContent = mensaje;
+        toast(mensaje, { tipo: 'error' });
+      };
+
+      reconocimiento.onend = () => {
+        reposo();
+        dom.voiceStatus.textContent = 'Pulsa / para buscar desde cualquier punto.';
+      };
+
+      dom.voiceBtn.addEventListener('click', () => {
+        if (ui.voiceBusy) return;
+        try {
+          reconocimiento.start();
+        } catch (_) {
+          toast('El micrófono ya está ocupado. Espera un momento.', { tipo: 'info' });
+        }
+      });
+    } catch (_) {
+      dom.voiceBtn.hidden = true;
+      dom.voiceStatus.textContent = 'La búsqueda por voz no está disponible en este navegador.';
+    }
+  }
+
   /* ===================== ATAJOS ===================== */
+
+  function esCampoActivo() {
+    const activo = document.activeElement;
+    if (!activo) return false;
+    return activo.tagName === 'INPUT' || activo.tagName === 'TEXTAREA' ||
+      activo.tagName === 'SELECT' || activo.isContentEditable;
+  }
 
   function iniciarAtajos() {
     document.addEventListener('keydown', (evento) => {
@@ -2205,6 +1845,13 @@
         solicitarGuardado().then((ok) => {
           if (ok) toast('Cambios guardados.', { tipo: 'success' });
         });
+        return;
+      }
+
+      if (evento.key === '/' && !esCampoActivo() && !evento.ctrlKey && !evento.metaKey && !evento.altKey) {
+        evento.preventDefault();
+        dom.searchInput.focus();
+        dom.searchInput.select();
       }
     });
   }
@@ -2214,8 +1861,8 @@
   function iniciar() {
     iniciarModales();
     iniciarReloj();
+    iniciarBuscador();
     iniciarAtajos();
-    iniciarArrastreGlobal();
 
     dom.editBtn.addEventListener('click', () => {
       if (state.editing) salirDeEdicion();

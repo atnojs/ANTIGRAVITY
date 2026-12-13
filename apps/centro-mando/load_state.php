@@ -123,10 +123,8 @@ if (isset($_GET['copias'])) {
 // --- 3. Estado para la app ---------------------------------------------------
 if ($principal === null) {
     // Semilla: el despliegue de Hostinger no publica ficheros .json, así que el
-    // estado inicial viaja en estado_inicial.php. Se siembra una sola vez y, si
-    // el sistema de ficheros lo permite, se deja también la copia estática. Si
-    // la copia no se puede escribir, no se anuncia: ?copias=1 simplemente no la
-    // listará hasta que un guardado real la cree.
+    // estado inicial viaja en estado_inicial.php. Se siembra una sola vez y
+    // pasa a ser el estado vivo (y la copia de seguridad estática).
     if (is_file(__DIR__ . '/estado_inicial.php')) {
         $semilla = require __DIR__ . '/estado_inicial.php';
         if (is_array($semilla) && isset($semilla['columns']) && is_array($semilla['columns'])) {
@@ -136,15 +134,7 @@ if ($principal === null) {
             $texto = json_encode($semilla, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
             @file_put_contents($ruta_archivo, $texto);
             @chmod($ruta_archivo, 0666);
-
-            if (!is_dir($dir_copias)) {
-                @mkdir($dir_copias, 0777, true);
-            }
-            $bytes_backup = @file_put_contents($ruta_backup, $texto);
-            if ($bytes_backup !== false && $bytes_backup > 0) {
-                @chmod($ruta_backup, 0666);
-            }
-
+            @file_put_contents($ruta_backup, $texto);
             $principal = $semilla;
             $respaldo = $semilla;
         }
