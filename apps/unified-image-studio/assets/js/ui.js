@@ -324,7 +324,7 @@ export function pintarRellenoRango(input) {
   const max = Number(input.max || 100);
   const valor = Number(input.value || 0);
   const pct = max > min ? ((valor - min) / (max - min)) * 100 : 0;
-  input.style.setProperty('--fill', `${Math.max(0, Math.min(100, pct))}%`);
+  input.style.setProperty('--fill', `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
 }
 
 export function sincronizarRangos() {
