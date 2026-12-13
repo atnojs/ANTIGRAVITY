@@ -53,7 +53,7 @@ body{padding:16px;max-width:1100px;margin:0 auto}
 
 /* Two columns */
 .columns{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
-@media(max-width:700px){.columns{grid-template-columns:minmax(0,1fr)}.columns>.card{min-width:0}}
+@media(max-width:999px){.columns{grid-template-columns:minmax(0,1fr)}.columns>.card{min-width:0}}
 
 /* Format bar */
 .format-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);border:2px solid var(--pink);border-radius:var(--radius);padding:6px 10px;margin-bottom:10px}
@@ -226,6 +226,7 @@ body{max-width:1250px;margin:0 auto;padding:16px;background:transparent}
 .batch-delete-btn{border-radius:999px;padding:5px 12px}
 .history-clear-btn{border-radius:999px}
 .img-grid-actions .btn-xs{border-radius:999px}
+.results-empty{margin:0 0 12px;padding:14px;border:1px dashed var(--border-cyan);border-radius:var(--radius-sm);color:var(--text-dim);font-size:12px;text-align:center}
 /* Los contenedores con scroll propio solo existen en la pantalla de dos columnas. */
 .results-scroll,.history-scroll,.uploaded-scroll{display:contents}
 
@@ -334,6 +335,7 @@ body{max-width:1250px;margin:0 auto;padding:16px;background:transparent}
       <div class="results-scroll">
         <div class="img-grid" id="convert-results-grid" aria-live="polite"></div>
       </div>
+      <p class="results-empty" id="convert-results-empty">Las imágenes convertidas aparecerán aquí.</p>
       <div id="convert-results-actions" style="display:none"></div>
       <hr class="section-divider">
       <div class="history-heading">
@@ -1300,6 +1302,8 @@ function renderConvertGrid() {
   }
   grid.innerHTML = items.join('');
   actions.style.display = convertResults.length ? '' : 'none';
+  const emptyState = $('#convert-results-empty');
+  if (emptyState) emptyState.hidden = convertResults.length > 0;
 
   // Wire buttons
   grid.querySelectorAll('[data-action="dl"]').forEach(btn => {
