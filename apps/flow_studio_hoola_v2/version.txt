@@ -1,3 +1,9 @@
+20261213f-flow-studio-v2 2026-12-13
+Chips de modelo mas grandes y legibles (10,5 px, 32 px de alto, mas aire) y
+boton QUITAR FONDO a 58 px, con borde violeta, fondo iridiscente y halo; el
+boton GENERAR iguala altura. CSS nuevo aurora.20261213e.css por la cache por
+ruta de Hostinger. Sin cambios de logica.
+
 20261213e-flow-studio-v2 2026-12-13
 Rediseno «Aurora liquida» en la copia: fondo WebGL con shader de aurora en
 movimiento, cristal iridiscente, tipografia Instrument Serif + Space Grotesk +
