@@ -2585,6 +2585,29 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('uis:tab', (event) => switchLeftTab(event.detail.tab));
   setInterval(() => { if (state.flags.dirty && !state.ui.saving) scheduleSave('interval', 0); }, 30000);
   setInterval(updateUtilities, 4000);
+
+  /* El estado de Flow se refresca solo cada 45 s y al volver a la pestaña.
+     Sin esto la pastilla solo cambiaba al pulsar su botón, así que con el PC
+     ya conectado seguía diciendo «sin conexión» y parecía que Flow no iba. */
+  let flowStateBusy = false;
+  let flowStateAt = 0;
+  const refrescarEstadoFlow = async () => {
+    if (flowStateBusy || !server.available || !server.writable) return;
+    if (Date.now() - flowStateAt < 10000) return;
+    flowStateBusy = true;
+    flowStateAt = Date.now();
+    try {
+      await refreshFlowState();
+      paintFlowAgent();
+    } catch {
+      /* el siguiente ciclo lo reintenta */
+    } finally {
+      flowStateBusy = false;
+    }
+  };
+  window.setInterval(() => { if (!document.hidden) void refrescarEstadoFlow(); }, 45000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) void refrescarEstadoFlow(); });
+  window.addEventListener('focus', () => { void refrescarEstadoFlow(); });
 });
 
 // Exponer un mínimo para depuración en consola (sin datos sensibles).

@@ -36,6 +36,7 @@ const UIS_FLOW_IMAGE_BYTES = 8 * 1024 * 1024;
 const UIS_FLOW_VIDEO_BYTES = 32 * 1024 * 1024;
 const UIS_FLOW_AGENT_FRESH = 900;      // 15 min sin señales = PC desconectado
 const UIS_FLOW_AGENT_LEASE = 3 * 3600; // un trabajo 'running' sin señales caduca
+const UIS_FLOW_QUEUE_TTL = 24 * 3600;  // un trabajo 'queued' que nadie recoge caduca
 const UIS_FLOW_RETENTION = 7 * 86400;
 
 /** Modelos de imagen de Flow: etiqueta pública => nombre exacto del menú de Flow. */
@@ -367,7 +368,22 @@ function uis_flow_expire(PDO $db): int
          WHERE status = 'running' AND started_at > 0 AND started_at < ?"
     );
     $stmt->execute([time(), $limit]);
-    return $stmt->rowCount();
+    $tocado = $stmt->rowCount();
+
+    // Un trabajo que lleva un día esperando no lo va a recoger nadie: el PC que
+    // debía ejecutarlo estuvo apagado, mal apuntado o la app no tenía agente.
+    // Antes se quedaba 'queued' para siempre y, al conectar un agente, le caían
+    // encima generaciones de semanas antes. Se marca como fallido con un motivo
+    // claro para que la persona decida si lo vuelve a lanzar.
+    $limiteCola = time() - UIS_FLOW_QUEUE_TTL;
+    $stmt = $db->prepare(
+        "UPDATE flow_jobs SET status = 'failed',
+            error = 'Caducó en cola: el PC de Flow no la recogió a tiempo. Vuelve a generarla.',
+            updated_at = ?
+         WHERE status = 'queued' AND created_at < ?"
+    );
+    $stmt->execute([time(), $limiteCola]);
+    return $tocado + $stmt->rowCount();
 }
 
 function uis_flow_sweep(PDO $db): void
