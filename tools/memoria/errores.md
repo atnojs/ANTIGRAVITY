@@ -44,6 +44,36 @@
 - **Regla:** si hay barras flotantes sobre el lienzo, el «ajustar al espacio» debe reservarles sitio;
   no basta con que la imagen quepa, tienen que quedar visibles y agarrables sus tiradores.
 
+## 2026-12-13 (8) — El relleno de la máscara se aplicaba fuera de lo pintado
+
+- **Síntoma:** se pintaba una zona con el pincel, se pedía «Rellenar la máscara» y el cambio aparecía
+  en cualquier sitio (capa nueva centrada y escalada), no dentro de lo pintado.
+- **Causa (tres capas del mismo fallo):**
+  1. El servidor **nunca enviaba la máscara** al proveedor: `canonical-image-model.php` la recibía y la
+     descartaba, así que el modelo rehacía la imagen entera.
+  2. El cliente añadía la imagen devuelta como **capa nueva centrada** (`acceptResult` → `fitInside`).
+  3. Con un modelo de Flow se cambiaba en silencio a `openai-image-2-low` «porque Flow no acepta
+     máscaras», sin decirlo en la interfaz.
+- **Solución:** el resultado se compone con la máscara en alfa (`destination-in`) y entra como **capa
+  propia** del tamaño del documento; la máscara que se manda al proveedor es la **alfa** (transparente
+  = zona a editar) y el PHP la pasa a `/v1/images/edits` como `mask`. Con Flow (Nano Banana 3) se
+  recorta la caja de la máscara, se edita ese recorte en la cola del PC y el parche se compone al
+  terminar. Probado: dentro `[255,0,255,255]`, borde `[255,0,255,134]`, fuera `[0,0,0,0]`.
+- **Regla:** lo que se le pide al proveedor y lo que se pinta en el lienzo tienen que recortarse con la
+  MISMA máscara; si el proveedor no admite máscara, el recorte en el cliente no es opcional.
+
+## 2026-12-13 (7) — Los deslizadores se quedaban siempre al 50 %
+
+- **Síntoma:** los deslizadores (opacidad de capa, pincel, dureza) mostraban la pista rellena a la
+  mitad aunque la etiqueta y el pomo sí cambiaran al arrastrar.
+- **Causa:** el CSS pinta la parte recorrida con `background: linear-gradient(…, var(--fill, 50%))` y
+  **ningún script fijaba `--fill`**: el valor por defecto del CSS (50 %) era el que se veía siempre.
+- **Solución:** `pintarRellenoRango()` fija `--fill` según `value/min/max`; se aplica al arrancar
+  (`sincronizarRangos()`), en cada `input` de un `range` (listener global en captura) y desde
+  `renderLayerProps()`. Medido: de 100 % a 29 % con la pista y la etiqueta siguiendo al ratón.
+- **Regla:** si una pista se pinta con una variable CSS, el script que cambia el valor tiene que
+  actualizar la variable en el mismo evento; el `value` del input solo mueve el pomo.
+
 ## 2026-12-13 (6) — Un estado de herramienta sobrevive al cambiar de documento (`state.doc = …`)
 
 - **Síntoma:** con el marco de recorte activo en un documento de 1024×1024, abrir otro proyecto de

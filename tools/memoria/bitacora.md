@@ -5,6 +5,44 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-13 (4) — `unified-image-studio`: el relleno de máscara, el pincel y los deslizadores
+
+- **Petición:** «la máscara no funciona: pinto la zona y al rellenar el relleno sale donde le da la
+  gana; debe crearse dentro de lo pintado y con su propia capa. Además el ratón al pintar debe ser un
+  círculo del tamaño elegido, no una cruz, y los deslizadores de opacidad no funcionan: están siempre
+  al 50 % y deben seguir al ratón. También quiero que la máscara se rellene con Nano Banana 3».
+- **Causa 1 (el relleno «donde le da la gana»).** Tres cosas a la vez: el servidor **nunca enviaba la
+  máscara** al proveedor (`canonical-image-model.php` la recibía y la descartaba); el cliente añadía el
+  resultado del proveedor como **capa nueva centrada y escalada** (`acceptResult` → `fitInside`), no
+  dentro de lo pintado; y con un modelo de Flow se forzaba IMAGE 2 porque «Flow no acepta máscaras».
+- **Arreglo 1.** El relleno ya no pega nunca la imagen entera: se compone con la máscara en alfa
+  (`destination-in`) y se añade como **capa propia** de tamaño del documento, así que solo cambia lo
+  pintado. Con proveedores directos se envía la **máscara alfa** (transparente = zona a editar) y el PHP
+  la pasa a `/v1/images/edits` como `mask`.
+- **Arreglo 2 (Nano Banana 3).** Con un modelo de Flow se recorta de la composición la caja de la
+  máscara (bbox + 30 % de margen, ajustada a una proporción de Flow), se envía ese recorte como
+  referencia con `mode: 'edit'` a la cola del PC y, al terminar el trabajo, el parche se compone dentro
+  de la máscara y entra como capa nueva. Antes se cambiaba el modelo a IMAGE 2 sin preguntar.
+- **Causa 3 (pincel con cruz).** No existía cursor propio: el CSS ponía `cursor: crosshair`.
+- **Arreglo 3.** `#brushCursor` (círculo de borde cian con punto central) sigue al ratón con diámetro
+  `pincel × zoom`; `tools.js` oculta el cursor del sistema (`cursor: none`) y avisa al círculo en cada
+  movimiento, al salir del lienzo y al cambiar de herramienta.
+- **Causa 4 (deslizadores al 50 %).** El CSS pinta la parte recorrida con `var(--fill, 50%)` y **nadie
+  fijaba** esa variable: la pista se quedaba a la mitad aunque el pomo y la etiqueta cambiaran.
+- **Arreglo 4.** `pintarRellenoRango()` + `sincronizarRangos()` (ui.js) fijan `--fill` al arrancar, en
+  cada `input` (listener global en captura) y al pintar las propiedades de la capa.
+- **Verificación.** Local con PHP+SQLite y sesión: círculo de 39 px con `cursor: none` (80 × 0,488),
+  trazo pintado y deslizador arrastrado al 40 % (valor 39, `--fill` 39 %, etiqueta 39 %, opacidad de la
+  capa 39 %). Relleno con **Nano Banana 3**: se encoló un trabajo `flow-nano-banana-3`, `mode: edit`,
+  ratio 16:9; con un resultado sintético marcado como terminado, la app añadió «Relleno de máscara ·
+  NANO BANANA 3» en (0,0,1024,1024) y los píxeles dieron `[255,0,255,255]` dentro del trazo,
+  `[255,0,255,134]` en el borde suave y `[0,0,0,0]` fuera (arriba, abajo y esquina). En producción:
+  círculo de 39 px con el cursor del sistema oculto y deslizador de 100 % a 29 % con la pista y la
+  etiqueta siguiendo al ratón. Capturas en `tools/evidencias/2026-12-13-uis-mascara/`.
+- **Commits:** `aea7da2c` (relleno, pincel y deslizadores) y `fb2562b8` (redondeo del relleno).
+
+---
+
 ## 2026-12-13 (3) — `unified-image-studio`: caja de texto ceñida y esquinas proporcionales
 
 - **Petición:** «la caja del texto es muy, muy grande; debe ceñirse al espacio que ocupe el texto» y
