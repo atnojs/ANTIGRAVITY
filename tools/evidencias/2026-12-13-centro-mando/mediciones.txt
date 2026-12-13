@@ -1,0 +1,93 @@
+CENTRO DE MANDO · EVIDENCIA DE VERIFICACIÓN
+Fecha: 2026-12-13 (Atlantic/Canary)
+Entorno: Windows, PHP 8.3.37, Chrome con emulación de viewport, servidor local 127.0.0.1:8120
+Datos servidos: 10 espacios, 149 accesos (19 items de nivel superior)
+
+1. MEDICIONES (document.documentElement)
+
+| Viewport | scrollWidth | clientWidth | ¿Scroll horizontal? | Topbar | Hero | Grid espacios |
+|----------|-------------|-------------|---------------------|--------|------|---------------|
+| 1280x800 | 1265        | 1265        | No (igual)          | 78 px  | 692 px | 3 columnas |
+| 768x1024 | 753         | 753         | No (igual)          | 78 px  | 648 px | 2 columnas |
+| 390x844  | 390         | 390         | No (igual)          | 66 px  | 629 px | 1 columna  |
+
+Nota: en 1280 y 768 el clientWidth es 15 px menor que el viewport por la barra de
+scroll vertical; scrollWidth y clientWidth coinciden, por lo que no hay desborde
+horizontal. En 390 coinciden los tres valores.
+
+2. FLUJO FUNCIONAL RECORRIDO EN CHROME
+
+- Carga inicial: 10 espacios, 149 accesos, última actualización 12 dic · 11:37.
+- Filtro en vivo: "gmail" → 0 espacios / 1 acceso + aviso de que el resultado está
+  en Accesos directos; "APPs" → 3 espacios abiertos y 55 coincidencias; "zzzz" →
+  estado sin resultados. Al limpiar, vuelve el estado normal.
+- Modo edición: contraseña incorrecta → error en línea "Contraseña incorrecta.
+  Inténtalo de nuevo." (sin recargar); contraseña correcta → dock de edición y
+  barras de edición por espacio.
+- Alta de enlace: "Prueba E2E Centro de Mando" → aparece en Accesos directos,
+  contador 150 y estado "Guardado". La petición POST guardó el JSON completo.
+- Recarga: el enlace de prueba seguía presente y la fecha pasó a "Hoy · 15:59".
+- Edición de enlace: título cambiado a "Prueba enlace editado" y guardado.
+- Borrado de enlace: confirmación propia, desaparece y el contador vuelve a 149.
+- Alta/edición/borrado de panel: se creó "Prueba panel E2E", se renombró a
+  "Prueba panel E2E editado" y se eliminó; el contador de espacios volvió a 10.
+- Copias: POST de guardado → tres copias listadas (151, 151 en uso, 150). Se
+  restauró la de 150: desapareció el segundo enlace de prueba, se mantuvo el
+  primero y se mostró el toast "Copia restaurada correctamente".
+- Teclado: "/" enfoca el buscador; Esc cierra el modal; Tab queda atrapado dentro
+  del modal (se comprobó el ciclo hasta el botón de cerrar); al cerrar, el foco
+  vuelve al botón "Editar" y el fondo deja de ser inert.
+- Reduced motion: con prefers-reduced-motion: reduce, Orbital.isRunning() = false,
+  los 24 elementos .reveal están visibles desde el primer frame y el halo no se
+  muestra.
+- Canvas: isRunning() true en reposo; al simular visibilitychange con
+  document.hidden = true pasa a false; al volver a visible se reanuda (true).
+
+3. CONSOLA Y RED
+
+- Consola final: 0 mensajes (ni errores ni avisos) en las tres cargas finales.
+- Red: 43 peticiones, todas 200 o 304 (documento, CSS, JS, fuentes, load_state e
+  iconos remotos). No hay 401/404 propios.
+- Los iconos remotos que fallan en otras redes tienen fallback de letra/monograma
+  implementado; en esta prueba todos cargaron (0 imágenes rotas en los 9 accesos
+  directos).
+
+4. CONTRATO PHP
+
+- GET /apps/centro-mando/load_state.php → 200, application/json, columns presente.
+- GET load_state.php?copias=1 → {success, copias:[…]}.
+- POST validar_password.php (FormData) → 200 {success:true} con la clave correcta;
+  403 {success:false} con la incorrecta.
+- POST guardar_cambios.php (JSON) → {success:true, detalles, aviso} y crea
+  backup estático + copia con marca de tiempo.
+- Los cuatro PHP son idénticos byte a byte a los de webs/nueva_pestana (SHA-256
+  comprobado): load_state 8304092A07E5, guardar_cambios 42C879150ECA,
+  validar_password C6068AE8B43B, clave_panel 01B745EAE32C.
+
+5. ESTADO FINAL
+
+- estado_nueva_pestaña.json restaurado al original: 19 items, 10 paneles, 149
+  enlaces, ultima_actualizacion 2026-12-12 11:37:38.
+- SHA-256 del estado final = 7AE00259D0093992155F1E84805284304D3E2AB2F664F602A291F23A21991BC2
+  (idéntico a estado-antes.json).
+- copias_estado_nueva_pestaña/ vacío (se retiraron las copias de prueba).
+
+6. CAPTURAS Y VÍDEO
+
+- 01-escritorio.png (1280x800), 02-tablet.png (768x1024), 03-movil.png (390x844).
+- 04-edicion.png (1280x800) y 04b-edicion-movil.png (390x844, dock reordenado).
+- 05-copias.png (1280x800, listado con tres copias y botones Restaurar).
+- 06-movimiento.mp4: 6,00 s, H.264, 1280x800, 26,8 fps; incluye hover/tilt,
+  scroll con revelado y llegada a Accesos directos.
+
+7. LÍMITES DECLARADOS
+
+- La voz no se probó con micrófono real (requiere permiso del usuario). El botón
+  existe, SpeechRecognition está inicializado y el fallback/errores están
+  implementados; si el navegador no lo soporta se oculta.
+- Lens abre https://lens.google.com/upload?hl=es en otra pestaña; no se subió una
+  imagen real.
+- La validación de contraseña usa el validar_password.php copiado, que comprueba
+  PW_EDIT mediante auth/lib.php; guardar_cambios.php comprueba
+  NUEVA_PESTANA_PASSWORD. En la prueba se definieron ambas variables de entorno con
+  el mismo valor temporal. En producción deben coincidir.
