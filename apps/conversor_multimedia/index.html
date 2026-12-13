@@ -127,7 +127,8 @@ body{padding:16px;max-width:1100px;margin:0 auto}
 .progress-text{font-size:10px;color:var(--text-dim);margin-top:2px;text-align:center}
 
 /* toast */
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--pink);border-radius:var(--radius);padding:10px 20px;font-size:13px;z-index:999;opacity:0;transition:.3s;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.1)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;border:2px solid var(--pink);border-radius:var(--radius);padding:10px 20px;font-size:13px;z-index:31000;opacity:0;transition:.3s;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.1)}
+body.is-lightbox-open .toast{bottom:auto;top:88px}
 .toast.show{opacity:1}
 .toast.success{border-color:#4caf50}
 .toast.error{border-color:#f44336}
@@ -201,10 +202,15 @@ body{max-width:1250px;margin:0 auto;padding:16px;background:transparent}
   .lightbox-meta{font-size:10px}
   .lightbox-btn{padding:7px 10px;min-height:38px;font-size:11px}
   .lightbox-close{width:38px;height:38px}
-  .lightbox-counter{display:none}
+  .lightbox-counter{padding:4px 7px;font-size:10px}
   .lightbox-nav{width:38px;height:54px;font-size:20px}
   .lightbox-nav.is-prev{left:6px}
   .lightbox-nav.is-next{right:6px}
+}
+/* En táctil la pista del módulo habla de rueda: se sustituye por una propia. */
+@media(hover:none){
+  #lightbox-zoom-hint{display:none!important}
+  .lightbox::after{content:'Pellizca: zoom · Arrastra: mover · Toca: cerrar';position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:8px 14px;border:1px solid var(--border-cyan);border-radius:999px;background:rgba(0,8,14,.86);box-shadow:0 0 18px rgba(0,208,208,.3);color:#CCFFFF;font:11px var(--font);letter-spacing:.04em;white-space:nowrap;pointer-events:none;z-index:7}
 }
 </style>
 </head>
@@ -697,6 +703,12 @@ function showLightboxItem(index) {
   };
   lightboxImg.alt = item.name || 'Imagen ampliada';
   lightboxImg.src = item.url;
+  /* El módulo de zoom cachea la geometría por `src`. Al cambiar de imagen hay que
+     soltar el zoom también cuando el cambio llega por teclado (las flechas no
+     generan ningún clic y el módulo no lo detectaría hasta el siguiente evento). */
+  if (window.AntigravityLightboxZoom && typeof window.AntigravityLightboxZoom.reset === 'function') {
+    try { window.AntigravityLightboxZoom.reset(); } catch (_) {}
+  }
   if (lightboxImg.complete && lightboxImg.naturalWidth) {
     item.width = lightboxImg.naturalWidth;
     item.height = lightboxImg.naturalHeight;
@@ -711,6 +723,7 @@ function openLightbox(items, startIndex = 0) {
   lightboxReturnFocus = document.activeElement && typeof document.activeElement.focus === 'function' ? document.activeElement : null;
   lightboxBodyOverflow = document.body.style.overflow;
   document.body.style.overflow = 'hidden';
+  document.body.classList.add('is-lightbox-open');
   if (lightboxMain) lightboxMain.inert = true;
   lightboxEl.hidden = false;
   showLightboxItem(Math.min(Math.max(Number(startIndex) || 0, 0), list.length - 1));
@@ -721,6 +734,7 @@ function closeLightbox() {
   if (lightboxEl.hidden) return;
   lightboxEl.hidden = true;
   document.body.style.overflow = lightboxBodyOverflow;
+  document.body.classList.remove('is-lightbox-open');
   if (lightboxMain) lightboxMain.inert = false;
   lightboxLoadToken += 1;
   lightboxItems = [];
