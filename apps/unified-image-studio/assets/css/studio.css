@@ -1287,3 +1287,85 @@ body[data-left-tab="library"] .panel-left .panel-body { padding-bottom: 24px; }
 @media (pointer: coarse) {
   .model-toggle { min-height: 42px; }
 }
+
+/* ══════════════════════ Recorte sobre el lienzo ══════════════════════
+   Barra flotante con el modo, el tamaño en vivo y Aplicar/Cancelar. Los
+   tiradores y el sombreado se pintan en el canvas del overlay (render.js). */
+.crop-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 62px;
+  transform: translateX(-50%);
+  z-index: 13;
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  width: max-content;
+  max-width: min(720px, calc(100% - 24px));
+  border-radius: var(--r-lg);
+  background: rgba(22, 27, 34, .94);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-2);
+  /* La barra no debe robar los clics del lienzo: solo sus botones los reciben. */
+  pointer-events: none;
+}
+.crop-bar.hidden { display: none; }
+.crop-bar-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: none;
+}
+.crop-bar-row > * { pointer-events: auto; }
+.crop-modes {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+.crop-mode {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.crop-mode:hover { color: var(--text); }
+.crop-mode.is-active {
+  background: rgba(46, 232, 255, .16);
+  color: var(--cyan);
+  box-shadow: 0 0 0 1px rgba(46, 232, 255, .32) inset;
+}
+.crop-size {
+  min-width: 104px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.crop-hint {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--faint);
+  text-align: center;
+}
+@media (max-width: 720px) {
+  .crop-bar {
+    left: 10px;
+    right: 10px;
+    bottom: 60px;
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+  .crop-size { min-width: 0; }
+  .crop-hint { display: none; }
+}

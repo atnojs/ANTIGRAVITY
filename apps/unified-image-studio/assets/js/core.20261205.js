@@ -71,6 +71,9 @@ export const state = {
     busy: false,
     pendingResult: null,
     dpi: 300,
+    /* Recorte/redimensión sobre el lienzo: null = herramienta apagada.
+       { active, mode:'crop'|'resize', x, y, w, h } en coordenadas del documento. */
+    crop: null,
   },
   flags: { dirty: false, lastSavedAt: 0, saving: 0, conflict: null },
 };

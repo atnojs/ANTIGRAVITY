@@ -103,10 +103,15 @@ class Renderer {
     if (!doc || !this.stageInner) return;
     const pad = 64;
     const rect = this.stageInner.getBoundingClientRect();
-    const zoom = clamp(Math.min((rect.width - pad) / doc.width, (rect.height - pad) / doc.height), 0.02, 8);
+    // Con la herramienta de recorte hay una barra abajo: se le reserva sitio
+    // para que no tape los tiradores inferiores del marco.
+    const reserva = state.ui.crop?.active ? 104 : 0;
+    const altoUtil = Math.max(120, rect.height - reserva);
+    const zoom = clamp(Math.min((rect.width - pad) / doc.width, (altoUtil - pad) / doc.height), 0.02, 8);
     state.ui.zoom = zoom;
     state.ui.fit = true;
-    state.ui.pan = { x: 0, y: 0 };
+    // El lienzo se centra en el espacio útil, no en todo el alto del área.
+    state.ui.pan = { x: 0, y: reserva ? -Math.round(reserva / 2) : 0 };
     this.emitView();
     this.render('fit');
   }
@@ -378,7 +383,7 @@ class Renderer {
     ctx.restore();
   }
 
-  /* ── Overlay de selección / comparación ── */
+  /* ── Overlay de selección / comparación / recorte ── */
   paintOverlay() {
     const doc = state.doc;
     const ctx = this.overlayCtx;
@@ -386,6 +391,11 @@ class Renderer {
     ctx.save();
     if (state.ui.compare && state.ui.beforeImage) {
       this.paintCompare(ctx);
+      ctx.restore();
+      return;
+    }
+    if (state.ui.crop?.active) {
+      this.paintCrop(ctx);
       ctx.restore();
       return;
     }
@@ -430,6 +440,71 @@ class Renderer {
     ctx.strokeStyle = '#2ee8ff';
     ctx.stroke();
     ctx.restore();
+  }
+
+  /* ── Recorte / tamaño sobre el lienzo ── */
+  paintCrop(ctx) {
+    const doc = state.doc;
+    const crop = state.ui.crop;
+    if (!doc || !crop) return;
+    const zoom = this.zoom;
+    const x = Math.max(0, crop.x);
+    const y = Math.max(0, crop.y);
+    const w = Math.max(1, Math.min(crop.w, doc.width - x));
+    const h = Math.max(1, Math.min(crop.h, doc.height - y));
+    const lw = 1.4 / zoom;
+
+    // Lo que se queda fuera del recorte, oscurecido.
+    ctx.fillStyle = 'rgba(6,9,13,.55)';
+    ctx.fillRect(0, 0, doc.width, y);
+    ctx.fillRect(0, y + h, doc.width, Math.max(0, doc.height - y - h));
+    ctx.fillRect(0, y, x, h);
+    ctx.fillRect(x + w, y, Math.max(0, doc.width - x - w), h);
+
+    // Marco y rejilla de tercios.
+    ctx.strokeStyle = 'rgba(46,232,255,.95)';
+    ctx.lineWidth = lw;
+    ctx.setLineDash([]);
+    ctx.strokeRect(x, y, w, h);
+    ctx.strokeStyle = 'rgba(46,232,255,.26)';
+    ctx.lineWidth = lw * 0.8;
+    for (let i = 1; i <= 2; i += 1) {
+      ctx.beginPath();
+      ctx.moveTo(x + (w * i) / 3, y);
+      ctx.lineTo(x + (w * i) / 3, y + h);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x, y + (h * i) / 3);
+      ctx.lineTo(x + w, y + (h * i) / 3);
+      ctx.stroke();
+    }
+
+    // Tiradores: cuadrados rellenos agarrables con el ratón.
+    const size = 9 / zoom;
+    for (const handle of cropHandles(crop, crop.mode)) {
+      if (handle.x < x - 1 || handle.x > x + w + 1 || handle.y < y - 1 || handle.y > y + h + 1) continue;
+      ctx.beginPath();
+      ctx.rect(handle.x - size / 2, handle.y - size / 2, size, size);
+      ctx.fillStyle = '#0d1117';
+      ctx.fill();
+      ctx.strokeStyle = '#2ee8ff';
+      ctx.lineWidth = lw;
+      ctx.stroke();
+    }
+
+    // Etiqueta con el tamaño resultante, siempre a la vista.
+    const etiqueta = `${Math.round(crop.w)} × ${Math.round(crop.h)} px`;
+    const fs = 12 / zoom;
+    const pad = 6 / zoom;
+    ctx.font = `600 ${fs}px "JetBrains Mono", ui-monospace, monospace`;
+    const ancho = ctx.measureText(etiqueta).width;
+    const bx = Math.min(x + 10 / zoom, doc.width - ancho - pad * 3);
+    const by = Math.max(y + 10 / zoom, pad * 2);
+    ctx.fillStyle = 'rgba(6,9,13,.82)';
+    ctx.fillRect(bx - pad, by - pad, ancho + pad * 2, fs + pad * 1.7);
+    ctx.fillStyle = '#7ff3ff';
+    ctx.textBaseline = 'top';
+    ctx.fillText(etiqueta, bx, by - pad * 0.2);
   }
 
   paintCompare(ctx) {
@@ -606,6 +681,50 @@ export function pointInLayer(layer, point) {
   const dy = point.y - (layer.y + layer.h / 2);
   const local = rotatePoint(dx, dy, -angle);
   return Math.abs(local.x) <= Math.abs(layer.w) / 2 && Math.abs(local.y) <= Math.abs(layer.h) / 2;
+}
+
+/* ── Recorte / tamaño del documento ──
+   El rectángulo vive en coordenadas del documento y sin rotación. En «recortar»
+   se puede arrastrar cualquier esquina o borde; en «redimensionar» el documento
+   crece desde su esquina superior izquierda, así que solo actúan se/e/s. */
+export function cropHandles(rect, mode = 'crop') {
+  const defs = mode === 'resize' ? [['se', 1, 1], ['e', 1, 0], ['s', 0, 1]] : HANDLE_DEFS;
+  return defs.map(([name, sx, sy]) => ({
+    name,
+    sx,
+    sy,
+    x: rect.x + ((sx + 1) / 2) * rect.w,
+    y: rect.y + ((sy + 1) / 2) * rect.h,
+  }));
+}
+
+/** Devuelve el nombre del tirador, 'move' o null. Tolerancia en píxeles de pantalla. */
+export function hitTestCrop(rect, point, mode = 'crop', tolerance = 14) {
+  const zoom = Math.max(0.02, state.ui.zoom);
+  const tol = tolerance / zoom;
+  for (const handle of cropHandles(rect, mode)) {
+    if (Math.abs(point.x - handle.x) <= tol && Math.abs(point.y - handle.y) <= tol) return handle.name;
+  }
+  const dentroX = point.x >= rect.x - tol && point.x <= rect.x + rect.w + tol;
+  const dentroY = point.y >= rect.y - tol && point.y <= rect.y + rect.h + tol;
+  // Los bordes también se agarran: si una esquina queda tapada por la barra de
+  // recorte, el borde sigue estando a mano.
+  if (mode === 'crop' && dentroX && dentroY) {
+    const cercaIzq = Math.abs(point.x - rect.x) <= tol;
+    const cercaDer = Math.abs(point.x - (rect.x + rect.w)) <= tol;
+    const cercaArriba = Math.abs(point.y - rect.y) <= tol;
+    const cercaAbajo = Math.abs(point.y - (rect.y + rect.h)) <= tol;
+    if (cercaArriba) return 'n';
+    if (cercaAbajo) return 's';
+    if (cercaIzq) return 'w';
+    if (cercaDer) return 'e';
+  }
+  if (mode === 'crop'
+    && point.x >= rect.x && point.x <= rect.x + rect.w
+    && point.y >= rect.y && point.y <= rect.y + rect.h) {
+    return 'move';
+  }
+  return null;
 }
 
 export const renderer = new Renderer();

@@ -493,6 +493,7 @@ function bindLeftPanel() {
         seg.classList.toggle('is-active', active);
         seg.setAttribute('aria-pressed', String(active));
       });
+      if (state.ui.crop?.active) stopDocumentTool({ keepTool: true });
       setTool('mask');
       setToolUI('mask');
       switchLeftTab('edit');
@@ -536,8 +537,20 @@ function bindLeftPanel() {
     renderer.requestRender('mask-toggle');
   });
 
-  $('cropBtn').addEventListener('click', openCropModal);
-  $('resizeBtn').addEventListener('click', openResizeModal);
+  $('cropBtn').addEventListener('click', () => startDocumentTool('crop'));
+  $('resizeBtn').addEventListener('click', () => startDocumentTool('resize'));
+  $('cropNumbersBtn')?.addEventListener('click', () => {
+    if (state.ui.crop?.mode === 'resize') openResizeModal(); else openCropModal();
+  });
+  $('cropApplyBtn')?.addEventListener('click', applyCropFromBar);
+  $('cropCancelBtn')?.addEventListener('click', () => {
+    stopDocumentTool();
+    renderer.requestRender('crop-cancel');
+  });
+  $$('[data-crop-mode]').forEach((button) => {
+    button.addEventListener('click', () => setCropMode(button.dataset.cropMode));
+  });
+  on('crop:change', paintCropBar);
   $('rotateCwBtn').addEventListener('click', () => rotateDocument(90));
   $('rotateCcwBtn').addEventListener('click', () => rotateDocument(-90));
   $('flipHBtn').addEventListener('click', flipDocument);
@@ -561,6 +574,7 @@ function bindLeftPanel() {
   $$('.shape-btn').forEach((button) => {
     button.addEventListener('click', () => {
       state.ui.shapeType = button.dataset.shape;
+      if (state.ui.crop?.active) stopDocumentTool({ keepTool: true });
       setTool('shape');
       setToolUI('shape');
       toast(`Forma activa: ${button.textContent.trim()}. Arrastra en el lienzo para dibujarla.`, 'info');
@@ -854,10 +868,16 @@ function bindCanvas() {
 
   $$('.tool-btn').forEach((button) => {
     button.addEventListener('click', () => {
-      setTool(button.dataset.tool);
-      setToolUI(button.dataset.tool);
-      if (button.dataset.tool === 'mask') switchLeftTab('edit');
-      if (button.dataset.tool === 'text' || button.dataset.tool === 'shape') switchLeftTab('compose');
+      const tool = button.dataset.tool;
+      if (tool === 'crop') {
+        if (state.ui.crop?.active) stopDocumentTool(); else startDocumentTool('crop');
+        return;
+      }
+      if (state.ui.crop?.active) stopDocumentTool({ keepTool: true });
+      setTool(tool);
+      setToolUI(tool);
+      if (tool === 'mask') switchLeftTab('edit');
+      if (tool === 'text' || tool === 'shape') switchLeftTab('compose');
     });
   });
 
@@ -936,13 +956,157 @@ function addResourceToCanvas(resourceId) {
   renderer.requestRender('resource');
 }
 
-/* ══════════════════════ Transformaciones de documento ══════════════════════ */
+/* ══════════════════════ Transformaciones de documento ══════════════════════
+   Recortar y redimensionar se hacen sobre el lienzo con tiradores. Los
+   diálogos con números siguen existiendo (botón «Números…») para el que quiera
+   escribir el valor exacto, pero ya no son la única vía. */
+
+function cropDocument(x, y, w, h) {
+  if (!state.doc) return;
+  mutate('recortar documento', () => {
+    for (const layer of state.doc.layers) { layer.x -= x; layer.y -= y; }
+    state.doc.width = Math.round(w);
+    state.doc.height = Math.round(h);
+  });
+  renderer.fit();
+  updateViewportUI(state.ui.zoom);
+  renderLayers();
+  updateTopbar();
+  scheduleSave('crop');
+}
+
+function resizeDocument(w, h) {
+  if (!state.doc) return;
+  const scaleX = w / state.doc.width;
+  const scaleY = h / state.doc.height;
+  mutate('redimensionar documento', () => {
+    for (const layer of state.doc.layers) {
+      layer.x = Math.round(layer.x * scaleX);
+      layer.y = Math.round(layer.y * scaleY);
+      layer.w = Math.round(layer.w * scaleX);
+      layer.h = Math.round(layer.h * scaleY);
+      if (layer.type === 'text') layer.fontSize = Math.max(4, Math.round(layer.fontSize * Math.min(scaleX, scaleY)));
+    }
+    state.doc.width = Math.round(w);
+    state.doc.height = Math.round(h);
+  });
+  renderer.fit();
+  updateViewportUI(state.ui.zoom);
+  renderLayers();
+  updateTopbar();
+  scheduleSave('resize');
+}
+
+/** Enciende el recorte sobre el lienzo. `mode`: 'crop' o 'resize'. */
+function startDocumentTool(mode = 'crop') {
+  if (!state.doc) {
+    toast('Crea un documento antes de recortar.', 'warn');
+    return;
+  }
+  state.ui.crop = {
+    active: true,
+    mode: mode === 'resize' ? 'resize' : 'crop',
+    x: 0,
+    y: 0,
+    w: state.doc.width,
+    h: state.doc.height,
+  };
+  setTool('crop');
+  setToolUI('crop');
+  switchLeftTab('edit');
+  const bar = $('cropBar');
+  if (bar) {
+    bar.classList.remove('hidden');
+    paintCropBar();
+  }
+  renderer.fit();
+  updateViewportUI(state.ui.zoom);
+  renderer.requestRender('crop-on');
+}
+
+/** Apaga el recorte sin aplicar nada. */
+function stopDocumentTool({ keepTool = false } = {}) {
+  if (!state.ui.crop) return;
+  const eraFit = state.ui.fit;
+  state.ui.crop = null;
+  $('cropBar')?.classList.add('hidden');
+  if (!keepTool && state.selection.tool === 'crop') {
+    setTool('select');
+    setToolUI('select');
+  }
+  // Al quitar la reserva de la barra, el lienzo vuelve a ocupar su sitio.
+  if (eraFit) {
+    renderer.fit();
+    updateViewportUI(state.ui.zoom);
+  } else {
+    renderer.requestRender('crop-off');
+  }
+}
+
+function paintCropBar() {
+  const crop = state.ui.crop;
+  if (!crop) return;
+  const size = $('cropSize');
+  if (size) size.textContent = `${Math.round(crop.w)} × ${Math.round(crop.h)} px`;
+  const apply = $('cropApplyBtn');
+  if (apply) apply.textContent = crop.mode === 'resize' ? 'Aplicar tamaño' : 'Recortar';
+  const note = $('cropHint');
+  if (note) {
+    note.textContent = crop.mode === 'resize'
+      ? 'Arrastra el borde derecho o inferior para cambiar el tamaño del documento. Shift mantiene la proporción.'
+      : 'Arrastra los tiradores para elegir el área. Dentro del marco movemos el recorte; Enter aplica y Escape cancela.';
+  }
+  document.querySelectorAll('[data-crop-mode]').forEach((button) => {
+    const active = button.dataset.cropMode === crop.mode;
+    button.classList.toggle('is-active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function setCropMode(mode) {
+  if (!state.ui.crop || !state.doc) return;
+  const next = mode === 'resize' ? 'resize' : 'crop';
+  if (state.ui.crop.mode === next) return;
+  state.ui.crop = {
+    active: true, mode: next, x: 0, y: 0, w: state.doc.width, h: state.doc.height,
+  };
+  paintCropBar();
+  renderer.requestRender('crop-mode');
+}
+
+function applyCropFromBar() {
+  const crop = state.ui.crop;
+  if (!crop || !state.doc) return;
+  const w = clamp(Math.round(crop.w), 16, LIMITS.maxDimension);
+  const h = clamp(Math.round(crop.h), 16, LIMITS.maxDimension);
+  const esTamano = crop.mode === 'resize';
+  const x = clamp(Math.round(crop.x), 0, Math.max(0, state.doc.width - 1));
+  const y = clamp(Math.round(crop.y), 0, Math.max(0, state.doc.height - 1));
+  const cw = clamp(Math.round(crop.w), 1, state.doc.width - x);
+  const ch = clamp(Math.round(crop.h), 1, state.doc.height - y);
+  // Primero se cierra la herramienta (y su reserva de espacio), después se
+  // aplica: así el lienzo se recoloca una sola vez y sin la barra de por medio.
+  stopDocumentTool();
+  if (esTamano) {
+    if (Math.abs(w - state.doc.width) < 1 && Math.abs(h - state.doc.height) < 1) return;
+    resizeDocument(w, h);
+  } else {
+    if (x === 0 && y === 0 && cw === state.doc.width && ch === state.doc.height) {
+      toast('No hay nada que recortar: el área elegida es todo el documento.', 'info');
+      return;
+    }
+    cropDocument(x, y, cw, ch);
+  }
+  scheduleSave('crop-apply');
+}
+
 function openCropModal() {
   if (!state.doc) return;
-  $('cropX').value = '0';
-  $('cropY').value = '0';
-  $('cropW').value = String(state.doc.width);
-  $('cropH').value = String(state.doc.height);
+  const crop = state.ui.crop;
+  $('cropX').value = String(crop ? Math.round(crop.x) : 0);
+  $('cropY').value = String(crop ? Math.round(crop.y) : 0);
+  $('cropW').value = String(crop ? Math.round(crop.w) : state.doc.width);
+  $('cropH').value = String(crop ? Math.round(crop.h) : state.doc.height);
   $('cropNote').textContent = `Documento actual: ${state.doc.width} × ${state.doc.height} px.`;
   openModal('cropModal');
 }
@@ -953,17 +1117,9 @@ function applyCrop() {
   const y = clamp(Number($('cropY').value) || 0, 0, state.doc.height - 1);
   const w = clamp(Number($('cropW').value) || state.doc.width, 1, state.doc.width - x);
   const h = clamp(Number($('cropH').value) || state.doc.height, 1, state.doc.height - y);
-  mutate('recortar documento', () => {
-    for (const layer of state.doc.layers) { layer.x -= x; layer.y -= y; }
-    state.doc.width = Math.round(w);
-    state.doc.height = Math.round(h);
-  });
   closeModal('cropModal');
-  renderer.fit();
-  updateViewportUI(state.ui.zoom);
-  renderLayers();
-  updateTopbar();
-  scheduleSave('crop');
+  stopDocumentTool();
+  cropDocument(x, y, w, h);
 }
 
 function openResizeModal() {
@@ -978,25 +1134,9 @@ function applyResize() {
   if (!state.doc) return;
   const w = clamp(Number($('resizeW').value) || state.doc.width, 16, LIMITS.maxDimension);
   const h = clamp(Number($('resizeH').value) || state.doc.height, 16, LIMITS.maxDimension);
-  const scaleX = w / state.doc.width;
-  const scaleY = h / state.doc.height;
-  mutate('redimensionar documento', () => {
-    for (const layer of state.doc.layers) {
-      layer.x = Math.round(layer.x * scaleX);
-      layer.y = Math.round(layer.y * scaleY);
-      layer.w = Math.round(layer.w * scaleX);
-      layer.h = Math.round(layer.h * scaleY);
-      if (layer.type === 'text') layer.fontSize = Math.max(4, Math.round(layer.fontSize * Math.min(scaleX, scaleY)));
-    }
-    state.doc.width = Math.round(w);
-    state.doc.height = Math.round(h);
-  });
   closeModal('resizeModal');
-  renderer.fit();
-  updateViewportUI(state.ui.zoom);
-  renderLayers();
-  updateTopbar();
-  scheduleSave('resize');
+  stopDocumentTool();
+  resizeDocument(w, h);
 }
 
 function rotateDocument(direction) {
@@ -2379,9 +2519,15 @@ function bindShortcuts() {
     const key = event.key.toLowerCase();
 
     if (event.key === 'Escape') {
+      if (state.ui.crop?.active) { stopDocumentTool(); renderer.requestRender('crop-escape'); return; }
       if (closeTopModal()) return;
       if (state.ui.compare) toggleCompare();
       selectLayer(null);
+      return;
+    }
+    if (event.key === 'Enter' && state.ui.crop?.active) {
+      event.preventDefault();
+      applyCropFromBar();
       return;
     }
     if (meta && key === 'z' && !event.shiftKey) { event.preventDefault(); if (undo()) afterHistory(); return; }
@@ -2403,6 +2549,7 @@ function bindShortcuts() {
     if (!meta && event.shiftKey && (event.key === '!' || event.key === '1')) { renderer.fit(); updateViewportUI(state.ui.zoom); return; }
     if (!meta && event.shiftKey && event.key === '@') { renderer.actualSize(); updateViewportUI(state.ui.zoom); return; }
     if (!meta && shortcuts[key] && !event.shiftKey) {
+      if (state.ui.crop?.active) stopDocumentTool({ keepTool: true });
       setTool(shortcuts[key]);
       setToolUI(shortcuts[key]);
       if (key === 'e') { state.ui.maskMode = 'erase'; switchLeftTab('edit'); }

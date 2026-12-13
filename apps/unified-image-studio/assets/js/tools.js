@@ -6,10 +6,11 @@ import {
   state, emit, getLayer, selectLayer, clamp, makeTextLayer, makeShapeLayer, addLayer,
   pushHistory, markDirty,
 } from './core.20261205.js?v=1';
-import { renderer, hitTestHandle, pointInLayer } from './render.js?v=20261210';
+import { renderer, hitTestHandle, pointInLayer, hitTestCrop } from './render.js?v=20261210';
 
 const SNAP_DEG = 15;
 const MIN_SIZE = 8;
+const MIN_CROP = 16;
 
 let spaceDown = false;
 let drag = null;
@@ -87,6 +88,10 @@ function onPointerDown(event) {
   }
   if (tool === 'shape') {
     startShape(event, point);
+    return;
+  }
+  if (tool === 'crop') {
+    startCrop(event, point);
     return;
   }
 
@@ -207,7 +212,10 @@ function onPointerMove(event) {
       else if (tool === 'mask') setCursor('crosshair');
       else if (tool === 'text') setCursor('text');
       else if (tool === 'shape') setCursor('crosshair');
-      else setCursor('default');
+      else if (tool === 'crop') {
+        const crop = state.ui.crop;
+        setCursor(crop?.active ? cropCursorFor(hitTestCrop(crop, point, crop.mode), crop.mode) : 'crosshair');
+      } else setCursor('default');
     }
     return;
   }
@@ -221,7 +229,14 @@ function onPointerMove(event) {
   }
 
   const layer = getLayer(drag.layerId);
-  if (!layer) return;
+  if (!layer && drag.kind !== 'crop') return;
+
+  if (drag.kind === 'crop') {
+    applyCropDrag(drag, point, event);
+    emit('crop:change', { ...state.ui.crop });
+    renderer.requestRender('crop');
+    return;
+  }
 
   if (drag.kind === 'mask') {
     const last = drag.stroke.pts.at(-1);
@@ -246,7 +261,7 @@ function onPointerMove(event) {
   }
 
   if (drag.kind === 'resize') {
-    applyResize(layer, drag.start, drag.handle, point, event);
+    applyResize(layer, drag, point, event);
     emit('layer:geometry', { layerId: layer.id });
     renderer.requestRender('resize');
     return;
@@ -288,42 +303,136 @@ function onPointerMove(event) {
   }
 }
 
-function applyResize(layer, start, handle, point, event) {
+/**
+ * Redimensiona la capa arrastrando un tirador.
+ *
+ * Se trabaja con el DESPLAZAMIENTO del puntero desde que se pulsó, no con su
+ * posición absoluta: así agarrar el tirador unos píxeles por dentro no cambia
+ * el tamaño de golpe, y el borde contrario (el ancla) se queda exactamente
+ * donde estaba.
+ */
+function applyResize(layer, drag, point, event) {
+  const start = drag.start;
   const angle = rad(start.rotation || 0);
   const cx = start.x + start.w / 2;
   const cy = start.y + start.h / 2;
-  const dx = point.x - cx;
-  const dy = point.y - cy;
-  // Punto en el sistema local de la capa.
-  const lx = dx * Math.cos(-angle) - dy * Math.sin(-angle);
-  const ly = dx * Math.sin(-angle) + dy * Math.cos(-angle);
 
-  const sx = handle.includes('e') ? 1 : handle.includes('w') ? -1 : 0;
-  const sy = handle.includes('s') ? 1 : handle.includes('n') ? -1 : 0;
+  // Desplazamiento del puntero en el sistema local de la capa.
+  const ddx = point.x - drag.point.x;
+  const ddy = point.y - drag.point.y;
+  const localDx = ddx * Math.cos(-angle) - ddy * Math.sin(-angle);
+  const localDy = ddx * Math.sin(-angle) + ddy * Math.cos(-angle);
 
-  const anchorX = (-sx * start.w) / 2;
-  const anchorY = (-sy * start.h) / 2;
+  const sx = drag.handle.includes('e') ? 1 : drag.handle.includes('w') ? -1 : 0;
+  const sy = drag.handle.includes('s') ? 1 : drag.handle.includes('n') ? -1 : 0;
 
-  let newW = sx ? Math.max(MIN_SIZE, Math.abs(lx - anchorX)) : start.w;
-  let newH = sy ? Math.max(MIN_SIZE, Math.abs(ly - anchorY)) : start.h;
+  let newW = sx ? Math.max(MIN_SIZE, start.w + sx * localDx) : start.w;
+  let newH = sy ? Math.max(MIN_SIZE, start.h + sy * localDy) : start.h;
 
   if (event.shiftKey && sx && sy) {
     const ratio = start.w / start.h;
     if (newW / newH > ratio) newH = newW / ratio; else newW = newH * ratio;
   }
 
-  // Centro nuevo en el sistema local, relativo al ancla fija.
+  // El centro nuevo se calcula desde el ANCLA fija (el borde o esquina
+  // contrarios). Sumar el ancla y además el centro anterior movía la capa media
+  // anchura en cada arrastre: era el salto lateral que casi la sacaba del lienzo.
+  const anchorX = (-sx * start.w) / 2;
+  const anchorY = (-sy * start.h) / 2;
   const centerLocalX = anchorX + (sx * newW) / 2;
   const centerLocalY = anchorY + (sy * newH) / 2;
-  const anchorDocX = cx + anchorX * Math.cos(angle) - anchorY * Math.sin(angle);
-  const anchorDocY = cy + anchorX * Math.sin(angle) + anchorY * Math.cos(angle);
-  const newCx = anchorDocX + centerLocalX * Math.cos(angle) - centerLocalY * Math.sin(angle);
-  const newCy = anchorDocY + centerLocalX * Math.sin(angle) + centerLocalY * Math.cos(angle);
+  const newCx = cx + centerLocalX * Math.cos(angle) - centerLocalY * Math.sin(angle);
+  const newCy = cy + centerLocalX * Math.sin(angle) + centerLocalY * Math.cos(angle);
 
   layer.w = Math.round(newW);
   layer.h = Math.round(newH);
   layer.x = Math.round(newCx - newW / 2);
   layer.y = Math.round(newCy - newH / 2);
+}
+
+/* ── Recorte / tamaño del documento ── */
+function startCrop(event, point) {
+  const crop = state.ui.crop;
+  if (!crop?.active) return;
+  const hit = hitTestCrop(crop, point, crop.mode);
+  if (!hit) return;
+  event.preventDefault();
+  drag = { kind: 'crop', hit, start: { ...crop }, point };
+  setCursor(cropCursorFor(hit, crop.mode));
+  renderer.requestRender('crop');
+}
+
+function cropCursorFor(hit, mode) {
+  if (!hit) return 'default';
+  if (hit === 'move') return mode === 'resize' ? 'default' : 'move';
+  const sx = hit.includes('e') ? 1 : hit.includes('w') ? -1 : 0;
+  const sy = hit.includes('s') ? 1 : hit.includes('n') ? -1 : 0;
+  if (sx && sy) return sx === sy ? 'nwse-resize' : 'nesw-resize';
+  if (sx) return 'ew-resize';
+  return 'ns-resize';
+}
+
+/**
+ * Aplica el arrastre del recorte.
+ * - Los tiradores mueven solo el borde que tocan; el borde contrario queda fijo.
+ * - En «redimensionar» el documento crece desde (0,0), sin límite del documento
+ *   actual (hasta el máximo de la app).
+ * - Con Shift se mantiene la proporción de partida.
+ */
+function applyCropDrag(current, point, event) {
+  const doc = state.doc;
+  const crop = state.ui.crop;
+  if (!doc || !crop) return;
+  const start = current.start;
+  const dx = point.x - current.point.x;
+  const dy = point.y - current.point.y;
+  const resize = crop.mode === 'resize';
+
+  if (current.hit === 'move') {
+    crop.x = clamp(Math.round(start.x + dx), 0, Math.max(0, doc.width - start.w));
+    crop.y = clamp(Math.round(start.y + dy), 0, Math.max(0, doc.height - start.h));
+    return;
+  }
+
+  const sx = current.hit.includes('e') ? 1 : current.hit.includes('w') ? -1 : 0;
+  const sy = current.hit.includes('s') ? 1 : current.hit.includes('n') ? -1 : 0;
+  let x = start.x;
+  let y = start.y;
+  let w = start.w;
+  let h = start.h;
+
+  if (sx === 1) w = start.w + dx;
+  if (sx === -1) { w = start.w - dx; x = start.x + dx; }
+  if (sy === 1) h = start.h + dy;
+  if (sy === -1) { h = start.h - dy; y = start.y + dy; }
+
+  // Proporción de partida con Shift.
+  if (event.shiftKey && sx && sy && start.w > 0 && start.h > 0) {
+    const ratio = start.w / start.h;
+    if (w / h > ratio) w = h * ratio; else h = w / ratio;
+    if (sx === -1) x = start.x + start.w - w;
+    if (sy === -1) y = start.y + start.h - h;
+  }
+
+  const maxW = resize ? 8192 : Math.max(MIN_CROP, doc.width);
+  const maxH = resize ? 8192 : Math.max(MIN_CROP, doc.height);
+  w = clamp(w, MIN_CROP, maxW);
+  h = clamp(h, MIN_CROP, maxH);
+  if (sx === -1) x = start.x + start.w - w;
+  if (sy === -1) y = start.y + start.h - h;
+  if (!resize) {
+    if (x < 0) { w += x; x = 0; }
+    if (y < 0) { h += y; y = 0; }
+    w = Math.min(w, doc.width - x);
+    h = Math.min(h, doc.height - y);
+  } else {
+    x = 0;
+    y = 0;
+  }
+  crop.x = Math.round(x);
+  crop.y = Math.round(y);
+  crop.w = Math.max(MIN_CROP, Math.round(w));
+  crop.h = Math.max(MIN_CROP, Math.round(h));
 }
 
 /* ── Pointer up ── */
@@ -332,6 +441,13 @@ function onPointerUp() {
   const current = drag;
   drag = null;
   document.body.classList.remove('is-panning');
+
+  if (current.kind === 'crop') {
+    setCursor('crosshair');
+    emit('crop:change', { ...state.ui.crop });
+    renderer.requestRender('crop');
+    return;
+  }
 
   if (current.kind === 'mask') {
     const layer = getLayer(current.layerId);

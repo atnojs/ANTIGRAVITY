@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Electrolize&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="assets/css/base.css?v=13" />
-<link rel="stylesheet" href="assets/css/studio.css?v=13" />
+<link rel="stylesheet" href="assets/css/studio.css?v=14" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1117'/%3E%3Cpath d='M8 22l6-12 4 8 2-4 4 8' stroke='%232ee8ff' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 </head>
 <body>
@@ -386,6 +386,7 @@
               <button class="btn btn-ghost btn-sm" id="cropBtn"><svg class="ico ico-sm"><use href="#i-crop"/></svg>Recortar</button>
               <button class="btn btn-ghost btn-sm" id="resizeBtn">Redimensionar</button>
             </div>
+            <p class="field-note">Recortar y redimensionar se hacen en el lienzo arrastrando los tiradores. Enter aplica y Escape cancela.</p>
             <div class="btn-row">
               <button class="btn btn-ghost btn-sm" id="rotateCwBtn" title="Girar 90° a la derecha">90° ↻</button>
               <button class="btn btn-ghost btn-sm" id="rotateCcwBtn" title="Girar 90° a la izquierda">90° ↺</button>
@@ -674,10 +675,25 @@
 
       <div class="toolbar-float" role="toolbar" aria-label="Herramienta activa">
         <button class="tool-btn is-active" data-tool="select" title="Seleccionar y mover (V)"><svg class="ico"><use href="#i-move"/></svg></button>
+        <button class="tool-btn" data-tool="crop" title="Recortar y redimensionar con los tiradores" aria-label="Recortar y redimensionar"><svg class="ico"><use href="#i-crop"/></svg></button>
         <button class="tool-btn" data-tool="mask" title="Máscara (B)"><svg class="ico"><use href="#i-brush"/></svg></button>
         <button class="tool-btn" data-tool="text" title="Texto (T)"><svg class="ico"><use href="#i-text"/></svg></button>
         <button class="tool-btn" data-tool="shape" title="Forma (R)"><svg class="ico"><use href="#i-shape"/></svg></button>
         <button class="tool-btn" data-tool="hand" title="Desplazar lienzo (H)"><svg class="ico"><use href="#i-move"/></svg></button>
+      </div>
+
+      <div class="crop-bar hidden" id="cropBar" role="group" aria-label="Recorte y tamaño del documento">
+        <div class="crop-bar-row">
+          <div class="crop-modes" role="group" aria-label="Modo de la herramienta">
+            <button class="crop-mode is-active" data-crop-mode="crop" aria-pressed="true">Recortar</button>
+            <button class="crop-mode" data-crop-mode="resize" aria-pressed="false">Redimensionar</button>
+          </div>
+          <span class="crop-size mono" id="cropSize">1024 × 1024 px</span>
+          <button class="btn btn-ghost btn-sm" id="cropNumbersBtn" title="Escribir los valores exactos">Números…</button>
+          <button class="btn btn-ghost btn-sm" id="cropCancelBtn">Cancelar</button>
+          <button class="btn btn-primary btn-sm" id="cropApplyBtn">Recortar</button>
+        </div>
+        <p class="crop-hint" id="cropHint">Arrastra los tiradores para elegir el área. Enter aplica y Escape cancela.</p>
       </div>
     </main>
 
@@ -1012,7 +1028,7 @@
 <input type="file" id="projectInput" accept=".json,application/json" hidden />
 
 <script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
-<script type="module" src="assets/js/app.20261205b.js?v=20261213"></script>
+<script type="module" src="assets/js/app.20261205b.js?v=20261213b"></script>
 <script src="lightbox-zoom.20261026.js" defer></script>
 <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
 </body>
