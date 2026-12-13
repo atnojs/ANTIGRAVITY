@@ -1,0 +1,211 @@
+[Sun Dec 13 10:36:21 2026] PHP 8.3.37 Development Server (http://127.0.0.1:8101) started
+[Sun Dec 13 10:36:23 2026] 127.0.0.1:59775 Accepted
+[Sun Dec 13 10:36:23 2026] 127.0.0.1:59775 [200]: GET /apps/unified-image-studio/api.php?action=state
+[Sun Dec 13 10:36:23 2026] 127.0.0.1:59775 Closing
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:57075 Accepted
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:57075 [200]: GET /apps/unified-image-studio/?cb=6e972424d38c44abbda22a0a5255c191
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:57075 Closing
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:51971 Accepted
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:50600 Accepted
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:51971 [200]: GET /apps/unified-image-studio/assets/css/base.css?v=13
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:49312 Accepted
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:50600 [200]: GET /apps/unified-image-studio/assets/css/studio.css?v=13
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:50060 Accepted
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:49312 [200]: GET /apps/_shared/model-gate.pw.20261128.js?v=20261129
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:65067 Accepted
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:50060 [200]: GET /apps/unified-image-studio/assets/js/app.20261205b.js?v=20261213
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:51971 Closing
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:51957 Accepted
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:65067 [200]: GET /apps/unified-image-studio/lightbox-zoom.20261026.js
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:50600 Closing
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:51957 [200]: GET /apps/_shared/password-eye.js?v=20261025b
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:49312 Closing
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:50060 Closing
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:65067 Closing
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:51957 Closing
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:61514 Accepted
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:62763 Accepted
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:61514 [200]: GET /apps/unified-image-studio/assets/js/core.20261205.js?v=1
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:54365 Accepted
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:62763 [200]: GET /apps/unified-image-studio/assets/js/render.js?v=20261210
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:52370 Accepted
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:54365 [200]: GET /apps/unified-image-studio/assets/js/tools.js?v=20261210
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:56288 Accepted
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:52370 [200]: GET /apps/unified-image-studio/assets/js/ui.js?v=20261210
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:61514 Closing
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:58070 Accepted
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:56288 [200]: GET /apps/unified-image-studio/assets/js/persist.js?v=20261210
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:62763 Closing
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:53641 Accepted
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:58070 [200]: GET /apps/unified-image-studio/assets/js/exporter.js?v=20261210
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:54365 Closing
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:50459 Accepted
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:53641 [200]: GET /apps/unified-image-studio/assets/js/ai.js?v=13
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:52370 Closing
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:50459 [200]: GET /apps/unified-image-studio/assets/js/flow.js?v=20261210
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:56288 Closing
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:58070 Closing
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:53641 Closing
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:50459 Closing
+[Sun Dec 13 10:36:29 2026] 127.0.0.1:62648 Accepted
+[Sun Dec 13 10:36:30 2026] 127.0.0.1:62648 [200]: GET /apps/unified-image-studio/api.php?action=state&
+[Sun Dec 13 10:36:30 2026] 127.0.0.1:62648 Closing
+[Sun Dec 13 10:36:30 2026] 127.0.0.1:55506 Accepted
+[Sun Dec 13 10:36:30 2026] 127.0.0.1:55506 [401]: GET /apps/unified-image-studio/api.php?action=flow.state&
+[Sun Dec 13 10:36:30 2026] 127.0.0.1:55506 Closing
+[Sun Dec 13 10:36:38 2026] 127.0.0.1:55067 Accepted
+[Sun Dec 13 10:36:38 2026] 127.0.0.1:55067 [200]: POST /apps/unified-image-studio/api.php?action=login
+[Sun Dec 13 10:36:38 2026] 127.0.0.1:55067 Closing
+[Sun Dec 13 10:36:38 2026] 127.0.0.1:62648 Accepted
+[Sun Dec 13 10:36:38 2026] 127.0.0.1:62648 [200]: GET /apps/unified-image-studio/api.php?action=state&
+[Sun Dec 13 10:36:38 2026] 127.0.0.1:62648 Closing
+[Sun Dec 13 10:36:38 2026] 127.0.0.1:59570 Accepted
+[Sun Dec 13 10:36:38 2026] 127.0.0.1:59570 [200]: GET /apps/unified-image-studio/api.php?action=catalog&
+[Sun Dec 13 10:36:38 2026] 127.0.0.1:59570 Closing
+[Sun Dec 13 10:36:38 2026] 127.0.0.1:54034 Accepted
+[Sun Dec 13 10:36:38 2026] 127.0.0.1:54034 [200]: GET /apps/unified-image-studio/api.php?action=flow.state&
+[Sun Dec 13 10:36:38 2026] 127.0.0.1:54034 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:54302 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:54302 [200]: GET /apps/unified-image-studio/?cb=e98ed6b9c84647eb92d57e9faf5b719a
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:54302 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:64814 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:64814 [200]: GET /apps/unified-image-studio/assets/css/base.css?v=13
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:50746 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:59566 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:50746 [200]: GET /apps/unified-image-studio/assets/css/studio.css?v=13
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:61950 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:59566 [200]: GET /apps/_shared/model-gate.pw.20261128.js?v=20261129
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:64814 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:54330 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:61950 [200]: GET /apps/unified-image-studio/assets/js/app.20261205b.js?v=20261213
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:53355 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:54330 [200]: GET /apps/unified-image-studio/lightbox-zoom.20261026.js
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:50746 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:53355 [200]: GET /apps/_shared/password-eye.js?v=20261025b
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:59566 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:61950 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:54330 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:53355 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:52673 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:52673 [200]: GET /apps/unified-image-studio/assets/js/core.20261205.js?v=1
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:49982 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:49627 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:49982 [200]: GET /apps/unified-image-studio/assets/js/render.js?v=20261210
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:54975 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:49627 [200]: GET /apps/unified-image-studio/assets/js/tools.js?v=20261210
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:52673 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:56142 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:54975 [200]: GET /apps/unified-image-studio/assets/js/ui.js?v=20261210
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:49363 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:56142 [200]: GET /apps/unified-image-studio/assets/js/persist.js?v=20261210
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:49982 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:53231 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:49363 [200]: GET /apps/unified-image-studio/assets/js/exporter.js?v=20261210
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:49627 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:63680 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:53231 [200]: GET /apps/unified-image-studio/assets/js/ai.js?v=13
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:54975 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:63680 [200]: GET /apps/unified-image-studio/assets/js/flow.js?v=20261210
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:56142 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:49363 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:53231 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:63680 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:64747 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:64747 [200]: GET /apps/unified-image-studio/api.php?action=state&
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:64747 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:57884 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:57884 [200]: GET /apps/unified-image-studio/api.php?action=catalog&
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:57884 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:54816 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:54816 [200]: GET /apps/unified-image-studio/api.php?action=flow.state&
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:54816 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:52902 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:52902 [200]: GET /apps/unified-image-studio/api.php?action=version.list&projectId=prj_mxlpl2b64hchu1
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:52902 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:52432 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:52432 [404]: GET /apps/unified-image-studio/api.php?action=project.get&id=prj_mxlpl2b64hchu1
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:52432 Closing
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:59608 Accepted
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:59608 [200]: GET /apps/unified-image-studio/api.php?action=job.list&status=active&limit=10
+[Sun Dec 13 10:36:58 2026] 127.0.0.1:59608 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:65376 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:65376 [200]: GET /apps/unified-image-studio/?cb=94266d1fac9943a3b5293bdc6c456f84
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:65376 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:56526 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:65237 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:56526 [200]: GET /apps/unified-image-studio/assets/css/base.css?v=13
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:65237 [200]: GET /apps/unified-image-studio/assets/css/studio.css?v=13
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:56526 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:65237 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:49264 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:49264 [200]: GET /apps/_shared/model-gate.pw.20261128.js?v=20261129
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:49264 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:57647 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:64535 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:57647 [200]: GET /apps/unified-image-studio/assets/js/app.20261205b.js?v=20261213
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:64535 [200]: GET /apps/unified-image-studio/lightbox-zoom.20261026.js
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:57647 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:59878 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:64535 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:59878 [200]: GET /apps/_shared/password-eye.js?v=20261025b
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:59878 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:60353 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:50441 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:60353 [200]: GET /apps/unified-image-studio/assets/js/core.20261205.js?v=1
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:51513 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:50441 [200]: GET /apps/unified-image-studio/assets/js/render.js?v=20261210
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:54225 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:51513 [200]: GET /apps/unified-image-studio/assets/js/tools.js?v=20261210
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:61143 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:54225 [200]: GET /apps/unified-image-studio/assets/js/ui.js?v=20261210
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:60353 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:56007 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:61143 [200]: GET /apps/unified-image-studio/assets/js/persist.js?v=20261210
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:50441 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:52866 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:56007 [200]: GET /apps/unified-image-studio/assets/js/exporter.js?v=20261210
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:51513 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:62648 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:52866 [200]: GET /apps/unified-image-studio/assets/js/ai.js?v=13
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:54225 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:62648 [200]: GET /apps/unified-image-studio/assets/js/flow.js?v=20261210
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:61143 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:56007 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:52866 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:62648 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:64200 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:64200 [200]: GET /apps/unified-image-studio/api.php?action=state&
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:64200 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:56754 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:56754 [200]: GET /apps/unified-image-studio/api.php?action=catalog&
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:56754 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:57844 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:57844 [200]: GET /apps/unified-image-studio/api.php?action=flow.state&
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:57844 Closing
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:50617 Accepted
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:50617 [200]: GET /apps/unified-image-studio/api.php?action=version.list&projectId=prj_mxlpl2b64hchu1
+[Sun Dec 13 10:37:08 2026] 127.0.0.1:50617 Closing
+[Sun Dec 13 10:37:09 2026] 127.0.0.1:59625 Accepted
+[Sun Dec 13 10:37:09 2026] 127.0.0.1:59625 [404]: GET /apps/unified-image-studio/api.php?action=project.get&id=prj_mxlpl2b64hchu1
+[Sun Dec 13 10:37:09 2026] 127.0.0.1:59625 Closing
+[Sun Dec 13 10:37:09 2026] 127.0.0.1:54781 Accepted
+[Sun Dec 13 10:37:09 2026] 127.0.0.1:54781 [200]: GET /apps/unified-image-studio/api.php?action=job.list&status=active&limit=10
+[Sun Dec 13 10:37:09 2026] 127.0.0.1:54781 Closing
+[Sun Dec 13 10:37:18 2026] 127.0.0.1:54788 Accepted
+[Sun Dec 13 10:37:18 2026] 127.0.0.1:54788 [200]: POST /apps/unified-image-studio/api.php?action=agent.ping
+[Sun Dec 13 10:37:18 2026] 127.0.0.1:54788 Closing
+[Sun Dec 13 10:37:18 2026] 127.0.0.1:54789 Accepted
+[Sun Dec 13 10:37:18 2026] 127.0.0.1:54789 [200]: POST /apps/unified-image-studio/api.php?action=agent.heartbeat
+[Sun Dec 13 10:37:18 2026] 127.0.0.1:54789 Closing
+[Sun Dec 13 10:37:53 2026] 127.0.0.1:56558 Accepted
+[Sun Dec 13 10:37:53 2026] 127.0.0.1:56558 [200]: GET /apps/unified-image-studio/api.php?action=flow.state&
+[Sun Dec 13 10:37:53 2026] 127.0.0.1:56558 Closing
+[Sun Dec 13 10:38:38 2026] 127.0.0.1:50946 Accepted
+[Sun Dec 13 10:38:38 2026] 127.0.0.1:50946 [200]: GET /apps/unified-image-studio/api.php?action=flow.state&
+[Sun Dec 13 10:38:38 2026] 127.0.0.1:50946 Closing
+[Sun Dec 13 10:39:23 2026] 127.0.0.1:50649 Accepted
+[Sun Dec 13 10:39:23 2026] 127.0.0.1:50649 [200]: GET /apps/unified-image-studio/api.php?action=flow.state&
+[Sun Dec 13 10:39:23 2026] 127.0.0.1:50649 Closing
+[Sun Dec 13 10:40:08 2026] 127.0.0.1:55333 Accepted
+[Sun Dec 13 10:40:08 2026] 127.0.0.1:55333 [200]: GET /apps/unified-image-studio/api.php?action=flow.state&
+[Sun Dec 13 10:40:08 2026] 127.0.0.1:55333 Closing

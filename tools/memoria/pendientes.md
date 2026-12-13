@@ -5,18 +5,18 @@ Cuando se cierra, se mueve a `bitacora.md` y se borra de aquí.
 
 ---
 
-## 🎯 Unified Image Studio — subir a mano el `.htaccess` con `blob:` (2026-12-13)
+## 🔎 Unified Image Studio — por qué vía llega el `.htaccess` de la app (2026-12-13)
 
-- **Qué pasa:** la app ya funciona sin `blob:` (los recursos se pintan con `data:`), pero la CSP del
-  sitio sigue sin permitir `blob:` en `img-src`/`media-src`. Cualquier función nueva que use
-  `URL.createObjectURL` para pintar volverá a fallar en silencio (la imagen no se ve, sin error
-  visible).
-- **Siguiente paso:** copiar el bloque CSP de `apps/unified-image-studio/.htaccess` (ya corregido en
-  el repo) al `.htaccess` **real** del servidor por hPanel > Administrador de archivos. Igual para el
-  `.htaccess` raíz si se quiere que valga para todas las apps. **No se despliega con un push**:
-  `deploy-hook.php` omite los `.htaccess`.
-- **Comprobación:** `Invoke-WebRequest https://atnojs.es/apps/unified-image-studio/?cb=<guid>` y
-  mirar que la cabecera `content-security-policy` contiene `blob:`.
+- **Qué pasa:** `deploy-hook.php` omite los `.htaccess` (lista negra: `deploy_skip()` línea 85 y
+  `deploy_allowed()` línea 150) y la cabecera sonda `X-UIS-Deploy` del commit `285662ce` **no**
+  apareció en producción. Sin embargo, tras el push de `1e798b89` la app **sí** sirve la CSP ampliada
+  (`img-src 'self' data: blob: https:`, sin la sonda). El contenido actual está en el servidor, pero
+  **no por el hook**: subida manual, otro sincronizador o un despliegue distinto.
+- **Consecuencia:** el arreglo no depende de eso (las imágenes se pintan con `data:` desde el
+  código), pero **no se puede contar** con que un cambio de `.htaccess` se despliegue.
+- **Siguiente paso:** identificar la vía (¿Administrador de archivos de hPanel? ¿un sincronizador del
+  PC?) y dejarla escrita en `tools/memoria/errores.md`. Mientras no se sepa: `.htaccess` se sube a
+  mano y se **verifica por cabecera** con `?cb=<guid>` nuevo.
 
 ---
 

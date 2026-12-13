@@ -14,8 +14,13 @@
 - **Regla:** antes de diseñar un arreglo que dependa de `.htaccess`, `.user.ini`, `.env*` o
   `deploy-hook.php`, recordar que **no se despliegan**. Y no dar por bueno un cambio mirando el
   `Last-Modified` del HTML: hay que comprobar el artefacto exacto (cabecera, fichero, hash).
+- **Corrección (verificación independiente, mismo día):** con el push de `1e798b89` producción **sí**
+  servía la CSP ampliada (`img-src 'self' data: blob: https:`, sin la sonda). O sea: el `.htaccess`
+  puede llegar al servidor por otra vía (subida manual, otro sincronizador) aunque el hook lo omita.
+  No se sabe cuál, así que la regla operativa es la de arriba: **subir a mano y comprobar por
+  cabecera con `?cb=<guid>`**, nunca suponer.
 - **Evidencia:** `tools/evidencias/2026-12-13-uis-arreglo/` (`20-prod-import.png`, consola de
-  Playwright con la violación de CSP antes y sin ella después).
+  Playwright con la violación de CSP antes y sin ella después) y la carpeta `verificador/`.
 
 ## 2026-12-13 (2) — `Get-Content`/`Set-Content` en Windows PowerShell 5.1 destrozan el UTF-8
 

@@ -1,0 +1,10 @@
+﻿cb=bf59e3d6e604416f87753fab0b895592
+index.status=200 index.len=65741
+index.app20261205b.v20261213=True
+csp=default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self' blob:;
+csp.tiene_blob=True
+x-uis-deploy=[]
+core.sha256=017479bd93c4c43a0470a0cc4b43d2c697b5906404dc991ffa50f65bb60b1c7e core.blobToDataUrl=2
+app.sha256=f3a31a4b95e6c84406530ad456dd8440eb91e426f6bf91d799ac5ae41cd4d849
+local.core.sha256=017479bd93c4c43a0470a0cc4b43d2c697b5906404dc991ffa50f65bb60b1c7e
+local.app.sha256=f3a31a4b95e6c84406530ad456dd8440eb91e426f6bf91d799ac5ae41cd4d849
