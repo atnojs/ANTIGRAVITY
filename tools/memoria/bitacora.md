@@ -4033,3 +4033,11 @@ las cabeceras.
 - **Limitación:** no se encoló una generación real en Flow (worker en el PC de trabajo) ni se pudo probar el nombre literal del menú; si Google lo renombró, el trabajo falla con aviso y no genera con otro modelo.
 - **Evidencias:** `tools/evidencias/2026-12-10-nano-banana-3-todas/` (`VERIFICACION.md`, `runtime.json`, `geometria.json`, `modulos.json`, capturas y scripts).
 
+### 2026-12-13 — Rediseño de «Nueva Pestaña» (Mi Panel)
+- **Encargo:** «copia esta app: webs/nueva_pestana/» con un brief de rediseño UI/UX. La app real es un **lanzador de enlaces** con paneles, no un generador de imágenes: el brief se adaptó al lienzo real (los accesos) y se conservó el 100 % de las funciones.
+- **Publicado:** rediseño completo con estética Hoola (cian `#00D0D0`, verde `#26C626`, Electrolize): hero con reloj, buscador grande, espacios con muestra de iconos, filtro local, dock de edición, modales glass y copias como historial. Archivos: `index.html` + `web.20261213.css` + `web.20261213.js`; los antiguos `web.css`/`web.js` quedan intactos para el HTML cacheado. Commits `986c03ce` y `313d06a8` → https://atnojs.es/webs/nueva_pestana/
+- **Funciones preservadas:** 33/33 IDs y contratos, búsqueda Google + voz + Lens, paneles desplegables, CRUD de enlaces/paneles, contraseña, copias, drag&drop, inclinación 3D y `background`. Añadidos: atajos `/` y Esc, foco atrapado/restaurado, estados de guardado y error de carga, contadores y última actualización.
+- **Verificación:** PASS independiente `autocalidad-90` **95,8/100** sobre `313d06a8` (ronda 1 93,2; ronda 2 cerró h1 accesible, Enter en contraseña y foco). Local con PHP real: 10 paneles/149 enlaces, CRUD completo, copias, filtro y responsive. Producción: 11 paneles/149 enlaces, alta y baja de un enlace temporal con estado restaurado a 149, 0 errores de consola y 0 scroll horizontal a 1440/768/390. Lighthouse 87/100/78/100 (BP 78 por cookies de terceros de un icono externo; CLS 0,148 heredado).
+- **Residuo:** la contraseña de edición de producción sigue usando la clave puente histórica; conviene cambiarla en el `.htaccess` (no se versiona).
+- **Evidencias:** `tools/evidencias/2026-12-13-nueva-pestana/` (antes/después, producción, Lighthouse y verificador) y comparativas en `D:\Descargas\comparativa_nueva_pestana_*.png`.
+
