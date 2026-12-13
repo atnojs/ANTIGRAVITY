@@ -1,3 +1,33 @@
+## 2026-12-13 (5) — Redimensionar una capa con los tiradores la movía media anchura
+
+- **Síntoma:** en `unified-image-studio`, agarrar un tirador de la capa y arrastrar «movía la imagen
+  hacia los lados»; con dos arrastres seguidos casi se escondía entera. En producción: arrastre de
+  +40 px en el tirador este con `X=296, An=584` terminaba en `X=4, An=660`.
+- **Causa:** `applyResize()` (`tools.js`) mezclaba dos sistemas de referencia. `centerLocalX` ya era un
+  vector **desde el centro antiguo** (ancla + mitad del tamaño nuevo), pero se le sumaba otra vez la
+  posición del ancla (`anchorDocX`), así que el centro se desplazaba media anchura en cada arrastre.
+  Además el tamaño se calculaba con la **posición absoluta** del puntero: pulsar dentro de la
+  tolerancia del tirador ya cambiaba el tamaño.
+- **Solución:** el tamaño se calcula con el **desplazamiento** desde el punto de pulsación, llevado al
+  sistema local de la capa (vale con rotación), y el centro se obtiene desde el **ancla** (el borde o
+  esquina contrarios). Comprobado: clic seco no cambia nada, `An` crece con `X` fijo y con la capa
+  rotada 30° el ancla sigue en su sitio (259,366 → 259,366).
+- **Regla:** al redimensionar se guardan juntos en el `drag` el estado de partida y el **punto de
+  agarre**; nunca se recalcula el tamaño desde el centro sin restar el ancla.
+
+## 2026-12-13 (4) — Una barra flotante sobre el lienzo se comía los clics de los tiradores
+
+- **Síntoma:** el tirador de la esquina inferior derecha del marco de recorte no respondía; el
+  `pointerdown` no llegaba al lienzo. Parecía que el recorte «no funcionaba» por ese lado.
+- **Causa:** la barra flotante de recorte (`#cropBar`) está sobre el área del lienzo y su caja
+  completa capturaba el puntero, incluido el hueco vacío alrededor de los botones.
+- **Solución:** `pointer-events: none` en el contenedor y `auto` solo en la fila de controles;
+  reservar espacio en `renderer.fit()` (104 px) para que el lienzo suba mientras la herramienta está
+  activa; y permitir arrastrar también los **bordes** del marco, para que una esquina tapada no
+  bloquee el recorte.
+- **Regla:** cualquier barra flotante sobre un lienzo interactivo desactiva `pointer-events` en su
+  contenedor y lo activa solo en sus controles.
+
 ## 2026-12-13 (3) — Un arreglo en `.htaccess` NO se despliega nunca (deploy-hook lo omite)
 
 - **Síntoma:** se corrigió la CSP de `apps/unified-image-studio/.htaccess` (permitir `blob:`), se

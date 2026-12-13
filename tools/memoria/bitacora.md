@@ -5,6 +5,45 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-13 (2) — `unified-image-studio`: recortar y redimensionar con tiradores
+
+- **Petición:** «quiero poder recortar y redimensionar usando los tiradores, no como ahora que me sale
+  una ventana para hacerlo con números. Otra cosa: cuando clico sobre un tirador, la imagen se mueve
+  hacia los lados de forma automática, incluso a veces casi se esconde la imagen entera».
+- **Causa del salto (defecto real).** En `tools.js`, `applyResize()` calculaba el centro nuevo como
+  `anclaDoc + centroLocal` cuando `centroLocal` ya era un vector **desde el centro anterior**: se
+  sumaba el ancla y además el desplazamiento del centro, así que en cada arrastre la capa se movía
+  media anchura hacia un lado. Medido en producción: arrastrar el tirador este +40 px dejaba
+  `X 296 → 4` con `An 584 → 660` (medio cuerpo fuera del lienzo). Además el tamaño se calculaba con la
+  **posición absoluta** del puntero, así que agarrar el tirador unos píxeles por dentro ya cambiaba el
+  tamaño de golpe.
+- **Arreglo.** `applyResize()` trabaja ahora con el **desplazamiento** desde el punto donde se pulsó,
+  en el sistema local de la capa, y calcula el centro desde el **ancla** (borde o esquina contrarios),
+  que queda fija. Verificado: clic seco sin cambios, `An` 584→660 con `X` fijo en 220, y con la capa
+  rotada 30° el ancla no se mueve (259,366 → 259,366).
+- **Recorte en el lienzo (nuevo).** Herramienta «Recortar» en la barra del lienzo (icono de recorte,
+  entre seleccionar y máscara) y los botones «Recortar»/«Redimensionar» del panel izquierdo entran en
+  modo lienzo: rectángulo con 8 tiradores, guías de tercios, sombreado de lo que se descarta y el
+  tamaño en vivo. Barra flotante con modo («Recortar» / «Redimensionar»), tamaño, «Números…»,
+  «Cancelar» y «Aplicar». `Enter` aplica y `Escape` cancela. Los diálogos con números se conservan en
+  «Números…». En «Redimensionar» el documento crece desde (0,0) y al aplicar se escalan las capas.
+- **Detalles que hubo que resolver:** la barra flotante tapaba la esquina inferior derecha del marco y
+  se comía el clic (el `pointerdown` no llegaba al lienzo) → `pointer-events: none` en la barra y
+  `auto` solo en sus botones, más reserva de espacio en `renderer.fit()` para que el lienzo suba
+  mientras se recorta; y los **bordes** también se pueden arrastrar, para que una esquina tapada no
+  bloquee el recorte. `state.ui.crop` no se guarda en el proyecto (es estado de herramienta).
+- **Verificación.** Producción: el mismo arrastre de +40 px deja `X` en 220 y `An` en 660 (antes
+  saltaba), recorte 610×720 aplicado (documento 610×720 y capa desplazada -90/-60), barra oculta al
+  aplicar; capturas `12-despues-tirador.png`, `23-despues-recorte-produccion.png`,
+  `24-despues-recorte-aplicado.png`. Local con PHP+SQLite: recorte por esquinas (700×800 y luego
+  600×750 con desplazamiento de capas), modo «Redimensionar» (doc 1200×1180 y capas escaladas),
+  «Números…» hereda el rectángulo, `Escape` cancela, `Deshacer` vuelve al tamaño anterior, y móvil a
+  393 px sin desbordes (`21-despues-recorte-movil.png`). Comparativas:
+  `antes-despues-tiradores.png` y `antes-despues-recorte.png` en `tools/evidencias/2026-12-13-uis-tiradores/`.
+- **Commit:** `f6784d8c` (recorte y redimensionado con tiradores) sobre `c5ee30be`.
+
+---
+
 ## 2026-12-13 — `unified-image-studio`: la imagen importada no se veía y Flow no conectaba
 
 - **Petición:** «esta app `apps/unified-image-studio` no funciona bien: no se ve la imagen cargada, no
