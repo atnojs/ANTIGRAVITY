@@ -61,16 +61,19 @@ Una entrada por sesión de trabajo relevante.
   `colas al día: UIS: sin trabajo · UIS · Hoola: sin trabajo`. Caducidad de cola con prueba PHP
   (`probar-caducidad-cola.php`: 30 días → failed, 1 h → queued, running 5 h → unknown).
 - **Evidencias en local:** las capturas (`20-prod-import.png`, `21-prod-export.png`,
-  `30-local-flow-conectado.png`, `31-prod-movil.png`, `32-prod-tablet.png` y la carpeta
+  `30-local-flow-conectado.png`, `31-prod-movil.png`, `32-prod-tablet.png` y todas las de la carpeta
   `verificador/`) viven en `tools/evidencias/2026-12-13-uis-arreglo/` **sin versionar**: el
-  `.gitignore` excluye `*.png` y el hook admite 12 MB por push (las 21 capturas suman 10,9 MB).
-  Versionados sí están los `.txt`/`.py`/`.js`/`.log` de la prueba y del verificador.
+  `.gitignore` excluye `*.png` (`*.png`, línea 141) y esas 19 capturas suman 10,93 MB. `tools/` está
+  además en las listas de omisión del hook (`deploy_skip()` y `deploy_allowed()`), así que no se
+  desplegarían igualmente. Sí están versionados los `.txt`/`.py`/`.js`/`.log` de la prueba y del
+  verificador (16 ficheros).
 - **Commits:** `8cab6839` (CSP propia), `68d16eea` (caducidad de cola y refresco de la pastilla),
   `cdef4588` (agente multi‑cola + log), `285662ce` (sonda, retirada después), `1e798b89` (data: URL),
-  `ae5b7f2f`/`219ee5ce` (memoria y evidencias), `083604b4`/`301407f8` (cierre de D1–D5).
-- **Pendiente:** averiguar por qué vía llegó el `.htaccess` a producción (el hook lo omite) y
-  llevarla a `errores.md`; llevar la caducidad de cola a `unified-image-studio-hoola`; y la
-  proporción de Flow (entrada del 2026-12-11).
+  `ae5b7f2f`/`219ee5ce` (memoria y evidencias), `083604b4`/`301407f8` (D1 y D3, y limpieza de las
+  copias `.mjs`) y `6bcc679a` (D2, D4 y D5).
+- **Pendiente:** averiguar por qué vía llegó el `.htaccess` a producción (el hook lo omite) y dejarlo
+  escrito en `errores.md` cuando se sepa; llevar la caducidad de cola a
+  `unified-image-studio-hoola`; y la proporción de Flow (entrada del 2026-12-11).
 
 ---
 
