@@ -61,6 +61,11 @@
   terminar. Probado: dentro `[255,0,255,255]`, borde `[255,0,255,134]`, fuera `[0,0,0,0]`.
 - **Regla:** lo que se le pide al proveedor y lo que se pinta en el lienzo tienen que recortarse con la
   MISMA máscara; si el proveedor no admite máscara, el recorte en el cliente no es opcional.
+- **Corrección (verificación independiente):** con la máscara **invertida** el recorte para Flow se
+  calculaba solo con la caja de los trazos, así que el relleno aparecía únicamente dentro de esa caja.
+  Ahora, si `mask.inverted`, la caja es el documento entero (la máscara alfa ya recortaba bien).
+  Comprobado: trazo horizontal invertido → relleno en todo el documento salvo el trazo. Y el parche se
+  dibuja con escala «cover» (recorta el origen) para no deformarlo si la proporción no coincide.
 
 ## 2026-12-13 (7) — Los deslizadores se quedaban siempre al 50 %
 

@@ -40,6 +40,14 @@ Una entrada por sesión de trabajo relevante.
   círculo de 39 px con el cursor del sistema oculto y deslizador de 100 % a 29 % con la pista y la
   etiqueta siguiendo al ratón. Capturas en `tools/evidencias/2026-12-13-uis-mascara/`.
 - **Commits:** `aea7da2c` (relleno, pincel y deslizadores) y `fb2562b8` (redondeo del relleno).
+- **Verificación independiente:** primer veredicto **REWORK 92,9** con un defecto medio (D1) y uno menor
+  (D2), **corregidos en `6008a853`**: (D1) con la máscara **invertida** el recorte para Flow se limitaba
+  a la caja del trazo, así que el relleno solo aparecía dentro de esa caja; ahora `cajaDeLaMascara()`
+  devuelve el documento entero cuando `mask.inverted` — verificado: trazo horizontal invertido, trabajo
+  1:1 con NB3, resultado sintético, píxeles `[0,0,0,0]` dentro del trazo y `[255,0,255,255]` en el
+  resto del documento; (D2) fuga del PNG temporal de la máscara si fallaba la escritura (ahora se borra
+  en un `finally`). Además: el parche se dibuja con escala tipo **cover** (recorta el origen, no
+  deforma) y el estado del relleno se limpia también en `failed`/`unknown`.
 
 ---
 
