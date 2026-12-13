@@ -551,6 +551,9 @@ function bindLeftPanel() {
     button.addEventListener('click', () => setCropMode(button.dataset.cropMode));
   });
   on('crop:change', paintCropBar);
+  // El marco de recorte pertenece a un documento concreto: si el documento
+  // cambia (giro, volteo, deshacer, otro proyecto, tamaño nuevo) deja de valer.
+  on('doc:change', () => { if (state.ui.crop) stopDocumentTool(); });
   $('rotateCwBtn').addEventListener('click', () => rotateDocument(90));
   $('rotateCcwBtn').addEventListener('click', () => rotateDocument(-90));
   $('flipHBtn').addEventListener('click', flipDocument);
@@ -1124,8 +1127,10 @@ function applyCrop() {
 
 function openResizeModal() {
   if (!state.doc) return;
-  $('resizeW').value = String(state.doc.width);
-  $('resizeH').value = String(state.doc.height);
+  // Si hay un rectángulo pendiente en el lienzo, se hereda para poder afinarlo.
+  const crop = state.ui.crop;
+  $('resizeW').value = String(crop ? Math.round(crop.w) : state.doc.width);
+  $('resizeH').value = String(crop ? Math.round(crop.h) : state.doc.height);
   $('resizeKeepRatio').checked = true;
   openModal('resizeModal');
 }
@@ -2519,8 +2524,10 @@ function bindShortcuts() {
     const key = event.key.toLowerCase();
 
     if (event.key === 'Escape') {
-      if (state.ui.crop?.active) { stopDocumentTool(); renderer.requestRender('crop-escape'); return; }
+      // Primero se cierra el diálogo abierto; solo si no hay ninguno se cancela
+      // el recorte (antes Escape dejaba el diálogo de números abierto).
       if (closeTopModal()) return;
+      if (state.ui.crop?.active) { stopDocumentTool(); renderer.requestRender('crop-escape'); return; }
       if (state.ui.compare) toggleCompare();
       selectLayer(null);
       return;
