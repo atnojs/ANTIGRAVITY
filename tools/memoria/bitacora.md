@@ -48,6 +48,10 @@ Una entrada por sesión de trabajo relevante.
 - **Commits:** `0327166a` (caja ceñida y esquinas proporcionales), `3f18a182` (centro vertical,
   rama servidor y ayuda), `8a9bc1e8` (ancla del bloque de texto) y `6d508680` (corte por cambio de
   texto).
+- **PASS final:** **94,3** sobre `6d508680` (A1 9,6 · A2 9,4 · A3 9,5 · A4 9,6 · A5 9,3 · A6 9,2 ·
+  A7 9,4 · A8 9,3 · A9 9,4 · A10 9,4), sin defectos abiertos. Riesgos asumidos y no bloqueantes: un
+  texto más ancho que el lienzo saca los tiradores laterales; en una capa de texto cualquier tirador
+  reescala la tipografía (también los bordes); texto rotado no probado.
 - **Segunda vuelta de verificación:** **REWORK 91,6** con un defecto medio nuevo (D4): con una caja
   **más baja** que el texto (`900×40`) el ajuste movía el texto 19 px, porque `paintText` pega el texto
   arriba cuando la caja no le cabe y yo conservaba el centro de la caja. Corregido en `8a9bc1e8`:
