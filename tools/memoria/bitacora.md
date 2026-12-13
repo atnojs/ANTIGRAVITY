@@ -5,6 +5,18 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-13 (8) — Un trabajo de Flow se colgó 30 min: timeout de 5 min y FAIL visible
+
+- **Incidencia:** el usuario esperó 5 minutos con «Generando…» y F5 no lo soltaba. El job `775181beda0e0041`
+  (NB3, 1:1) estaba `running`; `flow.py` había enviado el prompt a las 21:32:24 y Flow no devolvía imagen.
+- **Causa:** `wait_for_image` espera 30 min por intento y el worker lanzaba `flow.py` sin timeout; el
+  trabajo nunca pasaba a error y la UI poleaba sin fin.
+- **Arreglo:** se mató el `flow.py` colgado (`taskkill /T`), el worker marcó FAIL y la cola quedó
+  `pending: 0`. En `flow_studio_worker.py` se añadió `IMAGE_TIMEOUT_SEC=300` y `_run_flow` (Popen +
+  timeout + taskkill del árbol); imágenes 5 min, vídeo sin límite. Probado con un proceso sintético.
+- **Pendiente:** la causa del cuelgue es de Flow (sesión/UI/cuota); el timeout solo evita la espera
+  infinita. Si reaparece, revisar `flow.py status` y la cuenta.
+
 ## 2026-12-13 (7) — Modos en la barra, sin cabeceras y Nano Banana 3 con 14 formatos
 
 - **Petición:** mover los 4 modos a la barra superior, borrar los textos de cabecera, dejar arriba el campo (imagen o prompt), sustituir los chips de formato por el desplegable de la referencia y usar NB3 por defecto porque es gratis y el mejor.

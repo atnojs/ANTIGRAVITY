@@ -3,6 +3,30 @@
 Comandos que **funcionan aquí** (probados). Si uno deja de funcionar, se anota en
 `errores.md` y se actualiza esta lista.
 
+## Reiniciar el worker de Flow Studio y límite de tiempo por imagen
+
+El worker instalado vive **fuera del repo**, en `E:\herramientas\google-flow\flow_studio_worker.py`
+(no lo pisa un `git pull`; si se reinstala la herramienta, hay que reaplicar el timeout).
+
+```powershell
+$pyw='C:\Users\atnojs\AppData\Local\hermes\hermes-agent\venv\Scripts\pythonw.exe'
+Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" |
+  Where-Object { $_.CommandLine -match 'flow_studio_worker' } |
+  Select-Object ProcessId, CreationDate, CommandLine
+# parar el worker actual y relanzarlo (deja el lock al morir el proceso)
+Stop-Process -Id <PID> -Force
+Start-Process -FilePath $pyw -ArgumentList 'E:\herramientas\google-flow\flow_studio_worker.py','--minutes','6.0' `
+  -WorkingDirectory 'E:\herramientas\google-flow' -WindowStyle Hidden
+Get-Content 'E:\herramientas\google-flow\outputs\flow_studio\worker.log' -Tail 5
+```
+
+- **Timeout de imagen:** `FLOW_IMAGE_TIMEOUT` (segundos, por defecto **300**). Al vencer, `_run_flow` hace
+  `taskkill /PID <flow.py> /T /F` y el trabajo pasa a `error` con «Flow no terminó en 300 s…».
+- **Comprobar la cola:** `GET .../flow_queue.php?action=ping` → `worker:true`, `pending:0`.
+  `POST {"action":"status","ids":["<id>"]}` → `error` con el motivo.
+- **Si hay un `flow.py` colgado:** localizarlo con `Get-CimInstance Win32_Process` filtrando
+  `flow.py image` y matarlo con `taskkill /PID <pid> /T /F`; el worker padre marcará FAIL.
+
 ## Servidor PHP local real (SQLite + curl) para probar apps del repo
 
 El PHP de WinGet no carga `php.ini` por defecto: sin esto, `pdo_sqlite`, `curl` y `mbstring`

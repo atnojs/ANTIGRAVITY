@@ -1,3 +1,21 @@
+## 2026-12-13 (14) — Generación de Flow colgada 30 min y la app girando para siempre
+
+- **Síntoma:** el usuario espera 5 minutos, la app sigue «Generando» y al pulsar F5 sigue igual. El trabajo
+  `775181beda0e0041` (Nano Banana 3, 1:1, «la luna fotorrealista») estaba en la cola y el worker seguía vivo.
+- **Causa:** `flow.py` envió el prompt a las 21:32:24 y Flow nunca devolvió imagen. `wait_for_image` espera
+  **30 min por intento** (hasta 2 reintentos) y `flow_studio_worker.generate` lanzaba `subprocess.run` **sin
+  timeout**. El trabajo se quedaba en `running` y la UI poleaba sin fin; F5 restauraba el mismo estado.
+- **Solución inmediata:** `taskkill /PID <flow.py> /T /F`; el worker marcó `FAIL`, la cola quedó `pending: 0`
+  y arrancó un worker nuevo. `action=status` devolvió `status: error` con el motivo.
+- **Solución duradera:** en `E:\herramientas\google-flow\flow_studio_worker.py`, `IMAGE_TIMEOUT_SEC=300`
+  (env `FLOW_IMAGE_TIMEOUT`) y helper `_run_flow` con `Popen` + `communicate(timeout)` + `taskkill /T`; las
+  imágenes fallan a los 5 min, el vídeo sigue sin límite. Probado con un proceso sintético de 30 s: falla en
+  2,2 s y no deja hijos.
+- **Regla:** ninguna generación de imagen de `flow.py` puede lanzarse sin timeout; un cuelgue de Flow debe
+  terminar en FAIL con mensaje, no en una espera de 30 min.
+- **Pendiente:** el timeout no arregla la causa de Google. Si se repite, revisar sesión/UI de Flow
+  (`flow.py status`, re-login) y el estado de la cuenta.
+
 ## 2026-12-13 (13) — La rejilla del historial se aplastó a filas de 70 px al darle altura propia
 
 - **Síntoma:** al meter el historial de `apps/conversor_multimedia` en un panel con scroll y altura definida, las
