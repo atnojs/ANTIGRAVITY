@@ -2,13 +2,17 @@
 # Los módulos ES se piden con ?v=N, pero un despliegue puede dejar un módulo
 # viejo en caché: se fuerza revalidación para que HTML y JS sean siempre de la
 # misma versión.
+#
+# OJO: `deploy-hook.php` omite los .htaccess a propósito (lista negra), así que
+# este fichero NO llega al servidor con un push. Se sube a mano por
+# hPanel > Administrador de archivos (la CSP de producción sale del .htaccess
+# raíz, que tampoco está en git). Lo que se despliega solo es el código.
 
 <IfModule mod_headers.c>
     <FilesMatch "\.(html|js|css|json|webmanifest)$">
         Header set Cache-Control "no-cache, must-revalidate, max-age=0"
     </FilesMatch>
     Header set X-Content-Type-Options "nosniff"
-    Header set X-UIS-Deploy "20261213a"
 
     # ── CSP propia ────────────────────────────────────────────────────────
     # La política heredada (img-src 'self' data: https:) BLOQUEA las imágenes

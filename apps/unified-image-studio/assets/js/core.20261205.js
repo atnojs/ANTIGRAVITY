@@ -89,6 +89,17 @@ export function addResource({ id, name, mime, blob, url, width, height, remoteId
     remoteId,
   };
   state.resources.set(resId, record);
+  if (blob) {
+    // La blob: no se pinta con la CSP del sitio (img-src sin blob:). Se prepara
+    // el data: URL y, cuando está listo, pasa a ser la fuente visible y se pinta.
+    blobToDataUrl(blob).then((dataUrl) => {
+      const anterior = record.url;
+      record.url = dataUrl;
+      if (anterior) imageCache.delete(anterior);
+      emit('render:request', { reason: 'image' });
+      emit('layers:change');
+    }).catch(() => {});
+  }
   return record;
 }
 
@@ -403,6 +414,27 @@ export function blobToBase64(blob) {
     reader.onerror = () => reject(new Error('No se pudo leer el recurso.'));
     reader.readAsDataURL(blob);
   });
+}
+
+/* La CSP del sitio no incluye blob: en img-src, así que un `URL.createObjectURL`
+   no se pinta: la imagen entraba en el documento y el navegador la bloqueaba
+   («Loading the image 'blob:…' violates the following Content Security Policy»).
+   Los recursos se guardan también como data: URL, que sí está permitida, y en
+   cuanto está lista sustituye a la blob: del registro. */
+const dataUrlCache = new WeakMap();
+
+export function blobToDataUrl(blob) {
+  if (!blob) return Promise.resolve('');
+  const cached = dataUrlCache.get(blob);
+  if (cached) return cached;
+  const promise = new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+    reader.readAsDataURL(blob);
+  });
+  dataUrlCache.set(blob, promise);
+  return promise;
 }
 
 export function base64ToBlob(base64, mime = 'image/png') {

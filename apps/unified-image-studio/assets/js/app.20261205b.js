@@ -7,7 +7,7 @@ import {
   createDoc, createProject, makeImageLayer, makeTextLayer, makeShapeLayer,
   addLayer, removeLayer, duplicateLayer, reorderLayer, selectLayer, mutate,
   undo, redo, markDirty, resetHistory, pushHistory, LIMITS, fmtBytes, fmtDate,
-  deserializeProject, dataUrlToBlob, serializeProject,
+  deserializeProject, dataUrlToBlob, serializeProject, blobToDataUrl,
 } from './core.20261205.js?v=1';
 import { renderer } from './render.js?v=20261210';
 import { initTools, setTool } from './tools.js?v=20261210';
@@ -43,7 +43,6 @@ const BUILD = 'v1.6.1 · 2026-10-26 · modelos protegidos con la contraseña de 
 
 let generationBusy = false;
 let pendingResult = null;
-let lastExportUrl = null;
 
 /* ══════════════════════ Arranque ══════════════════════ */
 async function boot() {
@@ -253,17 +252,13 @@ async function readImageDimensions(blob) {
     } catch { /* se prueba la vía clásica */ }
   }
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(blob);
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      resolve({ width: img.naturalWidth, height: img.naturalHeight });
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error('El navegador no pudo decodificar esta imagen. Exporta en PNG, JPG o WebP y vuelve a intentarlo.'));
-    };
-    img.src = url;
+    // data: URL, no blob:: la CSP del sitio bloquea blob: en img-src.
+    blobToDataUrl(blob).then((url) => {
+      const img = new Image();
+      img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+      img.onerror = () => reject(new Error('El navegador no pudo decodificar esta imagen. Exporta en PNG, JPG o WebP y vuelve a intentarlo.'));
+      img.src = url;
+    }).catch(reject);
   });
 }
 
@@ -1485,9 +1480,9 @@ function updateExportOptions() {
   exportPreviewTimer = window.setTimeout(async () => {
     try {
       const preview = await exportImage({ ...options, scale: Math.min(options.scale, 0.5), quality: 0.7, dpi: options.dpi });
-      if (lastExportUrl) URL.revokeObjectURL(lastExportUrl);
-      lastExportUrl = URL.createObjectURL(preview.blob);
-      $('exportPreviewImg').src = lastExportUrl;
+      // data: URL y no blob:: la CSP del sitio bloquea blob: en img-src y la
+      // vista previa del modal salía vacía.
+      $('exportPreviewImg').src = await blobToDataUrl(preview.blob);
     } catch { /* la vista previa es opcional */ }
   }, 220);
 }
@@ -2090,11 +2085,13 @@ async function applyFlowJobToCanvas(job) {
   try {
     const blob = await fetchFlowBlob(job);
     const dims = await new Promise((resolve, reject) => {
-      const url = URL.createObjectURL(blob);
-      const probe = new Image();
-      probe.onload = () => { resolve({ width: probe.naturalWidth, height: probe.naturalHeight }); URL.revokeObjectURL(url); };
-      probe.onerror = () => { URL.revokeObjectURL(url); reject(new Error('La imagen del resultado no se pudo leer.')); };
-      probe.src = url;
+      // data: URL y no blob:: la CSP del sitio bloquea blob: en img-src.
+      blobToDataUrl(blob).then((url) => {
+        const probe = new Image();
+        probe.onload = () => resolve({ width: probe.naturalWidth, height: probe.naturalHeight });
+        probe.onerror = () => reject(new Error('La imagen del resultado no se pudo leer.'));
+        probe.src = url;
+      }).catch(reject);
     });
     const resource = addResource({ name: `${job.type}-${job.id.slice(0, 6)}.jpg`, mime: blob.type || 'image/jpeg', blob, width: dims.width, height: dims.height });
     void uploadResource(resource);
