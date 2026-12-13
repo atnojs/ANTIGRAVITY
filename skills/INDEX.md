@@ -21,6 +21,7 @@
 |---|---|---|
 | `SKILL_CREAR.md` | App, web o herramienta nueva: orquesta planificación, diseño, código, historial, auditoría y despliegue. | 10,8 |
 | `SKILL_style-guide-antigravity.md` | Aplicar la estética Neon Glassmorphism (fondos oscuros, neón, cristal, Electrolize). | 5,0 |
+| `SKILL_CREATIVE_WEB_APP_ARCHITECT.md` | Diseñar o rediseñar una web/app **sobre una copia** (nunca la referencia): arquetipos visuales, MCP 3–5 y verificación en navegador. | 12,3 |
 | `SKILL_history-server.md` | Historial persistente server-side en Hostinger para una app. | 4,8 |
 | `SKILL_CREATOR.md` | Convertir un proceso repetitivo en una skill nueva. | 3,4 |
 | `SKILL_estandarizador-skills-antigravity.md` | Estandarizar o reescribir una skill existente (niveles de libertad, recursos, validación). | 5,3 |
@@ -95,4 +96,4 @@
 
 - Al crear, renombrar o borrar un `SKILL_*.md`, **actualizar este índice en el mismo commit**.
 - Origen de cada fila: el campo `description` del frontmatter y los `##` del fichero. Si cambia la descripción, cambia la fila.
-- Conteo vigente (2026-11-23): **31** `SKILL_*.md` en `skills/`, y las 31 tienen fila en este índice. El `AGENTS.md` de la raíz no lleva lista propia: apunta aquí. La lista del `AGENTS.md` del workspace de DeepSeek Harness (fuera de este repo) es una copia de cortesía: si discrepa, manda este índice.
+- Conteo vigente (2026-12-13): **32** `SKILL_*.md` en `skills/`, y las 32 tienen fila en este índice. El `AGENTS.md` de la raíz no lleva lista propia: apunta aquí. La lista del `AGENTS.md` del workspace de DeepSeek Harness (fuera de este repo) es una copia de cortesía: si discrepa, manda este índice.
