@@ -197,16 +197,20 @@ function ag_image_generate(array $request, string $configDir = ''): array
                 // rehacía la imagen entera.
                 $maskValue = $request['mask'] ?? null;
                 if (is_string($maskValue) && trim($maskValue) !== '') {
+                    $maskTmp = null;
                     try {
                         [$maskBinary, $maskMime] = ag_image_input($maskValue);
                         $maskTmp = tempnam(sys_get_temp_dir(), 'ag_mask_');
                         if ($maskTmp !== false && file_put_contents($maskTmp, $maskBinary) !== false) {
                             $fields['mask'] = new CURLFile($maskTmp, $maskMime !== '' ? $maskMime : 'image/png', 'mascara.png');
                             $maskFiles[] = $maskTmp;
+                            $maskTmp = null; // ya lo borra el final de la petición
                         }
                     } catch (Throwable $maskError) {
                         // Sin máscara válida se edita la imagen entera: no se aborta.
-                        $maskFiles = $maskFiles ?? [];
+                    } finally {
+                        // Si la escritura falló, el temporal creado no debe quedar.
+                        if ($maskTmp !== null && $maskTmp !== false && is_file($maskTmp)) @unlink($maskTmp);
                     }
                 }
                 $postFields = $fields;

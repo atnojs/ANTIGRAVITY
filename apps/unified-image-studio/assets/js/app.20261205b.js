@@ -1494,7 +1494,23 @@ async function componerRellenoEnMascara(layer, dataUrl, caja = null) {
     parche.height = doc.height;
     const ctx = parche.getContext('2d');
     const cajaFinal = caja || { x: 0, y: 0, w: doc.width, h: doc.height };
-    ctx.drawImage(img, cajaFinal.x, cajaFinal.y, cajaFinal.w, cajaFinal.h);
+    // Escala tipo «cover»: si la proporción del resultado no coincide con la
+    // caja (puede pasar cuando la caja se recorta al tamaño del documento) se
+    // recorta el origen en vez de estirar la imagen.
+    const ratioDestino = cajaFinal.w / Math.max(1, cajaFinal.h);
+    const ratioOrigen = img.width / Math.max(1, img.height);
+    let sx = 0;
+    let sy = 0;
+    let sw = img.width;
+    let sh = img.height;
+    if (ratioOrigen > ratioDestino) {
+      sw = img.height * ratioDestino;
+      sx = (img.width - sw) / 2;
+    } else if (ratioOrigen < ratioDestino) {
+      sh = img.width / ratioDestino;
+      sy = (img.height - sh) / 2;
+    }
+    ctx.drawImage(img, sx, sy, sw, sh, cajaFinal.x, cajaFinal.y, cajaFinal.w, cajaFinal.h);
     ctx.globalCompositeOperation = 'destination-in';
     ctx.drawImage(mascaraAlfaDeCapa(layer), 0, 0, doc.width, doc.height);
     ctx.globalCompositeOperation = 'source-over';
@@ -1535,6 +1551,9 @@ function anadirCapaDeRelleno(recurso, etiqueta) {
 
 /** Caja de la máscara en coordenadas del documento, con margen alrededor. */
 function cajaDeLaMascara(layer, doc) {
+  // Con la máscara INVERTIDA se rellena todo menos lo pintado: la zona es el
+  // documento entero. Recortarla a la caja del trazo dejaría el resto vacío.
+  if (layer?.mask?.inverted) return { x: 0, y: 0, w: doc.width, h: doc.height };
   const trazos = (layer?.mask?.strokes || []).filter((trazo) => trazo.mode !== 'erase');
   let x0 = Infinity;
   let y0 = Infinity;
@@ -2205,10 +2224,24 @@ function watchFlowJobs(ids, { source = 'image', autoPreview = false } = {}) {
           }
         } else if (job.status === 'failed') {
           flowWatch.ids.delete(job.id);
-          toast(job.error || 'Un trabajo de Flow falló. Revisa Biblioteca para reintentarlo.', 'error', { duration: 10000 });
+          const eraRelleno = rellenoFlow?.ids.has(job.id);
+          if (eraRelleno) {
+            rellenoFlow.ids.delete(job.id);
+            if (!rellenoFlow.ids.size) rellenoFlow = null;
+          }
+          toast(eraRelleno
+            ? `El relleno de la máscara falló: ${job.error || 'mira Biblioteca para reintentarlo.'}`
+            : (job.error || 'Un trabajo de Flow falló. Revisa Biblioteca para reintentarlo.'), 'error', { duration: 10000 });
           void refreshLibrary();
         } else if (job.status === 'unknown') {
           flowWatch.ids.delete(job.id);
+          if (rellenoFlow?.ids.has(job.id)) {
+            rellenoFlow.ids.delete(job.id);
+            if (!rellenoFlow.ids.size) rellenoFlow = null;
+            toast('El PC dejó de responder durante el relleno de la máscara: el trabajo queda en Biblioteca.', 'warn', { duration: 12000 });
+            void refreshLibrary();
+            continue;
+          }
           toast('El PC dejó de responder. El trabajo queda pendiente de comprobar en Biblioteca: no se ha reenviado.', 'warn', { duration: 12000 });
           void refreshLibrary();
         }
