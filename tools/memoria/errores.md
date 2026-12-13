@@ -1,3 +1,20 @@
+## 2026-12-13 (13) — La rejilla del historial se aplastó a filas de 70 px al darle altura propia
+
+- **Síntoma:** al meter el historial de `apps/conversor_multimedia` en un panel con scroll y altura definida, las
+  miniaturas (215 px de alto por `aspect-ratio`) se solapaban: las filas de la rejilla medían **70 px** y los
+  tiles se salían de su fila. `align-content:start` no lo arreglaba.
+- **Causa:** la rejilla era el elemento flex con altura definida. Sus ítems **no tienen contenido en flujo** (la
+  imagen va dentro de un botón `position:absolute`), así que el tamaño automático de fila parte de 0 y el
+  `align-content` normal estira las filas para llenar el contenedor; la `aspect-ratio` del tile no participa en
+  el cálculo de la fila.
+- **Solución:** envolver la rejilla en un contenedor con scroll (`.history-scroll`, `.results-scroll`,
+  `.uploaded-scroll`) y dejar la **rejilla con altura automática** (`max-height:none!important`). Los
+  envoltorios son `display:contents` fuera de la pantalla de dos columnas, así que móvil y modos no cambian.
+- **Verificación:** filas `215,172px`, tiles `286,9×215,2`, panel `461/1331` con scroll propio.
+- **Regla:** una rejilla cuyas celdas dependen de `aspect-ratio` (o de contenido absoluto) no se usa como
+  contenedor con scroll; el scroll va en un envoltorio.
+- **Commits:** `9fbc948b`, `f28d801f`.
+
 ## 2026-12-13 (12) — `index.html` sobrescrito con otro archivo por una ruta relativa de .NET
 
 - **Síntoma:** tras un script de limpieza, `apps/flow_studio_hoola_v2/index.html` pasó a ser un HTML de
