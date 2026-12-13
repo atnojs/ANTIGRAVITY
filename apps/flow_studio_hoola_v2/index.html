@@ -2,27 +2,30 @@
 <html lang="es" data-agp-eye="20261025b" class=""><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- assets 20261213e: rediseño «Aurora líquida» (shader + cristal + serif) sobre el catálogo canónico -->
+<!-- assets 20261213k: estudio editorial (Instrument, cian/menta, humo coral) sobre el catálogo canónico -->
 <title>Flow Studio · Genera y edita imágenes con Google Flow y modelos de API</title>
 <meta name="description" content="Genera imágenes y vídeos con Google Flow en tu PC o con los modelos de API (OpenAI, Microsoft y FLUX), crea una serie completa con guion y storyboard en un solo proyecto, edita solo la zona que marques con una máscara y escala el resultado 2×, 4× u 8×. Los modelos de pago se protegen con la contraseña de acceso.">
-<meta name="theme-color" content="#05060A">
+<meta name="theme-color" content="#0B1016">
 <meta property="og:title" content="Flow Studio · Flow y modelos de API de imagen">
 <meta property="og:description" content="Flow gratis en tu PC y, si lo necesitas, OpenAI, Microsoft y FLUX desde el servidor. Elige modelo, formato y resolución; los modelos protegidos piden la contraseña de acceso.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237C5CFF'/%3E%3Cstop offset='.5' stop-color='%2322D3EE'/%3E%3Cstop offset='1' stop-color='%23A3FF12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%2305060A'/%3E%3Cpath d='M20 44V20h22v7H28v5h11v7H28v5z' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B1016'/%3E%3Cpath d='M10 26c6-7 12-7 18 0s12 7 18 0M10 40c6-7 12-7 18 0s12 7 18 0' fill='none' stroke='%2322D3EE' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Space+Grotesk:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Instrument+Serif:ital@0;1&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.hoola.20261213a.css">
 <link rel="stylesheet" href="aurora.20261213g.css">
+<link rel="stylesheet" href="editorial.20261213.css">
 <style id="ag-model-gate-css">.ag-model-locked{position:relative!important}.ag-model-locked::after{content:"\1F512";position:absolute;top:.12rem;right:.3rem;font-size:.55rem;line-height:1;opacity:.9;pointer-events:none;filter:drop-shadow(0 0 3px rgba(0,208,208,.55))}.ag-model-locked:hover::after{opacity:1}[data-model]:focus-visible{outline:2px solid #26C626;outline-offset:2px}#ag-model-gate{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:1rem;box-sizing:border-box;font-family:"Electrolize","Segoe UI",system-ui,-apple-system,sans-serif}#ag-model-gate[hidden]{display:none!important}#ag-model-gate *{box-sizing:border-box}#ag-model-gate .ag-gate__backdrop{position:absolute;inset:0;background:rgba(0,10,16,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}#ag-model-gate .ag-gate__card{position:relative;width:min(94vw,430px);max-height:92vh;overflow:auto;padding:1.55rem 1.5rem 1.25rem;border-radius:18px;text-align:center;color:#E6FEFF;background:linear-gradient(160deg,rgba(5,28,36,.98),rgba(2,13,19,.99));border:1px solid rgba(0,208,208,.45);box-shadow:inset 0 0 0 1px rgba(38,198,38,.14),0 18px 60px rgba(0,0,0,.62),0 0 34px rgba(0,208,208,.22);animation:agGateIn .18s ease-out}@keyframes agGateIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){#ag-model-gate .ag-gate__card{animation:none}}#ag-model-gate .ag-gate__icon{font-size:1.9rem;line-height:1;margin-bottom:.5rem}#ag-model-gate .ag-gate__title{margin:0 0 .45rem;font-size:1.02rem;letter-spacing:.06em;text-transform:uppercase;color:#CCFFFF;text-shadow:0 0 10px rgba(0,208,208,.6)}#ag-model-gate .ag-gate__desc{margin:0 0 1rem;font-size:.83rem;line-height:1.5;color:#9FD8DE}#ag-model-gate .ag-gate__desc strong{color:#26C626;font-weight:600}#ag-model-gate .ag-gate__form{margin:0}#ag-model-gate .ag-gate__label{display:block;margin:0 0 .4rem;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#7FC8CF;text-align:left}#ag-model-gate .ag-gate__input{width:100%;padding:.7rem .9rem;border-radius:10px;font-size:1rem;font-family:inherit;letter-spacing:.3em;color:#EAFEFF;background:rgba(0,0,0,.45);border:1px solid rgba(0,208,208,.4);outline:none;transition:border-color .2s,box-shadow .2s}#ag-model-gate .ag-gate__input:focus{border-color:#00D0D0;box-shadow:0 0 0 3px rgba(0,208,208,.22)}#ag-model-gate .ag-gate__error{min-height:1.05rem;margin:.45rem 0 0;font-size:.75rem;color:#FF8080;text-align:left}#ag-model-gate .ag-gate__actions{display:flex;gap:.6rem;margin-top:1rem}#ag-model-gate .ag-gate__btn{flex:1 1 0;padding:.68rem .8rem;border-radius:10px;cursor:pointer;font-family:inherit;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid transparent;transition:transform .15s,box-shadow .2s,background .2s}#ag-model-gate .ag-gate__btn:focus-visible{outline:2px solid #26C626;outline-offset:2px}#ag-model-gate .ag-gate__btn--primary{color:#00201F;font-weight:700;background:linear-gradient(135deg,#00D0D0,#26C626);box-shadow:0 0 18px rgba(0,208,208,.35)}#ag-model-gate .ag-gate__btn--primary:hover{transform:translateY(-1px);box-shadow:0 0 24px rgba(38,198,38,.45)}#ag-model-gate .ag-gate__btn--ghost{color:#9FD8DE;background:rgba(255,255,255,.04);border-color:rgba(0,208,208,.3)}#ag-model-gate .ag-gate__btn--ghost:hover{background:rgba(255,255,255,.09)}#ag-model-gate .ag-gate__note{margin:1rem 0 0;font-size:.68rem;line-height:1.45;color:#6FA9B0}#ag-model-gate-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483001;padding:.6rem 1.1rem;border-radius:999px;font-size:.78rem;letter-spacing:.04em;color:#CCFFFF;background:rgba(3,24,31,.95);border:1px solid rgba(38,198,38,.55);box-shadow:0 0 22px rgba(38,198,38,.3);opacity:0;transition:opacity .25s ease;pointer-events:none;font-family:"Electrolize","Segoe UI",system-ui,sans-serif;max-width:92vw;text-align:center}#ag-model-gate-toast.ag-visible{opacity:1}</style></head>
 <body class="">
 
 <a class="skip-link" href="#grid">Saltar al lienzo</a>
 
-<canvas id="aurora" class="aurora is-live" aria-hidden="true" width="292" height="633"></canvas>
-<div class="veil" aria-hidden="true"></div>
-<div class="vignette" aria-hidden="true"></div>
+<div class="smoke-stage" aria-hidden="true">
+    <span class="smoke smoke-1"></span>
+    <span class="smoke smoke-2"></span>
+    <span class="smoke smoke-3"></span>
+</div>
 <div class="grain" aria-hidden="true"></div>
 
 <div class="page">
@@ -30,17 +33,9 @@
 <header class="topbar">
     <a class="brand" href="#top" aria-label="Flow Studio, volver arriba">
         <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-                <defs>
-                    <linearGradient id="sigil" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-                        <stop offset="0" stop-color="#7C5CFF"></stop>
-                        <stop offset=".55" stop-color="#22D3EE"></stop>
-                        <stop offset="1" stop-color="#A3FF12"></stop>
-                    </linearGradient>
-                </defs>
-                <circle cx="12" cy="12" r="8.2" stroke="url(#sigil)" stroke-width="1.15"></circle>
-                <path d="M3.9 12c2.7-3.9 5.4-3.9 8.1 0s5.4 3.9 8.1 0" stroke="url(#sigil)" stroke-width="1.15" stroke-linecap="round"></path>
-                <path d="M12 3.9c-3.9 2.7-3.9 5.4 0 8.1s3.9 5.4 0 8.1" stroke="url(#sigil)" stroke-width="1.15" stroke-linecap="round" opacity=".5"></path>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3.4 9.1c2.9-3 5.7-3 8.6 0s5.7 3 8.6 0"></path>
+                <path d="M3.4 15c2.9-3 5.7-3 8.6 0s5.7 3 8.6 0"></path>
             </svg>
         </span>
         <span class="brand-word">Flow <i>Studio</i></span>
@@ -179,8 +174,8 @@
             </fieldset>
 
             <label class="sr-only" for="prompt">Prompt de la imagen</label>
+            <div class="prompt-head"><span>Prompt</span><span class="prompt-count"><span id="charCount">0</span>/1200</span></div>
             <textarea id="prompt" maxlength="1200" spellcheck="true" placeholder="Ej.: Portaaviones nuclear navegando al atardecer, cazas aparcados en cubierta, estela de espuma, fotografía militar realista"></textarea>
-            <div class="counter"><span id="charCount">0</span>/1200</div>
 
             <div class="improve-row">
                 <button type="button" id="btnImprove" class="btn-improve">
@@ -554,9 +549,8 @@
 <script src="lightbox-zoom.20261026.js?v=20261026" defer=""></script>
 
 <!-- Fondo de aurora y revelados del rediseño -->
-<script src="aurora-bg.20261213.js" defer=""></script>
 <script src="aurora-motion.20261213.js" defer=""></script>
-<script src="ratio-menu.20261213b.js" defer=""></script>
+<script src="ratio-menu.20261213c.js" defer=""></script>
 
 
 </body></html>

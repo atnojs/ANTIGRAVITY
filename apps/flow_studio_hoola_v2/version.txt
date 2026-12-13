@@ -1,3 +1,10 @@
+20261213k-flow-studio-v2 2026-12-13
+Nuevo estilo editorial segun las capturas y flow_studio_design_system.md:
+obsidiana #0B1016, paneles #121922, cian #22D3EE, menta #34D399, ambar para
+bloqueos, Instrument Serif/Sans y Spline Sans Mono, topbar completa, humo
+coral/ambar en CSS (sin WebGL), galeria a 3 columnas, acciones fijas en movil y
+componentes (chips, formato, modales) en la misma piel. editorial.20261213.css.
+
 20261213j-flow-studio-v2 2026-12-13
 Mensaje legible cuando Flow se cuelga o cierra sin imagen: la tarjeta explica
 que no se ha generado nada y que se reintente, en vez de mostrar el
