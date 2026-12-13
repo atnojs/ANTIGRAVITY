@@ -1,3 +1,20 @@
+## 2026-12-13 (11) — Visor con `lightbox-zoom`: al cambiar de imagen con el teclado se queda el zoom anterior
+
+- **Síntoma:** en el visor ampliado de `apps/conversor_multimedia`, tras ampliar con la rueda, pulsar
+  `→` cambiaba de imagen pero la nueva aparecía con el zoom y el desplazamiento de la anterior. Con los
+  botones ‹ › no pasaba.
+- **Causa:** `apps/_shared/lightbox-zoom.js` detecta el cambio de imagen comparando `img.src` con el que
+  cachea, pero **solo lo comprueba dentro de sus propios eventos** (rueda, puntero, clic, mutación). Las
+  flechas del teclado no generan ninguno: el `src` cambiaba y el `transform` viejo seguía aplicado.
+- **Solución:** en la función que cambia de imagen (`showLightboxItem`), después de asignar el `src`,
+  llamar a `window.AntigravityLightboxZoom.reset()`. El módulo expone ese reset y recalcula la base; su
+  listener de `load` la vuelve a recalcular con las dimensiones nuevas.
+- **Verificación:** en producción, rueda `0 -500` → `scale 2,2255`; `ArrowRight` → contador 2/15 y
+  `scale 1`, `transform ""`; `ArrowLeft` → 1/15. Los botones ‹ › siguen reseteando.
+- **Regla:** si una app cambia la imagen de un visor que usa `lightbox-zoom` por una vía que no sea un
+  clic (teclado, temporizador, API), hay que llamar a `AntigravityLightboxZoom.reset()`.
+- **Commit:** `9624f841`.
+
 ## 2026-12-13 (10) — Se entregó una app rota por no abrir la URL de producción
 
 - **Síntoma:** tras publicar un rediseño de `apps/centro-mando/`, el usuario abrió
