@@ -1,3 +1,57 @@
+## 2026-12-13 (3) — Un arreglo en `.htaccess` NO se despliega nunca (deploy-hook lo omite)
+
+- **Síntoma:** se corrigió la CSP de `apps/unified-image-studio/.htaccess` (permitir `blob:`), se
+  hizo commit y push (`8cab6839`). El HTML y el JS del mismo push sí aparecieron en producción
+  (`Last-Modified` nuevo, `app…?v=20261213`), pero la cabecera CSP siguió siendo la vieja.
+- **Causa:** `deploy-hook.php` (el único despliegue vivo: Hostinger ya no clona el repo) tiene
+  `.htaccess` en la **lista negra** — `deploy_skip()` y `deploy_allowed()`. Se remató con una sonda:
+  `Header set X-UIS-Deploy "20261213a"` en el `.htaccess` de la app, push, y la cabecera **no
+  aparece**; la petición sale del origen (`x-hcdn-cache-status: DYNAMIC`, con `?cb=<guid>` nuevo).
+- **Solución:** no se arregla desde git. Lo que necesite `.htaccess` (CSP, cabeceras, tipos MIME) se
+  sube **a mano** por hPanel > Administrador de archivos, y el código se arregla sin depender de
+  esas cabeceras. En este caso: los recursos se pintan con `data:` URL (`data:` ya está permitido)
+  en vez de `blob:`.
+- **Regla:** antes de diseñar un arreglo que dependa de `.htaccess`, `.user.ini`, `.env*` o
+  `deploy-hook.php`, recordar que **no se despliegan**. Y no dar por bueno un cambio mirando el
+  `Last-Modified` del HTML: hay que comprobar el artefacto exacto (cabecera, fichero, hash).
+- **Evidencia:** `tools/evidencias/2026-12-13-uis-arreglo/` (`20-prod-import.png`, consola de
+  Playwright con la violación de CSP antes y sin ella después).
+
+## 2026-12-13 (2) — `Get-Content`/`Set-Content` en Windows PowerShell 5.1 destrozan el UTF-8
+
+- **Síntoma:** al sustituir unas líneas de `tools/flow-agent/flow_agent.py` con
+  `(Get-Content | % { -replace }) | Set-Content -Encoding utf8`, el fichero quedó con los acentos
+  **doblemente codificados** («ciÃ©rralos» en vez de «ciérralos»). El `pwsh` de estas sesiones es
+  **Windows PowerShell 5.1**, no PowerShell 7.
+- **Causa:** en 5.1 `Get-Content` sin `-Encoding` lee como ANSI (Windows-1252); `Set-Content -Encoding
+  utf8` vuelve a codificar esos caracteres mal leídos. El resultado es sintácticamente válido (Python
+  lo acepta) y pasa desapercibido hasta que se lee el texto.
+- **Solución:** no reescribir ficheros con cmdlets de texto en 5.1. Para editar, usar las
+  herramientas `edit`/`write` (UTF-8) o `[System.IO.File]::ReadAllText(..., [Text.UTF8Encoding]::new($false))`.
+  Si ya se corrompió: `git checkout -- <fichero>` y volver a aplicar los cambios con `edit`.
+- **Comprobación:** `python -c "s=open(p,encoding='utf-8').read(); print('ciérralos' in s)"` y
+  `node --check` para JS.
+
+## 2026-12-13 (1) — La CSP heredada bloquea los `blob:`: las imágenes se cargan y no se ven
+
+- **Síntoma:** en `unified-image-studio` se importaba una imagen, la capa aparecía en «Capas» con
+  sus dimensiones, «Imagen añadida al lienzo», pero el lienzo quedaba vacío. Consola:
+  `Loading the image 'blob:https://atnojs.es/…' violates the following Content Security Policy
+  directive: "img-src 'self' data: https:". The action has been blocked.`
+- **Causa:** el `.htaccess` raíz del sitio envía una CSP que solo permite `img-src 'self' data:
+  https:`. La app crea `URL.createObjectURL(blob)` por cada recurso y lo usa como `img.src` (y como
+  `background-image` en las miniaturas). Ninguna app puede pintar `blob:` con esa política. En local
+  (servidor PHP sin Apache) no se ve el fallo: la CSP solo existe en producción.
+- **Solución aplicada (código, desplegable):** `blobToDataUrl()` en `core.20261205.js`;
+  `addResource()` sustituye la `blob:` por el `data:` URL en cuanto está listo y repinta
+  (`render:request` + `layers:change`). Los usos puntuales que creaban su propio `blob:` (vista
+  previa de exportación, lectura de dimensiones, resultado de Flow) usan también `data:`.
+- **Alternativa (si se puede tocar el servidor):** añadir `blob:` a `img-src`/`media-src` en la CSP
+  (es lo que ya hace `unified-image-studio-hoola` en su `.htaccess`, que se subió a mano).
+- **Regla:** nunca dar por buena una app de imágenes verificándola solo en local: la CSP, el CDN y
+  el `.htaccess` solo existen en producción. Y ante «la imagen no se ve» con la capa creada, mirar
+  la consola del navegador antes que el código.
+
 ## 2026-12-11 (4) — El token de la cola de Flow estaba EN CLARO en el repo público
 
 - **Síntoma:** la verificación independiente del arreglo del recorte (2026-12-11) lo marcó como

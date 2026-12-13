@@ -5,6 +5,56 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-13 — `unified-image-studio`: la imagen importada no se veía y Flow no conectaba
+
+- **Petición:** «esta app `apps/unified-image-studio` no funciona bien: no se ve la imagen cargada, no
+  conecta con flow, etc. solucionalo».
+- **Causa 1 (imagen invisible).** La CSP de producción (`img-src 'self' data: https:`, heredada del
+  `.htaccess` raíz) **bloquea los `blob:`**. El estudio pinta cada recurso con
+  `URL.createObjectURL(blob)` (`core.20261205.js`, `addResource` → `imageFor`), así que la imagen
+  entraba en el documento y el navegador no la dibujaba: consola
+  `Loading the image 'blob:…' violates the following Content Security Policy directive: "img-src
+  'self' data: https:"`. Afectaba al lienzo, a las miniaturas de «Capas», a la vista previa de
+  exportación y a la lectura de dimensiones de un resultado de Flow. La app hermana
+  `unified-image-studio-hoola` ya lo tenía resuelto en su `.htaccess`; ésta no.
+- **Arreglo 1 (código, se despliega solo).** Los recursos se sirven también como **`data:` URL**
+  (`data:` sí está permitida): `blobToDataUrl()` en `core.20261205.js`, `addResource` sustituye la
+  `blob:` del registro en cuanto el `data:` está listo y repinta; `readImageDimensions`, la vista
+  previa de exportación y la lectura del resultado de Flow usan `data:` en vez de `blob:`.
+  Evidencia: en producción, recursos `data:` y lienzo pintado (`20-prod-import.png`).
+- **Causa 2 (Flow no conecta).** El agente del PC (`tools/flow-agent/flow_agent.py`, tarea
+  `UisFlowAgent`) apuntaba **solo** a `apps/unified-image-studio-hoola/api.php` (`agente.json`), de
+  modo que la cola de `unified-image-studio` no la reclamaba nadie: `worker_seen` nunca se
+  actualizaba y la pastilla decía «Flow: sin conexión» aunque hubiera trabajos encolados. Además la
+  pastilla **solo** se refrescaba al pulsar su botón (la app hermana se refresca sola cada 45 s).
+- **Arreglo 2.** El agente admite `bases` y atiende varias colas con el mismo perfil de Chrome
+  (`sources()`, `work_once` pregunta a cada una, `process_job` informa a la cola de origen);
+  `agente.json` declara `UIS` + `UIS · Hoola`; se añadió `logs/agente.log` (una línea por minuto)
+  porque con `pythonw` no había ningún rastro. En la app: refresco del estado de Flow cada 45 s y al
+  volver a la pestaña.
+- **Causa 3 (colas muertas).** La cola guardaba trabajos `queued` **para siempre**: había 8 de hacia
+  47 días esperando en `unified-image-studio`. Al conectar un agente le habrían caído encima.
+  `uis_flow_expire()` marca ahora `failed` lo que lleva más de 24 h en cola (`UIS_FLOW_QUEUE_TTL`)
+  con un motivo legible.
+- **Hallazgo de despliegue.** `deploy-hook.php` **omite los `.htaccess`** (lista negra) y el hook Git
+  de Hostinger ya no se usa: un cambio en un `.htaccess` **no llega a producción**. Se probó con una
+  cabecera sonda (`X-UIS-Deploy`): el HTML/JS del mismo push sí se desplegó y la cabecera no apareció
+  nunca. Por eso el arreglo de la CSP se hizo en código y no en `.htaccess`.
+- **Verificación.** Producción: importación visible (`20-prod-import.png`), 0 violaciones de CSP tras
+  recargar, exportación descargada en disco (PNG válido, 1.323.946 bytes, `21-prod-export.png`), sin
+  desbordes a 393 y 768 (`31-prod-movil.png`, `32-prod-tablet.png`). Local con PHP+SQLite real y
+  login: importación, recuperación del proyecto, exportación (PNG 1.149.053 bytes) y la pastilla
+  pasando de «Flow: sin conexión» a «Flow: conectado» **sola** a los 45 s
+  (`30-local-flow-conectado.png`). Agente: `logs/agente.log` con `colas: UIS | UIS · Hoola` y
+  `colas al día: UIS: sin trabajo · UIS · Hoola: sin trabajo`. Caducidad de cola con prueba PHP
+  (`probar-caducidad-cola.php`: 30 días → failed, 1 h → queued, running 5 h → unknown).
+- **Commits:** `8cab6839` (CSP propia), `68d16eea` (caducidad de cola y refresco de la pastilla),
+  `cdef4588` (agente multi‑cola + log), `285662ce` (sonda, retirada después), `1e798b89` (data: URL).
+- **Pendiente:** subir a mano el `.htaccess` de la app (hPanel) si se quiere `blob:` para futuras
+  funciones, y llevar la caducidad de cola a `unified-image-studio-hoola`.
+
+---
+
 ## 2026-12-12 (2) — `Atelier.html` en `flow_studio_hoola_nb3`
 
 - **Petición:** subir `Atelier.html`, la app completa rediseñada, a la misma carpeta que `proxy.php` (`apps/flow_studio_hoola_nb3/`); no tocar `.php` ni `lightbox-zoom.js`.

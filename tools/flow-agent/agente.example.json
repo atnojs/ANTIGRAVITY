@@ -3,5 +3,17 @@
   "token": "PEGA_AQUI_EL_TOKEN_DEL_AGENTE",
   "flow_profile": "E:/ANTIGRAVITY/tools/flow-agent/session/flowbot-profile",
   "out_dir": "",
-  "tmp_dir": ""
+  "tmp_dir": "",
+  "bases": [
+    {
+      "label": "UIS",
+      "base": "https://atnojs.es/apps/unified-image-studio/api.php",
+      "token": "PEGA_AQUI_EL_TOKEN_DEL_AGENTE"
+    },
+    {
+      "label": "UIS · Hoola",
+      "base": "https://atnojs.es/apps/unified-image-studio-hoola/api.php",
+      "token": "PEGA_AQUI_EL_TOKEN_DEL_AGENTE"
+    }
+  ]
 }

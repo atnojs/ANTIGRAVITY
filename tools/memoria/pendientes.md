@@ -5,6 +5,47 @@ Cuando se cierra, se mueve a `bitacora.md` y se borra de aquí.
 
 ---
 
+## 🎯 Unified Image Studio — subir a mano el `.htaccess` con `blob:` (2026-12-13)
+
+- **Qué pasa:** la app ya funciona sin `blob:` (los recursos se pintan con `data:`), pero la CSP del
+  sitio sigue sin permitir `blob:` en `img-src`/`media-src`. Cualquier función nueva que use
+  `URL.createObjectURL` para pintar volverá a fallar en silencio (la imagen no se ve, sin error
+  visible).
+- **Siguiente paso:** copiar el bloque CSP de `apps/unified-image-studio/.htaccess` (ya corregido en
+  el repo) al `.htaccess` **real** del servidor por hPanel > Administrador de archivos. Igual para el
+  `.htaccess` raíz si se quiere que valga para todas las apps. **No se despliega con un push**:
+  `deploy-hook.php` omite los `.htaccess`.
+- **Comprobación:** `Invoke-WebRequest https://atnojs.es/apps/unified-image-studio/?cb=<guid>` y
+  mirar que la cabecera `content-security-policy` contiene `blob:`.
+
+---
+
+## 💾 Unified Image Studio · Hoola — misma caducidad de cola que la app original (2026-12-13)
+
+- **Qué pasa:** `apps/unified-image-studio/lib/flow-engine.php` marca `failed` los trabajos que llevan
+  más de 24 h en cola (`UIS_FLOW_QUEUE_TTL`). La copia de `apps/unified-image-studio-hoola/` no lo
+  tiene: si su cola se queda con trabajos viejos, al conectar el agente le caerán encima.
+- **Siguiente paso:** llevar el mismo bloque (constante + segunda mitad de `uis_flow_expire()`) a
+  `apps/unified-image-studio-hoola/lib/flow-engine.php` y repetir
+  `tools/evidencias/2026-12-13-uis-arreglo/probar-caducidad-cola.php` apuntando a esa app.
+
+---
+
+## 🔑 Contraseña de acceso: `.private/password-acceso.txt` no valida contra producción (2026-12-13)
+
+- **Qué pasa:** al probar el login de `unified-image-studio` en producción, `api.php?action=login`
+  devolvió **401 «Contraseña incorrecta»** con el valor de `.private/password-acceso.txt` (8 bytes);
+  desde la consola del navegador, `/auth/validar.php` también rechazó ese valor para `acceso` y para
+  `edicion`. La sesión de las apps ya abierta en el navegador de Antonio no se ha tocado.
+- **No está confirmado como fallo de la app:** puede ser que el fichero local esté desfasado o que la
+  prueba leyera el campo vacío. No se ha podido entrar en producción con sesión, así que los flujos
+  autenticados de esta app se verificaron en local (PHP 8.3 + SQLite reales).
+- **Siguiente paso:** comprobar desde una ventana privada que la contraseña de acceso entra en
+  `https://atnojs.es/apps/unified-image-studio/`. Si no entra, `sha256` de la contraseña vigente en
+  `PW_ACCESS_SHA256` del `.htaccess` raíz y actualizar `.private/password-acceso.txt`.
+
+---
+
 ## 🎯 Unified Image Studio — su agente de Flow sigue sin aplicar la proporción (2026-12-11)
 
 - **Qué pasa:** `tools/flow-agent/flow_provider/configure.py` (agente `flow_agent.py` del PC para

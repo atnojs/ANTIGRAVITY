@@ -91,6 +91,25 @@ Y en este PC se guarda el valor en claro en `tools/flow-agent/agente.json`
 }
 ```
 
+**Un PC, varias apps.** El mismo agente puede atender la cola de varias apps (por
+ejemplo `unified-image-studio` y `unified-image-studio-hoola`): se declaran en
+`bases` y reclama de la primera que tenga trabajo, generando de una en una con el
+mismo perfil de Chrome. Si no hay `bases`, atiende solo `base`, como siempre.
+
+```json
+{
+  "flow_profile": "E:/herramientas/google-flow/session/flowbot-profile",
+  "bases": [
+    {"label": "UIS", "base": "https://atnojs.es/apps/unified-image-studio/api.php", "token": "..."},
+    {"label": "UIS · Hoola", "base": "https://atnojs.es/apps/unified-image-studio-hoola/api.php", "token": "..."}
+  ]
+}
+```
+
+El agente deja rastro en `tools/flow-agent/logs/agente.log` (una línea por minuto
+como mínimo: qué colas ha mirado y qué ha reclamado). Es la primera cosa que hay
+que mirar si la app dice «Flow: sin conexión».
+
 Genera un valor nuevo con:
 
 ```powershell
