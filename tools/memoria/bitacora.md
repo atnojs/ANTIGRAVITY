@@ -40,7 +40,14 @@ Una entrada por sesión de trabajo relevante.
   «Números…» hereda el rectángulo, `Escape` cancela, `Deshacer` vuelve al tamaño anterior, y móvil a
   393 px sin desbordes (`21-despues-recorte-movil.png`). Comparativas:
   `antes-despues-tiradores.png` y `antes-despues-recorte.png` en `tools/evidencias/2026-12-13-uis-tiradores/`.
-- **Commit:** `f6784d8c` (recorte y redimensionado con tiradores) sobre `c5ee30be`.
+- **Commit:** `f6784d8c` (recorte y redimensionado con tiradores) y `e21a35a5` (Escape cierra primero el
+  diálogo, «Números…» hereda el rectángulo en modo tamaño y el marco se apaga si el documento cambia).
+- **Verificación independiente:** **PASS 96,7** sobre `f6784d8c` (A1 10 · A2 9,8 · A3 10 · A4 10 ·
+  A5 9,5 · A6 9,0 · A7 9,5 · A8 9,0 · A9 9,5 · A10 9,5), con dos defectos menores (D1: Escape dejaba
+  el diálogo abierto; D2: «Números…» no heredaba el rectángulo al redimensionar) **corregidos en
+  `e21a35a5`** y re-verificados en producción: 1er Escape cierra el diálogo y el recorte sigue vivo,
+  2º Escape lo cancela; los campos heredan `1200 × 1180`; girar el documento con el marco activo lo
+  apaga. Evidencias del verificador en `E:\_verif_uis_tiradores\` (fuera del repo).
 
 ---
 
