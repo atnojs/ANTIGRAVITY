@@ -1,3 +1,8 @@
+20261213h-flow-studio-v2 2026-12-13
+Se elimina la cabecera del lienzo («Historial reciente / Lienzo / contador /
+Limpiar»). Los nodos siguen en el DOM ocultos para que el contador y el boton
+interno no rompan. CSS nuevo aurora.20261213g.css por la cache por ruta.
+
 20261213g-flow-studio-v2 2026-12-13
 Modos (Generar, Editar, Video y Serie) a la barra superior y cabecera del panel
 oculta: la columna empieza por el campo de imagen a editar o por el prompt.
