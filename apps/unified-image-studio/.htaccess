@@ -8,6 +8,7 @@
         Header set Cache-Control "no-cache, must-revalidate, max-age=0"
     </FilesMatch>
     Header set X-Content-Type-Options "nosniff"
+    Header set X-UIS-Deploy "20261213a"
 
     # ── CSP propia ────────────────────────────────────────────────────────
     # La política heredada (img-src 'self' data: https:) BLOQUEA las imágenes
