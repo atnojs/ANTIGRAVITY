@@ -440,10 +440,12 @@ document.addEventListener('DOMContentLoaded', () => {
             // no deje un hueco enorme a su alrededor.
             render();
 
-            if (abriendo) {
-                const nuevoPanel = Array.from(panelsContainer.querySelectorAll('.panel'))
-                    .find(el => el.dataset.id === String(panelId));
-                if (nuevoPanel) {
+            const nuevoPanel = Array.from(panelsContainer.querySelectorAll('.panel'))
+                .find(el => el.dataset.id === String(panelId));
+            if (nuevoPanel) {
+                const nuevoHeader = nuevoPanel.querySelector('.panel-header');
+                if (nuevoHeader) nuevoHeader.focus({ preventScroll: true });
+                if (abriendo) {
                     const suave = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
                     requestAnimationFrame(() => {
                         nuevoPanel.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' });
@@ -668,6 +670,12 @@ document.addEventListener('DOMContentLoaded', () => {
             submitPasswordBtn.click();
         });
     }
+    passwordInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            submitPasswordBtn.click();
+        }
+    });
     cancelPasswordBtn.addEventListener('click', () => passwordModal.style.display = 'none');
 
     // ===== ITEM FORM LOGIC (FIXED) =====
@@ -1052,7 +1060,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // ===== SALIR DEL MODO EDICIÓN =====
     if (editDoneBtn) {
         editDoneBtn.addEventListener('click', () => {
-            if (isEditable) editModeBtn.click();
+            if (isEditable) {
+                editModeBtn.click();
+                editModeBtn.focus({ preventScroll: true });
+            }
         });
     }
 

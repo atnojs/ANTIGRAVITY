@@ -432,6 +432,7 @@ body.edit-mode .topbar {
 }
 
 .hero-title-accent {
+  display: block;
   color: var(--acc);
   text-shadow: 0 0 10px var(--glow), 0 0 26px var(--glow), 0 0 60px var(--glow-soft);
 }
