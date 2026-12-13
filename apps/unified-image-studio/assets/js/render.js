@@ -772,15 +772,20 @@ export function fitTextLayer(layer, { keepAnchor = true, before = null } = {}) {
   const { width, height } = measureTextLayer(layer);
   const newW = Math.max(4, Math.round(width));
   const newH = Math.max(4, Math.round(height));
-  if (Math.abs(newW - layer.w) < 0.5 && Math.abs(newH - layer.h) < 0.5) return false;
+  // Alto del texto tal y como se estaba pintando antes del cambio. Si el texto
+  // cambió pero la caja nueva coincide en tamaño, hay que recolocar igual: el
+  // texto antiguo podía no caber y estar pegado arriba.
+  const altoAntes = before ? measureTextLayer({ ...layer, ...before }).height : newH;
+  const cambiaCaja = Math.abs(newW - layer.w) >= 0.5 || Math.abs(newH - layer.h) >= 0.5;
+  const cambiaTexto = Math.abs(altoAntes - newH) >= 0.5;
+  if (!cambiaCaja && !cambiaTexto) return false;
   if (keepAnchor) {
     const align = layer.align === 'right' ? 'right' : layer.align === 'left' ? 'left' : 'center';
     if (align === 'center') layer.x = Math.round(layer.x + (layer.w - newW) / 2);
     else if (align === 'right') layer.x = Math.round(layer.x + (layer.w - newW));
 
-    const altoTextoAntes = before ? measureTextLayer({ ...layer, ...before }).height : newH;
-    const inicioAntes = Math.max(0, (layer.h - altoTextoAntes) / 2);
-    const centroAntes = layer.y + inicioAntes + altoTextoAntes / 2;
+    const inicioAntes = Math.max(0, (layer.h - altoAntes) / 2);
+    const centroAntes = layer.y + inicioAntes + altoAntes / 2;
     layer.y = Math.round(centroAntes - newH / 2);
   }
   layer.w = newW;
