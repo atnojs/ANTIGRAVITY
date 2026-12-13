@@ -1,3 +1,20 @@
+20261213a-flow-studio 2026-12-13
+Corrige el catalogo de modelos: los 6 chips de API (SUNBURST, FLARE, FLASH,
+PRO, FAST y QUALITY) no tenian ficha en MODELS y caian al modelo por defecto,
+asi que la app mostraba "Flow · Nano Banana 2 Lite" y la cola generaba
+"Nano Banana 2" sin avisar. Ahora MODELS es el contrato canonico de 11 ids
+(4 Flow + 3 OpenAI + 2 Microsoft + 2 FLUX) con su proveedor real; los ids
+retirados quedan SOLO como alias de historial y un chip sin ficha no genera:
+avisa y no envia nada. Copy de la app actualizado a OpenAI / Microsoft / FLUX.
+Rediseno "Estudio cinematografico" (direccion A): cabecera con subtitulo,
+deck de creacion con resumen vivo (modelo · formato · cantidad), selector de
+modelo en barras de grupo con el hueco del candado reservado (ya no tapa la
+ultima letra), lienzo en masonry real sin huecos de fila, borde spotlight en
+las tarjetas al pasar el raton, foco visible en chips y botones, enlace
+"Saltar al lienzo", sliders de la mascara en cian y pie fijo en el dialogo.
+Se mantiene Flow primero y Nano Banana 2 Lite como modelo por defecto
+(decisiones existentes). Assets: app.20261213a.js y app.hoola.20261213a.css.
+
 20261210b-flow-studio 2026-12-10
 Un id que no este en el catalogo cae ahora al modelo por defecto (Lite) y no al
 primer elemento de la lista: al poner Nano Banana 3 el primero, un chip antiguo
