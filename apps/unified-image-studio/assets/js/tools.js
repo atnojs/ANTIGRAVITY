@@ -6,7 +6,7 @@ import {
   state, emit, getLayer, selectLayer, clamp, makeTextLayer, makeShapeLayer, addLayer,
   pushHistory, markDirty,
 } from './core.20261205.js?v=1';
-import { renderer, hitTestHandle, pointInLayer, hitTestCrop } from './render.js?v=20261210';
+import { renderer, hitTestHandle, pointInLayer, hitTestCrop, fitTextLayer } from './render.js?v=20261210';
 
 const SNAP_DEG = 15;
 const MIN_SIZE = 8;
@@ -306,10 +306,14 @@ function onPointerMove(event) {
 /**
  * Redimensiona la capa arrastrando un tirador.
  *
- * Se trabaja con el DESPLAZAMIENTO del puntero desde que se pulsó, no con su
- * posición absoluta: así agarrar el tirador unos píxeles por dentro no cambia
- * el tamaño de golpe, y el borde contrario (el ancla) se queda exactamente
- * donde estaba.
+ * - Se trabaja con el DESPLAZAMIENTO del puntero desde que se pulsó, no con su
+ *   posición absoluta: agarrar el tirador unos píxeles por dentro no cambia el
+ *   tamaño de golpe.
+ * - Las ESQUINAS escalan en proporción (el objeto crece o mengua sin deformarse);
+ *   los BORDES cambian solo el ancho o el alto. Con Shift, un borde también
+ *   escala en proporción.
+ * - En las capas de texto la caja es el propio texto: se escala la tipografía y
+ *   la caja se vuelve a ceñir, así no queda un recuadro enorme y vacío.
  */
 function applyResize(layer, drag, point, event) {
   const start = drag.start;
@@ -329,9 +333,29 @@ function applyResize(layer, drag, point, event) {
   let newW = sx ? Math.max(MIN_SIZE, start.w + sx * localDx) : start.w;
   let newH = sy ? Math.max(MIN_SIZE, start.h + sy * localDy) : start.h;
 
-  if (event.shiftKey && sx && sy) {
-    const ratio = start.w / start.h;
-    if (newW / newH > ratio) newH = newW / ratio; else newW = newH * ratio;
+  // Proporción: obligatoria en las esquinas, opcional (Shift) en los bordes.
+  const proporcion = (sx && sy) || (event.shiftKey && (sx || sy));
+  if (proporcion && start.w > 0 && start.h > 0) {
+    const ratioW = newW / start.w;
+    const ratioH = newH / start.h;
+    // Manda el eje que más se ha movido respecto al tamaño inicial.
+    let escala = Math.abs(ratioW - 1) >= Math.abs(ratioH - 1) ? ratioW : ratioH;
+    const minEscala = Math.max(MIN_SIZE / start.w, MIN_SIZE / start.h);
+    escala = Math.max(escala, minEscala);
+    newW = Math.max(MIN_SIZE, start.w * escala);
+    newH = Math.max(MIN_SIZE, start.h * escala);
+  }
+
+  if (layer.type === 'text') {
+    const escalaW = sx ? newW / Math.max(1, start.w) : 1;
+    const escalaH = sy ? newH / Math.max(1, start.h) : 1;
+    const escala = Math.max(escalaW, escalaH);
+    layer.fontSize = Math.max(4, Math.min(800, Math.round((start.fontSize || 48) * escala)));
+    layer.w = start.w;
+    layer.h = start.h;
+    fitTextLayer(layer, { keepAnchor: false });
+    newW = layer.w;
+    newH = layer.h;
   }
 
   // El centro nuevo se calcula desde el ANCLA fija (el borde o esquina

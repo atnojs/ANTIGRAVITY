@@ -9,7 +9,7 @@ import {
   undo, redo, markDirty, resetHistory, pushHistory, LIMITS, fmtBytes, fmtDate,
   deserializeProject, dataUrlToBlob, serializeProject, blobToDataUrl,
 } from './core.20261205.js?v=1';
-import { renderer } from './render.js?v=20261210';
+import { renderer, fitTextLayer } from './render.js?v=20261210';
 import { initTools, setTool } from './tools.js?v=20261210';
 import {
   $, $$, el, toast, openModal, closeModal, closeTopModal, anyModalOpen, confirmDialog,
@@ -182,6 +182,8 @@ async function openProject(id, { silent = false } = {}) {
   stopDocumentTool();
   state.project = project;
   state.doc = doc;
+  // Los documentos antiguos guardaban cajas de texto enormes: se ciñen al abrir.
+  fitAllTextLayers();
   state.selection.layerId = doc.layers.at(-1)?.id || null;
   resetHistory();
   setEmptyState(doc.layers.length === 0 && !doc.__blank);
@@ -660,9 +662,22 @@ function applyTextOptions(layer) {
     layer.color = $('textColor').value;
     layer.weight = $('textWeight').value;
     layer.align = $('textAlign').value;
+    // La caja del texto es el propio texto: se vuelve a medir con la nueva
+    // tipografía para que no quede un recuadro más grande que lo escrito.
+    fitTextLayer(layer, { keepAnchor: true });
   });
   renderLayers();
   renderer.requestRender('text');
+}
+
+/** Caja de texto ceñida al texto en todas las capas del documento. */
+function fitAllTextLayers() {
+  if (!state.doc) return 0;
+  let cambiadas = 0;
+  for (const layer of state.doc.layers) {
+    if (layer.type === 'text' && fitTextLayer(layer, { keepAnchor: true })) cambiadas += 1;
+  }
+  return cambiadas;
 }
 
 function addTextFromPanel() {
@@ -678,6 +693,7 @@ function addTextFromPanel() {
     weight: $('textWeight').value,
     align: $('textAlign').value,
   });
+  fitTextLayer(layer, { keepAnchor: true });
   mutate('añadir texto', () => { state.doc.layers.push(layer); });
   selectLayer(layer.id);
   setEmptyState(false);
@@ -855,6 +871,7 @@ function bindCanvas() {
       stopDocumentTool();
       state.project = project;
       state.doc = doc;
+      fitAllTextLayers();
       resetHistory();
       setEmptyState(false);
       renderLayers();
@@ -926,6 +943,7 @@ function bindCanvas() {
       weight: $('textWeight').value,
       align: $('textAlign').value,
     });
+    fitTextLayer(layer, { keepAnchor: true });
     mutate('añadir texto', () => { state.doc.layers.push(layer); });
     selectLayer(layer.id);
     setTool('select');
@@ -1687,6 +1705,7 @@ function bindProjectActions() {
       state.selection.layerId = state.doc.layers.at(-1)?.id || null;
     });
     stopDocumentTool();
+    fitAllTextLayers();
     resetHistory();
     renderLayers();
     renderer.fit();

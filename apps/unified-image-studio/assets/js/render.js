@@ -103,15 +103,16 @@ class Renderer {
     if (!doc || !this.stageInner) return;
     const pad = 64;
     const rect = this.stageInner.getBoundingClientRect();
-    // Con la herramienta de recorte hay una barra abajo: se le reserva sitio
-    // para que no tape los tiradores inferiores del marco.
-    const reserva = state.ui.crop?.active ? 104 : 0;
+    // Abajo flotan la barra de herramientas, el zoom (y la barra de recorte):
+    // hay que dejarles sitio o sus cajas se comen los tiradores de la esquina
+    // inferior del lienzo (el clic no llegaba a la capa).
+    const reserva = state.ui.crop?.active ? 104 : 72;
     const altoUtil = Math.max(120, rect.height - reserva);
     const zoom = clamp(Math.min((rect.width - pad) / doc.width, (altoUtil - pad) / doc.height), 0.02, 8);
     state.ui.zoom = zoom;
     state.ui.fit = true;
     // El lienzo se centra en el espacio útil, no en todo el alto del área.
-    state.ui.pan = { x: 0, y: reserva ? -Math.round(reserva / 2) : 0 };
+    state.ui.pan = { x: 0, y: -Math.round(reserva / 2) };
     this.emitView();
     this.render('fit');
   }
@@ -725,6 +726,56 @@ export function hitTestCrop(rect, point, mode = 'crop', tolerance = 14) {
     return 'move';
   }
   return null;
+}
+
+/* ── Texto: medir y ceñir la caja ──
+   La capa de texto nacía con una caja fija (`width: doc.width * 0.8`), así que
+   el recuadro salía enorme para una palabra. La caja se calcula midiendo el
+   texto con la misma tipografía con la que se pinta. */
+let measureCtx = null;
+
+function textContext() {
+  if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
+  return measureCtx;
+}
+
+export function measureTextLayer(layer) {
+  const size = Math.max(1, layer.fontSize || 48);
+  const lines = String(layer.text ?? '').split('\n');
+  const lineHeight = size * (layer.lineHeight || 1.22);
+  const ctx = textContext();
+  ctx.font = `${layer.weight || 400} ${size}px ${layer.fontFamily || 'Inter'}, Inter, system-ui, sans-serif`;
+  try { ctx.letterSpacing = `${layer.letterSpacing || 0}px`; } catch { /* opcional */ }
+  let width = 0;
+  for (const line of lines) {
+    const ancho = ctx.measureText(line === '' ? ' ' : line).width;
+    if (ancho > width) width = ancho;
+  }
+  return {
+    width: Math.max(size * 0.35, width + 2),
+    height: Math.max(lineHeight, lines.length * lineHeight),
+  };
+}
+
+/**
+ * Ajusta `w`/`h` de la capa de texto a lo que ocupa de verdad.
+ * Con `keepAnchor` se conserva el punto de anclaje de la alineación (centro del
+ * texto, borde izquierdo o borde derecho), así el texto no se mueve al ceñir.
+ */
+export function fitTextLayer(layer, { keepAnchor = true } = {}) {
+  if (!layer || layer.type !== 'text') return false;
+  const { width, height } = measureTextLayer(layer);
+  const newW = Math.max(4, Math.round(width));
+  const newH = Math.max(4, Math.round(height));
+  if (Math.abs(newW - layer.w) < 0.5 && Math.abs(newH - layer.h) < 0.5) return false;
+  if (keepAnchor) {
+    const align = layer.align === 'right' ? 'right' : layer.align === 'left' ? 'left' : 'center';
+    if (align === 'center') layer.x = Math.round(layer.x + (layer.w - newW) / 2);
+    else if (align === 'right') layer.x = Math.round(layer.x + (layer.w - newW));
+  }
+  layer.w = newW;
+  layer.h = newH;
+  return true;
 }
 
 export const renderer = new Renderer();
