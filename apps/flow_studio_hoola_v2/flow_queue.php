@@ -44,6 +44,14 @@ const IMAGE_MODEL_ALIASES = [
     'flow-nano-banana-pro' => 'Nano Banana Pro',
     'flow-nano-banana-2-lite' => 'Nano Banana 2 Lite',
 ];
+// Nano Banana 3 es el único modelo de Flow con los 14 formatos (UI 2026-12).
+// Los demás se quedan en los 5 de siempre. El worker valida lo mismo y falla
+// con un error explícito si Flow no aplica la proporción: nunca se remapea.
+const IMAGE_RATIOS_NB3 = [
+    '8:1', '4:1', '21:9', '16:9', '3:2', '4:3', '5:4',
+    '1:8', '1:4', '9:16', '2:3', '3:4', '4:5', '1:1',
+];
+const IMAGE_RATIOS_CLASSIC = ['1:1', '16:9', '9:16', '4:3', '3:4'];
 const VIDEO_MODEL_ALIASES = [
     'veo-3.1-lite' => 'Veo 3.1 - Lite',
     'veo-3.1-fast' => 'Veo 3.1 - Fast',
@@ -427,14 +435,18 @@ if ($reqAction === 'request') {
         $count = 1;
         $mode = 'video';
     } else {
-        $ratio = (string) ($body['ratio'] ?? '1:1');
-        if (!in_array($ratio, ['1:1', '16:9', '9:16', '4:3', '3:4'], true)) {
-            $ratio = '1:1';
-        }
-        $model = (string) ($body['model'] ?? 'Nano Banana 2');
+        $model = (string) ($body['model'] ?? 'Nano Banana 3');
         $model = IMAGE_MODEL_ALIASES[$model] ?? $model;
         if (!in_array($model, ['Nano Banana 3', 'Nano Banana 2', 'Nano Banana Pro', 'Nano Banana 2 Lite'], true)) {
-            $model = 'Nano Banana 2';
+            $model = 'Nano Banana 3';
+        }
+        $ratio = (string) ($body['ratio'] ?? '1:1');
+        $allowedRatios = $model === 'Nano Banana 3' ? IMAGE_RATIOS_NB3 : IMAGE_RATIOS_CLASSIC;
+        if (!in_array($ratio, $allowedRatios, true)) {
+            respond([
+                'ok' => false,
+                'error' => 'Formato no válido para ' . $model . '. Usa: ' . implode(', ', $allowedRatios),
+            ], 400);
         }
         $count = (int) ($body['count'] ?? 1);
         $count = max(1, min(4, $count));

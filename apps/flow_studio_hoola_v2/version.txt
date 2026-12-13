@@ -1,3 +1,10 @@
+20261213i-flow-studio-v2 2026-12-13
+Nano Banana 3 pasa a ser el modelo por defecto (gratis y con los 14 formatos).
+El desplegable habilita los 14 con NB3, 5 con el resto de Flow y 10 con API.
+flow_queue.php valida el formato segun el modelo y devuelve 400 en vez de
+remapear a 1:1; el worker ya soporta IMAGE_RATIOS_NB3. app.20261213c.js y
+ratio-menu.20261213b.js.
+
 20261213h-flow-studio-v2 2026-12-13
 Se elimina la cabecera del lienzo («Historial reciente / Lienzo / contador /
 Limpiar»). Los nodos siguen en el DOM ocultos para que el contador y el boton

@@ -19,7 +19,8 @@
 
     const FLOW = ['1:1', '16:9', '9:16', '4:3', '3:4'];
     const API = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9'];
-    const NEVER = ['8:1', '4:1', '1:8', '1:4'];
+    const NB3 = 'flow-nano-banana-3';
+    const ALL = ['8:1', '4:1', '21:9', '16:9', '3:2', '4:3', '5:4', '1:8', '1:4', '9:16', '2:3', '3:4', '4:5', '1:1'];
 
     const options = () => Array.from(menu.querySelectorAll('.chip'));
 
@@ -28,10 +29,14 @@
     document.body.appendChild(menu);
     menu.classList.add('is-floating');
 
-    const engine = () => {
+    const modelId = () => {
         const active = modelChips ? modelChips.querySelector('.chip.is-active') : null;
-        if (!active) return 'flow';
-        return String(active.dataset.model || '').startsWith('flow-') ? 'flow' : 'api';
+        return active ? String(active.dataset.model || NB3) : NB3;
+    };
+
+    const allowedFor = (id) => {
+        if (id === NB3) return ALL;
+        return id.startsWith('flow-') ? FLOW : API;
     };
 
     const syncTrigger = () => {
@@ -49,11 +54,11 @@
     };
 
     const syncEnabled = () => {
-        const current = engine();
-        const allowed = current === 'flow' ? FLOW : API;
+        const id = modelId();
+        const allowed = allowedFor(id);
         options().forEach((chip) => {
             const ratio = chip.dataset.ratio;
-            const ok = allowed.includes(ratio) && !NEVER.includes(ratio);
+            const ok = allowed.includes(ratio);
             chip.disabled = !ok;
             chip.classList.toggle('is-off', !ok);
             chip.setAttribute('aria-disabled', String(!ok));
@@ -61,9 +66,11 @@
             chip.setAttribute('aria-selected', String(chip.classList.contains('is-active')));
         });
         if (hintEl) {
-            hintEl.textContent = current === 'flow'
-                ? 'Flow admite 5 formatos. Los de API se activan al elegir OpenAI, Microsoft o FLUX.'
-                : 'Modelos de API: 10 formatos. 8:1, 4:1, 1:8 y 1:4 no existen en los proveedores.';
+            hintEl.textContent = id === NB3
+                ? 'Nano Banana 3 admite los 14 formatos. Los demás modelos de Flow, 5; los de API, 10.'
+                : id.startsWith('flow-')
+                    ? 'Este modelo de Flow admite 5 formatos. Cambia a Nano Banana 3 para los 14.'
+                    : 'Modelos de API: 10 formatos. Cambia a Nano Banana 3 para los 14.';
         }
         const active = menu.querySelector('.chip.is-active');
         if (active && active.disabled) {
