@@ -1,3 +1,17 @@
+## 2026-12-13 (6) — Un estado de herramienta sobrevive al cambiar de documento (`state.doc = …`)
+
+- **Síntoma:** con el marco de recorte activo en un documento de 1024×1024, abrir otro proyecto de
+  700×600 dejaba el marco viejo visible y la herramienta activa: al aplicar, el documento nuevo se
+  habría recortado a 1024×1024 (pérdida de contenido).
+- **Causa:** el marco se apagaba con un oyente de `doc:change`, pero **no todas** las rutas que
+  sustituyen `state.doc` emiten ese evento: `openProject()`, la importación de `.uis.json`, la
+  duplicación de proyecto y la restauración de una versión asignan el documento directamente.
+- **Solución:** llamar a `stopDocumentTool()` en esas rutas (además del oyente `doc:change`, que cubre
+  giro, volteo, deshacer y proyecto nuevo). Comprobado en producción: 1024×1024 con recorte activo →
+  abrir el proyecto de 700×600 → `crop=null`, barra oculta, herramienta «select».
+- **Regla:** cualquier herramienta modal o estado de UI ligado al documento debe apagarse en **todas**
+  las rutas que sustituyen `state.doc`, no solo en las que emiten el evento de cambio.
+
 ## 2026-12-13 (5) — Redimensionar una capa con los tiradores la movía media anchura
 
 - **Síntoma:** en `unified-image-studio`, agarrar un tirador de la capa y arrastrar «movía la imagen

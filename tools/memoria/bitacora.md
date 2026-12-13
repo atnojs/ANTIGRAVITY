@@ -40,14 +40,20 @@ Una entrada por sesión de trabajo relevante.
   «Números…» hereda el rectángulo, `Escape` cancela, `Deshacer` vuelve al tamaño anterior, y móvil a
   393 px sin desbordes (`21-despues-recorte-movil.png`). Comparativas:
   `antes-despues-tiradores.png` y `antes-despues-recorte.png` en `tools/evidencias/2026-12-13-uis-tiradores/`.
-- **Commit:** `f6784d8c` (recorte y redimensionado con tiradores) y `e21a35a5` (Escape cierra primero el
-  diálogo, «Números…» hereda el rectángulo en modo tamaño y el marco se apaga si el documento cambia).
+- **Commits:** `f6784d8c` (recorte y redimensionado con tiradores), `e21a35a5` (Escape cierra primero el
+  diálogo, «Números…» hereda el rectángulo en modo tamaño y el marco se apaga cuando el documento
+  emite `doc:change`) y `a4422dab` (el marco se apaga también al **abrir otro proyecto**, importar,
+  duplicar o restaurar una versión, que cambian `state.doc` sin emitir `doc:change`; y Escape cierra
+  el diálogo aunque el cursor esté dentro de un campo).
 - **Verificación independiente:** **PASS 96,7** sobre `f6784d8c` (A1 10 · A2 9,8 · A3 10 · A4 10 ·
-  A5 9,5 · A6 9,0 · A7 9,5 · A8 9,0 · A9 9,5 · A10 9,5), con dos defectos menores (D1: Escape dejaba
-  el diálogo abierto; D2: «Números…» no heredaba el rectángulo al redimensionar) **corregidos en
-  `e21a35a5`** y re-verificados en producción: 1er Escape cierra el diálogo y el recorte sigue vivo,
-  2º Escape lo cancela; los campos heredan `1200 × 1180`; girar el documento con el marco activo lo
-  apaga. Evidencias del verificador en `E:\_verif_uis_tiradores\` (fuera del repo).
+  A5 9,5 · A6 9,0 · A7 9,5 · A8 9,0 · A9 9,5 · A10 9,5). La revisión del delta encontró cuatro
+  defectos menores/medio, **todos corregidos**: D1 Escape dejaba el diálogo abierto; D2 «Números…» no
+  heredaba el rectángulo; D3 (medio) abrir otro proyecto dejaba el marco viejo —riesgo de recortar el
+  documento nuevo con medidas del anterior—; D4 Escape no cerraba con el foco en un campo. Re-verificado
+  en producción: 1er Escape cierra el diálogo y el recorte sigue vivo, 2º lo cancela; los campos
+  heredan `1200 × 1180`; abrir otro proyecto (1024×1024 → 700×600) deja `crop=null`, barra oculta y
+  herramienta «select»; y Escape funciona con el foco en `#cropX`. Evidencias del verificador en
+  `E:\_verif_uis_tiradores\` (fuera del repo).
 
 ---
 
