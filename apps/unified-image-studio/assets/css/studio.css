@@ -1288,6 +1288,39 @@ body[data-left-tab="library"] .panel-left .panel-body { padding-bottom: 24px; }
   .model-toggle { min-height: 42px; }
 }
 
+/* ══════════════════════ Cursor del pincel de máscara ══════════════════════
+   Un círculo del tamaño real del pincel, en lugar de la cruz del sistema. El
+   script fija el diámetro (pincel × zoom) y la posición en cada movimiento. */
+.brush-cursor {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px solid rgba(234, 255, 255, .95);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 0 10px rgba(46, 232, 255, .45);
+  pointer-events: none;
+  z-index: 9999;
+  display: none;
+}
+.brush-cursor.is-visible { display: block; }
+.brush-cursor.is-eraser {
+  border-style: dashed;
+  border-color: rgba(255, 176, 176, .95);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 0 10px rgba(255, 90, 90, .45);
+}
+.brush-cursor::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  background: rgba(234, 255, 255, .9);
+}
+
+/* Los deslizadores pintan la parte recorrida con --fill (lo fija el script). */
+
 /* ══════════════════════ Recorte sobre el lienzo ══════════════════════
    Barra flotante con el modo, el tamaño en vivo y Aplicar/Cancelar. Los
    tiradores y el sombreado se pintan en el canvas del overlay (render.js). */

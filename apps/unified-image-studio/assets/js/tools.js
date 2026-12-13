@@ -38,6 +38,13 @@ export function initTools({ stageInner }) {
   stageInner.addEventListener('wheel', onWheel, { passive: false });
   stageInner.addEventListener('dblclick', onDoubleClick);
   stageInner.addEventListener('contextmenu', (event) => event.preventDefault());
+  // El círculo del pincel no debe quedarse colgado al salir del lienzo.
+  stageInner.addEventListener('pointerleave', () => {
+    if (typeof window.__uisOcultarCursorPincel === 'function') window.__uisOcultarCursorPincel();
+  });
+  window.addEventListener('blur', () => {
+    if (typeof window.__uisOcultarCursorPincel === 'function') window.__uisOcultarCursorPincel();
+  });
 
   window.addEventListener('keydown', (event) => {
     if (event.code === 'Space' && !isTyping(event.target)) {
@@ -201,6 +208,8 @@ function startShape(event, point) {
 
 /* ── Pointer move ── */
 function onPointerMove(event) {
+  // El círculo del pincel sigue al ratón (lo dibuja app.js sobre el DOM).
+  if (typeof window.__uisCursorPincel === 'function') window.__uisCursorPincel(event);
   if (!state.doc) return;
   const point = renderer.screenToDoc(event.clientX, event.clientY);
   emit('pointer:doc', { x: Math.round(point.x), y: Math.round(point.y) });
@@ -209,7 +218,9 @@ function onPointerMove(event) {
     if (!isTyping(event.target)) {
       const tool = state.selection.tool;
       if (tool === 'hand' || spaceDown) setCursor('grab');
-      else if (tool === 'mask') setCursor('crosshair');
+      // Con el pincel no se muestra cruz: la app dibuja un círculo del tamaño
+      // del pincel, así que el cursor del sistema se oculta.
+      else if (tool === 'mask') setCursor('none');
       else if (tool === 'text') setCursor('text');
       else if (tool === 'shape') setCursor('crosshair');
       else if (tool === 'crop') {

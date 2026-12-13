@@ -315,6 +315,22 @@ function iconBtn(icon, label, onClick, extra = '') {
   return button;
 }
 
+/* Los deslizadores pintan la parte recorrida con la variable --fill. Sin fijarla
+   desde el script, la pista se quedaba siempre a la mitad aunque la etiqueta y el
+   pomo sí cambiaran. */
+export function pintarRellenoRango(input) {
+  if (!input) return;
+  const min = Number(input.min || 0);
+  const max = Number(input.max || 100);
+  const valor = Number(input.value || 0);
+  const pct = max > min ? ((valor - min) / (max - min)) * 100 : 0;
+  input.style.setProperty('--fill', `${Math.max(0, Math.min(100, pct))}%`);
+}
+
+export function sincronizarRangos() {
+  $$('input[type="range"]').forEach((input) => pintarRellenoRango(input));
+}
+
 export function renderLayerProps() {
   const layer = getLayer();
   const ids = ['layerOpacity', 'layerX', 'layerY', 'layerW', 'layerH', 'dupLayerBtn', 'delLayerBtn'];
@@ -322,9 +338,12 @@ export function renderLayerProps() {
   $('propsName').textContent = layer ? layer.name : 'Sin selección';
   if (!layer) {
     $('opacityValue').textContent = '—';
+    $('layerOpacity').value = '100';
+    pintarRellenoRango($('layerOpacity'));
     return;
   }
   $('layerOpacity').value = String(Math.round(layer.opacity * 100));
+  pintarRellenoRango($('layerOpacity'));
   $('opacityValue').textContent = `${Math.round(layer.opacity * 100)} %`;
   $('layerX').value = Math.round(layer.x);
   $('layerY').value = Math.round(layer.y);

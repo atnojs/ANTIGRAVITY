@@ -172,6 +172,7 @@ function ag_image_generate(array $request, string $configDir = ''): array
         if ($key === '') throw new RuntimeException('La clave de OpenAI no está configurada.', 500);
         $fields = ['model'=>$selected['model'], 'prompt'=>$prompt, 'quality'=>$selected['quality'], 'size'=>ag_image_size($request)];
         $endpoint = 'https://api.openai.com/v1/images/generations'; $tmp = null;
+        $maskFiles = [];
         $headers = ['Authorization: Bearer '.$key, 'Content-Type: application/json'];
         $postFields = json_encode($fields, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         if ($images !== []) {
@@ -190,6 +191,24 @@ function ag_image_generate(array $request, string $configDir = ''): array
                 $tmp = tempnam(sys_get_temp_dir(), 'ag_image_');
                 if ($tmp === false || file_put_contents($tmp, $references[0]['binary']) === false) throw new RuntimeException('No se pudo preparar la imagen.', 500);
                 $fields['image[]'] = new CURLFile($tmp, $references[0]['mime'], $references[0]['filename']);
+                // La máscara del relleno viaja al proveedor: así edita SOLO la zona
+                // pintada. Va en PNG con alfa (transparente = zona a editar), que
+                // es lo que espera /v1/images/edits. Antes se ignoraba y el modelo
+                // rehacía la imagen entera.
+                $maskValue = $request['mask'] ?? null;
+                if (is_string($maskValue) && trim($maskValue) !== '') {
+                    try {
+                        [$maskBinary, $maskMime] = ag_image_input($maskValue);
+                        $maskTmp = tempnam(sys_get_temp_dir(), 'ag_mask_');
+                        if ($maskTmp !== false && file_put_contents($maskTmp, $maskBinary) !== false) {
+                            $fields['mask'] = new CURLFile($maskTmp, $maskMime !== '' ? $maskMime : 'image/png', 'mascara.png');
+                            $maskFiles[] = $maskTmp;
+                        }
+                    } catch (Throwable $maskError) {
+                        // Sin máscara válida se edita la imagen entera: no se aborta.
+                        $maskFiles = $maskFiles ?? [];
+                    }
+                }
                 $postFields = $fields;
             } else {
                 [$postFields, $multipartType] = ag_image_multipart($fields, $references);
@@ -198,6 +217,7 @@ function ag_image_generate(array $request, string $configDir = ''): array
         }
         $ch = curl_init($endpoint); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_POST=>true, CURLOPT_POSTFIELDS=>$postFields, CURLOPT_HTTPHEADER=>$headers, CURLOPT_CONNECTTIMEOUT=>20, CURLOPT_TIMEOUT=>180]);
         $raw = curl_exec($ch); $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); $error = curl_error($ch); curl_close($ch); if ($tmp !== null) @unlink($tmp);
+        foreach ($maskFiles as $maskFile) @unlink($maskFile);
         if ($raw === false) throw new RuntimeException('Error conectando con OpenAI: '.$error, 502);
         $data = json_decode((string)$raw, true);
         if (!is_array($data) || $status < 200 || $status >= 300) {

@@ -16,6 +16,7 @@ import {
   showLoading, hideLoading, updateTopbar, updateSaveState, updateViewportUI, setEmptyState,
   renderLayers, renderLayerProps, renderRefs, renderVersions, renderProjects, renderAssets,
   renderRecipes, setActiveModel, switchLeftTab, switchRightTab, setToolUI, paintStorageInfo,
+  pintarRellenoRango, sincronizarRangos,
 } from './ui.js?v=20261210';
 import {
   server, saveNow, scheduleSave, listProjects, loadProject, deleteProject, saveVersion,
@@ -43,6 +44,9 @@ const BUILD = 'v1.6.1 · 2026-10-26 · modelos protegidos con la contraseña de 
 
 let generationBusy = false;
 let pendingResult = null;
+/* Relleno de máscara encolado con Flow: qué trabajos son y sobre qué capa y caja
+   se compone el resultado cuando el PC termina. */
+let rellenoFlow = null;
 
 /* ══════════════════════ Arranque ══════════════════════ */
 async function boot() {
@@ -381,6 +385,32 @@ function fitInside(width, height, maxW, maxH) {
   const scale = Math.min(maxW / width, maxH / height, 1);
   return { w: Math.max(1, Math.round(width * scale)), h: Math.max(1, Math.round(height * scale)) };
 }
+
+/* ── Cursor del pincel: un círculo del tamaño real, no una cruz ──
+   El cursor del sistema se oculta con `cursor: none` (tools.js) y este círculo
+   sigue al ratón con el diámetro del pincel multiplicado por el zoom. */
+function refrescarCursorPincel(event) {
+  const circle = $('brushCursor');
+  if (!circle) return;
+  const dentro = event && event.target instanceof Element && event.target.closest('#stageInner');
+  const activo = Boolean(state.doc) && state.selection.tool === 'mask' && dentro;
+  circle.classList.toggle('is-visible', activo);
+  circle.classList.toggle('is-eraser', state.ui.maskMode === 'erase');
+  if (!activo) return;
+  const diametro = Math.max(6, (state.ui.brushSize || 80) * (state.ui.zoom || 1));
+  circle.style.width = `${diametro}px`;
+  circle.style.height = `${diametro}px`;
+  circle.style.left = `${event.clientX}px`;
+  circle.style.top = `${event.clientY}px`;
+}
+
+function ocultarCursorPincel() {
+  const circle = $('brushCursor');
+  if (circle) circle.classList.remove('is-visible');
+}
+
+window.__uisCursorPincel = (event) => refrescarCursorPincel(event);
+window.__uisOcultarCursorPincel = () => ocultarCursorPincel();
 
 /* ══════════════════════ Barra superior ══════════════════════ */
 function bindTopbar() {
@@ -939,7 +969,10 @@ function bindCanvas() {
   handle.addEventListener('pointerup', () => { dragging = false; });
 
   on('pointer:doc', ({ x, y }) => { $('statusCursor').textContent = `${x}, ${y}`; });
-  on('tool:change', ({ tool }) => setToolUI(tool));
+  on('tool:change', ({ tool }) => {
+    setToolUI(tool);
+    if (tool !== 'mask') ocultarCursorPincel();
+  });
   on('text:edit', ({ layerId }) => {
     const layer = getLayer(layerId);
     if (!layer) return;
@@ -1342,6 +1375,13 @@ function showResultPreview(result) {
 async function acceptResult(mode) {
   const result = pendingResult;
   if (!result) return;
+  // Relleno de máscara: NUNCA se pega la imagen entera del proveedor. Se recorta
+  // a lo pintado y entra como capa propia (antes salía centrada y por eso el
+  // cambio aparecía donde le daba la gana).
+  if (result.job?.kind === 'inpaint') {
+    await aplicarRellenoDirecto(result);
+    return;
+  }
   const blob = dataUrlToBlob(result.dataUrl);
   const dims = await readImageDimensions(blob);
   const resource = addResource({ name: `${mode === 'variant' ? 'variante' : 'ia'}-${Date.now()}.png`, mime: 'image/png', blob, width: dims.width, height: dims.height });
@@ -1386,6 +1426,236 @@ function discardResult() {
   $('aiPreviewImg').src = '';
 }
 
+/* ══════════════════════ Relleno de máscara ══════════════════════
+   El proveedor puede devolver la imagen entera (y Flow no acepta máscaras), así
+   que el resultado SIEMPRE se recorta a lo pintado y entra como capa propia: lo
+   de fuera de la máscara no se toca. */
+
+/** Carga una imagen desde data: URL. */
+function cargarImagen(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('No se pudo leer la imagen del resultado.'));
+    img.src = src;
+  });
+}
+
+/** Máscara en alfa (blanco = se queda): lo pintado, o todo menos lo pintado. */
+function mascaraAlfaDeCapa(layer) {
+  const doc = state.doc;
+  const pintado = renderer.maskCanvasFor(layer);
+  if (!layer?.mask?.inverted) return pintado;
+  const canvas = document.createElement('canvas');
+  canvas.width = doc.width;
+  canvas.height = doc.height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.drawImage(pintado, 0, 0);
+  ctx.globalCompositeOperation = 'source-over';
+  return canvas;
+}
+
+/** Máscara para el proveedor: el modelo edita donde hay TRANSPARENCIA. */
+function mascaraParaProveedor(layer) {
+  const doc = state.doc;
+  const pintado = renderer.maskCanvasFor(layer);
+  const canvas = document.createElement('canvas');
+  canvas.width = doc.width;
+  canvas.height = doc.height;
+  const ctx = canvas.getContext('2d');
+  if (layer?.mask?.inverted) {
+    // Se edita todo menos lo pintado: lo pintado se deja opaco.
+    ctx.drawImage(pintado, 0, 0);
+  } else {
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.drawImage(pintado, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  return canvas;
+}
+
+/**
+ * Recorta el resultado del proveedor a lo pintado y lo deja como recurso.
+ * `caja` permite escalar el resultado a una región concreta (relleno por recorte
+ * con Flow); sin caja se escala al documento completo.
+ */
+async function componerRellenoEnMascara(layer, dataUrl, caja = null) {
+  const doc = state.doc;
+  if (!doc || !layer) return null;
+  try {
+    const img = await cargarImagen(dataUrl);
+    const parche = document.createElement('canvas');
+    parche.width = doc.width;
+    parche.height = doc.height;
+    const ctx = parche.getContext('2d');
+    const cajaFinal = caja || { x: 0, y: 0, w: doc.width, h: doc.height };
+    ctx.drawImage(img, cajaFinal.x, cajaFinal.y, cajaFinal.w, cajaFinal.h);
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(mascaraAlfaDeCapa(layer), 0, 0, doc.width, doc.height);
+    ctx.globalCompositeOperation = 'source-over';
+    const blob = await canvasToBlob(parche, 'image/png');
+    return addResource({
+      name: `relleno-${Date.now()}.png`,
+      mime: 'image/png',
+      blob,
+      width: parche.width,
+      height: parche.height,
+    });
+  } catch (error) {
+    console.error('Relleno de máscara: no se pudo componer', error);
+    return null;
+  }
+}
+
+/** Añade el relleno como capa propia, encima y alineada con el documento. */
+function anadirCapaDeRelleno(recurso, etiqueta) {
+  const doc = state.doc;
+  const capa = makeImageLayer({
+    name: `Relleno de máscara · ${etiqueta}`,
+    resourceId: recurso.id,
+    x: 0,
+    y: 0,
+    w: doc.width,
+    h: doc.height,
+  });
+  mutate('relleno de máscara', () => { doc.layers.push(capa); });
+  selectLayer(capa.id);
+  setEmptyState(false);
+  renderLayers();
+  renderAssets();
+  renderer.requestRender('relleno');
+  scheduleSave('relleno');
+  return capa;
+}
+
+/** Caja de la máscara en coordenadas del documento, con margen alrededor. */
+function cajaDeLaMascara(layer, doc) {
+  const trazos = (layer?.mask?.strokes || []).filter((trazo) => trazo.mode !== 'erase');
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const trazo of trazos) {
+    const radio = Math.max(1, (trazo.size || 1) / 2);
+    for (const punto of trazo.pts || []) {
+      x0 = Math.min(x0, punto[0] - radio);
+      y0 = Math.min(y0, punto[1] - radio);
+      x1 = Math.max(x1, punto[0] + radio);
+      y1 = Math.max(y1, punto[1] + radio);
+    }
+  }
+  if (!Number.isFinite(x0)) return { x: 0, y: 0, w: doc.width, h: doc.height };
+  const margen = Math.max(48, Math.round(Math.max(x1 - x0, y1 - y0) * 0.3));
+  const x = clamp(Math.floor(x0 - margen), 0, Math.max(0, doc.width - 8));
+  const y = clamp(Math.floor(y0 - margen), 0, Math.max(0, doc.height - 8));
+  const w = clamp(Math.ceil(x1 + margen) - x, 8, doc.width - x);
+  const h = clamp(Math.ceil(y1 + margen) - y, 8, doc.height - y);
+  return { x, y, w, h };
+}
+
+/** Proporción de Flow más parecida a la caja (Flow solo admite estas). */
+function ratioFlowParaCaja(w, h) {
+  const disponibles = FLOW_IMAGE_RATIOS;
+  const objetivo = w / Math.max(1, h);
+  let mejor = disponibles[0];
+  let distancia = Infinity;
+  for (const ratio of disponibles) {
+    const [rw, rh] = ratio.split(':').map(Number);
+    const d = Math.abs(rw / rh - objetivo);
+    if (d < distancia) { distancia = d; mejor = ratio; }
+  }
+  return mejor;
+}
+
+/** Ajusta la caja a la proporción exacta pedida (sin cortar lo pintado). */
+function ajustarCajaAlRatio(caja, ratio) {
+  const doc = state.doc;
+  const [rw, rh] = ratio.split(':').map(Number);
+  const objetivo = rw / rh;
+  let { x, y, w, h } = caja;
+  if (w / h < objetivo) {
+    const nuevoW = Math.min(doc.width, Math.round(h * objetivo));
+    x = clamp(Math.round(x - (nuevoW - w) / 2), 0, Math.max(0, doc.width - nuevoW));
+    w = nuevoW;
+  } else {
+    const nuevoH = Math.min(doc.height, Math.round(w / objetivo));
+    y = clamp(Math.round(y - (nuevoH - h) / 2), 0, Math.max(0, doc.height - nuevoH));
+    h = nuevoH;
+  }
+  return { x, y, w, h };
+}
+
+/** Relleno con un modelo de Flow (Nano Banana 3): se recorta la zona, se edita
+ *  y el parche se compone dentro de la máscara cuando el PC termina. */
+async function encolarRellenoFlow(layer, prompt, etiqueta) {
+  const doc = state.doc;
+  const composite = renderer.compositeToCanvas();
+  let caja = cajaDeLaMascara(layer, doc);
+  const ratio = ratioFlowParaCaja(caja.w, caja.h);
+  caja = ajustarCajaAlRatio(caja, ratio);
+
+  const recorte = document.createElement('canvas');
+  recorte.width = Math.max(1, Math.round(caja.w));
+  recorte.height = Math.max(1, Math.round(caja.h));
+  recorte.getContext('2d').drawImage(
+    composite,
+    caja.x, caja.y, caja.w, caja.h,
+    0, 0, recorte.width, recorte.height,
+  );
+
+  const jobs = await createFlowImage({
+    prompt,
+    model: state.ui.model,
+    ratio,
+    images: [recorte.toDataURL('image/png')],
+    mode: 'edit',
+    count: 1,
+  });
+  const ids = jobs.map((job) => job.id);
+  rellenoFlow = { ids: new Set(ids), layerId: layer.id, caja, etiqueta };
+  watchFlowJobs(ids, { source: 'image' });
+  toast(`Relleno encolado con ${etiqueta}: cuando el PC termine se aplicará solo dentro de lo pintado.`, 'ok', { duration: 9000 });
+  return ids;
+}
+
+/** Aplica el resultado de Flow recortado a la máscara (capa nueva). */
+async function aplicarRellenoFlow(job) {
+  if (!rellenoFlow) return;
+  const { layerId, caja, etiqueta } = rellenoFlow;
+  rellenoFlow.ids.delete(job.id);
+  if (!rellenoFlow.ids.size) rellenoFlow = null;
+  try {
+    const layer = getLayer(layerId);
+    if (!layer) { toast('La capa del relleno ya no existe: el resultado queda en Biblioteca.', 'warn'); return; }
+    const blob = await fetchFlowBlob(job);
+    const dataUrl = await blobToDataUrl(blob);
+    const recurso = await componerRellenoEnMascara(layer, dataUrl, caja);
+    if (!recurso) { toast('No se pudo recortar el relleno a la máscara: no se ha aplicado nada.', 'error'); return; }
+    void uploadResource(recurso);
+    anadirCapaDeRelleno(recurso, etiqueta);
+    toast('Relleno aplicado dentro de la máscara, como capa nueva.', 'ok');
+  } catch (error) {
+    toast(`No se pudo aplicar el relleno: ${error.message}`, 'error');
+  }
+}
+
+/** Aplica el resultado de un proveedor directo (ya venía recortado por la máscara). */
+async function aplicarRellenoDirecto(result) {
+  const layer = getLayer(result.layerId) || getLayer();
+  if (!layer) { toast('Selecciona la capa donde aplicar el relleno y vuelve a aceptarlo.', 'warn'); return; }
+  const recurso = await componerRellenoEnMascara(layer, result.dataUrl);
+  if (!recurso) { toast('No se pudo recortar el relleno a la máscara: no se ha aplicado nada.', 'error'); return; }
+  void uploadResource(recurso);
+  anadirCapaDeRelleno(recurso, modelById(state.ui.model)?.label || 'IA');
+  discardResult();
+  toast('Relleno aplicado dentro de la máscara, como capa nueva.', 'ok');
+}
+
 async function runInpaint() {
   const layer = getLayer();
   if (!layer) { toast('Selecciona la capa que quieres editar.', 'warn'); return; }
@@ -1396,27 +1666,37 @@ async function runInpaint() {
     toast('El inpainting necesita el proxy del servidor y una clave configurada.', 'error');
     return;
   }
-  // El relleno de máscara lo hacen los proveedores directos: el motor de Flow no
-  // admite máscaras. Si hay un modelo de Flow elegido, se usa IMAGE 2 y se avisa.
   const elegido = modelById(state.ui.model);
-  const modeloInpaint = elegido?.provider === 'flow' ? 'openai-image-2-low' : state.ui.model;
+  // Con un modelo de Flow (Nano Banana 3) el relleno va por la cola del PC: se
+  // recorta la zona pintada, se edita con el modelo elegido y el parche se
+  // compone dentro de la máscara al terminar. Flow no acepta máscaras, pero el
+  // recorte garantiza que lo de fuera de lo pintado no cambie.
   if (elegido?.provider === 'flow') {
-    toast('Para rellenar la máscara se usa IMAGE 2: el motor de Flow no admite máscaras.', 'warn', { duration: 8000 });
+    showLoading('Rellenando la máscara…', `Se encola en tu PC con ${elegido.label}.`);
+    try {
+      await encolarRellenoFlow(layer, prompt, elegido.label);
+    } catch (error) {
+      toast(`No se pudo encolar el relleno: ${error.message}`, 'error');
+    } finally {
+      hideLoading();
+    }
+    return;
   }
   showLoading('Rellenando la máscara…', 'Se envía la composición y la máscara al proveedor.');
   try {
     const composite = renderer.compositeToCanvas();
-    const mask = renderer.maskToCanvas(layer);
+    const mask = mascaraParaProveedor(layer);
     const job = await generate({
       prompt,
-      model: modeloInpaint,
+      model: state.ui.model,
       aspect: '1:1',
       images: [composite.toDataURL('image/png')],
       mask: mask.toDataURL('image/png'),
       kind: 'inpaint',
     });
     if (job?.error) throw new Error(job.error);
-    pendingResult = { job, dataUrl: job.image.startsWith('data:') ? job.image : `data:${job.mimeType || 'image/png'};base64,${job.image}` };
+    // Se guarda la capa de origen: al aceptar, el relleno se recorta a SU máscara.
+    pendingResult = { job, layerId: layer.id, dataUrl: job.image.startsWith('data:') ? job.image : `data:${job.mimeType || 'image/png'};base64,${job.image}` };
     showResultPreview(pendingResult);
   } catch (error) {
     toast(`El inpainting falló: ${error.message}`, 'error');
@@ -1917,7 +2197,12 @@ function watchFlowJobs(ids, { source = 'image', autoPreview = false } = {}) {
           flowWatch.ids.delete(job.id);
           toast(`${job.type === 'video' ? 'Vídeo' : 'Imagen'} listo: ${job.id.slice(0, 8)}. Está en Biblioteca.`, 'ok');
           void refreshLibrary();
-          if (autoPreview && job.type === 'image' && source === 'image') showFlowPreview(job);
+          // Relleno de máscara con Flow: se compone dentro de lo pintado.
+          if (rellenoFlow?.ids.has(job.id) && job.type === 'image') {
+            void aplicarRellenoFlow(job);
+          } else if (autoPreview && job.type === 'image' && source === 'image') {
+            showFlowPreview(job);
+          }
         } else if (job.status === 'failed') {
           flowWatch.ids.delete(job.id);
           toast(job.error || 'Un trabajo de Flow falló. Revisa Biblioteca para reintentarlo.', 'error', { duration: 10000 });
@@ -2785,6 +3070,13 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('uis:tab', (event) => switchLeftTab(event.detail.tab));
   setInterval(() => { if (state.flags.dirty && !state.ui.saving) scheduleSave('interval', 0); }, 30000);
   setInterval(updateUtilities, 4000);
+  // Deslizadores: la pista debe marcar el valor real desde el primer momento y
+  // mientras se arrastra (el CSS pinta la parte recorrida con --fill).
+  sincronizarRangos();
+  document.addEventListener('input', (event) => {
+    const input = event.target;
+    if (input instanceof HTMLInputElement && input.type === 'range') pintarRellenoRango(input);
+  }, true);
 
   /* El estado de Flow se refresca solo cada 45 s y al volver a la pestaña.
      Sin esto la pastilla solo cambiaba al pulsar su botón, así que con el PC
