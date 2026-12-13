@@ -1,3 +1,8 @@
+20261213j-flow-studio-v2 2026-12-13
+Mensaje legible cuando Flow se cuelga o cierra sin imagen: la tarjeta explica
+que no se ha generado nada y que se reintente, en vez de mostrar el
+RuntimeError técnico. app.20261213d.js.
+
 20261213i-flow-studio-v2 2026-12-13
 Nano Banana 3 pasa a ser el modelo por defecto (gratis y con los 14 formatos).
 El desplegable habilita los 14 con NB3, 5 con el resto de Flow y 10 con API.
