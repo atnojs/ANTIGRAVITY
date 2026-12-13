@@ -39,8 +39,16 @@ Una entrada por sesión de trabajo relevante.
   y el lienzo se centra en el espacio útil (36 px más arriba por la reserva de las barras) — se
   etiqueta «Ajustar al espacio (deja sitio a las barras)». Además las cajas se vuelven a ceñir cuando
   termina de cargar la tipografía (`document.fonts.ready`).
-- **Commits:** `0327166a` (caja ceñida y esquinas proporcionales) y `3f18a182` (centro vertical,
-  rama servidor y ayuda).
+- **Commits:** `0327166a` (caja ceñida y esquinas proporcionales), `3f18a182` (centro vertical,
+  rama servidor y ayuda) y `8a9bc1e8` (el anclaje vertical usa el centro del **bloque de texto**, no el
+  de la caja, y `applyTextOptions` le pasa la tipografía anterior).
+- **Segunda vuelta de verificación:** **REWORK 91,6** con un defecto medio nuevo (D4): con una caja
+  **más baja** que el texto (`900×40`) el ajuste movía el texto 19 px, porque `paintText` pega el texto
+  arriba cuando la caja no le cabe y yo conservaba el centro de la caja. Corregido en `8a9bc1e8`:
+  el centro que se conserva es el del bloque de texto tal y como se pinta
+  (`y + max(0,(h−altoTexto)/2) + altoTexto/2`), con la tipografía anterior cuando el texto acaba de
+  cambiar. Medido: caja 900×40 → 369×78 con el borde superior visual intacto (Δ0,0) y
+  2 líneas → «corto» con Δcentro 0,0.
 
 ---
 

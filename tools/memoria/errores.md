@@ -13,9 +13,11 @@
   Y si la caja es un dato derivado, se recalcula al cargar, no se guarda como si fuera diseño.
 - **Corrección (verificación independiente):** el ceñido movía `x` pero **no `y`**, y el texto se pinta
   centrado en la caja: al pasar de dos líneas a una el contenido saltaba 39 px hacia arriba (111 px al
-  abrir cajas viejas altas). Ahora `y` se ajusta en `(h_viejo − h_nuevo)/2`. Medido: Δcentro 0,0 en
-  ambos casos. Si algún día se decide anclar el texto arriba, este ajuste debe cambiar a la vez que
-  `paintText`.
+  abrir cajas viejas altas). Ahora se conserva el centro del **bloque de texto tal y como se pinta**:
+  `y + max(0,(h − altoTexto)/2) + altoTexto/2`, usando la tipografía anterior cuando el texto acaba de
+  cambiar. Ojo: en cajas **más bajas** que el texto, `paintText` lo pega arriba (`startY = 0`), así que
+  conservar el centro de la caja movía el texto 19 px; por eso el ancla es el bloque, no la caja.
+  Medido: Δcentro 0,0 en los tres casos (2 líneas→1, 900×300, 900×40).
 
 ## 2026-12-13 (8) — Los tiradores de esquina deformaban el objeto
 
