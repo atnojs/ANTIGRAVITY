@@ -759,11 +759,15 @@ export function measureTextLayer(layer) {
 
 /**
  * Ajusta `w`/`h` de la capa de texto a lo que ocupa de verdad.
- * Con `keepAnchor` se conserva el punto de anclaje: el horizontal según la
- * alineación (centro del texto, borde izquierdo o derecho) y el vertical en el
- * centro, que es donde se pinta el texto cuando la caja era más alta que él.
+ *
+ * Con `keepAnchor` se conserva el punto de anclaje: en horizontal, el de la
+ * alineación (centro del texto, borde izquierdo o derecho); en vertical, el
+ * **centro del bloque de texto tal y como se estaba pintando**, que no siempre
+ * es el centro de la caja: `paintText` centra el texto si la caja es más alta
+ * que él y lo pega arriba si es más baja. `before` permite pasar la tipografía
+ * anterior cuando el texto acaba de cambiar (edición en el panel).
  */
-export function fitTextLayer(layer, { keepAnchor = true } = {}) {
+export function fitTextLayer(layer, { keepAnchor = true, before = null } = {}) {
   if (!layer || layer.type !== 'text') return false;
   const { width, height } = measureTextLayer(layer);
   const newW = Math.max(4, Math.round(width));
@@ -773,9 +777,11 @@ export function fitTextLayer(layer, { keepAnchor = true } = {}) {
     const align = layer.align === 'right' ? 'right' : layer.align === 'left' ? 'left' : 'center';
     if (align === 'center') layer.x = Math.round(layer.x + (layer.w - newW) / 2);
     else if (align === 'right') layer.x = Math.round(layer.x + (layer.w - newW));
-    // Vertical: el texto se pinta centrado en la caja, así que al cambiar el
-    // alto hay que mover `y` para que no dé un salto hacia arriba.
-    layer.y = Math.round(layer.y + (layer.h - newH) / 2);
+
+    const altoTextoAntes = before ? measureTextLayer({ ...layer, ...before }).height : newH;
+    const inicioAntes = Math.max(0, (layer.h - altoTextoAntes) / 2);
+    const centroAntes = layer.y + inicioAntes + altoTextoAntes / 2;
+    layer.y = Math.round(centroAntes - newH / 2);
   }
   layer.w = newW;
   layer.h = newH;

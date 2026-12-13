@@ -668,6 +668,14 @@ function closePanels() {
 
 function applyTextOptions(layer) {
   mutate('editar texto', () => {
+    // Tipografía de partida: sirve para que al ceñir la caja el texto no salte.
+    const antes = {
+      text: layer.text,
+      fontSize: layer.fontSize,
+      weight: layer.weight,
+      letterSpacing: layer.letterSpacing,
+      lineHeight: layer.lineHeight,
+    };
     layer.text = $('textContent').value || 'Texto';
     layer.name = layer.text.slice(0, 28);
     layer.fontSize = Number($('textSize').value);
@@ -676,7 +684,7 @@ function applyTextOptions(layer) {
     layer.align = $('textAlign').value;
     // La caja del texto es el propio texto: se vuelve a medir con la nueva
     // tipografía para que no quede un recuadro más grande que lo escrito.
-    fitTextLayer(layer, { keepAnchor: true });
+    fitTextLayer(layer, { keepAnchor: true, before: antes });
   });
   renderLayers();
   renderer.requestRender('text');
