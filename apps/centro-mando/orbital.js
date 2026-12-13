@@ -316,6 +316,11 @@
     $$('.reveal').forEach((el) => el.classList.add('is-visible'));
   }
 
+  function estaEnViewport(el) {
+    const rect = el.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < (window.innerHeight || document.documentElement.clientHeight);
+  }
+
   function asegurarStagger(el) {
     if (el.style.getPropertyValue('--i')) return;
     const padre = el.parentElement;
@@ -329,20 +334,28 @@
   }
 
   function iniciarObserver() {
-    if (!('IntersectionObserver' in window)) {
+    if (typeof window.IntersectionObserver !== 'function') {
       revelarTodo();
       return;
     }
-    observer = new IntersectionObserver((entradas) => {
-      entradas.forEach((entrada) => {
-        if (!entrada.isIntersecting) return;
-        entrada.target.classList.add('is-visible');
-        observer.unobserve(entrada.target);
+    try {
+      observer = new IntersectionObserver((entradas) => {
+        entradas.forEach((entrada) => {
+          if (!entrada.isIntersecting) return;
+          entrada.target.classList.add('is-visible');
+          observer.unobserve(entrada.target);
+        });
+      }, {
+        // Un panel abierto con 53 enlaces puede medir más de 6.000 px: exigir un
+        // 12 % de su altura es imposible en un viewport normal. Con threshold 0
+        // se revela en cuanto asoma un píxel, sin depender del tamaño del bloque.
+        threshold: 0,
+        rootMargin: '0px 0px -10% 0px'
       });
-    }, {
-      threshold: 0.12,
-      rootMargin: '0px 0px -2% 0px'
-    });
+    } catch (_) {
+      observer = null;
+      revelarTodo();
+    }
   }
 
   function refrescarRevelados(root = document) {
@@ -352,9 +365,22 @@
       return;
     }
     if (!observer) iniciarObserver();
+    if (!observer) {
+      revelarTodo();
+      return;
+    }
+
     objetivos.forEach((el) => {
       asegurarStagger(el);
-      if (!el.classList.contains('is-visible')) observer.observe(el);
+      if (el.classList.contains('is-visible')) return;
+      // Red de seguridad: lo que ya está en pantalla se revela sin esperar al
+      // observer. Así el primer frame nunca queda vacío aunque el callback
+      // tarde o el bloque sea enorme.
+      if (estaEnViewport(el)) {
+        el.classList.add('is-visible');
+      } else {
+        observer.observe(el);
+      }
     });
   }
 
@@ -477,6 +503,12 @@
       if (ctx) dibujar(lienzo.tiempo || 18000);
     }
   };
+
+  // Red de seguridad independiente del observer: si algo falla durante el
+  // arranque o el callback no llega, ningún .reveal puede quedarse invisible.
+  window.setTimeout(() => {
+    $$('.reveal:not(.is-visible)').forEach((el) => el.classList.add('is-visible'));
+  }, 1200);
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', iniciar, { once: true });
