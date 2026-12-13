@@ -22,7 +22,7 @@ Una entrada por sesión de trabajo relevante.
   ningún `20261213`; `git diff 20258a2c HEAD -- apps/flow_studio_hoola` vacío. La copia responde 200 con
   `app.hoola.20261213a.css` + `app.20261213b.js`, consola limpia, sin scroll horizontal y masonry 3/2/1
   (1440/768/390); Lighthouse 100/100/100/100; `flow_queue.php` ping y `api.php?action=state` OK.
-- **Gate:** **BLOCKED** declarado (86,1). La generación real no se ejecutó: la contraseña de
+- **Gate:** **BLOCKED** declarado (86,9). La generación real no se ejecutó: la contraseña de
   `.private/password-acceso.txt` devuelve 401 y el usuario decidió omitir la prueba. Autoevaluación:
   `tools/evidencias/2026-12-13-flow-studio/AUTOEVALUACION.md`.
 - **Commits:** `279e5e83` (restauración + copia) y `b7f60a50` (skill).

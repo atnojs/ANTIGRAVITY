@@ -23,28 +23,39 @@
 | A9 | Evidencias y trazabilidad | 5 | 8,0 | `version.txt`, commits, capturas antes/después, este informe. Falta evidencia de generación. |
 | A10 | Claridad y limpieza | 3 | 9,0 | Catálogo centralizado; assets versionados por fecha; copia separada de la original. |
 
-**Total truncado:** (9,5×18 + 8,0×15 + 7,5×13 + 9,5×10 + 9,0×12 + 8,5×10 + 9,0×8 + 9,0×6 + 8,0×5 + 9,0×3) / 10 = **86,1**.
+**Total truncado:** (9,5×18 + 8,0×15 + 7,5×13 + 9,5×10 + 9,0×12 + 8,5×10 + 9,0×8 + 9,0×6 + 8,0×5 + 9,0×3) / 10 = **86,9**.
 
 ## 2. Condiciones D1–D7
 
 | Condición | Resultado |
 |---|---|
-| D1 · Total ≥ 90,0 | NO (86,1) |
+| D1 · Total ≥ 90,0 | NO (86,9) |
 | D2 · Ninguna nota < 7,0 | SÍ |
 | D3 · Críticos A1–A6 ≥ 9,0 | NO (A2 8,0 · A3 7,5 · A6 8,5) |
 | D4 · Cero defectos B/M/Med | NO (bloqueante: generación sin verificar) |
 | D5 · Máx. 3 mejoras menores | SÍ |
 | D6 · Evidencia de afirmaciones críticas | NO (generación sin ejecutar) |
-| D7 · Autoevaluación + scorecard ligados a versión | SÍ |
+| D7 · Autoevaluación + scorecard ligados a versión | SÍ (scorecard independiente de `verificador-flow`, ronda 2: 85,1) |
 
 ## 3. Decisión
 
 **NO ENTREGO / BLOCKED.** Interfaz, catálogo, copia, original restaurada y accesibilidad verificados; **no se ha podido ejecutar ninguna generación real** (la contraseña de `.private/password-acceso.txt` devuelve 401 y el usuario decidió omitir la prueba). `autocalidad-90` §8-bis y D6 prohíben declarar PASS sin ese flujo.
 
+## 3-bis. Scorecard independiente (ronda 2)
+
+`verificador-flow` reprodujo el estado final sobre `279e5e83`: **85,1** y veredicto **BLOCKED**. Defectos abiertos:
+
+- **D1 · Bloqueante:** generación real no ejecutada (login 401; el usuario decidió omitirla).
+- **D2 · Medio:** selector apilado y Flow primero; pendiente de aprobación expresa del usuario o de pasar al patrón canónico de dos filas.
+- **D3–D7 · Menores:** total de este documento (corregido a 86,9), D7 (ya se cumple con este scorecard), comentario `20261213a` frente a JS `20261213b`, campo `note` muerto y copy de la compuerta compartida (fuera del alcance de la copia).
+
+El código queda **congelado en `279e5e83`**; este documento y la bitácora se corrigen sin tocar la app para no invalidar el scorecard.
+
 ## 4. Qué falta para PASS
 
 1. Credencial válida de `PW_ACCESS` y **una generación real** (Flow Lite) en la copia, con recarga, historial y captura.
-2. Repetir la verificación independiente sobre el commit final.
+2. Aprobar expresamente la adaptación del selector (D2) o pasarlo al patrón de dos filas.
+3. Repetir la verificación independiente sobre el commit final.
 
 ## 5. Riesgos y decisiones
 
