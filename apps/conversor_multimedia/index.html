@@ -56,7 +56,7 @@ body{padding:16px;max-width:1100px;margin:0 auto}
 @media(max-width:700px){.columns{grid-template-columns:minmax(0,1fr)}.columns>.card{min-width:0}}
 
 /* Format bar */
-.format-bar{display:flex;align-items:center;gap:8px;background:var(--bg);border:2px solid var(--pink);border-radius:var(--radius);padding:6px 10px;margin-bottom:10px}
+.format-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);border:2px solid var(--pink);border-radius:var(--radius);padding:6px 10px;margin-bottom:10px}
 .format-bar select{border:none;background:transparent;font-weight:700;font-size:13px;color:var(--pink);outline:none;cursor:pointer;padding:4px}
 .format-bar input[type=range]{flex:1;min-width:60px;border:none;outline:none}
 .format-bar .bar-pct{font-size:11px;color:var(--text-dim);min-width:32px;text-align:right;font-weight:600}
@@ -163,6 +163,49 @@ body{max-width:1250px;margin:0 auto;padding:16px;background:transparent}
 #image-history-grid::-webkit-scrollbar-track,#video-history-list::-webkit-scrollbar-track{background:rgba(0,16,24,.45);border-radius:999px}
 #image-history-grid::-webkit-scrollbar-thumb,#video-history-list::-webkit-scrollbar-thumb{background:var(--cyan);border-radius:999px;border:2px solid rgba(0,16,24,.45)}
 #image-history-grid:focus-visible,#video-history-list:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+
+/* ===== Visor ampliado: imágenes generadas y del historial ===== */
+.img-grid-item .img-grid-actions{z-index:3}
+.img-grid-item .img-zoom-btn{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:0;border:0;border-radius:inherit;background:transparent;color:var(--cyan);font-family:var(--font);cursor:zoom-in;overflow:hidden}
+.img-grid-item .img-zoom-btn img{display:block;width:100%;height:100%;object-fit:contain}
+.img-zoom-btn::after{content:'⤢';position:absolute;top:6px;right:6px;display:flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border:1px solid var(--border-cyan);border-radius:999px;background:rgba(0,16,24,.78);box-shadow:0 0 10px rgba(0,208,208,.22);color:var(--cyan);font-size:12px;font-weight:700;letter-spacing:.02em;transition:background .2s,color .2s,box-shadow .2s}
+.img-zoom-btn:hover::after,.img-zoom-btn:focus-visible::after{content:'⤢ Ampliar';background:linear-gradient(135deg,var(--cyan),var(--green));box-shadow:0 0 14px rgba(0,208,208,.45);color:#001018}
+.img-zoom-btn:focus-visible{outline:3px solid var(--cyan);outline-offset:-3px}
+
+.lightbox{position:fixed;inset:0;z-index:30000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 0%,rgba(0,208,208,.14),transparent 55%),rgba(0,8,14,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overscroll-behavior:contain;animation:lightbox-in .18s ease-out}
+.lightbox[hidden]{display:none}
+@keyframes lightbox-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+.lightbox-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lightbox-stage img{max-width:calc(100vw - 132px);max-height:calc(100vh - 148px);width:auto;height:auto;object-fit:contain;border:2px solid rgba(0,208,208,.35);border-radius:12px;box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 26px rgba(0,208,208,.18);cursor:zoom-out;user-select:none;-webkit-user-drag:none}
+.lightbox-bar{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:12px 14px;background:linear-gradient(180deg,rgba(0,8,14,.94) 0%,rgba(0,8,14,.6) 62%,transparent 100%);pointer-events:none}
+.lightbox-bar>*{pointer-events:auto}
+.lightbox-info{min-width:0;display:flex;flex-direction:column;gap:3px}
+.lightbox-name{max-width:min(50vw,560px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cyan);font-size:14px;font-weight:400;letter-spacing:.03em}
+.lightbox-meta{color:var(--text-dim);font-family:var(--mono);font-size:11px;letter-spacing:.02em}
+.lightbox-tools{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.lightbox-counter{padding:5px 10px;border:1px solid var(--border-cyan);border-radius:999px;background:rgba(0,16,24,.6);color:var(--text-dim);font-family:var(--mono);font-size:11px;white-space:nowrap}
+.lightbox-btn,.lightbox-close{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:1px solid var(--border-cyan);border-radius:var(--radius-sm);background:rgba(0,16,24,.74);color:var(--cyan);font-family:var(--font);font-size:12px;font-weight:600;letter-spacing:.03em;cursor:pointer;transition:background .2s,border-color .2s,box-shadow .2s,color .2s}
+.lightbox-btn{padding:8px 14px}
+.lightbox-close{width:40px;height:40px;padding:0;border-radius:999px;font-size:15px}
+.lightbox-btn:hover,.lightbox-btn:focus-visible,.lightbox-close:hover,.lightbox-close:focus-visible{background:rgba(255,255,255,.08);border-color:var(--cyan);box-shadow:0 0 16px rgba(0,208,208,.32)}
+.lightbox-close:hover,.lightbox-close:focus-visible{background:linear-gradient(135deg,var(--cyan),var(--green));color:#001018}
+.lightbox-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;display:flex;align-items:center;justify-content:center;width:46px;height:66px;border:1px solid var(--border-cyan);border-radius:var(--radius-sm);background:rgba(0,16,24,.66);color:var(--cyan);font-family:var(--font);font-size:26px;line-height:1;cursor:pointer;transition:background .2s,box-shadow .2s,opacity .2s}
+.lightbox-nav.is-prev{left:12px}
+.lightbox-nav.is-next{right:12px}
+.lightbox-nav:hover:not(:disabled),.lightbox-nav:focus-visible:not(:disabled){background:rgba(0,208,208,.18);box-shadow:0 0 16px rgba(0,208,208,.35)}
+.lightbox-nav:disabled{opacity:.22;cursor:default}
+@media(max-width:640px){
+  .lightbox-stage img{max-width:calc(100vw - 18px);max-height:calc(100vh - 172px);border-radius:8px}
+  .lightbox-bar{padding:10px;gap:8px}
+  .lightbox-name{max-width:56vw;font-size:12px}
+  .lightbox-meta{font-size:10px}
+  .lightbox-btn{padding:7px 10px;min-height:38px;font-size:11px}
+  .lightbox-close{width:38px;height:38px}
+  .lightbox-counter{display:none}
+  .lightbox-nav{width:38px;height:54px;font-size:20px}
+  .lightbox-nav.is-prev{left:6px}
+  .lightbox-nav.is-next{right:6px}
+}
 </style>
 </head>
 <body>
@@ -331,6 +374,26 @@ body{max-width:1250px;margin:0 auto;padding:16px;background:transparent}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- ===== Visor ampliado de imágenes (generadas e historial) ===== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+  <div class="lightbox-stage" id="lightbox-stage">
+    <button type="button" class="lightbox-nav is-prev" id="lightbox-prev" aria-label="Imagen anterior">‹</button>
+    <img id="lightbox-img" alt="" draggable="false">
+    <button type="button" class="lightbox-nav is-next" id="lightbox-next" aria-label="Imagen siguiente">›</button>
+  </div>
+  <div class="lightbox-bar">
+    <div class="lightbox-info">
+      <strong class="lightbox-name" id="lightbox-title">Imagen</strong>
+      <span class="lightbox-meta" id="lightbox-meta"></span>
+    </div>
+    <div class="lightbox-tools">
+      <span class="lightbox-counter" id="lightbox-counter">1 / 1</span>
+      <button type="button" class="lightbox-btn" id="lightbox-download">⬇ Descargar</button>
+      <button type="button" class="lightbox-close" id="lb-close" aria-label="Cerrar el visor">✕</button>
+    </div>
+  </div>
+</div>
+
 <script src="./history-manager.js?v=2"></script>
 <script>
 'use strict';
@@ -464,8 +527,11 @@ function renderImageHistory() {
   }
   grid.innerHTML = entries.map(entry => {
     const url = historyUrl(entry);
+    const name = historyName(entry);
     return '<div class="img-grid-item">' +
-      '<img src="' + escapeHtml(url) + '" alt="' + escapeHtml(historyName(entry)) + '">' +
+      '<button type="button" class="img-zoom-btn" data-zoom-id="' + escapeHtml(entry.id) + '" title="Ver en grande" aria-label="Ver en grande: ' + escapeHtml(name) + '">' +
+      '<img src="' + escapeHtml(url) + '" alt="" loading="lazy" decoding="async">' +
+      '</button>' +
       '<div class="img-grid-actions" style="position:absolute;bottom:4px;left:50%;transform:translateX(-50%)">' +
       '<button type="button" class="btn-xs dl-btn" data-history-download data-history-type="image" data-history-id="' + escapeHtml(entry.id) + '">Descargar</button>' +
       '<button type="button" class="btn-xs history-delete-btn" data-history-delete data-history-id="' + escapeHtml(entry.id) + '">Eliminar</button>' +
@@ -572,6 +638,191 @@ if (typeof ResizeObserver === 'function') {
 window.addEventListener('resize', scheduleHistoryScrollSync);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleHistoryScrollSync);
 scheduleHistoryScrollSync();
+
+/* ============================================================ */
+/*  VISOR AMPLIADO: imágenes generadas y del historial           */
+/* ============================================================ */
+const lightboxEl = $('#lightbox');
+const lightboxStage = $('#lightbox-stage');
+const lightboxImg = $('#lightbox-img');
+const lightboxTitle = $('#lightbox-title');
+const lightboxMeta = $('#lightbox-meta');
+const lightboxCounter = $('#lightbox-counter');
+const lightboxPrev = $('#lightbox-prev');
+const lightboxNext = $('#lightbox-next');
+const lightboxDownload = $('#lightbox-download');
+const lightboxClose = $('#lb-close');
+const lightboxMain = $('#main-content');
+
+let lightboxItems = [];
+let lightboxIndex = 0;
+let lightboxReturnFocus = null;
+let lightboxBodyOverflow = '';
+let lightboxLoadToken = 0;
+
+function lightboxMetaText(item) {
+  const parts = [];
+  if (item && item.width && item.height) parts.push(item.width + ' × ' + item.height + ' px');
+  if (item && item.size) parts.push(fmtSize(item.size));
+  return parts.join(' · ');
+}
+
+function updateLightboxChrome() {
+  const item = lightboxItems[lightboxIndex];
+  if (!item) return;
+  lightboxTitle.textContent = item.name || 'Imagen';
+  lightboxTitle.title = item.name || '';
+  lightboxMeta.textContent = lightboxMetaText(item) || 'Cargando imagen…';
+  lightboxCounter.textContent = (lightboxIndex + 1) + ' / ' + lightboxItems.length;
+  const single = lightboxItems.length < 2;
+  lightboxPrev.disabled = single;
+  lightboxNext.disabled = single;
+}
+
+function showLightboxItem(index) {
+  lightboxIndex = index;
+  const item = lightboxItems[index];
+  if (!item) return;
+  updateLightboxChrome();
+  const token = ++lightboxLoadToken;
+  lightboxImg.onload = () => {
+    if (token !== lightboxLoadToken) return;
+    item.width = lightboxImg.naturalWidth;
+    item.height = lightboxImg.naturalHeight;
+    lightboxMeta.textContent = lightboxMetaText(item);
+  };
+  lightboxImg.onerror = () => {
+    if (token !== lightboxLoadToken) return;
+    lightboxMeta.textContent = 'No se pudo cargar la imagen';
+  };
+  lightboxImg.alt = item.name || 'Imagen ampliada';
+  lightboxImg.src = item.url;
+  if (lightboxImg.complete && lightboxImg.naturalWidth) {
+    item.width = lightboxImg.naturalWidth;
+    item.height = lightboxImg.naturalHeight;
+    lightboxMeta.textContent = lightboxMetaText(item);
+  }
+}
+
+function openLightbox(items, startIndex = 0) {
+  const list = (Array.isArray(items) ? items : []).filter(item => item && item.url);
+  if (!list.length) return toast('No hay ninguna imagen que ampliar', 'error');
+  lightboxItems = list;
+  lightboxReturnFocus = document.activeElement && typeof document.activeElement.focus === 'function' ? document.activeElement : null;
+  lightboxBodyOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+  if (lightboxMain) lightboxMain.inert = true;
+  lightboxEl.hidden = false;
+  showLightboxItem(Math.min(Math.max(Number(startIndex) || 0, 0), list.length - 1));
+  lightboxClose.focus({ preventScroll: true });
+}
+
+function closeLightbox() {
+  if (lightboxEl.hidden) return;
+  lightboxEl.hidden = true;
+  document.body.style.overflow = lightboxBodyOverflow;
+  if (lightboxMain) lightboxMain.inert = false;
+  lightboxLoadToken += 1;
+  lightboxItems = [];
+  lightboxIndex = 0;
+  lightboxImg.onload = null;
+  lightboxImg.onerror = null;
+  lightboxImg.removeAttribute('src');
+  lightboxImg.alt = '';
+  const target = lightboxReturnFocus;
+  lightboxReturnFocus = null;
+  if (target && document.contains(target) && typeof target.focus === 'function') target.focus({ preventScroll: true });
+}
+
+function stepLightbox(step) {
+  if (lightboxItems.length < 2) return;
+  const total = lightboxItems.length;
+  showLightboxItem((lightboxIndex + step + total) % total);
+}
+
+function openConvertLightbox(index) {
+  const items = convertResults.map(result => ({
+    url: result.dataUrl,
+    name: result.name,
+    size: result.blob ? result.blob.size : 0,
+    download: () => downloadBlob(result.blob, result.name)
+  }));
+  openLightbox(items, index);
+}
+
+function openImageHistoryLightbox(entryId) {
+  const entries = historyEntries('image').filter(entry => historyUrl(entry));
+  const items = entries.map(entry => ({
+    url: historyUrl(entry),
+    name: historyName(entry),
+    size: Number(historyData(entry).size) || 0,
+    download: () => downloadHistoryEntry(entry)
+  }));
+  const index = entries.findIndex(entry => entry.id === entryId);
+  openLightbox(items, index < 0 ? 0 : index);
+}
+
+$('#convert-results-grid').addEventListener('click', event => {
+  const trigger = event.target.closest('[data-zoom-ridx]');
+  if (!trigger) return;
+  openConvertLightbox(Number(trigger.dataset.zoomRidx));
+});
+
+$('#image-history-grid').addEventListener('click', event => {
+  const trigger = event.target.closest('[data-zoom-id]');
+  if (!trigger) return;
+  openImageHistoryLightbox(trigger.dataset.zoomId);
+});
+
+lightboxClose.addEventListener('click', closeLightbox);
+lightboxPrev.addEventListener('click', () => stepLightbox(-1));
+lightboxNext.addEventListener('click', () => stepLightbox(1));
+
+/* Un clic sobre la imagen o el fondo cierra el visor. El módulo lightbox-zoom
+   se traga el clic cuando termina un arrastre, así que mover la imagen no cierra. */
+lightboxStage.addEventListener('click', event => {
+  if (event.target.closest('button,a,input,select,textarea')) return;
+  closeLightbox();
+});
+
+lightboxDownload.addEventListener('click', async () => {
+  const item = lightboxItems[lightboxIndex];
+  if (!item) return;
+  try {
+    if (typeof item.download !== 'function') throw new Error('La imagen no se puede descargar desde el visor.');
+    await item.download();
+    toast('Descargado: ' + (item.name || 'imagen'));
+  } catch (error) {
+    toast(error.message || 'No se pudo descargar la imagen', 'error');
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if (lightboxEl.hidden) return;
+  if (event.key === 'Escape') { event.preventDefault(); closeLightbox(); return; }
+  if (event.key === 'ArrowLeft') { event.preventDefault(); stepLightbox(-1); return; }
+  if (event.key === 'ArrowRight') { event.preventDefault(); stepLightbox(1); return; }
+  if (event.key !== 'Tab') return;
+  const focusables = Array.from(lightboxEl.querySelectorAll('button:not(:disabled)'));
+  if (!focusables.length) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  const active = document.activeElement;
+  if (event.shiftKey && (active === first || !lightboxEl.contains(active))) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && (active === last || !lightboxEl.contains(active))) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+
+/* API que usa lightbox-zoom.js para cerrar el visor sin duplicar la lógica. */
+window.AntigravityLightbox = {
+  open: openLightbox,
+  close: closeLightbox,
+  isOpen: () => !lightboxEl.hidden
+};
 
 /* ============================================================ */
 /*  MODE SWITCHING                                               */
@@ -958,7 +1209,9 @@ function renderConvertGrid() {
     const r = convertResults[i];
     items.push(`
       <div class="img-grid-item" data-ridx="${i}">
-        <img src="${r.dataUrl}" alt="">
+        <button type="button" class="img-zoom-btn" data-zoom-ridx="${i}" title="Ver en grande" aria-label="Ver en grande: ${escapeHtml(r.name)}">
+          <img src="${r.dataUrl}" alt="">
+        </button>
         <div class="img-grid-actions" style="position:absolute;bottom:4px;left:50%;transform:translateX(-50%)">
           <button class="btn-xs dl-btn" data-ridx="${i}" data-action="dl">Descargar</button>
           <button class="btn-xs compress-btn" data-ridx="${i}" data-action="compress">60KB</button>
@@ -1507,5 +1760,7 @@ urlInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { e.preventDefault(); if (!urlBtn.disabled) downloadVideoFromUrl(); }
 });
 </script>
+<!-- Zoom con la rueda en el visor grande (módulo canónico compartido) -->
+<script src="./lightbox-zoom.20261026.js?v=20261026" defer></script>
 </body>
 </html>
