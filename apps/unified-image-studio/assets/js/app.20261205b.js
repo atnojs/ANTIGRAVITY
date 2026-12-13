@@ -179,6 +179,7 @@ async function openProject(id, { silent = false } = {}) {
   state.resources.clear();
   clearDataUrlCache();
   const { project, doc } = await loadProject(id);
+  stopDocumentTool();
   state.project = project;
   state.doc = doc;
   state.selection.layerId = doc.layers.at(-1)?.id || null;
@@ -851,6 +852,7 @@ function bindCanvas() {
     try {
       const payload = JSON.parse(await file.text());
       const { project, doc } = await deserializeProject(payload);
+      stopDocumentTool();
       state.project = project;
       state.doc = doc;
       resetHistory();
@@ -1684,6 +1686,7 @@ function bindProjectActions() {
       state.doc = structuredClone(doc);
       state.selection.layerId = state.doc.layers.at(-1)?.id || null;
     });
+    stopDocumentTool();
     resetHistory();
     renderLayers();
     renderer.fit();
@@ -1737,6 +1740,7 @@ async function refreshProjectLists() {
 
 async function duplicateCurrentProject() {
   if (!state.doc) return;
+  stopDocumentTool();
   const name = `${state.project?.name || 'Proyecto'} (copia)`;
   const doc = structuredClone(state.doc);
   doc.id = uid('doc');
@@ -2519,6 +2523,12 @@ function bindPersistence() {
 
 function bindShortcuts() {
   window.addEventListener('keydown', (event) => {
+    // Escape es la salida de emergencia del diálogo abierto: funciona también
+    // con el cursor dentro de un campo (no escribe nada).
+    if (event.key === 'Escape' && closeTopModal()) {
+      event.preventDefault();
+      return;
+    }
     if (isTypingTarget(event.target)) return;
     const meta = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
