@@ -1,3 +1,24 @@
+## 2026-12-13 (10) — Se entregó una app rota por no abrir la URL de producción
+
+- **Síntoma:** tras publicar un rediseño de `apps/centro-mando/`, el usuario abrió
+  `https://atnojs.es/apps/centro-mando/#espacios` y vio la topbar y un adorno orbital, **sin titular,
+  sin carpetas y sin enlaces**. «Te has cargado todo lo que había.»
+- **Causa:** el revelado de contenido usaba `IntersectionObserver` con `threshold: 0.12`. Un panel
+  abierto (APPs, 53 enlaces) mide 6.827 px; el 12 % son 819 px de intersección y en una ventana de
+  844 px **nunca se alcanza**, así que el panel no recibía `.is-visible` y se quedaba con
+  `opacity: 0; filter: blur(14px)`. En el navegador de pruebas se vio bien porque se probó con
+  paneles cortos; en producción falló.
+- **Agravante:** el rediseño mantuvo el mismo `?v=` de los recursos, así que al revertir el HTML y el
+  JS volvieron atrás pero el CSS siguió servido desde caché: despliegue mixto.
+- **Solución:** `threshold: 0` + `rootMargin` negativo, revelado inmediato de lo que ya está en el
+  viewport, red de seguridad a 1,2 s y `opacity: 0` solo bajo una clase que añade el JS
+  (`html.js .reveal`), de modo que sin JS todo se ve. Los paneles abiertos dejan de ser `.reveal`.
+  Además: subir `?v=` de los tres recursos (`20261213b`) para romper la caché.
+- **Regla (obligatoria desde ahora):** **nunca decir que algo está terminado sin haberlo comprobado
+  en la URL de producción con un navegador real**, al menos al ancho del usuario (1764×924) y en
+  1280, 768 y 390, con capturas. Verificar en local, o comprobar «el HTML servido», **no vale**: el
+  fallo apareció justo en la diferencia entre local y producción.
+
 ## 2026-12-13 (9) — La caja de una capa de texto nacía con el 80 % del lienzo
 
 - **Síntoma:** al añadir un texto corto («vaya mierda», 64 px) el recuadro de selección medía
