@@ -5,6 +5,30 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-13 (6) — `flow_studio_hoola_v2`: Aurora líquida, sin hero y columnas iguales
+
+- **Petición:** «sé creativo, busca webs modernas con fondos en movimiento y difuminado»; después:
+  «elimina todo lo que está por encima de “mesa de trabajo”, agranda QUITAR FONDO y que el scroll del
+  historial no pase de donde llega la columna de la izquierda».
+- **Investigación:** referentes reales Lusion, Active Theory, Linear y Basement; documentación de GSAP
+  con context7 y verificación con chrome/playwright. Tres prototipos (aurora, editorial, HUD); Antonio
+  eligió **Aurora líquida**.
+- **Diseño:** shader WebGL de aurora, cristal iridiscente, Instrument Serif + Space Grotesk + JetBrains
+  Mono, panel de creación y lienzo a la **misma altura** (787 px a 1440×900) con scroll propio, sin
+  hero, CTA y QUITAR FONDO más grandes. 8 imágenes semilla en el historial de la copia.
+- **Incidente:** un script PowerShell usó `[IO.File]::ReadAllText('index.html')` con ruta **relativa**;
+  el CWD de .NET no era la carpeta de la app y sobrescribió `index.html` con otro fichero. Se recuperó
+  desde el **DOM vivo** de la pestaña abierta con un endpoint PHP temporal y se restauró. Lección:
+  rutas absolutas y comprobar `Length` antes de escribir. Detalle en `errores.md`.
+- **Verificación:** producción sirve `aurora.20261213d.css`, `aurora-bg` y `aurora-motion`; 8 tarjetas,
+  sin scroll de página, sin scroll horizontal a 1440/390, consola limpia, Lighthouse 100/100/100/100.
+  La original sigue intacta (`git diff 20258a2c HEAD -- apps/flow_studio_hoola` vacío).
+- **Gate:** **BLOCKED** por la generación real no ejecutada (la contraseña de `.private/password-acceso.txt`
+  sigue dando 401 y el usuario decidió omitirla). Sin PASS no se entrega como terminado.
+- **Commit:** `5a21d97a`.
+
+---
+
 ## 2026-12-13 (5) — `flow_studio_hoola`: el rediseño va a una copia; la original intacta
 
 - **Petición:** primero «edita esta app»; después la corrección expresa: «no quiero que edites la app,

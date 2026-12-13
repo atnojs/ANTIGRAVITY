@@ -1,3 +1,20 @@
+## 2026-12-13 (12) — `index.html` sobrescrito con otro archivo por una ruta relativa de .NET
+
+- **Síntoma:** tras un script de limpieza, `apps/flow_studio_hoola_v2/index.html` pasó a ser un HTML de
+  «Directorio de Herramientas IA» de 3 KB; la app se quedó sin su marcado.
+- **Causa:** `[IO.File]::ReadAllText('index.html')` resuelve la ruta contra el **CWD del proceso .NET**,
+  no contra la ubicación de PowerShell (`cd`). Leyó otro fichero del directorio de trabajo del host y lo
+  escribió en la app; no se comprobó el tamaño antes de escribir.
+- **Solución:** recuperar el DOM vivo de la pestaña que seguía abierta
+  (`document.documentElement.cloneNode`), limpiar tarjetas y estado, enviarlo a un endpoint PHP temporal
+  que escribió `index.recovered.html`, copiarlo a `index.html` y borrar el endpoint. Verificado con
+  `Length` (40.326 B) y recarga sin errores.
+- **Verificación:** 8 tarjetas, consola limpia, 1440/390 sin scroll horizontal, Lighthouse
+  100/100/100/100.
+- **Regla:** en scripts, rutas **absolutas**; comprobar tamaño o hash antes de escribir; y no usar el DOM
+  de producción como fuente salvo emergencia.
+- **Commit:** `5a21d97a`.
+
 ## 2026-12-13 (11) — Visor con `lightbox-zoom`: al cambiar de imagen con el teclado se queda el zoom anterior
 
 - **Síntoma:** en el visor ampliado de `apps/conversor_multimedia`, tras ampliar con la rueda, pulsar
