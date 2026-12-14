@@ -638,9 +638,14 @@ propósito, para que no se pierda de vista.
 - **Nota de despliegue:** el webhook de Hostinger no desplegó los tres push del encargo; hubo que re-dispararlo con un commit vacío (5796e1bf). Si vuelve a pasar, mismo remedio.
 - **Cierre:** cuando el primer Issue funcione, marcar ✅ cada punto en `INSTALAR.md`, pasar esta entrada a `bitacora.md` y decidir si se queda arrancado o se levanta a demanda.
 
-## 2026-12-05 — L@s Veronica'z: 8 facturas de noviembre sin emitir (590 €)
+## 2026-12-05 — L@s Veronica'z: 8 facturas de noviembre sin emitir (590 €) — ✅ RESUELTO el 2026-12-14
 
-- **Qué falta:** la identidad de 8 líneas del lote de noviembre, que suman 590 €: Noelia ×2 (40 € «dos maxibolsos MPL» y 160 € «cuatro Talleres Temáticos Mensuales»), Ana ×3 (50 € clases del 06.11, 30 € taller del 12.11 y 50 € clases del 30.11), Rosa (150 € talleres del 10.11), Mari Cerveza (30 € taller del 11.11) y Noe (80 € talleres del 27.11).
-- **Por qué:** Antonio no tiene el dato (2026-12-05). La skill prohíbe inventar nombre o DNI, así que no se han emitido; el resto del lote (30 facturas, 1.630 €) sí está hecho y volcado.
-- **Siguiente paso concreto:** con el dato, añadir las 8 a `RESUELTAS` en `E:\ANTIGRAVITY\tools\veronicaz\noviembre_2026\datos_noviembre_2026.py` con los números 235-242, ejecutar `generar_noviembre_2026.py` (a la carpeta `out`), `verificar_y_pdf.ps1 -ExportPdf`, y publicar en `Facturación 2026.xlsx` a partir de la fila 119 y `Clientes.xlsx` desde la 251.
+- **✅ Resuelto (2026-12-14):** el dueño dio la identidad y se emitieron como **236-243** (6 PDF). La numeración inicialmente prevista (235-242) se descartó porque la **235 ya existía en diciembre** (Asociación Cultural Dastimaal, 05/12/2026, 300 €). Noviembre queda completo: **38 facturas, 2.220 €**. Ver `tools/evidencias/2026-12-14-facturas-noviembre-2026-pendientes/` (`RENUMERACION.md`, `DECISIONES_PENDIENTES_2026-12-14.md`, `VERIFICACION.md`, PASS 94,7).
+- **Qué falta (histórico):** la identidad de 8 líneas del lote de noviembre, que suman 590 €: Noelia ×2 (40 € «dos maxibolsos MPL» y 160 € «cuatro Talleres Temáticos Mensuales»), Ana ×3 (50 € clases del 06.11, 30 € taller del 12.11 y 50 € clases del 30.11), Rosa (150 € talleres del 10.11), Mari Cerveza (30 € taller del 11.11) y Noe (80 € talleres del 27.11).
+- **Por qué (histórico):** Antonio no tenía el dato el 2026-12-05. La skill prohíbe inventar nombre o DNI, así que no se emitieron entonces; el resto del lote (30 facturas, 1.630 €) se hizo y volcó ese día.
 - **Dónde está todo:** `tools/evidencias/2026-12-05-facturas-noviembre-2026/` (`pendientes.json`, `_spec.json`, `VERIFICACION.md`).
+
+## 2026-12-14 — L@s Veronica'z: factura 235 de diciembre sin volcar en el libro
+
+- **Qué:** `…\2026\Diciembre\Factura 235.xlsx` y `.pdf` (Asociación Cultural Dastimaal de Villaverde, G35047976, 05/12/2026, 300 €, plantilla `Hoja1`, PDF de 4 páginas) **no está en `Facturación 2026.xlsx`**; `K14` (DICIEMBRE) = 0. Es del flujo institucional y quedó fuera del lote de noviembre; no se ha tocado.
+- **Siguiente paso concreto:** decidir si el dueño la registra en `Emitidas` (seguiría la lista viva, fila 127 libre) o la gestiona aparte. Mientras tanto el número 235 del año ya está usado por ella.
