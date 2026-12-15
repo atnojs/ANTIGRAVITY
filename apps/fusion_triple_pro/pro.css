@@ -80,16 +80,29 @@ summary{cursor:pointer;font-weight:650;padding:6px}
   pointer-events: none;
   clip-path: inset(0 var(--split) 0 0);
 }
+#advanced #recipes { width: 22ch; }
+.result-card { --media-limit: 440px; }
+.result-card .result-media { max-height: var(--media-limit); }
+.comparison-frame, .comparison {
+  width: min(100%, calc(var(--media-limit) * var(--ratio)));
+  margin-inline: auto;
+}
+.comparison-frame {
+  position: relative;
+  aspect-ratio: var(--ratio);
+}
+.comparison-frame img { height: 100%; }
 .comparison {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  padding: 0 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-bottom: 8px;
   font-size: 13px;
   color: #e5ffff;
 }
+.comparison span:last-child { text-align: right; }
 .comparison input {
+  grid-area: 1 / 1 / 2 / -1;
+  min-width: 0;
   width: 100%;
   margin: 0;
   height: 44px;

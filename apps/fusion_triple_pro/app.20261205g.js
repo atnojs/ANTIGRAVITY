@@ -664,9 +664,23 @@
     };
   }
 
+  const presets = [
+    { name: 'Vestuario + Escenario', changes: ['vestuario', 'escenario'] },
+    { name: 'Luz + Expresión', changes: ['iluminacion', 'expresion'] }
+  ];
+
   function listRecipes() {
-    byId('recipes').replaceChildren(...recipes.map((entry,i) => new Option(entry.name,i)));
-    byId('applyRecipe').disabled = byId('deleteRecipe').disabled = !recipes.length;
+    const menu = byId('recipes');
+    const options = recipes.map((entry, i) => new Option(entry.name, i));
+    const defaults = document.createElement('optgroup');
+    defaults.label = 'Combinaciones rápidas';
+    presets.forEach((entry, i) => defaults.append(new Option(entry.name, 'preset-' + i)));
+    menu.replaceChildren(...options, defaults);
+    menu.selectedIndex = 0;
+    menu.onchange = () => {
+      byId('deleteRecipe').hidden = menu.selectedIndex >= recipes.length;
+    };
+    menu.onchange();
   }
 
   function saveRecipes(next) {
@@ -758,7 +772,14 @@
     };
     byId('deleteRecipe').onclick = () => saveRecipes(recipes.filter((_,i) => i !== byId('recipes').selectedIndex));
     byId('applyRecipe').onclick = () => {
-      const recipe = recipes[byId('recipes').selectedIndex];
+      const index = byId('recipes').selectedIndex;
+      if (index >= recipes.length) {
+        const preset = presets[index - recipes.length];
+        selectModes(preset.changes);
+        byId('proStatus').textContent = 'Aplicada · ' + preset.name;
+        return;
+      }
+      const recipe = recipes[index];
       selectModes(recipe.changes?.length ? recipe.changes : [recipe.mode]);
       // Antes el cabello tenía su propia columna, justo después de la identidad.
       const sources = recipe.sources.length === 10
@@ -950,10 +971,12 @@
         const safeModel = escapeHtml(item.modelLabel);
         const dims = item.width && item.height ? `${item.width} × ${item.height} px` : item.aspectRatio;
         return `
-          <article class="result-card" style="--split:${item.split ?? 100}%">
+          <article class="result-card" style="--split:${item.split ?? 100}%; --ratio:${item.width / item.height || 1}">
             <div class="result-media">
-              <img src="${escapeHtml(item.url)}" alt="Resultado de ${safeMode}" width="${item.width || 1024}" height="${item.height || 1024}" loading="lazy" data-open-lightbox="${idx}">
-              <img class="original-layer" src="${escapeHtml(item.request.imageA.dataUrl)}" alt="" loading="lazy">
+              <div class="comparison-frame">
+                <img src="${escapeHtml(item.url)}" alt="Resultado de ${safeMode}" width="${item.width || 1024}" height="${item.height || 1024}" loading="lazy" data-open-lightbox="${idx}">
+                <img class="original-layer" src="${escapeHtml(item.request.imageA.dataUrl)}" alt="" loading="lazy">
+              </div>
               <div class="result-badges">
                 <span class="result-badge result-badge-mode">${safeMode}</span>
                 <span class="result-badge">${safeModel}</span>
