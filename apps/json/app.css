@@ -414,6 +414,8 @@ select option:checked { background-color: #174f7a; color: #ccffff; }
 }
 
 .aspect-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.aspect-ratio-button[data-ratio="original"] { grid-column: 1 / -1; }
+
 .aspect-ratio-button {
   min-width: 0; padding: .62rem .2rem;
   border: 1px solid rgba(0, 208, 208, .28); border-radius: 1rem;

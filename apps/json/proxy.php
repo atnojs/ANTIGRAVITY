@@ -838,8 +838,14 @@ function handleGenerate(array $request): void
 {
     $prompt = isset($request['prompt']) && is_string($request['prompt']) ? trim($request['prompt']) : '';
     if ($prompt !== '') {
-        // Blindaje de las anclas aunque el cliente envíe un prompt manipulado.
-        $request['prompt'] = wrapUniversal($prompt . backgroundDirective($request));
+        if (($request['editMode'] ?? '') === 'scene') {
+            // Scene mode is opt-in. The subject photo supplies identity, not composition.
+            unset($request['images']);
+            $request['prompt'] = $prompt;
+        } else {
+            // Preserve the established style-only contract for old and new clients.
+            $request['prompt'] = wrapUniversal($prompt . backgroundDirective($request));
+        }
     }
     ag_image_response($request, __DIR__);
 }

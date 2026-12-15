@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Electrolize&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="app.css?v=20261013-publicar1" />
+<link rel="stylesheet" href="app.css?v=20261215-escena-ar1" />
 <link rel="icon" href="https://www.atnojs.es/imagenes/favicon_negro1.ico" type="image/x-icon">
 </head>
 <body>
@@ -173,6 +173,14 @@
         </div>
 
         <div class="control-panel">
+          <div class="control-group field-grow">
+            <label for="edit-mode">Qué quieres trasladar</label>
+            <select id="edit-mode" aria-describedby="edit-mode-hint">
+              <option value="style">Solo estilo</option>
+              <option value="scene">Recrear la escena con mi sujeto</option>
+            </select>
+            <small class="control-hint" id="edit-mode-hint" aria-live="polite">La foto del paso 3 manda: conserva su composición, pose y fondo.</small>
+          </div>
           <fieldset class="control-group">
             <legend>Idioma del cuerpo</legend>
             <div class="pill-row pill-row-lang" role="group" aria-label="Idioma del cuerpo del prompt">
@@ -250,7 +258,7 @@
 
         <div class="row-tools">
           <span class="mini-chip" id="prompt-trace">Sin generar</span>
-          <span class="mini-chip" id="prompt-stale" hidden>⚠ El JSON ha cambiado: vuelve a generar el prompt</span>
+          <span class="mini-chip" id="prompt-stale" hidden>La configuración ha cambiado: vuelve a generar el prompt.</span>
         </div>
 
         <label class="sr-only" for="prompt-text">Prompt universal generado</label>
@@ -280,7 +288,7 @@
           <div class="heading-text">
             <p class="step-kicker">Paso 5</p>
             <h2 id="paso-5-title"><span class="step-number" aria-hidden="true">5</span>Genera la imagen final</h2>
-            <small>El prompt se aplica a la imagen del paso 3: el resultado es esa misma imagen con el estilo de la referencia, no una recreación de la referencia.</small>
+            <small id="result-mode-hint">El prompt se aplica a la imagen del paso 3: el resultado es esa misma imagen con el estilo de la referencia, no una recreación de la referencia.</small>
           </div>
           <span class="status-chip" id="result-chip">Pendiente</span>
         </div>
@@ -316,7 +324,7 @@
         </div>
 
         <div class="paso5-options">
-            <div class="control-panel background-panel">
+            <div class="control-panel background-panel" id="edit-background-panel">
               <fieldset class="control-group">
                 <legend>Fondo de la imagen final</legend>
                 <div class="pill-row" role="group" aria-label="Fondo de la imagen final">
@@ -348,7 +356,10 @@
               <fieldset class="control-group">
                 <legend>Relación de aspecto</legend>
                 <div class="aspect-grid" role="group" aria-label="Relación de aspecto">
-                  <button type="button" class="aspect-ratio-button active" data-ratio="1:1" aria-pressed="true">
+                  <button type="button" class="aspect-ratio-button active" data-ratio="original" aria-pressed="true" aria-describedby="original-ratio-hint">
+                    <span class="btn-canon">Mantener<br />proporción original</span>
+                  </button>
+                  <button type="button" class="aspect-ratio-button" data-ratio="1:1" aria-pressed="false">
                     <span class="ratio-icon ratio-square" aria-hidden="true"></span><span class="btn-canon">1:1</span>
                   </button>
                   <button type="button" class="aspect-ratio-button" data-ratio="3:4" aria-pressed="false">
@@ -364,6 +375,7 @@
                     <span class="ratio-icon ratio-tall" aria-hidden="true"></span><span class="btn-canon">9:16</span>
                   </button>
                 </div>
+                <small class="control-hint" id="original-ratio-hint" aria-live="polite">Se toma de la imagen del paso 3. Si el modelo devuelve otro formato, se ajusta sin recortar.</small>
               </fieldset>
               <fieldset class="control-group">
                 <legend>Resolución</legend>
@@ -480,7 +492,7 @@
      termine. Si la pides y aún sirve el fichero viejo, la CDN cachea ESA respuesta
      durante 7 días y dejas a todo el mundo con el código antiguo. Para sondear el
      despliegue usa un parámetro aleatorio distinto (?t=...), nunca este. -->
-<script src="app.js?v=20261013-publicar1"></script>
+<script src="app.js?v=20261215-escena-ar1"></script>
   <!-- Bloqueo de modelos avanzados: IMAGE 2 LOW y MEDIUM libres, el resto pide contraseña -->
   <script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
 <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
