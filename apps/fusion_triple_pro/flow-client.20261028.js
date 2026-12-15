@@ -55,7 +55,6 @@
     var MODELS = {
         'flow-nano-banana-3': 'Nano Banana 3',
         'flow-nano-banana-2': 'Nano Banana 2',
-        'flow-nano-banana-pro': 'Nano Banana Pro',
         'flow-nano-banana-2-lite': 'Nano Banana 2 Lite'
     };
 

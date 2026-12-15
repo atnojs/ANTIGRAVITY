@@ -43,6 +43,10 @@
         'nano banana 2 lite'
     ];
 
+    if (location.pathname.indexOf('/apps/fusion_triple_pro/') === 0) {
+        FREE_MODELS.push('nano banana 3');
+    }
+
     /* Nombres legibles para los avisos */
     var LABELS = {
         'openai-image-2-high': 'IMAGE 2 HIGH',
