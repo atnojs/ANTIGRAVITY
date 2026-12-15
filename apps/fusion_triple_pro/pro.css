@@ -1,0 +1,75 @@
+
+#advanced,#starred{margin:16px 0;padding:14px;border:1px solid #879abc66;border-radius:16px;min-width:0}
+summary{cursor:pointer;font-weight:650;padding:6px}
+#moreModes,.recipes,#stars,.proActions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#advanced :is(button,input,select),#starred button,#compare button,.proActions button{font:inherit;color:inherit;background:#839ab326;border:1px solid #839ab377;border-radius:10px;padding:8px;max-width:100%;min-height:44px;cursor:pointer}
+#advanced option{background:#15213c;color:white}
+#moreModes button{width:auto;flex:1 1 125px;align-items:center;justify-content:center}
+#moreModes button.active,#sources label:has(:checked){background:#5146ba;color:white;border-color:#aaa5ff}
+#sources>div{display:grid;grid-template-columns:1fr repeat(3,minmax(42px,12%));align-items:center;border-bottom:1px solid #829aba44;padding:4px 0}
+#sources label{display:flex;align-items:center;justify-content:center;gap:5px;border-radius:9px;cursor:pointer;min-height:44px}
+#advanced input:is([type=radio]){min-height:0;accent-color:#886aff}
+
+#advanced p,#advanced small{line-height:1.55;margin:10px 0}
+#advanced [hidden]{display:none}
+#stars article{width:min(190px,100%)}#stars img{width:100%;border-radius:12px}
+#compare{margin:auto;background:#172038;color:white;padding:16px;border:0;border-radius:16px;width:min(92vw,850px)}
+#compare::backdrop{background:#000b}
+#compare div{position:relative;height:60vh}
+#compare img{position:absolute;inset:0;object-fit:contain;width:100%;height:100%;background:#172038}
+#compare input{width:100%;accent-color:#9388ff}
+.proActions button{font-size:13px;flex:auto}
+
+#advanced :is(input,select,fieldset,.recipes>*),#mix,#sources,#advanced label{min-width:0;max-width:100%;box-sizing:border-box}
+#advanced,#starred{overflow-wrap:anywhere;container-type:inline-size}
+
+#previewC{border-radius:8px}
+#sources>div{grid-template-columns:minmax(0,1fr) repeat(3,minmax(42px,12%))}
+@container (max-width:320px){
+  #sources>div{grid-template-columns:repeat(3,1fr)}
+  #sources span{grid-column:1/-1}
+
+}
+
+.inputs-stage{grid-template-columns:minmax(0,1fr) auto repeat(2,minmax(0,1fr))}
+.inputs-stage .slot-header{flex-wrap:wrap}
+.inputs-stage .slot-role{font-size:.8rem}
+#slot-c [hidden],#slot-c:has(#previewC[hidden]) .dropzone-preview,#slot-c:has(#previewC:not([hidden])) #empty-c{display:none}
+#slot-c .slot-badge{background:#463c88;color:#fff}
+#slot-c:focus-within .dropzone{outline:2px solid #53eee1}
+#advanced h3{font-size:1.04rem;color:#79f4e3}
+#moreModes button{display:grid;gap:6px;position:relative;flex:1 1 155px;text-align:left;justify-content:start;padding:13px;border-radius:12px}
+#moreModes button strong::before{content:'＋ ';color:#7df5e4}
+#moreModes button.active strong::before{content:'✓ ';color:white}
+#moreModes small{font-size:.82rem;margin:0}
+#advanced #customMode{width:fit-content;display:flex;flex-flow:row wrap;gap:8px 18px;align-items:center;background:#46389b;color:white;border:2px solid #b1a6ff;padding:12px 18px}
+#advanced #customMode.active,#advanced button:focus-visible,#moreModes button:hover{outline:2px solid #55f0df;outline-offset:2px}
+#advanced #recipes,#advanced #recipeName{width:auto;max-width:min(100%,22ch);flex:none}
+#starred,#mix{width:fit-content;max-width:100%;box-sizing:border-box}
+#starred{container-type:normal}
+#mix{width:min(100%,540px)}
+#btn-generate:not(:disabled){background:linear-gradient(115deg,#55f2d6,#60d4ff);color:#082434;box-shadow:0 4px 20px #26deca4d;font-weight:800}
+@media(max-width:850px){.inputs-stage{grid-template-columns:1fr}.stage-connector{flex-direction:row}}
+
+#btn-generate{max-width:100%;height:auto;white-space:normal}
+#btn-generate-text{min-width:0;overflow-wrap:anywhere}
+.model-toggle.active,
+.result-badges .result-badge-mode {
+  background: #12495c;
+  color: #fff;
+  border: 2px solid #55f2d6;
+}
+.upload-slot .slot-remove {
+  background: #651d36;
+  color: #fff;
+  border: 1px solid #fff;
+}
+.upload-slot .slot-remove:hover {
+  background: #8d2443;
+}
+.mode-card.active .mode-formula,
+.mode-card.active .mode-formula strong,
+.mode-card.active .mode-desc {
+  color: #e5ffff;
+  opacity: 1;
+}
