@@ -144,8 +144,8 @@
   const state = {
     fileName: '',
     fileSize: 0,
-    imageDataUrl: '',   // referencia original (paso 1): solo análisis y vista previa
-    visionDataUrl: '',  // copia optimizada, para el analizador (paso 2)
+    imageDataUrl: '',   // referencia original (paso 1): vista previa
+    visionDataUrl: '',  // referencia optimizada: análisis y escena en Flow
     targetDataUrl: '',  // imagen a la que se aplica el prompt (paso 3): es la que edita el modelo
     targetFileName: '',
     targetFileSize: 0,
@@ -644,7 +644,7 @@
   }
 
   // The shared Flow queue only keeps the first 1200 characters.
-  function compactSceneForFlow(json, style, language) {
+  function compactSceneForFlow(json, style, language, withSceneReference) {
     const english = language === 'en';
     const frame = json.encuadre || {};
     const subject = json.sujeto_principal || {};
@@ -662,9 +662,22 @@
     const clean = (x) => typeof x === 'string' ? x.replace(/\s+/g, ' ').trim() : '';
     const lines = details.flatMap(([label, values]) => {
       const phrase = values.map(clean).filter(Boolean).join(', ');
-      return phrase ? [label + ': ' + phrase.slice(0, 100)] : [];
+      return phrase ? [label + ': ' + phrase.slice(0, 84)] : [];
     });
-    return [english ? 'Recreate this scene with the subject in the attached photo. Keep their recognizable face and identifying features; adapt pose, camera and setting to the scene. Do not copy the other subject or paste a face. All visible text must be in Spanish.' : 'Recrea la escena descrita con el sujeto de la foto adjunta. Conserva su identidad, rostro y rasgos; adapta pose, c\u00e1mara y entorno. No pegues la cara ni copies el sujeto de la referencia. Todo texto visible en espa\u00f1ol.', ...lines].join('\n');
+    const person = english
+      ? 'Image 1 is the only source of identity. Keep their face, apparent age, build, hairstyle, facial hair, eyewear, clothes and accessories. Do not copy the other person or invent wardrobe.'
+      : 'Imagen 1: única fuente de identidad. Mantén su rostro, edad aparente, complexión, pelo, barba, gafas, ropa y accesorios. No copies a la otra persona ni inventes vestuario.';
+    const direction = withSceneReference
+      ? (english
+        ? 'Image 2 is ONLY the reference for pose, camera, framing, setting and lighting. Recreate that scene around the person from image 1. Use the JSON details below when they differ.'
+        : 'Imagen 2: solo pose, cámara, encuadre, entorno e iluminación. Recrea esa escena con la persona de la imagen 1. Si difieren, sigue los detalles del JSON.')
+      : (english
+        ? 'Recreate the pose, camera, framing, setting and light from the JSON below.'
+        : 'Recrea pose, cámara, encuadre, entorno y luz según los detalles del JSON.');
+    const textRule = json.idioma_textos_visibles === 'sin_texto' || (Array.isArray(json.texto_visible) && json.texto_visible.length === 0)
+      ? (english ? 'Do not add text.' : 'No añadas texto.')
+      : (english ? 'Visible text, if any, must be in Spanish.' : 'Si hay texto visible, debe estar en español.');
+    return [person, direction, textRule, ...lines].join('\n');
   }
 
   function describePromptSelection() {
@@ -737,10 +750,10 @@
     state.editMode = els.editMode.value === 'scene' ? 'scene' : 'style';
     const scene = state.editMode === 'scene';
     els.editModeHint.textContent = scene
-      ? 'La referencia marca la pose, cámara y escenario; la foto del paso 3 aporta el parecido del sujeto.'
+      ? 'Del paso 1: pose, cámara y entorno. Del paso 3: persona, rasgos, ropa y accesorios.'
       : 'La foto del paso 3 manda: conserva su composición, pose y fondo.';
     els.resultModeHint.textContent = scene
-      ? 'Se recrea la escena del JSON con el sujeto del paso 3 como referencia de identidad.'
+      ? 'En Flow se envía la foto del paso 3 para la identidad y, si está cargada, la del paso 1 para la escena. El JSON afina los detalles. En los demás modelos, la escena se describe solo con el JSON.'
       : 'Edita la foto del paso 3 con el estilo de la referencia sin recrear su escena.';
     els.editBackgroundPanel.classList.toggle('hidden', scene);
     if (scene) els.backgroundCard.classList.add('hidden');
@@ -1068,8 +1081,9 @@
       const model = document.querySelector('#model-selector [data-model][aria-pressed="true"]')?.dataset.model || state.selectedModel;
       const useFlow = model.startsWith('flow-');
       const visual = useFlow ? JSON.parse(els.jsonText.value) : null;
+      const sceneReference = useFlow && scene ? state.visionDataUrl : '';
       const body = !useFlow ? state.prompt : scene
-        ? compactSceneForFlow(visual, els.requestedStyle.value.trim(), state.language)
+        ? compactSceneForFlow(visual, els.requestedStyle.value.trim(), state.language, !!sceneReference)
         : compactStyleForFlow(visual, els.requestedStyle.value.trim(), state.language, state.backgroundMode, state.backgroundColor);
       const payload = {
         action: 'generate',
@@ -1081,7 +1095,10 @@
         resolution: state.resolution,
         background: { mode: scene ? 'keep' : state.backgroundMode, color: state.backgroundColor },
       };
-      // El fondo elegido viaja como SEGUNDA imagen; el proxy lo integra en el prompt.
+      // Flow recibe primero identidad (paso 3) y luego escena (paso 1).
+      // El redactor del prompt y los otros proveedores no reciben esta copia.
+      if (sceneReference) payload.images = [sceneReference];
+      // En Solo estilo, la segunda imagen sigue siendo el fondo opcional.
       if (!scene && state.backgroundMode === 'image' && state.backgroundDataUrl) payload.images = [state.backgroundDataUrl];
       if (useFlow && [...payload.prompt].length > 1200) {
         throw new Error('La instrucci\u00f3n de Flow es demasiado larga. Reduce los detalles e int\u00e9ntalo de nuevo.');

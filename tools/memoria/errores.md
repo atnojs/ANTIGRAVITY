@@ -1893,3 +1893,10 @@ Ampliación con datos de la entrada del 2026-10-16:
 - **Síntoma:** `fatal error CS2005: Falta la especificación de archivo de la opción '/out:'` y `CS2008 no se especificaron archivos de código fuente`.
 - **Causa:** en un array de PowerShell, `'/out:' + $ruta` no se evalúa como un solo elemento: la coma del array tiene más precedencia y el resultado acaba siendo `/out:` + ruta por separado.
 - **Solución:** calcular cada argumento en una variable antes (`$argOut = '/out:' + $ruta`) o envolver en paréntesis.
+
+
+### [2026-12-15] En JSON, Flow recreaba escenas con una sola foto
+- **Síntoma:** el modo escena podía inventar vestuario o alterar el parecido aunque el paso 1 tuviera una referencia cargada.
+- **Causa:** el generador Flow recibía únicamente la foto de identidad (paso 3) y un resumen textual de la escena.
+- **Solución:** enviar también la copia optimizada del paso 1 solo en modo escena de Flow y asignar papeles explícitos. El redactor sigue sin recibir imágenes; Solo estilo conserva el flujo existente.
+- **Verificación:** Chrome en una copia: la cola recibe los dos adjuntos en orden, Flow devuelve una sola edición con ambas referencias, y Solo estilo no adjunta el paso 1. Esto no garantiza fidelidad facial exacta.
