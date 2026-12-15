@@ -661,6 +661,67 @@
     return [english ? 'Recreate this scene with the subject in the attached photo. Keep their recognizable face and identifying features; adapt pose, camera and setting to the scene. Do not copy the other subject or paste a face. All visible text must be in Spanish.' : 'Recrea la escena descrita con el sujeto de la foto adjunta. Conserva su identidad, rostro y rasgos; adapta pose, c\u00e1mara y entorno. No pegues la cara ni copies el sujeto de la referencia. Todo texto visible en espa\u00f1ol.', ...lines].join('\n');
   }
 
+  function describePromptSelection() {
+    return {
+      mode: state.editMode === 'scene' ? 'Recrear la escena con mi sujeto' : 'Solo estilo',
+      style: els.requestedStyle.selectedOptions[0]?.textContent.trim() || 'Sin estilo extra',
+    };
+  }
+
+  function putChoiceAtTop(prompt, anchor, chosen, language, styleInstruction, mode) {
+    const english = language === 'en';
+    const name = english ? (mode === 'scene' ? 'Recreate the scene' : 'Style only') : chosen.mode;
+    const label = english ? 'Mode: ' : 'Modo: ';
+    const styleLabel = english ? 'Requested style (takes priority over the reference style): ' : 'Estilo solicitado (prioritario sobre el estilo de la referencia): ';
+    const details = label + name + (styleInstruction ? '\n' + styleLabel + chosen.style + '. ' + styleInstruction : '');
+    if (anchor && prompt.startsWith(anchor)) {
+      return anchor + '\n\n' + details + '\n\n' + prompt.slice(anchor.length).trimStart();
+    }
+    return details + '\n\n' + prompt;
+  }
+
+  function compactStyleForFlow(json, style, language, backgroundMode, backgroundColor) {
+    const english = language === 'en';
+    const head = english
+      ? 'Edit the first attached image. Change only visual style; keep the same subject and facial features, pose, clothes, objects, background, geometry, framing and existing text. Do not invent text or objects. Any newly required text must be in Spanish.'
+      : 'Edita la primera imagen adjunta. Cambia solo el estilo visual; conserva sujeto y rasgos, pose, ropa, objetos, fondo, geometr\u00eda, encuadre y textos existentes. No inventes texto ni objetos. Cualquier texto nuevo necesario debe estar en espa\u00f1ol.';
+    const background = backgroundMode === 'image'
+      ? (english ? 'Only background exception: use the second attached picture as the new background.' : 'Excepci\u00f3n de fondo: usa la segunda imagen adjunta como fondo nuevo.')
+      : (backgroundMode === 'color' && /^#[0-9A-F]{6}$/i.test(backgroundColor)
+        ? (english ? 'Only background exception: replace it with a flat ' : 'Excepci\u00f3n de fondo: reempl\u00e1zalo por el color plano ') + backgroundColor + '.'
+        : '');
+    const look = json.estilo_visual || {};
+    const light = json.iluminacion_global || {};
+    const clean = (x) => typeof x === 'string' ? x.replace(/\s+/g,' ').trim() : '';
+    const groups = [
+      [english ? 'Priority style' : 'Estilo prioritario', [style]],
+      [english ? 'Look and technique' : 'Est\u00e9tica y t\u00e9cnica', [look.estilo_general, look.tecnica_o_medio, look.posprocesado]],
+      [english ? 'Palette and contrast' : 'Paleta y contraste', [look.contraste, look.saturacion, ...[look.paleta_global].flat()]],
+      [english ? 'Lighting' : 'Iluminaci\u00f3n', [light.tipo, light.direccion, light.dureza, light.temperatura, light.sombras]],
+    ];
+    return [head, background, ...groups.flatMap(([label, values]) => {
+      const phrase = values.map(clean).filter(Boolean).join(', ');
+      return phrase ? [label + ': ' + phrase.slice(0, 130)] : [];
+    })].filter(Boolean).join('\n');
+  }
+
+  function invalidatePrompt(message) {
+    state.prompt = '';
+    state.promptJsonHash = '';
+    els.promptText.value = '';
+    els.promptText.disabled = true;
+    els.promptCopyBtn.disabled = true;
+    els.promptDownloadBtn.disabled = true;
+    els.promptRegenBtn.disabled = true;
+    els.generateBtn.disabled = true;
+    els.backgroundCard.classList.add('hidden');
+    els.promptChip.textContent = 'Pendiente';
+    els.promptChip.className = 'status-chip';
+    els.promptStale.hidden = !message;
+    if (message) els.promptStale.textContent = message;
+    els.promptTrace.textContent = message ? 'Sin prompt actualizado' : 'Sin generar';
+  }
+
   function promptConfigKey() {
     return hashString(JSON.stringify([els.jsonText.value.trim(), state.editMode, state.language, els.requestedStyle.value]));
   }
@@ -846,7 +907,7 @@
     els.promptBtn.disabled = state.busy || !valid;
     if (valid) lockStep(els.paso4, false);
     const stale = !!state.prompt && (!valid || state.promptJsonHash !== promptConfigKey());
-    els.promptStale.hidden = !stale;
+    if (stale) invalidatePrompt('Cambiaste la configuraci\u00f3n. Pulsa Generar prompt universal para crear el nuevo.');
     els.generateBtn.disabled = !canGenerate();
     els.promptCopyBtn.disabled = !state.prompt || stale;
     els.promptDownloadBtn.disabled = !state.prompt || stale;
@@ -876,6 +937,7 @@
   }
 
   async function generatePrompt() {
+    if (state.busy) return;
     let parsed;
     try {
       if (!canPrompt()) throw new Error('Invalid visual JSON');
@@ -885,22 +947,33 @@
       return;
     }
     clearError();
-    setBusy(true, 'Redactando el prompt universal...', 'Entrada del redactor: tu .json · 0 imágenes');
+    const requestedStyle = els.requestedStyle.value.trim();
+    const configKey = promptConfigKey();
+    const mode = state.editMode;
+    const language = state.language;
+    const chosen = describePromptSelection();
+    invalidatePrompt('');
+    setBusy(true, 'Redactando el prompt universal...', 'Entrada del redactor: tu .json; 0 im\u00e1genes');
     try {
-      const requestedStyle = els.requestedStyle.value.trim();
-      const configKey = promptConfigKey();
-      const data = state.editMode === 'scene'
-        ? { prompt: scenePrompt(parsed, state.language, requestedStyle), trace: { images: 0, jsonChars: JSON.stringify(parsed).length, model: 'Plantilla de escena' } }
+      const data = mode === 'scene'
+        ? { prompt: scenePrompt(parsed, language, ''), trace: { images: 0, jsonChars: JSON.stringify(parsed).length, model: 'Plantilla de escena' } }
         : await postProxy({
         action: 'prompt',
         json: parsed,
-        lang: state.language,
+        lang: language,
         requestedStyle,
       });
-      state.prompt = data.prompt || '';
+      if (configKey !== promptConfigKey()) {
+        invalidatePrompt('La configuraci\u00f3n cambi\u00f3 durante la redacci\u00f3n. Vuelve a generar el prompt.');
+        return;
+      }
+      if (!data.prompt?.trim()) throw new Error('El redactor no devolvi\u00f3 un prompt.');
+      state.prompt = putChoiceAtTop(data.prompt, data.anchors?.head, chosen, language, requestedStyle, mode);
       state.promptJsonHash = configKey;
-      els.promptText.value = state.prompt;
       els.promptText.disabled = false;
+      els.promptText.value = state.prompt;
+      els.promptText.setSelectionRange(0, 0);
+      els.promptText.scrollTop = 0;
       els.promptChip.textContent = 'Prompt listo';
       els.promptChip.className = 'status-chip ok';
       els.promptCopyBtn.disabled = false;
@@ -909,8 +982,8 @@
       els.promptStale.hidden = true;
 
       const trace = data.trace || {};
-      els.promptTrace.textContent = 'Redactor: ' + (trace.images === 0 ? '0 imágenes' : trace.images + ' imágenes') +
-        ' · ' + (trace.jsonChars || 0) + ' caracteres de JSON · ' + (trace.model || '—');
+      els.promptTrace.textContent = chosen.mode + ' \u00b7 ' + chosen.style +
+        ' \u00b7 ' + (trace.model || 'Plantilla') + ' \u00b7 0 im\u00e1genes al redactor';
 
       const background = data.background || {};
       els.backgroundCard.classList.add('hidden');
@@ -985,7 +1058,10 @@
         : '';
       const model = document.querySelector('#model-selector [data-model][aria-pressed="true"]')?.dataset.model || state.selectedModel;
       const useFlow = model.startsWith('flow-');
-      const body = scene && useFlow ? compactSceneForFlow(JSON.parse(els.jsonText.value), els.requestedStyle.value.trim(), state.language) : state.prompt;
+      const visual = useFlow ? JSON.parse(els.jsonText.value) : null;
+      const body = !useFlow ? state.prompt : scene
+        ? compactSceneForFlow(visual, els.requestedStyle.value.trim(), state.language)
+        : compactStyleForFlow(visual, els.requestedStyle.value.trim(), state.language, state.backgroundMode, state.backgroundColor);
       const payload = {
         action: 'generate',
         prompt: useFlow && useOriginal ? originalDirective.trim() + '\n\n' + body : body + originalDirective,
@@ -998,6 +1074,9 @@
       };
       // El fondo elegido viaja como SEGUNDA imagen; el proxy lo integra en el prompt.
       if (!scene && state.backgroundMode === 'image' && state.backgroundDataUrl) payload.images = [state.backgroundDataUrl];
+      if (useFlow && [...payload.prompt].length > 1200) {
+        throw new Error('La instrucci\u00f3n de Flow es demasiado larga. Reduce los detalles e int\u00e9ntalo de nuevo.');
+      }
       const data = await postProxy(payload);
       let dataUrl = data.dataUrl || data.imageUrl || '';
       if (!dataUrl) throw new Error('El proveedor no devolvió ninguna imagen.');

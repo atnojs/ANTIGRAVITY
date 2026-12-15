@@ -257,8 +257,8 @@
         </div>
 
         <div class="row-tools">
-          <span class="mini-chip" id="prompt-trace">Sin generar</span>
-          <span class="mini-chip" id="prompt-stale" hidden>La configuración ha cambiado: vuelve a generar el prompt.</span>
+          <span class="mini-chip" id="prompt-trace" aria-live="polite">Sin generar</span>
+          <span class="mini-chip" id="prompt-stale" aria-live="polite" hidden>La configuración ha cambiado: vuelve a generar el prompt.</span>
         </div>
 
         <label class="sr-only" for="prompt-text">Prompt universal generado</label>
@@ -492,7 +492,7 @@
      termine. Si la pides y aún sirve el fichero viejo, la CDN cachea ESA respuesta
      durante 7 días y dejas a todo el mundo con el código antiguo. Para sondear el
      despliegue usa un parámetro aleatorio distinto (?t=...), nunca este. -->
-<script src="app.js?v=20261215-escena-ar1"></script>
+<script src="app.js?v=20261215-prompt-ajustes2"></script>
   <!-- Bloqueo de modelos avanzados: IMAGE 2 LOW y MEDIUM libres, el resto pide contraseña -->
   <script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
 <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
