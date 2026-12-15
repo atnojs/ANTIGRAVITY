@@ -774,10 +774,19 @@
   }
 
   function setupFavorites() {
-    const dialog = byId('compare');
-    const slider = dialog.querySelector('input');
-    const [after,before] = dialog.querySelectorAll('img');
-    slider.oninput = () => before.style.clipPath = 'inset(0 '+(100-slider.value)+'% 0 0)';
+    byId('clear-results').onclick = () => {
+      if (state.isGenerating || !confirm('¿Vaciar los resultados de esta sesión? Se conservan el historial y las favoritas.')) return;
+      state.sessionResults.length = 0;
+      renderSessionResults();
+      el.btnGenerate.focus();
+    };
+    el.resultsGrid.addEventListener('input', event => {
+      const slider = event.target;
+      if (!slider.matches('.comparison input')) return;
+      const item = state.sessionResults[slider.dataset.index];
+      item.split = slider.valueAsNumber;
+      slider.closest('.result-card').style.setProperty('--split', item.split + '%');
+    });
     let db;
     function refresh() {
       const query = db.transaction('stars').objectStore('stars').getAll();
@@ -816,13 +825,14 @@
       if (!button || state.isGenerating) return;
       const item = state.sessionResults[button.parentElement.dataset.index];
       switch (button.dataset.pro) {
-        case 'compare':
-          after.src = item.dataUrl;
-          before.src = item.request.imageA.dataUrl;
-          slider.value = 50;
-          slider.oninput();
-          dialog.showModal();
+        case 'remove': {
+          const index = Number(button.parentElement.dataset.index);
+          state.sessionResults.splice(index, 1);
+          renderSessionResults();
+          const buttons = el.resultsGrid.querySelectorAll('[data-pro="remove"]');
+          (buttons[index] || buttons[index - 1] || el.btnGenerate).focus();
           break;
+        }
         case 'star': {
           if (!db) return showError('Favoritas requiere almacenamiento local.');
           const tx = db.transaction('stars','readwrite');
@@ -833,9 +843,7 @@
         }
         default:
           if (item.model !== state.selectedModel) return showError('Selecciona el modelo original para repetir: '+item.modelLabel);
-          const count = button.dataset.pro === 'four' ? 4 : 1;
-          if (count === 4 && !confirm('¿Generar cuatro variantes con '+item.modelLabel+'? Se consumirán cuatro imágenes.')) return;
-          handleGenerate({...item.request,selectedMode:item.mode,imageCount:count},true);
+          handleGenerate({...item.request, selectedMode:item.mode, imageCount:1});
       }
     });
   }
@@ -942,14 +950,20 @@
         const safeModel = escapeHtml(item.modelLabel);
         const dims = item.width && item.height ? `${item.width} × ${item.height} px` : item.aspectRatio;
         return `
-          <article class="result-card">
+          <article class="result-card" style="--split:${item.split ?? 100}%">
             <div class="result-media">
               <img src="${escapeHtml(item.url)}" alt="Resultado de ${safeMode}" width="${item.width || 1024}" height="${item.height || 1024}" loading="lazy" data-open-lightbox="${idx}">
+              <img class="original-layer" src="${escapeHtml(item.request.imageA.dataUrl)}" alt="" loading="lazy">
               <div class="result-badges">
                 <span class="result-badge result-badge-mode">${safeMode}</span>
                 <span class="result-badge">${safeModel}</span>
               </div>
             </div>
+            <label class="comparison">
+              <span>Original A</span>
+              <input type="range" min="0" max="100" value="${item.split ?? 100}" data-index="${idx}" aria-label="Comparar original A con resultado ${idx + 1} de ${safeMode}">
+              <span>Resultado</span>
+            </label>
             <div class="result-footer">
               <div class="result-meta">
                 <span>${escapeHtml(dims)}</span>
@@ -960,7 +974,7 @@
                 <button type="button" class="btn-card" data-use-slot="a" data-result-idx="${idx}">Usar como A</button>
                 <button type="button" class="btn-card" data-use-slot="b" data-result-idx="${idx}">Usar como B</button>
               </div>
-              <div class="proActions" data-index="${idx}"><button data-pro="again">Regenerar</button><button data-pro="four">4 variantes</button><button data-pro="star">☆ Favorita</button><button data-pro="compare">Comparar</button></div>
+              <div class="proActions" data-index="${idx}"><button data-pro="again">Regenerar</button><button data-pro="star">☆ Favorita</button><button data-pro="remove" title="Quitar de esta vista">Quitar</button></div>
             </div>
           </article>
         `;
@@ -968,7 +982,7 @@
       .join('');
   }
 
-  async function handleGenerate(request, repeat = false) {
+  async function handleGenerate(request) {
     if (state.isGenerating) return;
     try { request ||= buildRequest(); } catch (error) { showError(error.message); return; }
     clearError();
@@ -980,10 +994,9 @@
     const modesToRun = request.selectedMode === 'todos' ? ['estilo', 'identidad', 'pose'] : [request.selectedMode];
     const extraPrompt = request.prompt;
     const flow = isFlowModel(request.selectedModel);
-    if (repeat && !flow && request.imageCount === 4) modesToRun.push(...Array(3).fill(request.selectedMode));
     const countPerMode = flow && modesToRun.length === 1 ? request.imageCount : 1;
 
-    setLoading(true, `Preparando ${!repeat && modesToRun.length === 3 ? 'los 3 tipos' : MODE_META[modesToRun[0]].label}…`);
+    setLoading(true, `Preparando ${modesToRun.length === 3 ? 'los 3 tipos' : MODE_META[modesToRun[0]].label}…`);
 
     try {
       for (let mIdx = 0; mIdx < modesToRun.length; mIdx++) {

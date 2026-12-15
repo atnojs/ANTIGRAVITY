@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Electrolize&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="app.20261205.css">
-<link rel="stylesheet" href="pro.css?v=4"></head>
+<link rel="stylesheet" href="pro.css?v=results5"></head>
 <body>
   <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
 
@@ -244,11 +244,7 @@
   <p id="proStatus" role="status" aria-live="polite"></p>
 </section>
 <details id="starred"><summary>Favoritas en este navegador</summary><div id="stars"></div></details>
-<dialog id="compare" aria-label="Comparar con la imagen A">
-  <form method="dialog"><button>Cerrar</button></form>
-  <div><img alt="Resultado"><img alt="Original A"></div>
-  <label>Original A · Resultado<input type="range" min="0" max="100" value="50"></label>
-</dialog>
+
 <div class="extra-prompt-wrap">
             <label for="extra-prompt" class="field-label">Indicaciones adicionales (opcional)</label>
             <textarea id="extra-prompt" name="extraPrompt" rows="2" maxlength="1200" class="glass-textarea" placeholder="Ej.: conserva las gafas del sujeto, mantén una iluminación cálida, fondo ligeramente más desenfocado…"></textarea>
@@ -393,6 +389,7 @@
           <div class="panel-header results-header">
             <h2 id="results-title" class="section-title">Resultados generados</h2>
             <span class="results-count" id="results-count">0</span>
+            <button type="button" class="btn-card" id="clear-results">Vaciar resultados</button>
           </div>
           <div id="results-grid" class="results-grid"></div>
         </section>
@@ -432,7 +429,7 @@
   <!-- Scripts canónicos -->
   <script src="history-manager.js?v=20261205" defer></script>
   <script src="flow-client.20261028.js?v=proflow4" defer></script>
-  <script src="app.20261205g.js?v=proflow4" defer></script>
+  <script src="app.20261205g.js?v=results5" defer></script>
   <script src="../_shared/model-gate.pw.20261128.js?v=proflow4" defer></script>
   <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
   <script src="lightbox-zoom.20261026.js?v=20261026" defer></script>
