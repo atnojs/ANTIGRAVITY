@@ -320,8 +320,14 @@
         throw new Error(httpErrorText(response.status, true));
       }
       if (!response.ok || !data || data.success === false) {
-        const detail = data && data.detail ? ' — ' + data.detail : '';
-        const message = (data && data.error) ? data.error : httpErrorText(response.status, false);
+        const suppliedDetail = typeof data?.detail === 'string' ? data.detail : data?.detail?.message;
+        const detail = typeof suppliedDetail === 'string' && suppliedDetail.trim()
+          ? ' - ' + suppliedDetail.trim().slice(0, 220) : '';
+        const supplied = typeof data?.error === 'string' ? data.error : data?.error?.message;
+        const readable = typeof supplied === 'string' ? supplied.trim() : '';
+        const message = readable && readable !== '[object Object]'
+          ? readable.slice(0, 420)
+          : readable === '[object Object]' ? 'El proveedor no devolvi\u00f3 el detalle del fallo.' : httpErrorText(response.status, false);
         throw new Error(message + detail);
       }
       return data;
@@ -1046,7 +1052,10 @@
       return;
     }
     clearError();
-    setBusy(true, 'Generando la imagen final...', 'Aplicando el prompt universal sobre la imagen del paso 3...');
+    const isFlow = document.querySelector('#model-selector [data-model][aria-pressed="true"]')?.dataset.model?.startsWith('flow-');
+    setBusy(true, 'Generando la imagen final...', isFlow
+      ? 'Flow puede tardar varios minutos. No hace falta enviar otra vez la imagen.'
+      : 'Aplicando el prompt universal sobre la imagen del paso 3...');
     try {
       const useOriginal = state.aspectRatio === 'original';
       const sourceWidth = state.targetWidth, sourceHeight = state.targetHeight;
