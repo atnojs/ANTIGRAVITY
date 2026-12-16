@@ -633,9 +633,30 @@
     return {
       mode: state.selectedMode,
       changes: Array.from(changes),
-      sources: Array.from(byId('sources').querySelectorAll('input:checked'), input => input.value),
+      sources: features.map((_, i) => byId('sources').querySelector('input[name="feature' + i + '"]:checked')?.value),
       text: el.extraPrompt.value.trim()
     };
+  }
+
+  function customPrompt(config, needsC) {
+    if (config.sources.some(value => !['A', 'B', 'C'].includes(value))) {
+      throw Error('Selecciona una referencia en cada fila.');
+    }
+    const [person, accessories, clothes, pose, expression, background, light, style, frame] = config.sources;
+    return [
+      'Usa las etiquetas REF A y REF B' + (needsC ? ' y REF C' : '') + ' para identificar las fotos. Omite las bandas y etiquetas del resultado. Una sola imagen.',
+      'EDITA REF ' + clothes + ' como base. Vestuario de ' + clothes + ': fija toda la ropa original hasta el borde inferior, sin mezclar colores, rayas, estampados, capas, mangas ni cortes de otras fotos.',
+      'Identidad física de ' + person + ': conserva en cada persona rostro, huesos, edad, tono de piel, color de ojos, cejas, pestañas, cabello (color, textura, largo), peinado, barba, bigote, vello, complexión, altura, proporciones, arrugas, lunares, cicatrices y tatuajes. Respeta su ausencia. No mezcles identidades.',
+      'Gafas y accesorios de ' + accessories + ': copia exclusivamente los presentes.',
+      'Pose corporal de ' + pose + ': postura, brazos, manos y piernas.',
+      'Expresión de ' + expression + ': gesto y mirada, sin cambiar el rostro.',
+      'Fondo de ' + background + ': solo el entorno.',
+      'Iluminación de ' + light + ': dirección, intensidad y sombras.',
+      'Estilo artístico de ' + style + ': solo técnica y acabado.',
+      'Encuadre de ' + frame + ': ángulo, distancia y composición.',
+      'Elimina bandas, rótulos y franjas superpuestas. Mantén intacta la ropa de REF ' + clothes + '.',
+      config.text && 'Solo si es compatible: ' + config.text.replace(/\s+/g, ' ')
+    ].filter(Boolean).join(' ');
   }
 
   function buildRequest() {
@@ -646,10 +667,7 @@
     if (needsC && !thirdImage) throw Error('Carga la imagen C para completar la combinación.');
     const subject = custom ? config.sources[0] : 'A';
     const instructions = [];
-    if (custom) {
-      instructions.push('Crea una sola foto coherente. A es la primera referencia, B la segunda.' + (needsC ? ' C es la tercera.' : ''));
-      features.forEach((name, i) => instructions.push(name + ' de ' + config.sources[i] + '.'));
-    } else if (transfers[config.mode]) {
+    if (transfers[config.mode] && !custom) {
       instructions.push('En la primera imagen A cambia únicamente ' + config.changes.map(mode => transfers[mode][1]).join(' y ') + ' tomando como referencia la segunda B. Conserva todo lo demás de A.');
     }
     instructions.unshift(
@@ -657,10 +675,12 @@
       '. Conserva su identidad sin mezclar personas ni embellecer. Respeta rostro, estructura ósea, edad, piel, color de ojos, cejas, pestañas, cabello (color, textura, longitud y peinado), barba, bigote, vello, complexión, altura relativa, proporciones, arrugas, lunares, cicatrices y tatuajes. Respeta también la ausencia de estos rasgos. Adapta el estilo y la pose a cada persona.'
     );
     instructions.push(config.text);
+    const prompt = custom ? customPrompt(config, needsC) : instructions.join(' ').trim();
+    if (prompt.length > 2400) throw Error('Reduce las indicaciones adicionales para conservar todas las elecciones.');
     return {
       imageA: state.imageA, imageB: state.imageB, imageC: needsC ? thirdImage : '',
       selectedModel: state.selectedModel, selectedAR: state.selectedAR, selectedRes: state.selectedRes,
-      selectedMode: config.mode, imageCount: state.imageCount, label: changeLabel(), prompt: instructions.join(' ').trim()
+      selectedMode: config.mode, imageCount: state.imageCount, label: changeLabel(), prompt, sources: custom ? config.sources : null
     };
   }
 
@@ -864,10 +884,47 @@
         }
         default:
           if (item.model !== state.selectedModel) return showError('Selecciona el modelo original para repetir: '+item.modelLabel);
+          if (item.mode === 'personalizada' && state.selectedMode === 'personalizada') {
+            try {
+              handleGenerate({...buildRequest(), imageCount:1});
+            } catch (error) {
+              showError(error.message);
+            }
+            return;
+          }
           handleGenerate({...item.request, selectedMode:item.mode, imageCount:1});
       }
     });
   }
+  // Los adjuntos pueden llegar al modelo en otro orden. Identificar cada copia fuera de la foto.
+  async function referenceForModel(request, key, limit) {
+    const source = request['image' + key];
+    const url = key === 'C' ? source : source.dataUrl;
+    if (!request.sources) return prepareImageForSend(url, 2048, 0.92, limit);
+
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const scale = Math.min(1, 1900 / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = document.createElement('canvas');
+    const width = Math.max(1, Math.round(image.naturalWidth * scale));
+    const height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const band = Math.max(24, Math.round(width * 0.08));
+    canvas.width = width;
+    canvas.height = height + band;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, width, canvas.height);
+    ctx.drawImage(image, 0, band, width, height);
+    ctx.fillStyle = '#000';
+    ctx.font = 'bold ' + Math.round(band * 0.75) + 'px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const caption = request.sources[2] === key ? 'BASE + ROPA' : 'IGNORAR ROPA';
+    ctx.fillText('REF ' + key + ' | ' + caption, width / 2, band / 2, width);
+    return prepareImageForSend(canvas.toDataURL('image/jpeg', 0.96), 2048, 0.92, limit);
+  }
+
   async function generateViaFlow(request, mode, extraPrompt, count, stepLabel) {
     const client = window.FlowClient;
     if (!client) {
@@ -875,11 +932,13 @@
     }
     const ar = (request.selectedAR === 'auto' ? closestRatio(request.imageA.width, request.imageA.height) : request.selectedAR);
     const flowRatio = FLOW_RATIO_MAP[ar] || '1:1';
-    const refA = await prepareImageForSend(request.imageA.dataUrl, 2048, 0.92, 7500000);
-    const refB = await prepareImageForSend(request.imageB.dataUrl, 2048, 0.92, 7500000);
+    const refA = await referenceForModel(request, 'A', 7500000);
+    const refB = await referenceForModel(request, 'B', 7500000);
 
     let promptText = MODE_META[mode].flowPrompt;
-    if (extraPrompt) {
+    if (mode === 'personalizada') {
+      promptText = extraPrompt;
+    } else if (extraPrompt) {
       promptText += ` Indicaciones adicionales: ${extraPrompt}`;
     }
     promptText = `${promptText} Formato ${flowRatio}.`;
@@ -925,8 +984,8 @@
     const arToSend = request.selectedAR === 'auto' ? 'auto' : request.selectedAR;
     const arLabel = (request.selectedAR === 'auto' ? closestRatio(request.imageA.width, request.imageA.height) : request.selectedAR);
     el.secondaryStatus.textContent = `${stepLabel} · Preparando referencias…`;
-    const imgA = await prepareImageForSend(request.imageA.dataUrl, 2048, 0.92, 9000000);
-    const imgB = await prepareImageForSend(request.imageB.dataUrl, 2048, 0.92, 9000000);
+    const imgA = await referenceForModel(request, 'A', 9000000);
+    const imgB = await referenceForModel(request, 'B', 9000000);
 
     el.secondaryStatus.textContent = `${stepLabel} · Generando con ${MODEL_LABELS[request.selectedModel] || request.selectedModel}…`;
     const resp = await proxyGenerateWithPolling({
@@ -934,7 +993,7 @@
       mode,
       imageA: imgA,
       imageB: imgB,
-      ...(request.imageC ? {imageC:request.imageC} : {}),
+      ...(request.imageC ? {imageC:await referenceForModel(request, 'C', 7500000)} : {}),
       model: request.selectedModel,
       aspectRatio: arToSend,
       resolution: request.selectedRes,
@@ -992,6 +1051,7 @@
                 <span>${escapeHtml(dims)}</span>
                 <span>${escapeHtml(item.aspectRatio)}</span>
               </div>
+              ${item.request.sources ? '<details class="used-sources"><summary>Referencias usadas · Vestuario ' + item.request.sources[2] + '</summary>' + features.map((name,i) => name + ' · ' + item.request.sources[i]).join('<br>') + '</details>' : ''}
               <div class="result-actions">
                 <button type="button" class="btn-card btn-card-download" data-download-idx="${idx}">Descargar JPG</button>
                 <button type="button" class="btn-card" data-use-slot="a" data-result-idx="${idx}">Usar como A</button>
