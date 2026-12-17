@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-17 — Expression Studio: texto por imagen y ausencia de texto por defecto
+
+- **Petición:** la IA no siempre pone el texto; elegir en qué imagen se escribe; por defecto las imágenes no deben tener ningún tipo de texto.
+- **Cambio:** fuera el campo global `#img-text` y todo texto de usuario del prompt; `flowPrompt` dice siempre `Sin texto, letras, números ni marcas de agua.` con la compactación de estilos existente. `#labels` queda desmarcado por defecto y pasa a «Etiquetas en español (opcional)». En el visor de cada gesto se añadió una barra con input de 60 caracteres, Aplicar, Quitar y Enter; el texto se superpone como rótulo canvas determinista solo en la celda elegida y se refleja en lámina, visor, PNG, ZIP, historial y regeneración. El visor de lámina completa oculta la barra. Sin cambios en `lightbox-zoom.js`; versión `20261217-hostinger-2`.
+- **Verificación:** PHP lint, 2/2 scripts JS, Playwright local (sin etiquetas ni campo global; prompt negativo; aplicar/quitar/Enter/60 caracteres; hashes por celda; PNG, ZIP extraído y lámina abiertos; historial tras recarga y edición; regeneración conserva textos; overlay, slider 25, zoom 2,2255× y cierre con `−`; 1440/768/390/360 sin scroll horizontal), Lighthouse 100/100/100/100, barrido de 2.016.000 combinaciones con máximo 1.150 y prueba real en la cola de producción `3ac88955cd8b19ee` (Pop Art, 6 gestos) con JPEG 1376×768 sin texto legible. Verificador independiente: PASS 96,4 en R5; evidencias en `tools/evidencias/2026-12-17-estudio-texto-por-imagen/`.
+- **Publicación:** commit `92a5564e` en `main`; producción sirve `X-Expression-Version: 20261217-hostinger-2` y `/webs/estudio/lightbox-zoom.js` con SHA `78FF2FBE…`. Pendiente: recorrer la pantalla autenticada de producción; la contraseña local sigue devolviendo 403 en `/auth/validar.php`.
+
 ## 2026-12-17 — Expression Studio: overlay de 3 aros, zoom, 29 estilos y texto en imágenes
 
 - **Petición:** añadir el overlay de 3 aros, poner la influencia del estilo al 25%, zoom con rueda en el visor grande, cierre del visor con el signo menos, 29 estilos nuevos (9 populares + 20 agrupados en década, atmósfera, acabado y autor) y poder escribir texto en las imágenes con el estilo elegido.
