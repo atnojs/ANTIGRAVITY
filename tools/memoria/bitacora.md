@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-16 — Expression Studio: estilo opcional, 3 desplegables y modelos Flow en botones
+
+- **Petición:** en `webs/estudio/`, hacer opcional la referencia de estilo, añadir tres desplegables de estilos (tradición, realismo, corrientes), quitar el popup al generar, eliminar el modo prompt y pasar los modelos Flow de desplegable a botones.
+- **Cambio:** `Subir estilo` opcional; 3 `<select>` (9 + 6 + 4 estilos y «Sin preferencia»); fuera `#mode`, `#flow-model` y `showPrompt`; `confirm`/`alert` del flujo de generar sustituidos por `#status`; botones Nano Banana 2 Lite (inicial), 2.1 y 3; fondo de imagen de estilo solo disponible con referencia; descripciones de estilo compactas; `meta description` y favicon añadidos en la auditoría (Lighthouse SEO 100).
+- **Verificación:** PHP lint, 2/2 scripts JS, Playwright local con cola simulada (1 y 2 refs, 3 modelos, sin diálogos, bloque 61–80 completo, descarga PNG/ZIP), barrido independiente de 192.500 combinaciones con máximo 1.183 caracteres (< 1.200), Lighthouse 100/100/100/100 y trabajo real en la cola de producción `99049bf7229ccb60` con una sola referencia (JPEG 1024×1024, SHA-256 `92b5bda4…`). Verificador independiente: PASS 95,6 en 2 rondas; evidencias en `tools/evidencias/2026-12-16-estudio/` (`VERIFICACION.md`, `VEREDICTO-VERIFICADOR-R2.md`).
+- **Publicación:** commit `3195e407` en `main`; `origin/main` actualizado; producción sirve `X-Expression-Version: 20261216-hostinger-6` y el favicon nuevo en `https://atnojs.es/webs/estudio/`. Pendiente: recorrer la pantalla autenticada de producción; la contraseña de acceso local devuelve 403 en `/auth/validar.php`.
+
 ## 2026-12-13 (9) — Flow Studio v2: piel editorial según el design system
 
 - **Petición:** «rehaz el estilo siguiendo estas capturas y el .md» (5 HTML de referencia + `flow_studio_design_system.md`).
