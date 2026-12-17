@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-17 — Expression Studio: overlay de 3 aros, zoom, 29 estilos y texto en imágenes
+
+- **Petición:** añadir el overlay de 3 aros, poner la influencia del estilo al 25%, zoom con rueda en el visor grande, cierre del visor con el signo menos, 29 estilos nuevos (9 populares + 20 agrupados en década, atmósfera, acabado y autor) y poder escribir texto en las imágenes con el estilo elegido.
+- **Cambio:** overlay universal de 3 aros con textos, barra indeterminada, scroll y controles bloqueados; `#sty`/`#so` por defecto a 25; visor `#viewer` con `lightbox-zoom.js` canónico copiado, rueda 1×–8× y botón `−`; 29 estilos nuevos repartidos en 3 selectores con los 4 `<optgroup>` pedidos exactos (19/17/15 opciones; 48 estilos); campo «Texto en las imágenes» (`maxlength=60`) que entra al prompt; `flowPrompt` compacta estilos a su nombre breve cuando el texto supera 1150 caracteres para no pasar de 1200; `lightbox-zoom.js` añadido.
+- **Verificación:** PHP lint, 2/2 scripts JS, Playwright local (overlay, slider, zoom 2,6117× y cierre con `−`, 20 gestos de mayor longitud renderizada, 1/2 referencias, 3 modelos, descarga válida, error sin overlay colgado, 1440/768/390/360 sin scroll horizontal), Lighthouse 100/100/100/100 y generación real en la cola de producción `5122c988d06658c4` con una referencia y texto «HOLA» visible (JPEG 1024×1024). El verificador independiente dio REWORK en R3 (prompt >1200 con 20 gestos manuales y grupos pedidos ausentes) y PASS 96,5 en R4 tras corregir ambos. Evidencias en `tools/evidencias/2026-12-17-estudio/` (`VERIFICACION.md`, `VEREDICTO-VERIFICADOR-R4.md`).
+- **Publicación:** commit `aa4298b0` en `main`; `origin/main` actualizado; producción sirve `X-Expression-Version: 20261217-hostinger-1`, `/webs/estudio/lightbox-zoom.js` con SHA `78FF2FBE…` y el HTML de acceso. Pendiente: recorrer la pantalla autenticada de producción; la contraseña de acceso local devuelve 403 en `/auth/validar.php`.
+
 ## 2026-12-16 — Expression Studio: estilo opcional, 3 desplegables y modelos Flow en botones
 
 - **Petición:** en `webs/estudio/`, hacer opcional la referencia de estilo, añadir tres desplegables de estilos (tradición, realismo, corrientes), quitar el popup al generar, eliminar el modo prompt y pasar los modelos Flow de desplegable a botones.
