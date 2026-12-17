@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-17 — Expression Studio: el texto personalizado lo genera el modelo
+
+- **Petición:** el usuario rechazó el rotulado local (canvas) y exigió que el texto lo cree el modelo; mantener la elección de la imagen, el texto solo en la imagen elegida y el estado limpio por defecto.
+- **Cambio:** eliminado `drawCaption`, `cellURL`, `setCellText`, `current.texts` y todo texto local personalizado. En el visor, «Crear con IA» cierra el visor, muestra el overlay de 3 aros, envía solo la celda base (WebP, 1 referencia, modelo activo de Flow, ratio estándar más cercano) y guarda el resultado **solo en la celda elegida**. Prompt de 525/564 caracteres con «una sola vez», letras integradas en el estilo y «No repitas el texto». Se normaliza a PNG. Botón «Quitar» restaura la base limpia de esa celda; la base se conserva en memoria y en `baseData` de IndexedDB; el visor se reabre con toast. La generación normal sigue sin texto por defecto; etiquetas de gesto opcionales desmarcadas. Versión `20261217-hostinger-3`.
+- **Verificación:** pruebas locales mock (aplicar, validación vacío, quitar, reintento, historial, error, regeneración conserva textos) y **pruebas reales**: directa job `55814535997bfce7` y desde la app con importación de lámina contra la cola real mediante proxy local job `7698252bb9c659fd` (texto «Feliz cumpleaños, Ana» una sola vez, PNG 1200×896). Un prompt anterior duplicó el texto en una pasada; se reforzó y las dos pruebas finales salieron correctas. Un timeout de 300 s del worker fue tratado por la app (`1ce59a02fec05a9a`). Lighthouse 100/100/100/100; 1440/768/390/360 sin scroll; prompt de generación máximo 1.150 en 2.016.000 combinaciones. Verificador independiente: PASS 96,2 en R6; evidencias en `tools/evidencias/2026-12-17-estudio-texto-modelo/`.
+- **Publicación:** commit `e313c192` en `main`; producción sirve `X-Expression-Version: 20261217-hostinger-3` y el mismo `lightbox-zoom.js`. Pendiente: recorrer la pantalla autenticada de producción; la contraseña local devuelve 403 en `/auth/validar.php`.
+
 ## 2026-12-17 — Expression Studio: texto por imagen y ausencia de texto por defecto
 
 - **Petición:** la IA no siempre pone el texto; elegir en qué imagen se escribe; por defecto las imágenes no deben tener ningún tipo de texto.
