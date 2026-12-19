@@ -54,10 +54,13 @@
     background:radial-gradient(ellipse at 88% 53%,#2d135f,transparent 45%),radial-gradient(ellipse at 24% 74%,#053751,transparent 50%),#040b20}
   .aurora canvas{position:absolute;inset:-5%;width:110%;height:110%}
   @media(prefers-reduced-motion:no-preference){
-    .aurora canvas{animation:shimmer 17s ease-in-out infinite alternate}
-    .aurora canvas+canvas{animation-duration:24s;animation-direction:alternate-reverse}
+    .aurora canvas{animation:shimmer 13s ease-in-out infinite alternate}
+    .aurora canvas+canvas{animation-duration:18s;animation-direction:alternate-reverse}
   }
-  @keyframes shimmer{from{transform:translate(-3%,-2%) scale(1.02)}to{transform:translate(3%,2%) scale(1.07)}}
+  @keyframes shimmer{
+    from{transform:translate(-3%,-2%) scale(1.02);filter:hue-rotate(-14deg)}
+    to{transform:translate(3%,2%) scale(1.07);filter:hue-rotate(24deg)}
+  }
 
   .stars{
     position:fixed; inset:0; z-index:-2; pointer-events:none; opacity:.55;
@@ -220,14 +223,6 @@
   .main{padding:22px 24px 26px; display:flex; flex-direction:column; gap:18px; min-width:0}
   .main-head{display:flex; flex-direction:column; gap:14px; padding-bottom:4px}
   .head-row{display:flex; align-items:center; gap:16px; flex-wrap:wrap}
-  .head-titles{min-width:190px; flex:0 1 auto}
-  .head-titles h2{margin:0; font-size:clamp(1.35rem, 2.2vw, 1.75rem); line-height:1.12; letter-spacing:.01em; color:#fff}
-  .head-titles h2 .grad{
-    background:linear-gradient(95deg, var(--cyan-neon), #bae6fd 55%, var(--violet));
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-  }
-  .head-titles p{margin:4px 0 0; color:var(--muted2); font-size:.84rem}
-
   .search{
     position:relative; flex:1 1 280px; min-width:220px;
   }
@@ -246,7 +241,6 @@
   .head-actions{display:flex; gap:10px; align-items:center; margin-left:auto}
 
   /* Chips de plataformas con iconos reales */
-  .chips-bar{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
   .chips{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
   .chip{
     display:inline-flex; align-items:center; gap:8px;
@@ -327,13 +321,6 @@
     background:rgba(6,182,212,.8);
     box-shadow:0 0 30px rgba(46,232,255,.75);
   }
-  .badge-plat{
-    position:absolute; top:10px; left:10px; z-index:2;
-    display:inline-flex; align-items:center; gap:7px;
-    padding:4px 10px 4px 6px; border-radius:999px;
-    background:rgba(5, 10, 24, .78); border:1px solid rgba(148,197,255,.28);
-    backdrop-filter:blur(8px); font-size:.74rem; color:#fff; text-transform:capitalize;
-  }
   .badge-gen{
     position:absolute; bottom:10px; left:10px; z-index:2;
     padding:3px 9px; border-radius:999px; font-size:.66rem; color:var(--muted);
@@ -341,13 +328,6 @@
   }
 
   .card-body{padding:14px 16px 16px; display:flex; flex-direction:column; gap:8px; transform:translateZ(20px)}
-  .cat-pill{
-    align-self:flex-start; display:inline-flex; align-items:center; gap:6px;
-    padding:3px 10px; border-radius:8px; font-size:.72rem; letter-spacing:.04em;
-    color:color-mix(in srgb, var(--fc,#22d3ee) 85%, #fff);
-    background:color-mix(in srgb, var(--fc,#22d3ee) 18%, rgba(6,12,28,.6));
-    border:1px solid color-mix(in srgb, var(--fc,#22d3ee) 48%, transparent);
-  }
   .phrase{
     margin:0; font-size:1rem; line-height:1.32; color:#fff;
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
@@ -486,7 +466,6 @@
   .folder:is(.active,:hover,:focus-visible){background:linear-gradient(90deg,#acf3ff30,#5a68d933,#00eeff38);
     border-color:#7aefffaa;box-shadow:0 0 13px #00d8ff57,inset 0 0 9px #9edfff55}
   .folder:hover{box-shadow:-3px 0 #00faff,0 0 18px #00eeff99,inset 0 0 18px #29eaff66}
-  .head-titles h2{font-size:clamp(19px,1.65vw,26px)}
   .chips .chip{font-size:13px;padding:5px 10px;min-height:32px;border-radius:9px;background:#89c2ef16}
   .chips .chip.active,#btn-auth-toggle.primary{background:linear-gradient(115deg,#02cbe7,#405ff3 58%,#a228f7);color:white;
     box-shadow:0 0 15px #446fff85,inset 0 0 5px #a7ffffaa}
@@ -511,7 +490,7 @@
     .folder .f-name{white-space:normal;overflow-wrap:anywhere}
     .main{gap:23px}
     .card:hover{transform:perspective(900px) translateY(-9px) rotateZ(-3deg) scale(1.045)}
-    .card-body{min-height:85px}
+    .card-body{min-height:50px}
     .editable{flex-wrap:wrap}
     .editable .folder{min-width:115px}
     .folder-ops{margin-left:auto}
@@ -527,12 +506,60 @@
     .sidebar{gap:6px;padding:12px}
     .brand{padding:0}
     .head-row{gap:10px;justify-content:space-between}
-    .head-titles{min-width:0;overflow-wrap:anywhere}
     #btn-auth-toggle{padding:7px;font-size:12px}
     .chips .chip{flex:1 0 29%;justify-content:center;font-size:12px;padding:5px}
   }
   @media(prefers-reduced-motion:reduce){
     .card,.card:hover .thumb img,.folder:hover,.chip:hover{transform:none!important}
+  }
+  /* Una sola fila en escritorio. En móvil los filtros conservan sus nombres. */
+  .head-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px}
+  .head-row .search{min-width:0;order:0}
+  .head-row .chips{flex-wrap:nowrap;gap:6px}
+  .head-row .chip{white-space:nowrap}
+  .head-row .head-actions{margin:0}
+  #grid-sub{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .folder.card-source{
+    border-color:#e0b9ff;color:white;
+    background:linear-gradient(100deg,#6730b9bb,#2086aa77);
+    box-shadow:inset 4px 0 #e5b2ff,inset 0 0 18px #b151ff66,0 0 14px #b956ff99
+  }
+  .folder.card-source .f-ico{color:white;background:#ab68f577}
+  .grid.editing .card{transform:none!important;transform-style:flat;will-change:auto}
+  .grid.editing .card::before{display:none}
+  .grid.editing .card-body,.grid.editing .card:hover img,.grid.editing .card .icon-btn:hover{transform:none}
+  .grid.editing .play,.grid.editing .card:hover .play{transform:translate(-50%,-50%);transition:none}
+  .grid.editing .card:hover{box-shadow:inset 0 0 9px #bcdeff21}
+  @media(min-width:861px) and (max-width:1300px){
+    .head-row{gap:8px}
+    .head-row .chips{gap:4px}
+    .head-row .chip{font-size:12px;padding:5px 6px;gap:4px}
+    .head-actions .btn{font-size:12px;padding-inline:9px}
+  }
+  @media(min-width:861px) and (max-width:1160px){
+    .head-row .chip:has(.plat-ico){font-size:0;gap:0;width:36px;justify-content:center}
+    .head-row .search input#search{font-size:13px}
+  }
+  @media(max-width:860px){
+    .head-row{grid-template-columns:minmax(0,1fr) auto;gap:10px}
+    .head-row .chips{grid-column:1/-1;grid-row:2;flex-wrap:wrap}
+    .head-row .search input#search{font-size:13px;padding-right:6px}
+    .head-row .chip{min-height:36px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .card:hover .play{transform:translate(-50%,-50%)}
+    .folder,.folder::after,.card::before{transition:none}
+  }
+  /* En portadas generadas el enlace deja libre el texto central. */
+  .grid .card .thumb:has(.badge-gen) .play{
+    inset:6px 7px auto auto;width:35px;height:35px;transform:none
+  }
+  .thumb:has(.badge-gen) .play svg{width:17px}
+  .toast{pointer-events:none}
+  @media(min-width:861px) and (max-width:950px){
+    .head-row .chip:has(.plat-ico){width:31px}
+    .head-row .search input#search{padding-right:5px;padding-left:33px}
+    .head-row .search svg{left:9px}
   }
 </style>
 </head>
@@ -617,25 +644,19 @@
   <main class="main">
     <header class="main-head">
       <div class="head-row">
-        <div class="head-titles">
-          <h2 id="grid-title">Vídeos <span class="grad">guardados</span></h2>
-          <p id="grid-sub">Cargando biblioteca…</p>
-        </div>
-
         <div class="search">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
-          <input type="search" id="search" placeholder="Busca por tu frase clave…" aria-label="Buscar vídeos por frase o significado">
+          <input type="search" id="search" placeholder="Buscar vídeos…" aria-label="Buscar vídeos por frase o significado">
         </div>
 
+        <div class="chips" id="platform-chips" aria-label="Filtrar por plataforma"></div>
         <div class="head-actions">
           <button class="btn primary" id="btn-auth-toggle" type="button">Modo edición</button>
         </div>
       </div>
 
-      <div class="chips-bar">
-        <div class="chips" id="platform-chips" aria-label="Filtrar por plataforma"></div>
+      <div id="grid-sub" role="status"></div>
         <span class="drag-note" id="drag-note" hidden>Arrastra tarjetas o carpetas para reorganizar</span>
-      </div>
     </header>
 
     <section class="grid" id="grid" aria-live="polite"></section>
@@ -1164,8 +1185,7 @@
     if(x.roundRect) x.roundRect(cardX,cardY,cardW,cardH,20); else x.rect(cardX,cardY,cardW,cardH);
     x.fillStyle="rgba(8,15,36,.64)"; x.fill();
     x.strokeStyle=cat.color; x.globalAlpha=.85; x.lineWidth=1.8; x.stroke(); x.globalAlpha=1;
-    x.fillStyle=cat.color; x.font="19px Electrolize, sans-serif"; x.textAlign="center";
-    x.fillText(cat.name.toUpperCase(), W/2, cardY+42);
+    x.textAlign="center";
     x.fillStyle="#ffffff"; x.font="32px Electrolize, sans-serif";
     var words=String(caption).split(/\s+/), lines=[], line="";
     words.forEach(function(word){
@@ -1174,7 +1194,7 @@
     });
     if(line) lines.push(line);
     lines=lines.slice(0,3);
-    lines.forEach(function(l,i){ x.fillText(l,W/2,cardY+92+i*38); });
+    lines.forEach(function(l,i){ x.fillText(l,W/2,cardY+90+(i-(lines.length-1)/2)*38); });
     var url = c.toDataURL("image/jpeg",.86);
     genThumbCache[key] = url;
     return url;
@@ -1337,7 +1357,7 @@
     var labels={all:"Todos",youtube:"YouTube",instagram:"Instagram",facebook:"Facebook",tiktok:"TikTok",web:"Otros"};
     $("platform-chips").innerHTML=plats.map(function(p){
       var ico = p==="all" ? "" : platBadge(p);
-      return '<button type="button" class="chip'+(view.platform===p?" active":"")+'" data-platform="'+p+'" aria-pressed="'+(view.platform===p)+'">'+ico+labels[p]+'</button>';
+      return '<button type="button" class="chip'+(view.platform===p?" active":"")+'" aria-label="'+labels[p]+'" data-platform="'+p+'" aria-pressed="'+(view.platform===p)+'">'+ico+labels[p]+'</button>';
     }).join("");
     Array.prototype.forEach.call($("platform-chips").querySelectorAll(".chip"),function(ch){
       ch.addEventListener("click",function(){ view.platform=ch.dataset.platform; render(); });
@@ -1364,22 +1384,12 @@
     return list;
   }
 
-  function renderTitleHtml(){
-    if(view.query.trim()){
-      return 'Resultados de <span class="grad">búsqueda</span>';
-    }
-    if(view.folder==="all"){
-      return 'Vídeos <span class="grad">guardados</span>';
-    }
-    return esc(catById(view.folder).name);
-  }
-
   function render(){
+    $("grid").classList.toggle("editing",serverMeta.canEdit);
     renderServerStatus();
     renderFolders();
     renderPlatforms();
     var list=visibleVideos();
-    $("grid-title").innerHTML = renderTitleHtml();
     var countLabel = list.length===1 ? "1 vídeo disponible" : list.length+" vídeos disponibles";
     $("grid-sub").textContent = serverMeta.loading ? "Cargando biblioteca del servidor…" : countLabel;
     $("drag-note").hidden = !(serverMeta.canEdit && list.length > 1 && canDragVideos());
@@ -1427,17 +1437,14 @@
     var href=safeUrl(v.url);
     var thumb=(v.thumbKind!=="generada" && v.thumb) ? safeThumbSrc(v.thumb) : "";
     if(!thumb) thumb=generatedThumb(label,cat);
-    var platName = v.platform==="x" ? "X" : (v.platform==="web" ? "Web" : v.platform);
-    return '<article class="card" data-id="'+esc(v.id)+'"'+(allowDrag?' draggable="true"':'')+' style="--fc:'+catColor+'">'+
+    return '<article class="card" data-category="'+esc(v.category)+'" data-id="'+esc(v.id)+'"'+(allowDrag?' draggable="true"':'')+' style="--fc:'+catColor+'">'+
       '<div class="thumb">'+
         '<img src="'+esc(thumb)+'" alt="Miniatura de '+esc(label)+'" loading="lazy" draggable="false" data-thumb-for="'+esc(v.id)+'">'+
         '<div class="shade"></div>'+
-        '<span class="badge-plat">'+platBadge(v.platform)+'<span>'+esc(platName)+'</span></span>'+
         (v.thumbKind==="generada"?'<span class="badge-gen">Portada generada</span>':"")+
         '<a class="play" href="'+esc(href)+'" target="_blank" rel="noopener" draggable="false" aria-label="Abrir vídeo: '+esc(label)+'">'+icon("play",22)+'</a>'+
       '</div>'+
       '<div class="card-body">'+
-        '<span class="cat-pill">'+esc(cat.name)+'</span>'+
         '<h3 class="phrase">'+esc(label)+'</h3>'+
         (v.notes && !norm(v.notes).includes(norm(v.phrase))?'<p class="vtitle">'+esc(v.notes)+'</p>':"")+
         (score?'<span class="match-note">Coincide con tu búsqueda</span>':"")+
@@ -1613,6 +1620,28 @@
     });
   }
 
+  // La pista visual es independiente del filtro activo y de los favoritos.
+  function bindFolderHint(card,category){
+    var row=$("folder-list").querySelector('[data-cat-id="'+CSS.escape(category)+'"]');
+    var folder=row && row.querySelector(".folder");
+    if(!folder) return;
+    function light(){
+      var previous=$("folder-list").querySelector(".card-source");
+      if(previous && previous!==folder) previous.classList.remove("card-source");
+      folder.classList.add("card-source");
+      // Hacer visible la carpeta sin desplazar la página ni cambiar de filtro.
+      var panel=window.matchMedia("(max-width: 860px)").matches ? $("folder-list") : folder.closest(".sidebar");
+      var bounds=panel.getBoundingClientRect(), rect=folder.getBoundingClientRect();
+      if(rect.left<bounds.left || rect.right>bounds.right) panel.scrollLeft+=rect.left-bounds.left-6;
+      if(rect.top<bounds.top || rect.bottom>bounds.bottom) panel.scrollTop+=rect.top-bounds.top-6;
+    }
+    function clear(){ folder.classList.remove("card-source"); }
+    card.addEventListener("mouseenter",light);
+    card.addEventListener("mouseleave",clear);
+    card.addEventListener("focusin",light);
+    card.addEventListener("focusout",clear);
+  }
+
   function bindCards(allowDrag){
     Array.prototype.forEach.call($("grid").querySelectorAll(".card"),function(card){
       var id=card.dataset.id;
@@ -1632,9 +1661,10 @@
         }
       });
 
+      if(!serverMeta.canEdit) bindFolderHint(card,card.dataset.category);
       /* Flotación 3D reactiva al ratón + spotlight cian */
       card.addEventListener("mousemove",function(e){
-        if(dragState.kind) return;
+        if(serverMeta.canEdit || dragState.kind) return;
         spotlight(e);
         if(window.matchMedia("(prefers-reduced-motion: reduce), (hover: none), (max-width: 860px)").matches) return;
         var r=card.getBoundingClientRect();
@@ -2064,8 +2094,8 @@
     $("preview-cap").textContent = auto.kind==="original"
       ? "Miniatura original de YouTube, traída automáticamente."
       : (plat==="instagram"||plat==="facebook"
-          ? "Instagram y Facebook piden iniciar sesión para leer su miniatura, así que se genera esta portada con el título y la carpeta. Puedes subir la tuya abajo."
-          : "Portada generada con el título y la carpeta. Puedes subir tu propia imagen abajo.");
+          ? "Instagram y Facebook piden iniciar sesión para leer su miniatura, así que se genera esta portada con el título. Puedes subir la tuya abajo."
+          : "Portada generada con el título. Puedes subir tu propia imagen abajo.");
   }
 
   function submitForm(e){
