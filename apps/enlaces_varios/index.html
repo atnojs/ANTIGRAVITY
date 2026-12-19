@@ -30,6 +30,7 @@
   h1,h2,h3,.font-display{font-family:"Sora",system-ui,sans-serif}
   button,input,select,textarea{font:inherit;color:inherit}
   button{cursor:pointer}
+  [hidden]{display:none !important}
   button,[role="button"],select,input:not([type="checkbox"]):not([type="radio"]),textarea{min-height:2.5rem}
   :focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:8px}
   a{color:var(--cyan2)}
@@ -143,10 +144,10 @@
   .topbar h2 .grad{background:linear-gradient(95deg,var(--cyan2),var(--violet),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
   .topbar .sub{margin:6px 0 0;color:var(--muted);font-weight:600;font-size:.92rem;line-height:1.5}
   .top-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .search-row{display:flex;gap:10px;flex-wrap:wrap;width:100%}
-  .search{position:relative;flex:1 1 300px}
+  .search-row{display:grid;grid-template-columns:1fr;gap:12px;align-items:center;width:100%}
+  .search{position:relative;min-width:0}
   .search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--cyan2);pointer-events:none}
-  .search input{width:100%;padding:14px 16px 14px 46px;border-radius:15px;font-size:1rem;font-weight:600;
+  .search input{width:100%;padding:12px 15px 12px 44px;border-radius:15px;font-size:.96rem;font-weight:600;
     background:rgba(255,255,255,.045);border:1px solid var(--stroke);transition:border-color .2s,box-shadow .2s}
   .search input::placeholder{color:var(--muted2)}
   .search input:focus{outline:none;border-color:var(--stroke2);box-shadow:0 0 0 3px rgba(34,211,238,.16),0 0 26px rgba(34,211,238,.2)}
@@ -154,10 +155,14 @@
   .section-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:0 4px}
   .section-head h3{margin:0;font-size:1.18rem}
   .section-head p{margin:0;color:var(--muted);font-weight:600;font-size:.88rem}
-  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .chip{border:1px solid var(--stroke);background:rgba(255,255,255,.04);border-radius:999px;
-    padding:8px 15px;font-weight:800;font-size:.85rem;color:var(--muted);min-height:2.4rem;
+    padding:6px 11px;font-weight:800;font-size:.8rem;color:var(--muted);min-height:2.2rem;white-space:nowrap;
     transition:transform .2s,border-color .2s,box-shadow .2s,color .2s}
+  @media(min-width:1120px){
+    .search-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    .chips{justify-content:flex-end}
+  }
   .chip:hover{transform:translateY(-2px);border-color:var(--stroke2);color:var(--text);box-shadow:0 8px 22px rgba(34,211,238,.2)}
   .chip.active{color:#04121a;background:linear-gradient(120deg,var(--cyan2),#38bdf8);border-color:transparent;box-shadow:0 8px 24px rgba(34,211,238,.4)}
 
@@ -179,7 +184,7 @@
   .card:hover{border-color:var(--stroke2);
     box-shadow:0 0 0 1px rgba(103,232,249,.35),0 26px 54px rgba(0,0,0,.5),0 0 34px rgba(34,211,238,.28)}
   .card:hover::before{opacity:1}
-  .thumb{position:relative;aspect-ratio:16/9;background:#0a1020;overflow:hidden}
+  .thumb{position:relative;aspect-ratio:16/9;background:#0a1020;overflow:hidden;cursor:pointer}
   .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s ease;pointer-events:none}
   .card:hover .thumb img{transform:scale(1.06)}
   .thumb .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 46%,rgba(3,6,14,.78));pointer-events:none}
@@ -205,9 +210,8 @@
   .card-drag{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:3px 9px;min-height:26px;
     border-radius:999px;border:1px solid var(--stroke);background:rgba(255,255,255,.04);color:var(--muted);font-size:.72rem;font-weight:800}
   .card-drag:hover{border-color:var(--stroke2);color:var(--cyan2);background:rgba(34,211,238,.1)}
-  .card-actions{display:flex;gap:6px;align-items:center;margin-top:4px}
-  .card-actions .open{flex:1;white-space:nowrap;padding:7px 11px}
-  .card-actions .icon-btn{width:36px;height:36px;flex:0 0 36px}
+  .card-actions{display:flex;gap:8px;align-items:center;margin-top:4px}
+  .card-actions .icon-btn{width:38px;height:38px;flex:1 1 38px}
   .match-note{font-size:.76rem;font-weight:800;color:var(--cyan2)}
 
   .empty{padding:52px 26px;text-align:center}
@@ -316,7 +320,7 @@
       </div>
     </div>
 
-    <button class="btn primary block" id="btn-add-side" type="button">
+    <button class="btn primary block" id="btn-add-side" type="button" hidden>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       Guardar un vídeo
     </button>
@@ -327,7 +331,7 @@
     </p>
     <nav class="folder-list" id="folder-list" aria-label="Categorías"></nav>
 
-    <div>
+    <div id="new-cat-box" hidden>
       <p class="side-label" style="margin-bottom:8px">Nueva carpeta</p>
       <form class="add-cat" id="add-cat-form">
         <input type="text" id="new-cat" placeholder="Ej.: Viajes" maxlength="28" aria-label="Nombre de la nueva carpeta">
@@ -351,15 +355,13 @@
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
           <input type="search" id="search" placeholder="Busca como lo recuerdas: «pollo al horno», «truco del pc»…" aria-label="Buscar vídeos por frase o significado">
         </div>
+        <div class="chips" id="platform-chips" aria-label="Filtrar por plataforma"></div>
       </div>
     </section>
 
-    <div>
-      <div class="section-head">
-        <h3 id="grid-title">Todos tus vídeos</h3>
-        <p id="grid-sub"></p>
-      </div>
-      <div class="chips" id="platform-chips" style="margin-top:12px" aria-label="Filtrar por plataforma"></div>
+    <div class="section-head">
+      <h3 id="grid-title">Todos tus vídeos</h3>
+      <p id="grid-sub"></p>
     </div>
 
     <section class="grid" id="grid" aria-live="polite"></section>
@@ -959,6 +961,8 @@
         : "Falta configurar PW_EDIT en el .htaccess raíz del servidor";
     }
     $("folder-drag-hint").hidden = !serverMeta.canEdit;
+    $("btn-add-side").hidden = !serverMeta.canEdit;
+    $("new-cat-box").hidden = !serverMeta.canEdit;
   }
 
   /* ---------- Render ---------- */
@@ -1128,20 +1132,19 @@
         (v.title && norm(v.title)!==norm(v.phrase)?'<p class="vtitle">'+esc(v.title)+'</p>':"")+
         (v.notes?'<p class="vtitle">'+esc(v.notes)+'</p>':"")+
         (score?'<span class="match-note">Coincide con tu búsqueda</span>':"")+
-        '<div class="meta"><span>'+fmtDate(v.createdAt)+'</span><span class="dot"></span>'+
-          (v.seen?'<span class="seen-tag">Visto</span>':'<span class="pending-tag">Pendiente</span>')+
-          (allowDrag?'<button type="button" class="drag-handle card-drag" data-drag-video="'+esc(v.id)+'" aria-label="Arrastrar para reordenar '+esc(v.phrase)+'" title="Arrastrar para reordenar o mover a carpeta">'+icon("grip",13)+' Mover</button>':'')+
-        '</div>'+
-        '<div class="card-actions">'+
-          '<a class="btn primary small open" href="'+esc(href)+'" target="_blank" rel="noopener" draggable="false">'+icon("ext",16)+' Abrir vídeo</a>'+
-          (serverMeta.canEdit
-            ? '<button type="button" class="icon-btn'+(v.favorite?" on":"")+'" data-act="fav" aria-label="'+(v.favorite?"Quitar de favoritos":"Marcar favorito")+'" title="Favorito">'+icon("star",18)+'</button>'+
+        (serverMeta.canEdit
+          ? '<div class="meta"><span>'+fmtDate(v.createdAt)+'</span><span class="dot"></span>'+
+              (v.seen?'<span class="seen-tag">Visto</span>':'<span class="pending-tag">Pendiente</span>')+
+              (allowDrag?'<button type="button" class="drag-handle card-drag" data-drag-video="'+esc(v.id)+'" aria-label="Arrastrar para reordenar '+esc(v.phrase)+'" title="Arrastrar para reordenar o mover a carpeta">'+icon("grip",13)+' Mover</button>':'')+
+            '</div>'+
+            '<div class="card-actions">'+
+              '<button type="button" class="icon-btn'+(v.favorite?" on":"")+'" data-act="fav" aria-label="'+(v.favorite?"Quitar de favoritos":"Marcar favorito")+'" title="Favorito">'+icon("star",18)+'</button>'+
               '<button type="button" class="icon-btn'+(v.seen?" seen-on":"")+'" data-act="seen" aria-label="'+(v.seen?"Marcar como pendiente":"Marcar como visto")+'" title="Visto / pendiente">'+icon("eye",18)+'</button>'+
               '<button type="button" class="icon-btn" data-act="edit" aria-label="Editar vídeo" title="Editar">'+icon("pencil",17)+'</button>'+
-              '<button type="button" class="icon-btn" data-act="del" aria-label="Eliminar vídeo" title="Eliminar" style="'+(confirmDeleteId===v.id?"color:var(--red);border-color:rgba(251,113,133,.7);width:auto;padding:0 12px;font-weight:800;font-size:.8rem":"")+'">'+
-                (confirmDeleteId===v.id?"¿Seguro?":icon("trash",17))+'</button>'
-            : '')+
-        '</div>'+
+              '<button type="button" class="icon-btn" data-act="del" aria-label="Eliminar vídeo" title="Eliminar" style="'+(confirmDeleteId===v.id?"color:var(--red);border-color:rgba(251,113,133,.7);flex:1.4;font-weight:800;font-size:.8rem":"")+'">'+
+                (confirmDeleteId===v.id?"¿Seguro?":icon("trash",17))+'</button>'+
+            '</div>'
+          : '')+
       '</div></article>';
   }
 
@@ -1311,6 +1314,15 @@
         var v=state.videos.filter(function(x){return x.id===id;})[0];
         if(v && v.thumbKind!=="generada"){ img.src=generatedThumb(v.phrase,catById(v.category)); }
       },{once:true});
+      var thumbEl=card.querySelector(".thumb");
+      if(thumbEl) thumbEl.addEventListener("click",function(e){
+        if(e.target && e.target.closest && e.target.closest("a")) return;
+        var v=state.videos.filter(function(x){return x.id===id;})[0];
+        if(v){
+          var u=safeUrl(v.url);
+          if(u!=="#") window.open(u,"_blank","noopener");
+        }
+      });
 
       card.addEventListener("mousemove",function(e){
         if(dragState.kind) return;
