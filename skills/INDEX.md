@@ -69,6 +69,7 @@
 |---|---|---|
 | `SKILL_unified-image-studio-hoola.md` | Dudas de **manejo** de la app Unified Image Studio · Hoola (generar, máscara, exportar, versiones). Para modificarla: `crear` + `cirujano`. | 33,8 |
 | `SKILL_TRICKVAULT_IMAGENES.md` | Rellenar imágenes de tarjetas de `apps/trickvault`, carpeta por carpeta, con `openai-image-2-low`. | 9,1 |
+| `SKILL_ENLACES_VARIOS.md` | Guardar vídeos, recuperar portadas, organizar carpetas, limpiar solo enlaces de la carpeta IA de más de seis meses salvo Favoritos y diagnosticar el doblaje local. | 16,4 |
 | `SKILL_VIDEOVAULT_VIDEOS.md` | Generar y subir los vídeos de las tarjetas de `video-vault` (Flow/Veo). | 9,9 |
 | `SKILL_GOOGLE_FLOW.md` | Vídeos gratis con Veo vía la CLI de `E:/herramientas/google-flow`, o implantar el modelo `flow` en una app. | 10,9 |
 | `SKILL_analista-visual-pro.md` | Analizar una imagen para clonarla o extraer su prompt. | 4,0 |
