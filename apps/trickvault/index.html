@@ -95,6 +95,7 @@ const EXTRA_FOLDERS = [
 const DEFAULT_FOLDERS = [...EXCEL_FOLDERS, ...EXTRA_FOLDERS];
 const FAVORITES_FOLDER = { id: 'favorites', label: 'Favoritos', icon: '⭐', color: 'amber', bgIcon: '💛' };
 const FOLDERS_KEY = 'trickvault_folders';
+const FAVORITE_ORDER_KEY = 'trickvault_favorite_order';
 // Carpetas borradas a mano en este navegador: se apuntan para publicarlas como
 // «borradas» y que desaparezcan también en los demás navegadores (si no, cada
 // navegador conservaría su copia y las ventanas seguirían viéndose distintas).
@@ -6076,6 +6077,21 @@ function compareTricks(a, b) {
     if (bOrder !== null) return -1;
     return b.createdAt - a.createdAt;
 }
+// Favoritos es una carpeta virtual: una tarjeta puede estar allí y a la vez en
+// otra carpeta. Su orden de ids se guarda aparte para no moverla también en su
+// carpeta original al arrastrarla dentro de Favoritos.
+function sortFavoriteTricks(list, favoriteOrder) {
+    const position = new Map((Array.isArray(favoriteOrder) ? favoriteOrder : [])
+        .map((id, index) => [String(id), index]));
+    return [...list].sort((a, b) => {
+        const aOrder = position.get(String(a.id));
+        const bOrder = position.get(String(b.id));
+        if (aOrder !== undefined && bOrder !== undefined) return aOrder - bOrder;
+        if (aOrder !== undefined) return -1;
+        if (bOrder !== undefined) return 1;
+        return compareTricks(a, b);
+    });
+}
 function normalizeTrickOrder(items) {
     // Ya NO se reparte sortOrder a todas las tarjetas: el numero solo lo pone
     // quien coloca la tarjeta (arrastrar, mover de carpeta) o la capa publicada.
@@ -7281,7 +7297,7 @@ function CategoryGrid({ tricks, folders, onSelectCategory, canEdit, onDeleteFold
 /* ═══════════════════════════════════════════════
    COMPONENT: TrickList (Category View)
    ═══════════════════════════════════════════════ */
-function TrickList({ tricks, folders, categoryId, onBack, onToggleFav, onEdit, onImageClick, onCopy, copiedId, onAdd, canEdit, search, setSearch, filter, setFilter, onReorder, onMoveTrick, onSelectFolder }) {
+function TrickList({ tricks, folders, categoryId, onBack, onToggleFav, onEdit, onImageClick, onCopy, copiedId, onAdd, canEdit, search, setSearch, filter, setFilter, onReorder, onMoveTrick, onSelectFolder, favoriteOrder = [] }) {
     const cat = getCat(categoryId, folders);
     const [draggingId, setDraggingId] = useState(null);
     const [dragOverId, setDragOverId] = useState(null);
@@ -7297,8 +7313,8 @@ function TrickList({ tricks, folders, categoryId, onBack, onToggleFav, onEdit, o
         }
         if (filter === 'favorites') result = result.filter(t => t.isFavorite);
         if (filter === 'beginner' || filter === 'intermediate' || filter === 'advanced') result = result.filter(t => t.difficulty === filter);
-        return result.sort(compareTricks);
-    }, [tricks, categoryId, search, filter]);
+        return categoryId === 'favorites' ? sortFavoriteTricks(result, favoriteOrder) : result.sort(compareTricks);
+    }, [tricks, categoryId, search, filter, favoriteOrder]);
 
     function handleDragStart(event, trick) {
         setDraggingId(trick.id);
@@ -7375,7 +7391,7 @@ function TrickList({ tricks, folders, categoryId, onBack, onToggleFav, onEdit, o
                 </div>
             )}
 
-            {canEdit && categoryId !== 'favorites' && <p className="drag-hint">⠿ Arrastra las tarjetas para cambiar su posición.</p>}
+            {canEdit && <p className="drag-hint">⠿ Arrastra las tarjetas para cambiar su posición.</p>}
 
             {filtered.length === 0 ? (
                 <div className="empty-state">
@@ -7833,6 +7849,16 @@ function App() {
         try { localStorage.setItem('trickvault_folder_card_order', JSON.stringify(folderCardOrder)); }
         catch (error) { console.warn('No se pudo guardar el orden de carpetas', error); }
     }, [folderCardOrder]);
+    const [favoriteCardOrder, setFavoriteCardOrder] = useState(() => {
+        try {
+            const saved = JSON.parse(localStorage.getItem(FAVORITE_ORDER_KEY) || '[]');
+            return Array.isArray(saved) ? saved.map(String) : [];
+        } catch { return []; }
+    });
+    useEffect(() => {
+        try { localStorage.setItem(FAVORITE_ORDER_KEY, JSON.stringify(favoriteCardOrder)); }
+        catch (error) { console.warn('No se pudo guardar el orden de Favoritos', error); }
+    }, [favoriteCardOrder]);
     const orderedFolderCards = useMemo(() => getOrderedFolderCards(folders, folderCardOrder), [folders, folderCardOrder]);
     const [view, setView] = useState('categories'); // 'categories' | 'category' | 'search'
     const [currentCategory, setCurrentCategory] = useState(null);
@@ -8021,6 +8047,16 @@ function App() {
     }, [folders, setFolders, setTricks, withEditAccess]);
 
     const reorderTricks = useCallback((categoryId, sourceId, targetId) => {
+        if (categoryId === 'favorites') {
+            const favoriteTricks = sortFavoriteTricks(tricks.filter(t => t.isFavorite), favoriteCardOrder);
+            const sourceIndex = favoriteTricks.findIndex(t => t.id === sourceId);
+            const targetIndex = favoriteTricks.findIndex(t => t.id === targetId);
+            if (sourceIndex < 0 || targetIndex < 0 || sourceIndex === targetIndex) return;
+            const [moved] = favoriteTricks.splice(sourceIndex, 1);
+            favoriteTricks.splice(targetIndex, 0, moved);
+            setFavoriteCardOrder(favoriteTricks.map(t => String(t.id)));
+            return;
+        }
         setTricks(prev => {
             const categoryTricks = prev.filter(t => t.category === categoryId).sort(compareTricks);
             const sourceIndex = categoryTricks.findIndex(t => t.id === sourceId);
@@ -8031,7 +8067,7 @@ function App() {
             const orderById = new Map(categoryTricks.map((trick, index) => [trick.id, index]));
             return prev.map(trick => orderById.has(trick.id) ? { ...trick, sortOrder: orderById.get(trick.id) } : trick);
         });
-    }, [setTricks]);
+    }, [tricks, favoriteCardOrder, setTricks]);
 
     const deleteEditingTrick = useCallback(() => {
         if (!editingTrick) return;
@@ -8507,6 +8543,7 @@ function App() {
                     onReorder={reorderTricks}
                     onMoveTrick={moveTrickToFolder}
                     onSelectFolder={selectCategory}
+                    favoriteOrder={favoriteCardOrder}
                 />
             )}
 
