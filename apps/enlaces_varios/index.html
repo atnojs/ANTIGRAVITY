@@ -561,6 +561,24 @@
     .head-row .search input#search{padding-right:5px;padding-left:33px}
     .head-row .search svg{left:9px}
   }
+/* Confirmación de borrado por encima de la biblioteca y del desplazamiento. */
+#delete-video{
+  position:fixed;inset:0 0 auto;margin:max(18px,env(safe-area-inset-top)) auto 0;
+  box-sizing:border-box;width:min(490px,calc(100vw - 28px));max-width:none;
+  max-height:calc(100dvh - 44px);overflow:auto;padding:clamp(18px,4vw,26px);
+  color:#f6fbff;background:linear-gradient(130deg,#142c40,#101728 70%);
+  border:1px solid #6398ad;border-radius:22px;box-shadow:0 18px 70px #000b,0 0 34px #22d3ee22;
+  font:inherit;text-align:left;
+}
+#delete-video::backdrop{background:rgba(2,7,18,.74);backdrop-filter:blur(5px)}
+#delete-video h2{margin:0;font-size:clamp(21px,4vw,25px);line-height:1.25;color:#fff}
+#delete-video p{font-size:16px;line-height:1.45;margin:10px 0;color:#d9e7f2}
+#delete-video-name{display:block;color:#90f4ff;font-size:17px;line-height:1.4;overflow-wrap:anywhere;max-height:24dvh;overflow:auto}
+#delete-video .delete-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+#delete-video button{font:inherit;font-weight:700;font-size:16px;min-height:48px;cursor:pointer;border-radius:13px;border:1px solid #8296b2;background:#23384d;color:white}
+#delete-video-yes{background:#bd2143!important;border-color:#ff8ba3!important}
+#delete-video button:hover{filter:brightness(1.13)}
+#delete-video button:focus-visible{outline:3px solid #6beeff;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -775,6 +793,16 @@
 </div>
 
 <!-- ===== Eliminar carpeta ===== -->
+<dialog id="delete-video" role="alertdialog" aria-labelledby="delete-video-title" aria-describedby="delete-video-name delete-video-info">
+  <h2 id="delete-video-title">¿Eliminar este vídeo?</h2>
+  <p id="delete-video-info">Se quitará de tu biblioteca.</p>
+  <strong id="delete-video-name" dir="auto"></strong>
+  <div class="delete-actions">
+    <button id="delete-video-cancel" type="button" autofocus>Cancelar</button>
+    <button id="delete-video-yes" type="button">Eliminar</button>
+  </div>
+</dialog>
+
 <div class="overlay" id="del-folder-overlay" role="dialog" aria-modal="true" aria-labelledby="del-folder-title">
   <form class="sheet compact" id="del-folder-form">
     <div class="sheet-head">
@@ -1494,8 +1522,7 @@
               '<button type="button" class="icon-btn'+(v.favorite?" on":"")+'" data-act="fav" aria-label="'+(v.favorite?"Quitar de favoritos":"Marcar favorito")+'" title="Favorito">'+icon("star",17)+'</button>'+
               '<button type="button" class="icon-btn'+(v.seen?" seen-on":"")+'" data-act="seen" aria-label="'+(v.seen?"Marcar como pendiente":"Marcar como visto")+'" title="Visto / pendiente">'+icon("eye",17)+'</button>'+
               '<button type="button" class="icon-btn" data-act="edit" aria-label="Editar vídeo" title="Editar">'+icon("pencil",16)+'</button>'+
-              '<button type="button" class="icon-btn" data-act="del" aria-label="Eliminar vídeo" title="Eliminar" style="'+(confirmDeleteId===v.id?"color:var(--red);border-color:rgba(251,113,133,.75);flex:1.4;font-size:.78rem":"")+'">'+
-                (confirmDeleteId===v.id?"¿Seguro?":icon("trash",16))+'</button>'+
+              '<button type="button" class="icon-btn" data-act="del" aria-label="Eliminar vídeo" title="Eliminar">'+icon("trash",16)+'</button>'+
             '</div>'
           : '')+
       '</div></article>';
@@ -1876,21 +1903,32 @@
       requireEdit(function(){ openForm(v); });
     }else if(act==="del"){
       requireEdit(function(){
-        if(confirmDeleteId===id){
-          state.videos=state.videos.filter(function(x){return x.id!==id;});
-          confirmDeleteId=null;
-          render();
-          toast("Vídeo eliminado.");
-          saveToServer().catch(function(){});
-        }else{
-          confirmDeleteId=id; render();
-          setTimeout(function(){ if(confirmDeleteId===id){confirmDeleteId=null;render();} },3500);
-        }
+        var dialog=$("delete-video");
+        if(dialog.open) return;
+        confirmDeleteId=id;
+        $("delete-video-name").textContent=displayTitle(v);
+        dialog.showModal();
       });
     }
   }
 
   /* ---------- Autenticación ---------- */
+  function closeVideoDelete(){
+    confirmDeleteId=null;
+    $("delete-video").close();
+  }
+
+  function confirmVideoDelete(){
+    var id=confirmDeleteId;
+    if(!$("delete-video").open || !id) return;
+    closeVideoDelete();
+    if(!serverMeta.canEdit || !serverMeta.connected) return;
+    if(!state.videos.some(function(item){return item.id===id;})) return;
+    state.videos=state.videos.filter(function(item){return item.id!==id;});
+    render();
+    saveToServer().then(function(){ toast("Vídeo eliminado."); }).catch(function(){});
+  }
+
   function requireEdit(cb){
     if(!serverMeta.connected){
       toast("No hay conexión con el servidor.");
@@ -1965,7 +2003,7 @@
       .catch(function(){})
       .finally(function(){
         serverMeta.canEdit = false;
-        confirmDeleteId = null;
+        closeVideoDelete();
         closeForm();
         closeFolderModal();
         closeDeleteFolderModal();
@@ -2247,12 +2285,16 @@
 
     document.addEventListener("keydown",function(e){
       if(e.key==="Escape"){
+        if($("delete-video").open) return;
         closeForm();
         closeAuthModal();
         closeFolderModal();
         closeDeleteFolderModal();
       }
     });
+    $("delete-video-cancel").addEventListener("click",closeVideoDelete);
+    $("delete-video-yes").addEventListener("click",confirmVideoDelete);
+    $("delete-video").addEventListener("cancel",function(){confirmDeleteId=null;});
     $("video-form").addEventListener("submit",submitForm);
     $("f-title").addEventListener("input",updatePreview);
     ["f-url","f-phrase"].forEach(function(id){
