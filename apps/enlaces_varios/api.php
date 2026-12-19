@@ -278,9 +278,6 @@ function ev_sanitize_state(array $raw): array
         }
 
         $title = ev_clean_text($item['title'] ?? '', 180);
-        if ($title === '') {
-            $title = $phrase;
-        }
         $notes = ev_clean_text($item['notes'] ?? '', 800, true);
 
         $plat = strtolower(ev_clean_id($item['platform'] ?? 'web', 'web'));

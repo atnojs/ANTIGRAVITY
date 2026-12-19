@@ -676,7 +676,7 @@
 
     <div class="field">
       <label for="f-title">Título <span style="color:var(--muted2)">(opcional)</span></label>
-      <input type="text" id="f-title" placeholder="Si lo dejas vacío, se usa tu frase clave" maxlength="140" autocomplete="off">
+      <input type="text" id="f-title" placeholder="Si lo dejas vacío, se mostrará «Sin título»" maxlength="140" autocomplete="off">
     </div>
 
     <div class="field">
@@ -968,7 +968,7 @@
         url:safeUrl(v.url),
         phrase:String(v.phrase||""),
         category:catId,
-        title:String(v.title||v.phrase||""),
+        title:String(v.title||""),
         notes:String(v.notes||""),
         platform:String(v.platform||platformOf(v.url)),
         thumb:thumb,
@@ -1132,11 +1132,11 @@
 
   /* ---------- Miniatura generada ---------- */
   function hashStr(s){ var h=0; for(var i=0;i<s.length;i++){ h=((h<<5)-h+s.charCodeAt(i))|0; } return Math.abs(h); }
-  function generatedThumb(phrase, cat){
-    var key = String(phrase)+"|"+cat.id+"|"+cat.name+"|"+cat.color;
+  function generatedThumb(caption, cat){
+    var key = String(caption)+"|"+cat.id+"|"+cat.name+"|"+cat.color;
     if(genThumbCache[key]) return genThumbCache[key];
     var W=640,H=360,c=document.createElement("canvas"); c.width=W; c.height=H;
-    var x=c.getContext("2d"), h=hashStr(phrase+cat.id);
+    var x=c.getContext("2d"), h=hashStr(caption+cat.id);
     var base=x.createLinearGradient(0,0,W,H);
     base.addColorStop(0,"#071026"); base.addColorStop(.55,"#0a1a3d"); base.addColorStop(1,"#050a1a");
     x.fillStyle=base; x.fillRect(0,0,W,H);
@@ -1167,7 +1167,7 @@
     x.fillStyle=cat.color; x.font="19px Electrolize, sans-serif"; x.textAlign="center";
     x.fillText(cat.name.toUpperCase(), W/2, cardY+42);
     x.fillStyle="#ffffff"; x.font="32px Electrolize, sans-serif";
-    var words=String(phrase).split(/\s+/), lines=[], line="";
+    var words=String(caption).split(/\s+/), lines=[], line="";
     words.forEach(function(word){
       var test=line?line+" "+word:word;
       if(x.measureText(test).width>cardW-70 && line){ lines.push(line); line=word; } else line=test;
@@ -1179,10 +1179,10 @@
     genThumbCache[key] = url;
     return url;
   }
-  function autoThumb(url, phrase, cat){
+  function autoThumb(url, caption, cat){
     var yt=youtubeId(url);
     if(yt) return {src:"https://i.ytimg.com/vi/"+yt+"/hqdefault.jpg", kind:"original"};
-    return {src:generatedThumb(phrase||"Mi vídeo",cat), kind:"generada"};
+    return {src:generatedThumb(caption||"Mi vídeo",cat), kind:"generada"};
   }
 
   /* ---------- Buscador inteligente ---------- */
@@ -1366,7 +1366,7 @@
 
   function renderTitleHtml(){
     if(view.query.trim()){
-      return 'Resultados para <span class="grad">«'+esc(view.query.trim())+'»</span>';
+      return 'Resultados de <span class="grad">búsqueda</span>';
     }
     if(view.folder==="all"){
       return 'Vídeos <span class="grad">guardados</span>';
@@ -1411,31 +1411,40 @@
     bindCards(allowDrag);
   }
 
+  // Las versiones anteriores copiaban la frase en los títulos vacíos.
+  function savedTitle(v){
+    var title=String(v.title||"").trim();
+    return norm(title)===norm(String(v.phrase||"").trim()) ? "" : title;
+  }
+  function displayTitle(v){
+    return savedTitle(v) || "Sin título";
+  }
+
   function cardHtml(v,score,allowDrag){
+    var label=displayTitle(v);
     var cat=catById(v.category);
     var catColor=safeColor(cat.color);
     var href=safeUrl(v.url);
     var thumb=(v.thumbKind!=="generada" && v.thumb) ? safeThumbSrc(v.thumb) : "";
-    if(!thumb) thumb=generatedThumb(v.phrase,cat);
+    if(!thumb) thumb=generatedThumb(label,cat);
     var platName = v.platform==="x" ? "X" : (v.platform==="web" ? "Web" : v.platform);
     return '<article class="card" data-id="'+esc(v.id)+'"'+(allowDrag?' draggable="true"':'')+' style="--fc:'+catColor+'">'+
       '<div class="thumb">'+
-        '<img src="'+esc(thumb)+'" alt="Miniatura de '+esc(v.phrase)+'" loading="lazy" draggable="false" data-thumb-for="'+esc(v.id)+'">'+
+        '<img src="'+esc(thumb)+'" alt="Miniatura de '+esc(label)+'" loading="lazy" draggable="false" data-thumb-for="'+esc(v.id)+'">'+
         '<div class="shade"></div>'+
         '<span class="badge-plat">'+platBadge(v.platform)+'<span>'+esc(platName)+'</span></span>'+
         (v.thumbKind==="generada"?'<span class="badge-gen">Portada generada</span>':"")+
-        '<a class="play" href="'+esc(href)+'" target="_blank" rel="noopener" draggable="false" aria-label="Abrir vídeo: '+esc(v.phrase)+'">'+icon("play",22)+'</a>'+
+        '<a class="play" href="'+esc(href)+'" target="_blank" rel="noopener" draggable="false" aria-label="Abrir vídeo: '+esc(label)+'">'+icon("play",22)+'</a>'+
       '</div>'+
       '<div class="card-body">'+
         '<span class="cat-pill">'+esc(cat.name)+'</span>'+
-        '<h3 class="phrase">'+esc(v.phrase)+'</h3>'+
-        (v.title && norm(v.title)!==norm(v.phrase)?'<p class="vtitle">'+esc(v.title)+'</p>':"")+
-        (v.notes?'<p class="vtitle">'+esc(v.notes)+'</p>':"")+
+        '<h3 class="phrase">'+esc(label)+'</h3>'+
+        (v.notes && !norm(v.notes).includes(norm(v.phrase))?'<p class="vtitle">'+esc(v.notes)+'</p>':"")+
         (score?'<span class="match-note">Coincide con tu búsqueda</span>':"")+
         (serverMeta.canEdit
           ? '<div class="meta"><span>'+fmtDate(v.createdAt)+'</span><span class="dot"></span>'+
               (v.seen?'<span class="seen-tag">Visto</span>':'<span class="pending-tag">Pendiente</span>')+
-              (allowDrag?'<button type="button" class="drag-handle card-drag" data-drag-video="'+esc(v.id)+'" aria-label="Arrastrar para reordenar '+esc(v.phrase)+'" title="Arrastrar para reordenar o mover a carpeta">'+icon("grip",13)+' Mover</button>':'')+
+              (allowDrag?'<button type="button" class="drag-handle card-drag" data-drag-video="'+esc(v.id)+'" aria-label="Arrastrar para reordenar '+esc(label)+'" title="Arrastrar para reordenar o mover a carpeta">'+icon("grip",13)+' Mover</button>':'')+
             '</div>'+
             '<div class="card-actions">'+
               '<button type="button" class="icon-btn'+(v.favorite?" on":"")+'" data-act="fav" aria-label="'+(v.favorite?"Quitar de favoritos":"Marcar favorito")+'" title="Favorito">'+icon("star",17)+'</button>'+
@@ -1610,7 +1619,7 @@
       var img=card.querySelector("img");
       if(img) img.addEventListener("error",function(){
         var v=state.videos.filter(function(x){return x.id===id;})[0];
-        if(v && v.thumbKind!=="generada"){ img.src=generatedThumb(v.phrase,catById(v.category)); }
+        if(v && v.thumbKind!=="generada"){ img.src=generatedThumb(displayTitle(v),catById(v.category)); }
       },{once:true});
 
       var thumbEl=card.querySelector(".thumb");
@@ -1688,7 +1697,7 @@
       if(handle){
         attachTouchDrag(handle, "video", id, function(){
           var v=state.videos.filter(function(x){return x.id===id;})[0];
-          return v ? v.phrase : "Vídeo";
+          return v ? displayTitle(v) : "Vídeo";
         });
       }
     });
@@ -2026,7 +2035,7 @@
     $("btn-save").textContent=v?"Guardar cambios":"Guardar en servidor";
     $("f-url").value=v?v.url:"";
     $("f-phrase").value=v?v.phrase:"";
-    $("f-title").value=v?(v.title||""):"";
+    $("f-title").value=v?savedTitle(v):"";
     $("f-notes").value=v?(v.notes||""):"";
     $("field-url").classList.remove("invalid");
     $("field-phrase").classList.remove("invalid");
@@ -2038,7 +2047,7 @@
 
   function currentAuto(){
     var url=$("f-url").value.trim(), phrase=$("f-phrase").value.trim();
-    return autoThumb(url, phrase||"Tu frase clave", catById(pickedCat));
+    return autoThumb(url, displayTitle({title:$("f-title").value, phrase:phrase}), catById(pickedCat));
   }
   function updatePreview(){
     var url=$("f-url").value.trim(), phrase=$("f-phrase").value.trim();
@@ -2055,8 +2064,8 @@
     $("preview-cap").textContent = auto.kind==="original"
       ? "Miniatura original de YouTube, traída automáticamente."
       : (plat==="instagram"||plat==="facebook"
-          ? "Instagram y Facebook piden iniciar sesión para leer su miniatura, así que se genera esta portada con tu frase y tu carpeta. Puedes subir la tuya abajo."
-          : "Portada generada con tu frase clave y tu carpeta. Puedes subir tu propia imagen abajo.");
+          ? "Instagram y Facebook piden iniciar sesión para leer su miniatura, así que se genera esta portada con el título y la carpeta. Puedes subir la tuya abajo."
+          : "Portada generada con el título y la carpeta. Puedes subir tu propia imagen abajo.");
   }
 
   function submitForm(e){
@@ -2074,10 +2083,10 @@
       return;
     }
     var cat=catById(pickedCat);
-    var auto=autoThumb(url,phrase,cat);
+    var auto=currentAuto();
     var data={
       url:url, phrase:phrase, category:pickedCat,
-      title:$("f-title").value.trim()||phrase,
+      title:$("f-title").value.trim(),
       notes:$("f-notes").value.trim(),
       platform:platformOf(url),
       thumb:customThumb ? customThumb : (auto.kind==="original" ? auto.src : ""),
@@ -2173,6 +2182,7 @@
       }
     });
     $("video-form").addEventListener("submit",submitForm);
+    $("f-title").addEventListener("input",updatePreview);
     ["f-url","f-phrase"].forEach(function(id){
       $(id).addEventListener("input",function(){
         $(id==="f-url"?"field-url":"field-phrase").classList.remove("invalid");
