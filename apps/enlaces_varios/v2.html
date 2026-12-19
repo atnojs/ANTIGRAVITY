@@ -906,6 +906,24 @@
     return { categories:cats, videos:videos };
   }
 
+  // El indicador de pestaña solo limita la interfaz. La API valida la sesión de edición.
+  var editKey = "enlaces_varios.v2.editor";
+  var loginAttempt = 0;
+  function rememberEditor(enabled){
+    try{
+      if(enabled) sessionStorage.setItem(editKey, "1");
+      else sessionStorage.removeItem(editKey);
+    }catch(e){ /* Sin almacenamiento, la siguiente carga vuelve a lectura. */ }
+  }
+  function resumeEditor(res){
+    if(res.success !== true || res.canEdit !== true || res.authConfigured !== true){
+      rememberEditor(false);
+      return false;
+    }
+    try{ return sessionStorage.getItem(editKey) === "1"; }
+    catch(e){ return false; }
+  }
+
   function loadFromServer(){
     serverMeta.loading = true;
     renderServerStatus();
@@ -916,14 +934,19 @@
       serverMeta.loading = false;
       serverMeta.connected = true;
       serverMeta.authConfigured = res.authConfigured !== false;
-      serverMeta.canEdit = !!res.canEdit;
+      serverMeta.canEdit = resumeEditor(res);
       serverMeta.updatedAt = Number(res.updatedAt) || 0;
       serverMeta.lastError = null;
       if(view.folder!=="all" && !state.categories.some(function(c){return c.id===view.folder;})){
         view.folder = "all";
       }
       render();
+      if(location.hash === "#editar"){
+        history.replaceState(null, "", location.pathname + location.search);
+        if(!serverMeta.canEdit) openAuthModal();
+      }
     }).catch(function(err){
+      serverMeta.canEdit = false;
       serverMeta.loading = false;
       serverMeta.connected = false;
       serverMeta.lastError = err.message || "No se pudo conectar con api.php";
@@ -1013,6 +1036,7 @@
       var data = err.data || {};
       if(err.status === 401 || data.needsAuth){
         serverMeta.canEdit = false;
+        rememberEditor(false);
         serverMeta.lastError = "Sesión caducada";
         render();
         openAuthModal(function(){ saveToServer({ force:false }); });
@@ -1736,6 +1760,8 @@
     setTimeout(function(){ $("auth-password").focus(); }, 60);
   }
   function closeAuthModal(){
+    loginAttempt++;
+    $("auth-password").value = "";
     $("auth-overlay").classList.remove("open");
     pendingAuthAction = null;
   }
@@ -1743,18 +1769,25 @@
   function submitAuth(e){
     e.preventDefault();
     var pass = $("auth-password").value;
-    if(!pass){
+    if(!pass.trim()){
       $("auth-error").textContent = "Escribe la contraseña de edición.";
       $("field-auth-pass").classList.add("invalid");
       $("auth-password").focus();
       return;
     }
+    if($("auth-submit").disabled || !$("auth-overlay").classList.contains("open")) return;
+    var attempt = ++loginAttempt;
     $("auth-submit").disabled = true;
     apiFetch("login", {
       method:"POST",
       headers:{ "Content-Type":"application/json" },
       body:JSON.stringify({ password:pass })
-    }).then(function(){
+    }).then(function(res){
+      if(attempt !== loginAttempt) return;
+      if(res.success !== true || res.canEdit !== true){
+        throw new Error("El servidor no ha confirmado el permiso de edición.");
+      }
+      rememberEditor(true);
       serverMeta.canEdit = true;
       var next = pendingAuthAction;
       pendingAuthAction = null;
@@ -1764,6 +1797,7 @@
       toast("Modo edición desbloqueado.");
       if(typeof next === "function") next();
     }).catch(function(err){
+      if(attempt !== loginAttempt) return;
       $("auth-error").textContent = err.message || "Contraseña incorrecta.";
       $("field-auth-pass").classList.add("invalid");
       var box = $("field-auth-pass");
@@ -1775,6 +1809,7 @@
   }
 
   function lockEditing(){
+    rememberEditor(false);
     apiFetch("logout", { method:"POST", headers:{ "Content-Type":"application/json" }, body:"{}" })
       .catch(function(){})
       .finally(function(){
