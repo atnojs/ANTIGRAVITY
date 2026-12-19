@@ -589,6 +589,18 @@ if (!au_sesion_ok('edicion')) {
 }
 
 // 4. Subir miniatura suelta (útil al guardar o importar copias con muchas imágenes)
+if ($action === 'cover') {
+    $body = ev_read_json_body();
+    $cover = null;
+    try {
+        require_once __DIR__ . '/cover.php';
+        $cover = ev_cover(ev_clean_url($body['url'] ?? ''));
+    } catch (Throwable $e) {
+        // La falta de miniatura nunca debe impedir guardar el enlace.
+    }
+    ev_json(200, ['success' => true, 'image' => $cover]);
+}
+
 if ($action === 'upload_thumb') {
     $body = ev_read_json_body();
     $dataUrl = (string) ($body['dataUrl'] ?? '');

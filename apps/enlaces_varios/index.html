@@ -1060,6 +1060,37 @@
     };
   }
 
+  function prepareCover(snapshot, id){
+    // Una segunda operación puede haberse encolado antes de terminar la descarga.
+    var selected;
+    snapshot.videos.forEach(function(v){
+      if(v.thumbKind!=="generada") return;
+      var live=state.videos.find(function(item){return item.id===v.id && item.url===v.url;});
+      if(v.id===id) selected=v;
+      else if(live && isAutoCover(live.thumb)){
+        v.thumb=live.thumb;
+        v.thumbKind="propia";
+      }
+    });
+    if(!selected) return Promise.resolve();
+    return apiFetch("cover", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({url:selected.url})
+    }).then(function(res){
+      if(!res.image) return;
+      return apiFetch("upload_thumb", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({videoId:"auto_"+selected.id, dataUrl:res.image})
+      }).then(function(upload){
+        if(!isAutoCover(upload.url)) return;
+        selected.thumb=upload.url;
+        selected.thumbKind="propia";
+      });
+    }).catch(function(){ /* Mantener la portada de texto si el proveedor falla. */ });
+  }
+  function isAutoCover(url){
+    return !!url && url.indexOf("api.php?action=thumb&f=th_auto_")===0;
+  }
   function uploadPendingThumbs(snapshot){
     var chain = Promise.resolve();
     snapshot.videos.forEach(function(v){
@@ -1094,7 +1125,7 @@
     renderServerStatus();
 
     var task = saveQueue.then(function(){
-      return uploadPendingThumbs(snapshot).then(function(){
+      return prepareCover(snapshot, opts.coverId).then(function(){return uploadPendingThumbs(snapshot);}).then(function(){
         return apiFetch("save", {
           method:"POST",
           headers:{ "Content-Type":"application/json" },
@@ -1109,16 +1140,22 @@
         serverMeta.lastSavedAt = Date.now();
         serverMeta.lastError = null;
         if(res.state && Array.isArray(res.state.videos)){
-          var thumbById = {};
+          var thumbById = {}, refreshed=false;
           res.state.videos.forEach(function(sv){ thumbById[sv.id] = sv; });
           state.videos.forEach(function(lv){
             var sv = thumbById[lv.id];
+            if(sv && sv.url===lv.url && lv.thumbKind==="generada" && isAutoCover(sv.thumb)){
+              lv.thumb=sv.thumb;
+              lv.thumbKind="propia";
+              refreshed=true;
+            }
             if(sv && lv.thumbKind === "propia" && /^data:image\//i.test(lv.thumb || "")){
               lv.thumb = sv.thumb;
               lv.thumbKind = sv.thumbKind;
             }
           });
         }
+        if(refreshed) render();
         return res;
       });
     });
@@ -2084,17 +2121,17 @@
     var box=$("preview");
     if(!url && !phrase && !customThumb){ box.hidden=true; return; }
     box.hidden=false;
-    if(customThumb){
+    if(customThumb && (!isAutoCover(customThumb) || state.videos.some(function(v){return v.id===editingId && v.url===url;}))){
       $("preview-img").src=customThumb;
-      $("preview-cap").textContent="Miniatura subida por ti.";
+      $("preview-cap").textContent=isAutoCover(customThumb)?"Portada original guardada.":"Miniatura subida por ti.";
       return;
     }
     var auto=currentAuto(), plat=platformOf(url);
     $("preview-img").src=auto.src;
     $("preview-cap").textContent = auto.kind==="original"
       ? "Miniatura original de YouTube, traída automáticamente."
-      : (plat==="instagram"||plat==="facebook"
-          ? "Instagram y Facebook piden iniciar sesión para leer su miniatura, así que se genera esta portada con el título. Puedes subir la tuya abajo."
+      : (plat==="instagram"||plat==="facebook"||plat==="tiktok"
+          ? "Al guardar se buscará la portada pública. Si no está disponible, se conservará la portada de texto."
           : "Portada generada con el título. Puedes subir tu propia imagen abajo.");
   }
 
@@ -2125,6 +2162,10 @@
     if(editingId){
       var v=state.videos.filter(function(x){return x.id===editingId;})[0];
       if(v){
+        if(v.url!==url && isAutoCover(data.thumb)){
+          data.thumb=auto.kind==="original"?auto.src:"";
+          data.thumbKind=auto.kind;
+        }
         Object.assign(v,data);
         if(pickedCat==="favoritos") v.favorite=true;
       }
@@ -2134,6 +2175,7 @@
       state.videos.unshift(data);
       toast("Guardado en «"+cat.name+"» con tu frase.");
     }
+    var coverId=editingId||data.id;
     closeForm();
     var editedVideo=editingId?state.videos.filter(function(x){return x.id===editingId;})[0]:null;
     if(view.folder!=="all" && view.folder!==data.category && !(view.folder==="favoritos" && editedVideo && editedVideo.favorite)){
@@ -2141,7 +2183,7 @@
     }
     view.query=""; $("search").value="";
     render();
-    saveToServer().catch(function(){});
+    saveToServer({coverId:coverId}).catch(function(){});
   }
 
   /* ---------- Arranque ---------- */
