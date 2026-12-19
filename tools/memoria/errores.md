@@ -1,3 +1,11 @@
+## 2026-12-19 (1) — Favoritos de TrickVault no se podía ordenar arrastrando
+
+- **Síntoma:** en modo edición, arrastrar una tarjeta dentro de «Favoritos» no cambiaba el orden; en las demás carpetas sí. En Favoritos tampoco aparecía la pista de arrastre.
+- **Causa:** `reorderTricks` filtraba siempre por `t.category === categoryId`; «Favoritos» es una carpeta virtual (`isFavorite`) y ninguna tarjeta tiene `category === 'favorites'`, así que la lista quedaba vacía y la función salía sin cambios. Además el orden de Favoritos se ordenaba con el `sortOrder` de la carpeta original.
+- **Solución:** `sortFavoriteTricks()` ordena la vista por la lista de ids `trickvault_favorite_order` (localStorage); `reorderTricks('favorites', ...)` reordena solo esa lista y no toca `sortOrder`, y la pista se muestra también en Favoritos. Un favorito nuevo queda al final.
+- **Regla:** una carpeta virtual necesita su propio criterio de orden; no reutilices el `sortOrder` de las carpetas reales para reordenarla.
+- **Verificación:** `tools/evidencias/2026-12-19-trickvault-orden-favoritos/` (local + producción; gate independiente PASS 95,5; producción sirve el commit `960fffab`).
+
 ## 2026-12-13 (14) — Generación de Flow colgada 30 min y la app girando para siempre
 
 - **Síntoma:** el usuario espera 5 minutos, la app sigue «Generando» y al pulsar F5 sigue igual. El trabajo

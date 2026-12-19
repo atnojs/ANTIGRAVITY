@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-19 — TrickVault: arrastrar para ordenar en Favoritos
+
+- **Petición:** en modo edición, arrastrar para ordenar no funcionaba dentro de la carpeta Favoritos; en las demás sí.
+- **Cambio:** en `apps/trickvault/index.html`, Favoritos (carpeta virtual por `isFavorite`) tiene ahora orden propio por lista de ids `trickvault_favorite_order` (`sortFavoriteTricks`, rama de `reorderTricks`), sin tocar `sortOrder` ni el orden de la carpeta original. Pista de arrastre visible en Favoritos.
+- **Verificación:** Chrome real 360/390/768/1440 y producción; arrastre 0→2, recarga, favorito nuevo, carpeta origen intacta; gate autocalidad PASS 95,5 con verificador independiente y producción verificada; evidencia en `tools/evidencias/2026-12-19-trickvault-orden-favoritos/`.
+- **Commit:** `960fffab` (`fix(trickvault): permitir ordenar arrastrando en Favoritos`).
+
 ## 2026-12-19 — `apps/enlaces_varios`: persistencia en servidor PHP, limpieza de interfaz y modo edición
 
 - **Petición:** convertir `apps/enlaces_varios/index.html` para guardar carpetas y vídeos en el servidor (`atnojs.es`), lectura pública con edición protegida por `auth/lib.php`, permitir renombrar/borrar carpetas y reorganizar arrastrando; además eliminar la caja lateral de estado, los contadores `.stats`, la barra inferior de copia de seguridad, el desplegable de ordenación, mover el acceso a edición al lugar del botón «Guardar vídeo» en cabecera y mostrar los iconos de acción de cada tarjeta solo en modo edición.
