@@ -550,7 +550,8 @@
     {id:"tecnologia", name:"Tecnología",     color:"#22d3ee", icon:"cpu"},
     {id:"ia",         name:"IA",             color:"#a78bfa", icon:"spark"},
     {id:"hardware",   name:"Hardware",       color:"#34d399", icon:"chip"},
-    {id:"windows",    name:"Trucos Windows", color:"#38bdf8", icon:"window"}
+    {id:"windows",    name:"Trucos Windows", color:"#38bdf8", icon:"window"},
+    {id:"favoritos",  name:"Favoritos",      color:"#fbbf24", icon:"star"}
   ];
   var PALETTE = ["#fbbf24","#22d3ee","#a78bfa","#34d399","#38bdf8","#f472b6","#fb923c","#a3e635","#818cf8","#f87171"];
 
@@ -715,7 +716,7 @@
       serverMeta.canEdit = !!res.canEdit;
       serverMeta.updatedAt = Number(res.updatedAt) || 0;
       serverMeta.lastError = null;
-      if(view.folder!=="all" && view.folder!=="fav" && view.folder!=="pending" && !state.categories.some(function(c){return c.id===view.folder;})){
+      if(view.folder!=="all" && !state.categories.some(function(c){return c.id===view.folder;})){
         view.folder = "all";
       }
       render();
@@ -967,12 +968,11 @@
 
   /* ---------- Render ---------- */
   function counts(){
-    var c={all:state.videos.length,fav:0,pending:0};
+    var c={all:state.videos.length};
     state.categories.forEach(function(cat){ c[cat.id]=0; });
     state.videos.forEach(function(v){
       if(c[v.category]!=null) c[v.category]++;
-      if(v.favorite) c.fav++;
-      if(!v.seen) c.pending++;
+      if(v.favorite && v.category!=="favoritos" && c["favoritos"]!=null) c["favoritos"]++;
     });
     return c;
   }
@@ -1003,8 +1003,6 @@
     var c=counts(), html="";
     html+=virtualFolderHtml("all","Todos","all","#67e8f9",c.all);
     state.categories.forEach(function(cat){ html+=userFolderHtml(cat,c[cat.id]||0); });
-    html+=virtualFolderHtml("fav","Favoritos","star","#fbbf24",c.fav);
-    html+=virtualFolderHtml("pending","Pendientes de ver","clock","#f472b6",c.pending);
     $("folder-list").innerHTML=html;
 
     Array.prototype.forEach.call($("folder-list").querySelectorAll(".folder"),function(btn){
@@ -1053,8 +1051,7 @@
     var list=state.videos.map(function(v,idx){ return {v:v,score:scoreVideo(v,view.query),idx:idx}; })
       .filter(function(o){ return o.score>0; })
       .filter(function(o){
-        if(view.folder==="fav") return o.v.favorite;
-        if(view.folder==="pending") return !o.v.seen;
+        if(view.folder==="favoritos") return o.v.category==="favoritos" || o.v.favorite;
         if(view.folder!=="all") return o.v.category===view.folder;
         return true;
       })
@@ -1068,8 +1065,6 @@
 
   function folderTitle(){
     if(view.folder==="all") return "Todos tus vídeos";
-    if(view.folder==="fav") return "Favoritos";
-    if(view.folder==="pending") return "Pendientes de ver";
     return catById(view.folder).name;
   }
 
@@ -1221,6 +1216,7 @@
     var cat = state.categories.filter(function(c){ return c.id === catId; })[0];
     if(!v || !cat || v.category === catId) return;
     v.category = catId;
+    if(catId === "favoritos") v.favorite = true;
     render();
     saveToServer().then(function(){ toast("Movido a «"+cat.name+"»."); }).catch(function(){});
   }
@@ -1483,6 +1479,10 @@
     if(act==="fav"){
       requireEdit(function(){
         v.favorite=!v.favorite;
+        if(!v.favorite && v.category==="favoritos"){
+          var other=state.categories.filter(function(c){return c.id!=="favoritos";})[0];
+          if(other) v.category=other.id;
+        }
         render();
         saveToServer().catch(function(){});
       });
@@ -1706,7 +1706,7 @@
   function openForm(v){
     editingId=v?v.id:null;
     customThumb=v&&v.thumbKind==="propia"?v.thumb:null;
-    pickedCat=v?v.category:(view.folder!=="all"&&view.folder!=="fav"&&view.folder!=="pending"?view.folder:state.categories[0].id);
+    pickedCat=v?v.category:(view.folder!=="all"?view.folder:state.categories[0].id);
     if(!state.categories.some(function(c){return c.id===pickedCat;})) pickedCat=state.categories[0].id;
     $("sheet-title").textContent=v?"Editar vídeo":"Guardar un vídeo";
     $("btn-save").textContent=v?"Guardar cambios":"Guardar en servidor";
@@ -1771,15 +1771,19 @@
     };
     if(editingId){
       var v=state.videos.filter(function(x){return x.id===editingId;})[0];
-      if(v) Object.assign(v,data);
+      if(v){
+        Object.assign(v,data);
+        if(pickedCat==="favoritos") v.favorite=true;
+      }
       toast("Vídeo actualizado en el servidor.");
     }else{
-      data.id=uid(); data.createdAt=Date.now(); data.favorite=false; data.seen=false;
+      data.id=uid(); data.createdAt=Date.now(); data.favorite=(pickedCat==="favoritos"); data.seen=false;
       state.videos.unshift(data);
       toast("Guardado en «"+cat.name+"» con tu frase.");
     }
     closeForm();
-    if(view.folder!=="all" && view.folder!=="fav" && view.folder!=="pending" && view.folder!==data.category){
+    var editedVideo=editingId?state.videos.filter(function(x){return x.id===editingId;})[0]:null;
+    if(view.folder!=="all" && view.folder!==data.category && !(view.folder==="favoritos" && editedVideo && editedVideo.favorite)){
       view.folder="all";
     }
     view.query=""; $("search").value="";
@@ -1888,7 +1892,7 @@
       if(name.length<2){ toast("Pon un nombre de carpeta de al menos 2 letras."); return; }
       requireEdit(function(){
         var baseId=norm(name).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||uid();
-        if(baseId==="all"||baseId==="fav"||baseId==="pending") baseId="cat-"+baseId;
+        if(baseId==="all") baseId="cat-"+baseId;
         if(state.categories.some(function(c){return norm(c.name)===norm(name);})){
           toast("Esa carpeta ya existe.");
           return;

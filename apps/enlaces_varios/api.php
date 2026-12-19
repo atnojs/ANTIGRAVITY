@@ -89,6 +89,7 @@ function ev_default_categories(): array
         ['id' => 'ia',         'name' => 'IA',             'color' => '#a78bfa', 'icon' => 'spark'],
         ['id' => 'hardware',   'name' => 'Hardware',       'color' => '#34d399', 'icon' => 'chip'],
         ['id' => 'windows',    'name' => 'Trucos Windows', 'color' => '#38bdf8', 'icon' => 'window'],
+        ['id' => 'favoritos',  'name' => 'Favoritos',      'color' => '#fbbf24', 'icon' => 'star'],
     ];
 }
 
@@ -97,6 +98,7 @@ function ev_default_state(): array
     return [
         'version' => 1,
         'updatedAt' => 0,
+        'favoritosAdded' => true,
         'categories' => ev_default_categories(),
         'videos' => [],
     ];
@@ -370,15 +372,31 @@ function ev_read_json_file(string $path): ?array
     return $decoded;
 }
 
+function ev_ensure_favoritos_folder(array $decoded): array
+{
+    if (!empty($decoded['favoritosAdded'])) {
+        return $decoded;
+    }
+    foreach (($decoded['categories'] ?? []) as $cat) {
+        if (is_array($cat) && ($cat['id'] ?? '') === 'favoritos') {
+            $decoded['favoritosAdded'] = true;
+            return $decoded;
+        }
+    }
+    $decoded['categories'][] = ['id' => 'favoritos', 'name' => 'Favoritos', 'color' => '#fbbf24', 'icon' => 'star'];
+    $decoded['favoritosAdded'] = true;
+    return $decoded;
+}
+
 function ev_load_state_unlocked(): array
 {
     $primary = ev_read_json_file(ev_library_file());
     if ($primary !== null) {
-        return $primary;
+        return ev_ensure_favoritos_folder($primary);
     }
     $backup = ev_read_json_file(ev_backup_file());
     if ($backup !== null) {
-        return $backup;
+        return ev_ensure_favoritos_folder($backup);
     }
     return ev_default_state();
 }
@@ -633,6 +651,7 @@ if ($action === 'save') {
     $payload = [
         'version' => 1,
         'updatedAt' => $newUpdatedAt,
+        'favoritosAdded' => true,
         'ultimaActualizacion' => date('Y-m-d H:i:s'),
         'categories' => $sanitized['categories'],
         'videos' => $sanitized['videos'],
