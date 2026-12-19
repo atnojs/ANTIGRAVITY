@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#001018" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description"
+    content="Mi Panel · Hoola: tu centro de mando personal. Todos tus espacios, accesos directos y herramientas en una sola pestaña." />
+  <title>Mi Panel · Centro de mando Hoola</title>
+
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23001018'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='5' fill='none' stroke='%2300D0D0' stroke-width='1.4' transform='rotate(-28 16 16)'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2300D0D0'/%3E%3Ccircle cx='25' cy='10' r='1.7' fill='%2326C626'/%3E%3C/svg%3E" />
+
+  <link rel="preload" href="assets/electrolize-regular.woff2" as="font" type="font/woff2" crossorigin />
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="centro-mando-hoola.20261219.min.css" />
+</head>
+
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <canvas id="orbital-canvas" aria-hidden="true"></canvas>
+  <div id="cursor-halo" class="cursor-halo" aria-hidden="true"></div>
+  <div class="ambient-grid" aria-hidden="true"></div>
+
+  <!-- ===================== BARRA SUPERIOR ===================== -->
+  <header class="topbar">
+    <div class="topbar__inner shell">
+      <a class="brand" href="./" title="Ir al inicio">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" class="brand__orbit">
+            <ellipse cx="20" cy="20" rx="15" ry="6.4" transform="rotate(-28 20 20)" />
+            <circle cx="20" cy="20" r="3.6" class="brand__core" />
+            <circle cx="32" cy="12.4" r="2" class="brand__sat" />
+          </svg>
+        </span>
+        <span class="brand__copy">
+          <span class="brand__name">Mi Panel</span>
+          <span class="brand__sub">Centro de mando · Hoola</span>
+        </span>
+      </a>
+
+      <nav class="topnav" aria-label="Secciones del panel">
+        <a href="#espacios">Espacios</a>
+        <a href="#accesos">Accesos</a>
+      </nav>
+
+      <div class="topbar__meta">
+        <div class="clock" aria-label="Fecha y hora actuales">
+          <span id="clock-time" class="clock__time">--:--</span>
+          <span id="clock-date" class="clock__date">Cargando fecha…</span>
+        </div>
+        <span class="topbar__hair" aria-hidden="true"></span>
+        <button id="edit-mode-btn" class="pill-edit" type="button" aria-pressed="false" aria-haspopup="dialog">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+          <span id="edit-mode-label">Editar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido" class="shell">
+    <p id="a11y-status" class="sr-only" role="status" aria-live="polite"></p>
+    <!-- ===================== HÉROE ===================== -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__head">
+        <div class="hero__copy reveal">
+          <p class="eyebrow">
+            <span class="eyebrow__orb" aria-hidden="true"></span>
+            <span>Nueva pestaña</span>
+            <span class="eyebrow__slash" aria-hidden="true">/</span>
+            <span class="eyebrow__soft">Hoola · Mi Panel</span>
+          </p>
+          <h1 id="hero-title" class="hero__title">
+            <span class="hero__line">Tu centro</span>
+            <span class="hero__line hero__line--outline">de mando<span class="hero__dot"
+                aria-hidden="true">.</span></span>
+          </h1>
+          <p class="hero__sub">
+            Tus colecciones, tus enlaces y tus herramientas. Todo a un clic,
+            sin ruido y siempre a mano.
+          </p>
+        </div>
+
+        <div class="hero__summary reveal" role="group" aria-label="Resumen del panel">
+          <div class="summary__item">
+            <span id="stat-panels" class="summary__value" data-value="0">00</span>
+            <span class="summary__label">Carpetas</span>
+          </div>
+          <div class="summary__item">
+            <span id="stat-links" class="summary__value" data-value="0">000</span>
+            <span class="summary__label">Enlaces</span>
+          </div>
+          <div class="summary__item summary__item--update">
+            <span class="summary__label summary__label--status">
+              <span class="dot dot--ok" aria-hidden="true"></span>
+              Última actualización
+            </span>
+            <span id="last-saved" class="summary__date" aria-live="polite">Conectando…</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__orbit" aria-hidden="true">
+        <svg class="hero__orbit-svg" viewBox="0 0 340 340">
+          <circle class="orbit-ring orbit-ring--outer" cx="170" cy="170" r="142" />
+          <circle class="orbit-ring orbit-ring--mid" cx="170" cy="170" r="106" />
+          <ellipse class="orbit-ring orbit-ring--tilt" cx="170" cy="170" rx="150" ry="61"
+            transform="rotate(-24 170 170)" />
+          <g class="orbit-spin">
+            <circle cx="170" cy="28" r="8" class="orbit-dot-halo" />
+            <circle cx="170" cy="28" r="3.2" class="orbit-dot" />
+          </g>
+          <g class="orbit-spin orbit-spin--slow">
+            <circle cx="312" cy="170" r="2" class="orbit-dot orbit-dot--cold" />
+          </g>
+          <circle cx="170" cy="170" r="3.4" class="orbit-core" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===================== ESPACIOS ===================== -->
+    <section id="espacios" class="section" aria-labelledby="espacios-title">
+      <div id="load-error" class="banner banner--error" role="alert" hidden>
+        <span class="banner__icon" aria-hidden="true"><svg class="icon"><use href="#i-alert"></use></svg></span>
+        <p class="banner__text">No se pudo cargar el panel. Revisa la conexión y vuelve a intentarlo.</p>
+        <button id="retry-load" class="banner__action" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+          Reintentar
+        </button>
+      </div>
+
+      <header class="section__head reveal">
+        <div class="section__id">
+          <span class="section__num" aria-hidden="true">01</span>
+          <div>
+            <p class="section__kicker">Colecciones</p>
+            <h2 id="espacios-title">Espacios</h2>
+          </div>
+        </div>
+        <div class="section__tools">
+          <div class="filter">
+            <svg class="icon filter__icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+            <label class="sr-only" for="filter-input">Filtrar espacios y accesos</label>
+            <input type="search" id="filter-input" placeholder="Filtrar…" autocomplete="off"
+              spellcheck="false" aria-label="Filtrar espacios y accesos" />
+            <button id="filter-clear" class="filter__clear" type="button" aria-label="Limpiar filtro" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+            </button>
+          </div>
+          <span class="count-tag"><b id="panel-count">0</b> espacios</span>
+        </div>
+      </header>
+
+      <p id="filter-status" class="sr-only" aria-live="polite"></p>
+      <div id="panels-container" class="spaces-grid" aria-live="off">
+        <p id="app-fallback" class="empty" role="status">Cargando espacios y accesos…</p>
+      </div>
+      <p id="filter-empty" class="empty" hidden>Sin resultados. Prueba con otra palabra.</p>
+    </section>
+
+    <!-- ===================== ACCESOS DIRECTOS ===================== -->
+    <section id="accesos" class="section section--direct" aria-labelledby="accesos-title">
+      <header class="section__head reveal">
+        <div class="section__id">
+          <span class="section__num" aria-hidden="true">02</span>
+          <div>
+            <p class="section__kicker">Sin carpeta</p>
+            <h2 id="accesos-title">Accesos directos</h2>
+          </div>
+        </div>
+        <div class="section__tools">
+          <span class="count-tag"><b id="link-count">0</b> directos</span>
+        </div>
+      </header>
+
+      <div id="tiles-grid" class="links-grid"></div>
+      <p id="direct-empty" class="empty" hidden>No hay accesos directos todavía.</p>
+    </section>
+  </main>
+
+  <footer class="footer shell">
+    <p class="footer__brand">Mi Panel <span aria-hidden="true">·</span> centro de mando Hoola</p>
+    <p class="footer__keys">
+      <kbd>Alt</kbd> + <kbd>↑↓</kbd> reordenar
+      <span aria-hidden="true">·</span>
+      <kbd>Esc</kbd> cerrar
+    </p>
+  </footer>
+
+  <!-- ===================== DOCK DE EDICIÓN ===================== -->
+  <div id="edit-dock" class="dock" role="toolbar" aria-label="Herramientas de edición" hidden>
+    <div class="dock__status">
+      <span class="pulse" aria-hidden="true"></span>
+      <span>Modo edición</span>
+    </div>
+    <span class="dock__sep" aria-hidden="true"></span>
+    <div class="dock__actions">
+      <button id="add-panel-btn" class="dock__btn" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-folder-plus"></use></svg>
+        <span>Panel</span>
+      </button>
+      <button id="add-item-btn" class="dock__btn" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+        <span>Enlace</span>
+      </button>
+      <button id="copias-btn" class="dock__btn" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg>
+        <span>Copias</span>
+      </button>
+      <button id="edit-done-btn" class="dock__btn dock__btn--done" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+        <span>Listo</span>
+      </button>
+    </div>
+    <span id="save-status" class="dock__save" role="status" aria-live="polite" data-state="idle">Sin cambios</span>
+  </div>
+
+  <!-- ===================== MODAL: CONTRASEÑA ===================== -->
+  <div id="password-modal" class="modal" hidden>
+    <div class="modal__scrim" data-modal-close="password-modal"></div>
+    <div class="modal__panel modal__panel--compact" role="dialog" aria-modal="true" aria-labelledby="password-title"
+      aria-describedby="password-desc">
+      <button class="modal__x" type="button" data-modal-close="password-modal" aria-label="Cerrar">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+      <header class="modal__head">
+        <span class="modal__mark" aria-hidden="true"><svg class="icon"><use href="#i-lock"></use></svg></span>
+        <div>
+          <p class="modal__kicker">Acceso restringido</p>
+          <h2 id="password-title">Modo edición</h2>
+        </div>
+      </header>
+      <p id="password-desc" class="modal__sub">
+        Introduce la contraseña para organizar tus espacios y accesos. Los cambios se guardan solos.
+      </p>
+      <form id="password-form" class="form" novalidate>
+        <input type="text" name="username" value="panel" autocomplete="username" hidden readonly tabindex="-1"
+          aria-hidden="true" aria-label="Usuario del panel" />
+        <div class="field">
+          <label for="admin-password-input">Contraseña</label>
+          <div class="field__control">
+            <input type="password" id="admin-password-input" name="password" autocomplete="current-password"
+              placeholder="Tu contraseña" aria-describedby="password-error" required />
+            <button id="toggle-password" class="field__eye" type="button" aria-label="Mostrar contraseña"
+              aria-pressed="false">
+              <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+            </button>
+          </div>
+          <p id="password-error" class="field__error" role="alert" hidden></p>
+        </div>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" data-modal-close="password-modal">Cancelar</button>
+          <button type="submit" id="submit-password-btn" class="btn btn--primary">
+            <span>Activar edición</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: ENLACE ===================== -->
+  <div id="form-modal" class="modal" hidden>
+    <div class="modal__scrim" data-modal-close="form-modal"></div>
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="form-title"
+      aria-describedby="form-context">
+      <button class="modal__x" type="button" data-modal-close="form-modal" aria-label="Cerrar">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+      <header class="modal__head">
+        <span class="modal__mark" aria-hidden="true"><svg class="icon"><use href="#i-link"></use></svg></span>
+        <div>
+          <p class="modal__kicker">Acceso directo</p>
+          <h2 id="form-title">Añadir enlace</h2>
+        </div>
+      </header>
+      <p id="form-context" class="modal__sub">Se guardará como acceso directo.</p>
+      <form id="form-link" class="form" novalidate>
+        <input type="hidden" id="editing-id" />
+        <input type="hidden" id="editing-panel-id" />
+        <div class="field">
+          <label for="form-title-input">Título <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="form-title-input" placeholder="Ej. Gmail" required aria-describedby="form-error" />
+        </div>
+        <div class="field">
+          <label for="form-url-input">URL <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="form-url-input" placeholder="https://…" inputmode="url" required
+            aria-describedby="form-error" />
+        </div>
+        <div class="field">
+          <label for="form-desc-input">Descripción</label>
+          <textarea id="form-desc-input" rows="2" placeholder="Para qué lo usas, en una línea"></textarea>
+        </div>
+        <div class="field">
+          <label for="form-icon-input">Icono <span class="label-hint">URL de imagen o SVG</span></label>
+          <textarea id="form-icon-input" rows="2" placeholder="https://…/icono.png" spellcheck="false"></textarea>
+          <p class="field__hint">Si lo dejas vacío usaremos la inicial del título.</p>
+        </div>
+        <p id="form-error" class="field__error" role="alert" hidden></p>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" data-modal-close="form-modal">Cancelar</button>
+          <button type="submit" id="form-save-btn" class="btn btn--primary">
+            <span>Guardar enlace</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: PANEL ===================== -->
+  <div id="panel-form-modal" class="modal" hidden>
+    <div class="modal__scrim" data-modal-close="panel-form-modal"></div>
+    <div class="modal__panel modal__panel--compact" role="dialog" aria-modal="true"
+      aria-labelledby="panel-form-title" aria-describedby="panel-form-desc">
+      <button class="modal__x" type="button" data-modal-close="panel-form-modal" aria-label="Cerrar">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+      <header class="modal__head">
+        <span class="modal__mark" aria-hidden="true"><svg class="icon"><use href="#i-folder"></use></svg></span>
+        <div>
+          <p class="modal__kicker">Organización</p>
+          <h2 id="panel-form-title">Añadir panel</h2>
+        </div>
+      </header>
+      <p id="panel-form-desc" class="modal__sub">Los espacios agrupan enlaces del mismo tema.</p>
+      <form id="panel-form" class="form" novalidate>
+        <input type="hidden" id="editing-panel-id-form" />
+        <div class="field">
+          <label for="panel-form-title-input">Título del panel <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="panel-form-title-input" placeholder="Ej. Diseño" required
+            aria-describedby="panel-form-error" />
+          <p id="panel-form-error" class="field__error" role="alert" hidden></p>
+        </div>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" data-modal-close="panel-form-modal">Cancelar</button>
+          <button type="submit" id="panel-form-save-btn" class="btn btn--primary">
+            <span>Guardar panel</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: COPIAS ===================== -->
+  <div id="copias-modal" class="modal" hidden>
+    <div class="modal__scrim" data-modal-close="copias-modal"></div>
+    <div class="modal__panel modal__panel--wide" role="dialog" aria-modal="true" aria-labelledby="copias-title"
+      aria-describedby="copias-desc">
+      <button class="modal__x" type="button" data-modal-close="copias-modal" aria-label="Cerrar">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+      <header class="modal__head">
+        <span class="modal__mark" aria-hidden="true"><svg class="icon"><use href="#i-history"></use></svg></span>
+        <div>
+          <p class="modal__kicker">Historial en servidor</p>
+          <h2 id="copias-title">Copias de seguridad</h2>
+        </div>
+      </header>
+      <p id="copias-desc" class="copias-hint">
+        Cada guardado deja una copia en el servidor. Elige una fecha para volver a ese estado.
+      </p>
+      <div id="copias-list" class="copias-list" aria-live="polite">
+        <p class="copias-empty">Cargando copias…</p>
+      </div>
+      <div class="modal__actions">
+        <button id="copias-close-btn" class="btn btn--ghost" type="button" data-modal-close="copias-modal">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: CONFIRMACIÓN ===================== -->
+  <div id="confirm-modal" class="modal" hidden>
+    <div class="modal__scrim" data-confirm-cancel></div>
+    <div class="modal__panel modal__panel--compact" role="alertdialog" aria-modal="true"
+      aria-labelledby="confirm-title" aria-describedby="confirm-message">
+      <header class="modal__head">
+        <span id="confirm-mark" class="modal__mark modal__mark--warn" aria-hidden="true">
+          <svg class="icon"><use href="#i-alert"></use></svg>
+        </span>
+        <div>
+          <p class="modal__kicker">Confirmar acción</p>
+          <h2 id="confirm-title">¿Seguro?</h2>
+        </div>
+      </header>
+      <p id="confirm-message" class="modal__sub"></p>
+      <div class="modal__actions">
+        <button id="confirm-cancel" class="btn btn--ghost" type="button" data-confirm-cancel>Cancelar</button>
+        <button id="confirm-ok" class="btn btn--primary" type="button">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-region" class="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- ===================== SPRITE SVG ===================== -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.2 4.2" />
+    </symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24">
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" />
+      <path d="M12 18v3" />
+    </symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24">
+      <path d="M3.5 8.5h3l1.4-2.2h8.2l1.4 2.2h3v10h-17z" />
+      <circle cx="12" cy="13.2" r="3.4" />
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24">
+      <path d="M4 12h15" />
+      <path d="m13 6 6 6-6 6" />
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14" />
+    </symbol>
+    <symbol id="i-folder-plus" viewBox="0 0 24 24">
+      <path d="M3.5 6.5h6l2 2h9v10h-17z" />
+      <path d="M12 11.5v5M9.5 14h5" />
+    </symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24">
+      <path d="M3.5 6.5h6l2 2h9v10h-17z" />
+    </symbol>
+    <symbol id="i-history" viewBox="0 0 24 24">
+      <path d="M4.5 8.5A8 8 0 1 1 4 14" />
+      <path d="M4.5 4.5v4h4" />
+      <path d="M12 8v4.5l3 1.8" />
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m5 12.5 4.2 4.2L19 7" />
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="5" y="10" width="14" height="10" rx="2.4" />
+      <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" />
+      <path d="M12 14v2.4" />
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24">
+      <path d="M2.8 12S6.3 6 12 6s9.2 6 9.2 6-3.5 6-9.2 6-9.2-6-9.2-6z" />
+      <circle cx="12" cy="12" r="2.7" />
+    </symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24">
+      <path d="M4 4l16 16" />
+      <path d="M9.5 6.5A10.8 10.8 0 0 1 12 6c5.7 0 9.2 6 9.2 6a17 17 0 0 1-2.9 3.4" />
+      <path d="M6 7.8A16.6 16.6 0 0 0 2.8 12S6.3 18 12 18a10 10 0 0 0 4.3-1" />
+      <path d="M10.2 10.4a2.7 2.7 0 0 0 3.6 3.6" />
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6 6 18" />
+    </symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24">
+      <path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17z" />
+      <path d="m14.5 5.5 3 3" />
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M4.5 7h15" />
+      <path d="M9.5 7V4.8h5V7" />
+      <path d="M6.5 7l1 13h9l1-13" />
+      <path d="M10.2 11v5.5M13.8 11v5.5" />
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6" />
+    </symbol>
+    <symbol id="i-link" viewBox="0 0 24 24">
+      <path d="M9.2 14.8 14.8 9.2" />
+      <path d="M7.4 17.6 6 19a3.5 3.5 0 0 1-5-5l2.6-2.6a3.5 3.5 0 0 1 5 0" transform="translate(3)" />
+      <path d="m14 6.4 1.4-1.4a3.5 3.5 0 0 1 5 5l-2.6 2.6a3.5 3.5 0 0 1-5 0" transform="translate(-1)" />
+    </symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24">
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="8" cy="17" r="2" />
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24">
+      <path d="M12 3.5 21 20H3z" />
+      <path d="M12 9v5" />
+      <path d="M12 17.2v.2" />
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M20 12a8 8 0 1 1-2.3-5.7" />
+      <path d="M20 4v5h-5" />
+    </symbol>
+    <symbol id="i-external" viewBox="0 0 24 24">
+      <path d="M14 4h6v6" />
+      <path d="m20 4-9 9" />
+      <path d="M18.5 14v5.5h-14v-14H10" />
+    </symbol>
+    <symbol id="i-image" viewBox="0 0 24 24">
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+      <circle cx="8.5" cy="9.5" r="1.6" />
+      <path d="m4.5 17 4.8-5 4.2 4.2 2.3-2.4 3.7 3.6" />
+    </symbol>
+    <symbol id="i-key" viewBox="0 0 24 24">
+      <circle cx="8" cy="8" r="4" />
+      <path d="m11 11 9 9M16 16l2-2M19 19l2-2" />
+    </symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24">
+      <path d="m12 3 9 5-9 5-9-5z" />
+      <path d="m3 12 9 5 9-5" />
+      <path d="m3 16 9 5 9-5" />
+    </symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24">
+      <circle cx="9" cy="6" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="6" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="9" cy="12" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="12" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="9" cy="18" r="1.35" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="18" r="1.35" fill="currentColor" stroke="none" />
+    </symbol>
+  </svg>
+
+  <noscript>
+    <div class="noscript">Mi Panel necesita JavaScript para mostrar tus espacios y accesos.</div>
+  </noscript>
+
+  <script src="centro-mando-hoola.20261219.min.js" defer></script>
+</body>
+
+</html>

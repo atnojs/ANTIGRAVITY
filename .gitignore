@@ -145,6 +145,8 @@ apps/decorar_habitacion/crops/
 !apps/trickvault/assets/**/*.jpg
 # Los iconos de la PWA de descargas son parte de la app (manifest), no evidencia.
 !apps/descargas/icono-*.png
+# La miniatura local del logo de la copia Hoola es un recurso de la app, no evidencia.
+!apps/centro-mando-hoola/assets/logo-antonio-128.png
 
 # Cache en runtime de los proxies (modelos de OpenAI y resultados de Qwen).
 # Se conservan versionados el .gitignore y el .htaccess de cada carpeta (protegen
