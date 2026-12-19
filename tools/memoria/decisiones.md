@@ -1,3 +1,9 @@
+## 2026-12-19 — Regla de trabajo en apps/webs: leer skills primero y commit + push automático a main
+
+- **Decisión:** al crear o editar cualquier app o web en `E:\ANTIGRAVITY`, leer primero las skills de `skills/` (`claude.md`, `SKILL_MAESTRA.md`, `SKILL_AUTOCALIDAD_90.md`, `SKILL_GIT_PUBLICAR.md`, `SKILL_VERIFICACION_PLAYWRIGHT.md`, etc.) y, tras verificar, ejecutar el commit aislado (`tools/commit-aislado.ps1`) y `git push origin main` por defecto sin preguntar antes en el chat.
+- **Por qué:** petición expresa de Antonio (2026-12-19): evitar omisiones del protocolo del repo y publicar directamente en `main` tras cada cambio de app/web.
+- **Nota operativa del entorno:** si el agente se abre **sin workspace activo** en Antigravity, los comandos de terminal sobre `E:\ANTIGRAVITY` salen del sandbox y la plataforma muestra un diálogo de confirmación en inglés aunque el usuario dé permiso por chat. Abrir `E:\ANTIGRAVITY` como workspace activo evita ese bloqueo.
+
 ## 2026-12-13 — flow_studio_hoola_v2: piel editorial, cian primario y menta de estado
 
 - **Decisión:** la copia usa la piel del `flow_studio_design_system.md` y las capturas: obsidiana `#0B1016`, paneles `#121922`, **cian `#22D3EE` como acción principal**, menta `#34D399` para «PC conectado», ámbar para bloqueos, coral/ámbar solo en el humo de fondo; Instrument Serif (marca y títulos de obra), Instrument Sans (UI) y Spline Sans Mono (metadatos).

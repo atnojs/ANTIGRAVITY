@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-19 — `apps/enlaces_varios`: persistencia en servidor PHP, edición de carpetas y reordenación por arrastre (pendiente de push)
+
+- **Petición:** convertir `apps/enlaces_varios/index.html` para guardar carpetas y vídeos en el servidor (`atnojs.es`), lectura pública con edición protegida por `auth/lib.php`, sustituir el bloque «Descargar para atnojs» por estado/sesión del servidor, permitir renombrar/borrar carpetas y reorganizar carpetas y vídeos arrastrando.
+- **Cambio:** creados `apps/enlaces_varios/api.php` (lectura pública `state`/`thumb`, login/logout con `au_comprobar`/`au_sesion_ok` tipo `'edicion'`, escritura atómica con `flock`, backups rotados en `data/backups/`, miniaturas propias en `data/thumbs/` y detección de conflictos `409`), `apps/enlaces_varios/.htaccess`, `apps/enlaces_varios/data/.htaccess` y reglas en `.gitignore` (`apps/enlaces_varios/data/*` ignorado salvo `.htaccess`). Actualizado `apps/enlaces_varios/index.html` con estado/sesión, CRUD de carpetas y arrastrar/soltar (ratón HTML5, táctil por puntero y `Alt` + flechas en carpetas).
+- **Verificación:** comprobación sintáctica JS (`vm.Script`), balance de etiquetas HTML/PHP, correspondencia de IDs/iconos/endpoints y simulación en Node (`verify_enlaces.js` y `verify_enlaces_deep.js` en scratch).
+- **Estado / Gate:** **BLOCKED** en publicación y verificación real (`SKILL_AUTOCALIDAD_90.md` § 8-bis): falta ejecutar el commit aislado y `git push origin main` porque la conversación se inició sin workspace activo y el diálogo de permiso del sistema para comandos fuera del sandbox fue denegado (`apps/enlaces_varios/` y `.gitignore` quedan preparados en el índice local; `tools/memoria/decisiones.md` y `bitacora.md` quedan pendientes de incluir también al publicar).
+
 ## 2026-12-17 — Expression Studio: el texto personalizado lo genera el modelo
 
 - **Petición:** el usuario rechazó el rotulado local (canvas) y exigió que el texto lo cree el modelo; mantener la elección de la imagen, el texto solo en la imagen elegida y el estado limpio por defecto.
