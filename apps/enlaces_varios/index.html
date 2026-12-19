@@ -112,18 +112,6 @@
   .add-cat input{flex:1;min-width:0;background:rgba(255,255,255,.04);border:1px solid var(--stroke);border-radius:12px;padding:9px 12px;font-size:.9rem}
   .add-cat input::placeholder{color:var(--muted2)}
 
-  .server-box{border:1px solid rgba(103,232,249,.32);border-radius:16px;padding:15px;
-    background:linear-gradient(150deg,rgba(34,211,238,.12),rgba(167,139,250,.09))}
-  .server-head{display:flex;align-items:center;gap:9px;margin:0 0 8px}
-  .server-head h2{font-size:.95rem;margin:0;flex:1}
-  .status-dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px;background:var(--amber);box-shadow:0 0 12px var(--amber)}
-  .status-dot.unlocked{background:var(--green);box-shadow:0 0 12px var(--green)}
-  .status-dot.saving{background:var(--cyan2);box-shadow:0 0 12px var(--cyan2);animation:pulseDot .9s ease-in-out infinite alternate}
-  .status-dot.error{background:var(--red);box-shadow:0 0 12px var(--red)}
-  @keyframes pulseDot{from{opacity:.55;transform:scale(.85)}to{opacity:1;transform:scale(1.15)}}
-  .server-box p{margin:0 0 10px;color:var(--muted);font-size:.83rem;line-height:1.5;font-weight:600}
-  .sync-meta{margin:0 0 12px;font-size:.76rem;font-weight:700;color:var(--cyan2);opacity:.92}
-
   /* Buttons */
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:13px;
     border:1px solid var(--stroke);background:rgba(255,255,255,.05);color:var(--text);
@@ -145,11 +133,7 @@
   .icon-btn:hover{transform:translateY(-2px);color:var(--cyan2);border-color:var(--stroke2);box-shadow:0 8px 22px rgba(34,211,238,.25)}
   .icon-btn.on{color:var(--amber);border-color:rgba(251,191,36,.55);box-shadow:0 0 16px rgba(251,191,36,.25)}
   .icon-btn.seen-on{color:var(--green);border-color:rgba(52,211,153,.55);box-shadow:0 0 16px rgba(52,211,153,.22)}
-  .lock-pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 14px;
-    font-size:.83rem;font-weight:800;border:1px solid rgba(251,191,36,.42);background:rgba(251,191,36,.1);color:#fde68a;
-    transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
-  .lock-pill.unlocked{border-color:rgba(52,211,153,.48);background:rgba(52,211,153,.12);color:#a7f3d0}
-  .lock-pill:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(34,211,238,.2)}
+  .btn.edit-active{background:linear-gradient(120deg,rgba(52,211,153,.2),rgba(34,211,238,.18));border-color:rgba(52,211,153,.55);color:#a7f3d0;box-shadow:0 8px 24px rgba(52,211,153,.2)}
 
   /* Main */
   .main{display:flex;flex-direction:column;gap:20px;min-width:0}
@@ -166,12 +150,6 @@
     background:rgba(255,255,255,.045);border:1px solid var(--stroke);transition:border-color .2s,box-shadow .2s}
   .search input::placeholder{color:var(--muted2)}
   .search input:focus{outline:none;border-color:var(--stroke2);box-shadow:0 0 0 3px rgba(34,211,238,.16),0 0 26px rgba(34,211,238,.2)}
-  select.sort{background:rgba(13,18,36,.85);border:1px solid var(--stroke);border-radius:15px;padding:12px 14px;font-weight:700}
-  .stats{display:flex;gap:10px;flex-wrap:wrap;width:100%}
-  .stat{flex:1 1 130px;border:1px solid var(--stroke);border-radius:15px;padding:12px 15px;background:rgba(255,255,255,.03)}
-  .stat b{font-family:"Sora",sans-serif;font-size:1.3rem;display:block;line-height:1}
-  .stat span{color:var(--muted);font-size:.8rem;font-weight:700}
-  .stat .c1{color:var(--cyan2)} .stat .c2{color:var(--violet)} .stat .c3{color:var(--green)} .stat .c4{color:var(--amber)}
 
   .section-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:0 4px}
   .section-head h3{margin:0;font-size:1.18rem}
@@ -227,8 +205,9 @@
   .card-drag{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:3px 9px;min-height:26px;
     border-radius:999px;border:1px solid var(--stroke);background:rgba(255,255,255,.04);color:var(--muted);font-size:.72rem;font-weight:800}
   .card-drag:hover{border-color:var(--stroke2);color:var(--cyan2);background:rgba(34,211,238,.1)}
-  .card-actions{display:flex;gap:8px;align-items:center;margin-top:4px}
-  .card-actions .open{flex:1}
+  .card-actions{display:flex;gap:6px;align-items:center;margin-top:4px}
+  .card-actions .open{flex:1;white-space:nowrap;padding:7px 11px}
+  .card-actions .icon-btn{width:36px;height:36px;flex:0 0 36px}
   .match-note{font-size:.76rem;font-weight:800;color:var(--cyan2)}
 
   .empty{padding:52px 26px;text-align:center}
@@ -238,8 +217,6 @@
   .empty h3{margin:0 0 8px;font-size:1.3rem}
   .empty p{margin:0 auto 20px;max-width:480px;color:var(--muted);line-height:1.6;font-weight:600}
 
-  .toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;padding:15px 18px}
-  .toolbar p{margin:0;flex:1 1 220px;color:var(--muted);font-size:.86rem;font-weight:600;line-height:1.5}
   .toast{position:fixed;left:50%;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     transform:translate(-50%,80px);z-index:80;background:rgba(8,18,36,.92);border:1px solid var(--stroke2);
     color:var(--text);font-weight:800;font-size:.92rem;padding:13px 20px;border-radius:14px;max-width:min(92vw,520px);
@@ -357,16 +334,6 @@
         <button class="btn small" type="submit">Crear</button>
       </form>
     </div>
-
-    <div class="server-box" id="server-box">
-      <div class="server-head">
-        <span class="status-dot" id="server-dot" aria-hidden="true"></span>
-        <h2 id="server-title">Modo lectura</h2>
-      </div>
-      <p id="server-desc">Cargando biblioteca del servidor…</p>
-      <p class="sync-meta" id="sync-meta"></p>
-      <button class="btn primary block" id="btn-auth-toggle" type="button">Desbloquear edición</button>
-    </div>
   </aside>
 
   <!-- ===== Principal ===== -->
@@ -377,26 +344,14 @@
         <p class="sub">Cada vídeo se guarda con tu palabra o frase clave en el servidor. Luego lo localizas por carpeta o buscando como lo recuerdas.</p>
       </div>
       <div class="top-actions">
-        <button type="button" class="lock-pill" id="btn-lock-top" title="Cambiar estado de edición">Solo lectura</button>
-        <button class="btn primary" id="btn-add-top" type="button">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          Guardar vídeo
-        </button>
+        <button class="btn primary" id="btn-auth-toggle" type="button">Modo edición</button>
       </div>
       <div class="search-row">
         <div class="search">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
           <input type="search" id="search" placeholder="Busca como lo recuerdas: «pollo al horno», «truco del pc»…" aria-label="Buscar vídeos por frase o significado">
         </div>
-        <select class="sort" id="sort" aria-label="Ordenar vídeos">
-          <option value="custom">Mi orden (arrastrar)</option>
-          <option value="recent">Más recientes</option>
-          <option value="fav">Favoritos primero</option>
-          <option value="pending">Pendientes primero</option>
-          <option value="az">Frase A–Z</option>
-        </select>
       </div>
-      <div class="stats" id="stats"></div>
     </section>
 
     <div>
@@ -409,13 +364,6 @@
 
     <section class="grid" id="grid" aria-live="polite"></section>
     <section class="empty glass" id="empty" hidden></section>
-
-    <section class="toolbar glass">
-      <p id="storage-note"><b style="color:var(--text)">Biblioteca en el servidor.</b> Toda tu colección vive en <b>atnojs.es</b>. También puedes exportar o importar una copia JSON cuando quieras.</p>
-      <button class="btn small" id="btn-export" type="button">Exportar copia</button>
-      <button class="btn small" id="btn-import" type="button">Importar copia</button>
-      <input class="hidden-file" type="file" id="import-file" accept="application/json,.json" aria-label="Archivo de copia de seguridad">
-    </section>
   </main>
 </div>
 
@@ -630,7 +578,7 @@
 
   /* ---------- Estado ---------- */
   var state = { videos:[], categories:DEFAULT_CATS.slice() };
-  var view = { folder:"all", platform:"all", query:"", sort:"custom" };
+  var view = { folder:"all", platform:"all", query:"" };
   var serverMeta = {
     loading:true,
     connected:true,
@@ -981,60 +929,34 @@
 
   /* ---------- Estado servidor & sesión en UI ---------- */
   function renderServerStatus(){
-    var dot = $("server-dot"), title = $("server-title"), desc = $("server-desc"),
-        meta = $("sync-meta"), btn = $("btn-auth-toggle"), topPill = $("btn-lock-top");
-    dot.className = "status-dot";
+    var btn = $("btn-auth-toggle");
+    if(!btn) return;
     if(serverMeta.loading){
-      title.textContent = "Conectando…";
-      desc.textContent = "Cargando carpetas y vídeos desde el servidor.";
-      meta.textContent = "";
       btn.disabled = true;
-      topPill.innerHTML = icon("lock",15) + " Cargando…";
+      btn.className = "btn";
+      btn.innerHTML = icon("lock",17) + " Cargando…";
+      btn.title = "Cargando biblioteca del servidor…";
       return;
     }
     btn.disabled = false;
     if(!serverMeta.connected){
-      dot.classList.add("error");
-      title.textContent = "Sin conexión";
-      desc.textContent = serverMeta.lastError || "No se pudo conectar con api.php.";
-      meta.textContent = "Comprueba que la app está abierta desde tu servidor PHP.";
-      btn.textContent = "Reintentar conexión";
-      btn.className = "btn primary block";
-      topPill.className = "lock-pill";
-      topPill.innerHTML = icon("lock",15) + " Sin conexión";
+      btn.className = "btn primary";
+      btn.innerHTML = icon("lock",17) + " Reintentar";
+      btn.title = serverMeta.lastError || "No se pudo conectar con api.php";
       return;
     }
-    if(serverMeta.pendingSaves > 0){
-      dot.classList.add("saving");
-      title.textContent = "Guardando cambios…";
-    }else if(serverMeta.lastError){
-      dot.classList.add("error");
-      title.textContent = "Error al guardar";
-    }else if(serverMeta.canEdit){
-      dot.classList.add("unlocked");
-      title.textContent = "Edición activa";
-    }else{
-      title.textContent = "Solo lectura";
-    }
-
     if(serverMeta.canEdit){
-      desc.textContent = "Tus cambios en carpetas, vídeos y orden se guardan automáticamente en el servidor.";
-      meta.textContent = serverMeta.pendingSaves > 0
-        ? "Sincronizando con el servidor…"
-        : (serverMeta.lastSavedAt ? "Último guardado: " + fmtTime(serverMeta.lastSavedAt) : "Conectado al servidor (atnojs.es)");
-      btn.textContent = "Bloquear edición";
-      btn.className = "btn block";
-      topPill.className = "lock-pill unlocked";
-      topPill.innerHTML = icon("unlock",15) + " Edición activa";
+      btn.className = "btn edit-active";
+      btn.innerHTML = icon("unlock",17) + (serverMeta.pendingSaves > 0 ? " Guardando…" : " Salir de edición");
+      btn.title = serverMeta.lastSavedAt
+        ? "Edición activa · Último guardado: " + fmtTime(serverMeta.lastSavedAt)
+        : "Edición activa en el servidor";
     }else{
-      desc.textContent = serverMeta.authConfigured
-        ? "Cualquiera puede ver y buscar la biblioteca. Desbloquea con tu contraseña de atnojs para guardar, editar o reorganizar."
-        : "Falta configurar PW_EDIT en el .htaccess raíz del servidor para activar la edición.";
-      meta.textContent = state.videos.length + " vídeo(s) · " + state.categories.length + " carpeta(s) en servidor";
-      btn.textContent = "Desbloquear edición";
-      btn.className = "btn primary block";
-      topPill.className = "lock-pill";
-      topPill.innerHTML = icon("lock",15) + " Solo lectura";
+      btn.className = "btn primary";
+      btn.innerHTML = icon("lock",17) + " Modo edición";
+      btn.title = serverMeta.authConfigured
+        ? "Acceder al modo edición"
+        : "Falta configurar PW_EDIT en el .htaccess raíz del servidor";
     }
     $("folder-drag-hint").hidden = !serverMeta.canEdit;
   }
@@ -1107,13 +1029,6 @@
     e.currentTarget.style.setProperty("--mx",((e.clientX-r.left)/r.width*100)+"%");
     e.currentTarget.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%");
   }
-  function renderStats(){
-    var c=counts(), seen=state.videos.length-c.pending;
-    $("stats").innerHTML=
-      stat(c.all,"vídeos guardados","c1")+stat(state.categories.length,"carpetas","c2")+
-      stat(c.pending,"pendientes de ver","c4")+stat(seen,"ya vistos","c3");
-  }
-  function stat(n,label,cls){ return '<div class="stat"><b class="'+cls+'">'+n+'</b><span>'+label+'</span></div>'; }
 
   function renderPlatforms(){
     var plats=["all","youtube","instagram","facebook","tiktok","web"];
@@ -1127,7 +1042,7 @@
   }
 
   function canDragVideos(){
-    return serverMeta.canEdit && view.sort === "custom" && !view.query.trim();
+    return serverMeta.canEdit && !view.query.trim();
   }
 
   function visibleVideos(){
@@ -1143,16 +1058,7 @@
 
     if(view.query.trim()){
       list.sort(function(a,b){ return b.score-a.score || a.idx-b.idx; });
-    }else if(view.sort==="recent"){
-      list.sort(function(a,b){ return b.v.createdAt-a.v.createdAt; });
-    }else if(view.sort==="fav"){
-      list.sort(function(a,b){ return (b.v.favorite-a.v.favorite) || (a.idx-b.idx); });
-    }else if(view.sort==="pending"){
-      list.sort(function(a,b){ return (a.v.seen-b.v.seen) || (a.idx-b.idx); });
-    }else if(view.sort==="az"){
-      list.sort(function(a,b){ return norm(a.v.phrase).localeCompare(norm(b.v.phrase)); });
     }
-    // view.sort === "custom": conserva exactamente el orden de state.videos
     return list;
   }
 
@@ -1166,17 +1072,12 @@
   function render(){
     renderServerStatus();
     renderFolders();
-    renderStats();
     renderPlatforms();
     var list=visibleVideos();
     $("grid-title").textContent = view.query.trim() ? "Resultados para «"+view.query.trim()+"»" : folderTitle();
     var countLabel = list.length===1 ? "1 vídeo" : list.length+" vídeos";
-    if(serverMeta.canEdit && list.length > 1){
-      if(canDragVideos()){
-        countLabel += " · Arrastra para reordenar o suelta sobre una carpeta";
-      }else if(!view.query.trim()){
-        countLabel += " · Cambia a «Mi orden» para arrastrar";
-      }
+    if(serverMeta.canEdit && list.length > 1 && canDragVideos()){
+      countLabel += " · Arrastra para reordenar o suelta sobre una carpeta";
     }
     $("grid-sub").textContent = countLabel;
 
@@ -1233,11 +1134,13 @@
         '</div>'+
         '<div class="card-actions">'+
           '<a class="btn primary small open" href="'+esc(href)+'" target="_blank" rel="noopener" draggable="false">'+icon("ext",16)+' Abrir vídeo</a>'+
-          '<button type="button" class="icon-btn'+(v.favorite?" on":"")+'" data-act="fav" aria-label="'+(v.favorite?"Quitar de favoritos":"Marcar favorito")+'" title="Favorito">'+icon("star",18)+'</button>'+
-          '<button type="button" class="icon-btn'+(v.seen?" seen-on":"")+'" data-act="seen" aria-label="'+(v.seen?"Marcar como pendiente":"Marcar como visto")+'" title="Visto / pendiente">'+icon("eye",18)+'</button>'+
-          '<button type="button" class="icon-btn" data-act="edit" aria-label="Editar vídeo" title="Editar">'+icon("pencil",17)+'</button>'+
-          '<button type="button" class="icon-btn" data-act="del" aria-label="Eliminar vídeo" title="Eliminar" style="'+(confirmDeleteId===v.id?"color:var(--red);border-color:rgba(251,113,133,.7);width:auto;padding:0 12px;font-weight:800;font-size:.8rem":"")+'">'+
-            (confirmDeleteId===v.id?"¿Seguro?":icon("trash",17))+'</button>'+
+          (serverMeta.canEdit
+            ? '<button type="button" class="icon-btn'+(v.favorite?" on":"")+'" data-act="fav" aria-label="'+(v.favorite?"Quitar de favoritos":"Marcar favorito")+'" title="Favorito">'+icon("star",18)+'</button>'+
+              '<button type="button" class="icon-btn'+(v.seen?" seen-on":"")+'" data-act="seen" aria-label="'+(v.seen?"Marcar como pendiente":"Marcar como visto")+'" title="Visto / pendiente">'+icon("eye",18)+'</button>'+
+              '<button type="button" class="icon-btn" data-act="edit" aria-label="Editar vídeo" title="Editar">'+icon("pencil",17)+'</button>'+
+              '<button type="button" class="icon-btn" data-act="del" aria-label="Eliminar vídeo" title="Eliminar" style="'+(confirmDeleteId===v.id?"color:var(--red);border-color:rgba(251,113,133,.7);width:auto;padding:0 12px;font-weight:800;font-size:.8rem":"")+'">'+
+                (confirmDeleteId===v.id?"¿Seguro?":icon("trash",17))+'</button>'
+            : '')+
         '</div>'+
       '</div></article>';
   }
@@ -1872,87 +1775,12 @@
     saveToServer().catch(function(){});
   }
 
-  /* ---------- Copia de seguridad ---------- */
-  function downloadBlob(blob,name){
-    var a=document.createElement("a");
-    a.href=URL.createObjectURL(blob); a.download=name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
-  }
-  function exportBackup(){
-    downloadBlob(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),
-      "mis-videos-guardados-copia.json");
-    toast("Copia exportada: "+state.videos.length+" vídeo(s).");
-  }
-  function importBackup(file){
-    var reader=new FileReader();
-    reader.onload=function(){
-      try{
-        var data=JSON.parse(String(reader.result));
-        if(!data || !Array.isArray(data.videos)) throw new Error("formato");
-        var known={}; state.videos.forEach(function(v){known[v.id]=true;});
-        var added=0;
-        if(Array.isArray(data.categories)){
-          data.categories.forEach(function(cat){
-            if(cat && cat.id && cat.name && !state.categories.some(function(c){return c.id===cat.id;})){
-              state.categories.push({
-                id:String(cat.id), name:String(cat.name),
-                color:safeColor(cat.color), icon:String(cat.icon||"folder")
-              });
-            }
-          });
-        }
-        var newItems = [];
-        data.videos.forEach(function(v){
-          if(v && v.url && v.phrase && !known[v.id]){
-            var cleanUrl = safeUrl(v.url);
-            if(cleanUrl === "#") return;
-            var kind = v.thumbKind || "generada";
-            var thumb = kind === "generada" ? "" : safeThumbSrc(v.thumb);
-            newItems.push({
-              id:String(v.id||uid()),
-              url:cleanUrl,
-              phrase:String(v.phrase),
-              category:state.categories.some(function(c){return c.id===v.category;}) ? v.category : state.categories[0].id,
-              title:String(v.title||v.phrase),
-              notes:String(v.notes||""),
-              platform:String(v.platform||platformOf(cleanUrl)),
-              thumb:thumb,
-              thumbKind:thumb ? kind : (kind==="propia"||kind==="original"?"generada":kind),
-              favorite:!!v.favorite,
-              seen:!!v.seen,
-              createdAt:Number(v.createdAt)||Date.now()
-            });
-            known[v.id]=true;
-            added++;
-          }
-        });
-        if(added){
-          state.videos = newItems.concat(state.videos);
-          render();
-          saveToServer().then(function(){
-            toast("Importados y guardados en el servidor "+added+" vídeo(s) nuevos.");
-          }).catch(function(){});
-        }else{
-          toast("La copia no traía vídeos nuevos.");
-        }
-      }catch(err){ toast("Ese archivo no es una copia válida de la app."); }
-    };
-    reader.readAsText(file);
-  }
-
   /* ---------- Arranque ---------- */
   function init(){
     loadFromServer();
 
     $("btn-add-side").addEventListener("click",function(){ requireEdit(function(){ openForm(); }); });
-    $("btn-add-top").addEventListener("click",function(){ requireEdit(function(){ openForm(); }); });
     $("btn-auth-toggle").addEventListener("click",function(){
-      if(!serverMeta.connected){ loadFromServer(); return; }
-      if(serverMeta.canEdit) lockEditing();
-      else openAuthModal();
-    });
-    $("btn-lock-top").addEventListener("click",function(){
       if(!serverMeta.connected){ loadFromServer(); return; }
       if(serverMeta.canEdit) lockEditing();
       else openAuthModal();
@@ -2022,16 +1850,6 @@
       });
     });
     $("search").addEventListener("input",function(e){ view.query=e.target.value; render(); });
-    $("sort").addEventListener("change",function(e){ view.sort=e.target.value; render(); });
-
-    $("btn-export").addEventListener("click",exportBackup);
-    $("btn-import").addEventListener("click",function(){
-      requireEdit(function(){ $("import-file").click(); });
-    });
-    $("import-file").addEventListener("change",function(e){
-      if(e.target.files[0]) importBackup(e.target.files[0]);
-      e.target.value="";
-    });
     $("btn-thumb-upload").addEventListener("click",function(){ $("thumb-file").click(); });
     $("btn-thumb-reset").addEventListener("click",function(){ customThumb=null; updatePreview(); });
     $("thumb-file").addEventListener("change",function(e){
