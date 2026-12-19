@@ -5,12 +5,12 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
-## 2026-12-19 — `apps/enlaces_varios`: persistencia en servidor PHP, edición de carpetas y reordenación por arrastre (pendiente de push)
+## 2026-12-19 — `apps/enlaces_varios`: persistencia en servidor PHP, limpieza de interfaz y modo edición
 
-- **Petición:** convertir `apps/enlaces_varios/index.html` para guardar carpetas y vídeos en el servidor (`atnojs.es`), lectura pública con edición protegida por `auth/lib.php`, sustituir el bloque «Descargar para atnojs» por estado/sesión del servidor, permitir renombrar/borrar carpetas y reorganizar carpetas y vídeos arrastrando.
-- **Cambio:** creados `apps/enlaces_varios/api.php` (lectura pública `state`/`thumb`, login/logout con `au_comprobar`/`au_sesion_ok` tipo `'edicion'`, escritura atómica con `flock`, backups rotados en `data/backups/`, miniaturas propias en `data/thumbs/` y detección de conflictos `409`), `apps/enlaces_varios/.htaccess`, `apps/enlaces_varios/data/.htaccess` y reglas en `.gitignore` (`apps/enlaces_varios/data/*` ignorado salvo `.htaccess`). Actualizado `apps/enlaces_varios/index.html` con estado/sesión, CRUD de carpetas y arrastrar/soltar (ratón HTML5, táctil por puntero y `Alt` + flechas en carpetas).
-- **Verificación:** comprobación sintáctica JS (`vm.Script`), balance de etiquetas HTML/PHP, correspondencia de IDs/iconos/endpoints y simulación en Node (`verify_enlaces.js` y `verify_enlaces_deep.js` en scratch).
-- **Estado / Gate:** **BLOCKED** en publicación y verificación real (`SKILL_AUTOCALIDAD_90.md` § 8-bis): falta ejecutar el commit aislado y `git push origin main` porque la conversación se inició sin workspace activo y el diálogo de permiso del sistema para comandos fuera del sandbox fue denegado (`apps/enlaces_varios/` y `.gitignore` quedan preparados en el índice local; `tools/memoria/decisiones.md` y `bitacora.md` quedan pendientes de incluir también al publicar).
+- **Petición:** convertir `apps/enlaces_varios/index.html` para guardar carpetas y vídeos en el servidor (`atnojs.es`), lectura pública con edición protegida por `auth/lib.php`, permitir renombrar/borrar carpetas y reorganizar arrastrando; además eliminar la caja lateral de estado, los contadores `.stats`, la barra inferior de copia de seguridad, el desplegable de ordenación, mover el acceso a edición al lugar del botón «Guardar vídeo» en cabecera y mostrar los iconos de acción de cada tarjeta solo en modo edición.
+- **Cambio:** creados `apps/enlaces_varios/api.php`, `apps/enlaces_varios/.htaccess`, `apps/enlaces_varios/data/.htaccess` y reglas en `.gitignore`. Actualizado `apps/enlaces_varios/index.html`: cabecera con botón único `#btn-auth-toggle` (`Modo edición` / `Salir de edición`), sin `#server-box`, sin `.stats`, sin `.toolbar` y sin `#sort`; tarjetas en solo lectura únicamente con `Abrir vídeo` y con los iconos `★`/`👁`/`✏`/`🗑` + `Mover` visibles solo en modo edición.
+- **Verificación:** revisión integral del HTML/CSS/JS tras la limpieza; pendiente de commit/push y verificación en el servidor real con navegador.
+- **Estado / Gate:** **BLOCKED** en publicación y verificación real (`SKILL_AUTOCALIDAD_90.md` § 8-bis): pendiente de ejecutar el commit aislado y `git push origin main` desde PowerShell (en esta sesión sin workspace activo el cliente bloqueó los comandos de Git en terminal).
 
 ## 2026-12-17 — Expression Studio: el texto personalizado lo genera el modelo
 
