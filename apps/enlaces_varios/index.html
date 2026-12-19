@@ -502,7 +502,10 @@
   @media(min-width:861px){
     .vault-frame{grid-template-columns:clamp(188px,18.5%,290px) minmax(0,1fr)}
     .sidebar{height:97vh;max-height:97vh;position:sticky;top:1vh;border-right:1px solid #7bd8ff55;border-bottom:none}
+    .vault-frame:has(.editable){grid-template-columns:280px minmax(0,1fr)}
     .sidebar:has(.editable){padding-inline:8px}
+    .editable .folder .f-name{overflow-wrap:break-word}
+    .editable .folder{gap:4px;padding-inline:3px}
     .folder-list{flex-flow:column nowrap}
     .folder-row,.folder-row.editable{flex:0 0 auto;min-width:0}
     .folder .f-name{white-space:normal;overflow-wrap:anywhere}
