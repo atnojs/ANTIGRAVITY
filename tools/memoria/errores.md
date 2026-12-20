@@ -1908,3 +1908,10 @@ Ampliación con datos de la entrada del 2026-10-16:
 - **Causa:** el generador Flow recibía únicamente la foto de identidad (paso 3) y un resumen textual de la escena.
 - **Solución:** enviar también la copia optimizada del paso 1 solo en modo escena de Flow y asignar papeles explícitos. El redactor sigue sin recibir imágenes; Solo estilo conserva el flujo existente.
 - **Verificación:** Chrome en una copia: la cola recibe los dos adjuntos en orden, Flow devuelve una sola edición con ambas referencias, y Solo estilo no adjunta el paso 1. Esto no garantiza fidelidad facial exacta.
+
+### [2026-12-20] Unified Image Studio · visibilidad y edición
+- Síntoma. Al ocultar una capa el ojo cambiaba, pero los píxeles seguían visibles. Al reabrir Flow se podía conservar el texto anterior.
+- Causa. Faltaba solicitar el redibujado en doc:change y se copiaba el texto solo si el campo estaba vacío.
+- Solución. Actualizar el render y distinguir el último texto transferido de un borrador editado en Flow.
+- Verificación. Chrome, ocultar y mostrar una capa cambia el alfa 255 → 0 → 255. Reabrir Flow con una segunda instrucción la actualiza. En producción, + Al lienzo crea otra capa y ocultarla recupera la anterior.
+- Commit. dd1605f0
