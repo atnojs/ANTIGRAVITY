@@ -273,7 +273,6 @@ export function renderLayers() {
 
     const removeBtn = iconBtn('#i-trash', 'Eliminar capa «' + layer.name + '»',
       () => emit('layer:delete', {id: layer.id}), 'layer-delete');
-    removeBtn.append('Eliminar');
     const buttons = el('div', { class: 'layer-btns' }, [visibleBtn, lockBtn, removeBtn]);
 
     item.append(thumb, meta, buttons);

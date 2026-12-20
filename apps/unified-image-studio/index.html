@@ -12,9 +12,20 @@
 <link rel="stylesheet" href="assets/css/base.css?v=13" />
 <link rel="stylesheet" href="assets/css/studio.css?v=15" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1117'/%3E%3Cpath d='M8 22l6-12 4 8 2-4 4 8' stroke='%232ee8ff' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-<link rel="stylesheet" href="assets/css/guided.css?v=20261220capas" />
+<link rel="stylesheet" href="assets/css/guided.css?v=20261220aur" />
+<link rel="stylesheet" id="aurora-theme" href="assets/css/aurora.css?v=20261220a" />
+<script>
+  try {
+    if (localStorage.getItem('uis.estilo') === 'original') {
+      document.getElementById('aurora-theme').media = 'not all';
+      document.documentElement.dataset.estilo = 'original';
+    }
+  } catch {}
+</script>
+<script defer src="assets/js/aurora.js?v=20261220a"></script>
 </head>
 <body>
+<div id="aurora-bg" hidden aria-hidden="true"><div class="aurora"></div><div class="stars"></div></div>
 <a class="skip-link" href="#stage">Saltar al lienzo</a>
 
 <!-- ══════════════════════ VIGILANTE DE ARRANQUE ══════════════════════
@@ -236,6 +247,10 @@
         <svg class="ico"><use href="#i-settings"/></svg><span>Utilidades</span>
       </button>
       <div class="rail-spacer"></div>
+      <button class="rail-btn" type="button" id="cambiar-estilo" hidden>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/></svg>
+        <span>Ver original</span>
+      </button>
       <button class="rail-btn" id="railHelp" title="Atajos y ayuda">
         <svg class="ico"><use href="#i-help"/></svg><span>Ayuda</span>
       </button>
@@ -1055,7 +1070,7 @@
 <input type="file" id="projectInput" accept=".json,application/json" hidden />
 
 <script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
-<script type="module" src="assets/js/app.20261205b.js?v=20261220capas"></script>
+<script type="module" src="assets/js/app.20261205b.js?v=20261220aur"></script>
 <script src="lightbox-zoom.20261026.js" defer></script>
 <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
 <dialog id="flowStudio" aria-label="Flow Studio">

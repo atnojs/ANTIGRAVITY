@@ -1,0 +1,116 @@
+/* Aurora · Cintas y estrellas de la plantilla Estilo Enlaces Varios. */
+#aurora-bg { display: block; }
+#aurora-bg[hidden] { display: none !important; }
+#aurora-bg .aurora {
+    display: block !important;
+    opacity: 1 !important;
+    transition: none !important;
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 88% 53%, #2d135f, transparent 45%),
+        radial-gradient(ellipse at 24% 74%, #053751, transparent 50%),
+        #040b20;
+}
+#aurora-bg .aurora canvas { position: absolute; inset: -5%; width: 110%; height: 110%; }
+#aurora-bg .stars {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    opacity: .55;
+    background-image:
+        radial-gradient(1.2px 1.2px at 10% 18%, #e0f7ff 50%, transparent 51%),
+        radial-gradient(1px 1px at 26% 74%, #ffffff 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 66% 12%, #a5f3fc 50%, transparent 51%),
+        radial-gradient(1px 1px at 84% 34%, #ffffff 50%, transparent 51%),
+        radial-gradient(1.2px 1.2px at 42% 58%, #dbeafe 50%, transparent 51%),
+        radial-gradient(1px 1px at 92% 76%, #e0f2fe 50%, transparent 51%),
+        radial-gradient(1px 1px at 7% 90%, #cfe9ff 50%, transparent 51%);
+}
+@media (prefers-reduced-motion: no-preference) {
+    #aurora-bg .aurora canvas { animation: flowAuroraShimmer 13s ease-in-out infinite alternate; }
+    #aurora-bg .aurora canvas + canvas { animation-duration: 18s; animation-direction: alternate-reverse; }
+}
+@keyframes flowAuroraShimmer {
+    from { transform: translate(-3%, -2%) scale(1.02); filter: hue-rotate(-14deg); }
+    to { transform: translate(3%, 2%) scale(1.07); filter: hue-rotate(24deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #aurora-bg .aurora canvas { animation: none !important; }
+}
+:root {
+  --bg:#050f25; --bg-deep:#041025; --surface:#0b1c39; --surface-2:#10284a; --surface-3:#16365a;
+  --text:#f4fbff; --text-dim:#deefff; --muted:#cbddef; --faint:#b4c6de;
+  --line:#84c7ff55; --line-soft:#91caff38; --line-strong:#73dafaab;
+  --font-display:Arial,Helvetica,sans-serif; --font-ui:Arial,Helvetica,sans-serif; --font-mono:Arial,Helvetica,sans-serif;
+  --aurora-glass:linear-gradient(120deg,#31577940,#0b23464f 72%,#49709238);
+  --aurora-action:linear-gradient(115deg,#02cbe7,#405ff3 58%,#a228f7);
+  --aurora-ring:0 0 12px #00eaff66,inset 0 0 12px #8efaff35;
+}
+body { isolation:isolate; background:#040b20; }
+body::before { display:none; }
+.app { background:#03112630; }
+.workspace,.canvas-area { background:transparent; }
+/* La cuadrícula solo aparece cuando hay documento para editar. */
+.stage-inner:has(#emptyState:not(.hidden)) .canvas-wrap { visibility:hidden; }
+.model-provider-column { background:var(--aurora-glass),#03132bb0; }
+.panel-body .field-note { color:#d5e7ff; }
+.topbar,.statusbar,.rail,.panel,.panel-head,.generate-footer {
+  background:var(--aurora-glass),#03132b8c;
+  backdrop-filter:blur(6px);
+  color:var(--text);
+}
+.panel-head,.generate-footer { background-color:#06163299; }
+.panel-head h2,.group-title,.field-label,.model-provider-title { font-weight:700; color:#e4f7ff; }
+.panel-head h2 { font-size:13px; }
+.panel-body { text-shadow:0 1px 3px #030816; }
+.rail { overflow-y:auto; scrollbar-width:thin; }
+.rail-btn { flex-shrink:0; color:#d5e9ff; border-radius:11px; }
+.rail-btn:hover,.tool-btn:hover,.icon-btn:hover:not(.layer-delete) { background:#27628877; color:white; }
+.rail-btn.is-active,.tool-btn.is-active,.layer-item.is-selected {
+  background:var(--aurora-glass),#003955ac; color:#91faff; border-color:#2ee8ff;
+  box-shadow:inset 0 0 15px #00d9ff3b;
+}
+.brand-mark,.mode-btn.is-active,.model-toggle.is-active,.btn-primary,.segmented .seg[aria-pressed=true],#maskMode .seg[aria-pressed=true] {
+  background:var(--aurora-action); border-color:#86f3ff; color:white;
+  box-shadow:var(--aurora-ring); font-weight:700; text-shadow:0 1px 3px #071338;
+}
+.btn-primary:hover:not(:disabled) { background:var(--aurora-action); filter:brightness(1.13); color:white; }
+.mode-nav,.mode-btn,.btn-primary { border-radius:999px; }
+.mode-nav,.model-toggle,.btn-ghost,.segmented,.layer-item,.flow-job,.toolbar-float,.zoom-controls {
+  background:var(--aurora-glass),#03152c8f; border-color:#92cef783;
+}
+.model-toggle:hover:not(:disabled),.btn-ghost:hover:not(:disabled),.flow-job:hover,.layer-item:hover {
+  border-color:#2ee8ff; box-shadow:var(--aurora-ring); color:white;
+}
+#flowCreate,#flowEdit { border-color:#22d3ee; color:#dfffff; }
+input:not([type=range],[type=checkbox],[type=radio],[type=color]),select,textarea {
+  background-color:#03132ed9; color:white; border-color:#87cbef87;
+}
+option { background:#071b39; color:white; }
+textarea::placeholder,input::placeholder { color:#b0c5de; }
+.layer-item,.flow-job,.toolbar-float,.dropzone,.modal,.toast {
+  border-radius:13px; backdrop-filter:blur(11px);
+}
+.dropzone { background:var(--aurora-glass),#05132d99; border:1px solid #bbdaf487; border-radius:20px;
+  box-shadow:inset 0 1px 1px #e6fcff33,0 22px 60px -22px #000b; }
+.dropzone h2 { font-size:clamp(18px,1.55vw,24px); font-weight:700; letter-spacing:-.02em; }
+.dropzone p { color:#e3efff; }
+.dropzone.is-dragover { border-color:var(--cyan); box-shadow:var(--aurora-ring); }
+.empty-ico { color:var(--cyan); filter:drop-shadow(0 0 9px #0df9); }
+.modal,.toast { background:var(--aurora-glass),#04132af2; border-color:#bbdaf487; }
+#cambiar-estilo { color:#ebddff; border-color:#b9a2ff80; background:var(--aurora-glass); }
+#cambiar-estilo .ico { color:#cbadff; }
+:focus-visible { outline:2px solid #8afaff; outline-offset:2px; }
+@media (max-width:1100px) {
+  .panel { background:var(--aurora-glass),#05132bed; }
+}
+@media (max-width:720px) {
+  .empty-state { padding:12px; }
+  .dropzone { padding:22px 14px; }
+}
