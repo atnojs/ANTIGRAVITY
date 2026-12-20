@@ -117,7 +117,25 @@ body:before,body:after,.ambient-grid,.cursor-halo,#orbital-canvas,.hero__orbit,.
 .reveal{opacity:1!important;transform:none!important;filter:none!important;animation:none!important}
 body.edit-mode .space:hover .space__card{transform:none}
 @media(prefers-reduced-motion:reduce){.aurora canvas{animation:none!important}}
-  </style>
+
+ /* Cristal uniforme. El fondo cambia sin alterar la opacidad del contenido. */
+ :root{--aurora-glass:linear-gradient(120deg,#31577940,#0b23464f 72%,#49709238)}
+ .topbar,.hero__summary,.space__card,.tile-card,.filter,.count-tag,
+ .topnav a,.brand__mark,.pill-edit,.avatar,.space__chevron,.tile__icon,
+ .space__body-close,.space__tool,.tile__drag,.tile__action,.filter__clear,
+ .banner,.banner__action,.dock,.dock__btn,.modal__panel,.modal__x,.modal__mark,
+ .btn,.field input,.field textarea,.field select,.field__eye,.copia-item,
+ .copia-restaurar,.toast,.toast__icon,.toast__action,.empty,.drag-ghost,kbd{
+   background:var(--aurora-glass)!important;
+ }
+ .space.is-open .space__plaque,.filter input#filter-input{background:transparent}
+ .tile-card::after{background:none}
+ .modal__panel,.dock,.toast{backdrop-filter:blur(11px)}
+ .space__title,.tile__title,.tile__domain,.space__meta,.pill-edit,.space__body-close,.btn{
+   text-shadow:0 1px 3px #030816;
+ }
+ .pill-edit,.space__body-close,.btn--primary{color:white;border-color:#7aefffaa}
+</style>
   <script>
     try {
       if(localStorage.getItem('centro-mando.estilo')==='original')
