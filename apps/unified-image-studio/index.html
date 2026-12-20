@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="assets/css/base.css?v=13" />
 <link rel="stylesheet" href="assets/css/studio.css?v=15" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1117'/%3E%3Cpath d='M8 22l6-12 4 8 2-4 4 8' stroke='%232ee8ff' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
-<link rel="stylesheet" href="assets/css/guided.css?v=20261220u" />
+<link rel="stylesheet" href="assets/css/guided.css?v=20261220capas" />
 </head>
 <body>
 <a class="skip-link" href="#stage">Saltar al lienzo</a>
@@ -738,18 +738,11 @@
               <span class="props-name" id="propsName">Sin selección</span>
               <div class="props-actions">
                 <button class="icon-btn icon-btn-sm" id="dupLayerBtn" title="Duplicar capa" aria-label="Duplicar capa" disabled><svg class="ico ico-sm"><use href="#i-copy"/></svg></button>
-                <button class="icon-btn icon-btn-sm" id="delLayerBtn" title="Eliminar capa" aria-label="Eliminar capa" disabled><svg class="ico ico-sm"><use href="#i-trash"/></svg></button>
               </div>
             </div>
             <div class="field compact">
               <label for="layerOpacity">Opacidad <span class="mono" id="opacityValue">100 %</span></label>
               <input type="range" id="layerOpacity" min="0" max="100" step="1" value="100" disabled />
-            </div>
-            <div class="grid-2 compact-grid">
-              <div class="field compact"><label for="layerX">X</label><input type="number" id="layerX" value="0" disabled /></div>
-              <div class="field compact"><label for="layerY">Y</label><input type="number" id="layerY" value="0" disabled /></div>
-              <div class="field compact"><label for="layerW">An</label><input type="number" id="layerW" value="0" disabled /></div>
-              <div class="field compact"><label for="layerH">Al</label><input type="number" id="layerH" value="0" disabled /></div>
             </div>
           </div>
           <div class="layer-list" id="layerList" role="listbox" aria-label="Capas del documento"></div>
@@ -1062,7 +1055,7 @@
 <input type="file" id="projectInput" accept=".json,application/json" hidden />
 
 <script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
-<script type="module" src="assets/js/app.20261205b.js?v=20261220u"></script>
+<script type="module" src="assets/js/app.20261205b.js?v=20261220capas"></script>
 <script src="lightbox-zoom.20261026.js" defer></script>
 <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
 <dialog id="flowStudio" aria-label="Flow Studio">

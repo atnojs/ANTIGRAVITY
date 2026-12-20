@@ -271,7 +271,10 @@ export function renderLayers() {
     });
     if (layer.locked) lockBtn.classList.add('is-off');
 
-    const buttons = el('div', { class: 'layer-btns' }, [visibleBtn, lockBtn]);
+    const removeBtn = iconBtn('#i-trash', 'Eliminar capa «' + layer.name + '»',
+      () => emit('layer:delete', {id: layer.id}), 'layer-delete');
+    removeBtn.append('Eliminar');
+    const buttons = el('div', { class: 'layer-btns' }, [visibleBtn, lockBtn, removeBtn]);
 
     item.append(thumb, meta, buttons);
     item.addEventListener('click', (event) => {
@@ -339,7 +342,7 @@ export function sincronizarRangos() {
 
 export function renderLayerProps() {
   const layer = getLayer();
-  const ids = ['layerOpacity', 'layerX', 'layerY', 'layerW', 'layerH', 'dupLayerBtn', 'delLayerBtn'];
+  const ids = ['layerOpacity', 'dupLayerBtn'];
   ids.forEach((id) => { $(id).disabled = !layer; });
   $('propsName').textContent = layer ? layer.name : 'Sin selección';
   if (!layer) {
@@ -351,10 +354,6 @@ export function renderLayerProps() {
   $('layerOpacity').value = String(Math.round(layer.opacity * 100));
   pintarRellenoRango($('layerOpacity'));
   $('opacityValue').textContent = `${Math.round(layer.opacity * 100)} %`;
-  $('layerX').value = Math.round(layer.x);
-  $('layerY').value = Math.round(layer.y);
-  $('layerW').value = Math.round(layer.w);
-  $('layerH').value = Math.round(layer.h);
 }
 
 /* ══════════════ Referencias ══════════════ */

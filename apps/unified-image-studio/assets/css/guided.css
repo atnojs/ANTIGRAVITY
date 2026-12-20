@@ -24,3 +24,17 @@
   #flowMessage { order:3; flex-basis:100%; }
   #flowReturn { margin-left:auto; }
 }
+
+/* Acciones visibles incluso sin ratón. */
+.layer-item .layer-btns { opacity:1; flex-shrink:0; align-items:center; gap:3px; }
+.layer-btns .icon-btn { width:27px; height:30px; }
+.layer-btns .icon-btn.layer-delete {
+  width:auto; padding:0 6px; gap:4px; font-size:11px; font-weight:600;
+  color:#ffb1b8; border:1px solid #79434c; background:#321f28;
+}
+.layer-btns .icon-btn.layer-delete:hover,
+.layer-btns .icon-btn.layer-delete:focus-visible { color:white; background:#923947; }
+.layer-sub { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (pointer:coarse) {
+  .layer-btns .icon-btn { width:33px; height:36px; }
+}

@@ -17,7 +17,7 @@ import {
   renderLayers, renderLayerProps, renderRefs, renderVersions, renderProjects, renderAssets,
   renderRecipes, setActiveModel, switchLeftTab, switchRightTab, setToolUI, paintStorageInfo,
   pintarRellenoRango, sincronizarRangos,
-} from './ui.js?v=20261220u';
+} from './ui.js?v=20261220capas';
 import {
   server, saveNow, scheduleSave, listProjects, loadProject, deleteProject, saveVersion,
   listVersions, deleteVersion, storageInfo, clearLocalCache, uploadResource, lastProjectId, idb,
@@ -449,6 +449,7 @@ function bindTopbar() {
 }
 
 function afterHistory() {
+  setEmptyState(!state.doc?.layers.length && !state.doc?.__blank);
   renderLayers();
   renderer.requestRender('history');
   updateTopbar();
@@ -854,20 +855,6 @@ function bindRightPanel() {
     }
     scheduleSave('opacity');
   });
-  ['layerX', 'layerY', 'layerW', 'layerH'].forEach((id) => {
-    $(id).addEventListener('change', () => {
-      const layer = getLayer();
-      if (!layer) return;
-      mutate(`ajustar ${id.slice(-1).toLowerCase()}`, () => {
-        if (id === 'layerX') layer.x = Number($('layerX').value);
-        if (id === 'layerY') layer.y = Number($('layerY').value);
-        if (id === 'layerW') layer.w = Math.max(1, Number($('layerW').value));
-        if (id === 'layerH') layer.h = Math.max(1, Number($('layerH').value));
-      });
-      renderLayers();
-      renderer.requestRender('geometry');
-    });
-  });
   $('dupLayerBtn').addEventListener('click', () => {
     const layer = getLayer();
     if (!layer) return;
@@ -875,7 +862,7 @@ function bindRightPanel() {
     renderLayers();
     renderer.requestRender('duplicate');
   });
-  $('delLayerBtn').addEventListener('click', deleteSelectedLayer);
+  on('layer:delete', ({id}) => deleteSelectedLayer(id));
   $('layerUpBtn').addEventListener('click', () => {
     const layer = getLayer();
     if (!layer) return;
@@ -902,8 +889,8 @@ function bindRightPanel() {
   $('saveRecipeBtn').addEventListener('click', saveRecipe);
 }
 
-function deleteSelectedLayer() {
-  const layer = getLayer();
+function deleteSelectedLayer(id = state.selection.layerId) {
+  const layer = getLayer(id);
   if (!layer) return;
   mutate('eliminar capa', () => removeLayer(layer.id));
   setEmptyState(state.doc.layers.length === 0);
@@ -911,6 +898,7 @@ function deleteSelectedLayer() {
   renderAssets();
   renderer.requestRender('delete');
   scheduleSave('delete');
+  toast('Capa eliminada. Puedes deshacer con Ctrl+Z.', 'info', {duration:2200});
 }
 
 /* ══════════════════════ Lienzo ══════════════════════ */
