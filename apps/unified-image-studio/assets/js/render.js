@@ -333,7 +333,7 @@ class Renderer {
     const cache = this.maskCache.get(key);
     const strokes = layer.mask?.strokes || [];
     const signature = strokes.length + ':' + (strokes.at(-1)?.pts.length || 0);
-    if (cache && cache.signature === signature && cache.w === state.doc.width && cache.h === state.doc.height) {
+    if (cache && cache.strokes === strokes && cache.signature === signature && cache.w === state.doc.width && cache.h === state.doc.height) {
       return cache.canvas;
     }
     const canvas = cache?.canvas || document.createElement('canvas');
@@ -343,7 +343,7 @@ class Renderer {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.globalCompositeOperation = 'source-over';
     for (const stroke of strokes) paintStroke(ctx, stroke);
-    this.maskCache.set(key, { canvas, signature, w: canvas.width, h: canvas.height });
+    this.maskCache.set(key, { canvas, strokes, signature, w: canvas.width, h: canvas.height });
     return canvas;
   }
 
@@ -359,11 +359,15 @@ class Renderer {
     ctx.clearRect(0, 0, doc.width, doc.height);
     const layer = getLayer();
     const live = this.activeStroke && this.activeStroke.layerId === layer?.id ? this.activeStroke.stroke : null;
-    const show = state.ui.showMask && layer && (layer.mask?.strokes?.length > 0 || live) && !state.ui.compare;
+    const show = state.ui.showMask && layer?.visible && (layer.mask?.strokes?.length > 0 || live) && !state.ui.compare;
     if (show) {
       if (layer.mask?.strokes?.length > 0) {
         const canvas = this.maskCanvasFor(layer);
-        ctx.globalAlpha = 0.55;
+        if (layer.mask.inverted) {
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, doc.width, doc.height);
+          ctx.globalCompositeOperation = 'destination-out';
+        }
         ctx.drawImage(canvas, 0, 0, doc.width, doc.height);
         // Tinte cian sobre la máscara pintada.
         ctx.globalCompositeOperation = 'source-in';
@@ -377,7 +381,7 @@ class Renderer {
         ctx.globalAlpha = 0.75;
         ctx.strokeStyle = live.mode === 'erase' ? 'rgba(248,81,73,.8)' : 'rgba(46,232,255,.85)';
         ctx.fillStyle = ctx.strokeStyle;
-        paintStroke(ctx, { ...live, mode: 'paint' });
+        paintStroke(ctx, { ...live, mode: 'paint' }, ctx.strokeStyle);
         ctx.restore();
       }
     }
@@ -401,7 +405,7 @@ class Renderer {
       return;
     }
     const layer = getLayer();
-    if (!layer || layer.locked) { ctx.restore(); return; }
+    if (!layer?.visible || layer.locked || state.selection.tool === 'mask') { ctx.restore(); return; }
 
     ctx.translate(layer.x + layer.w / 2, layer.y + layer.h / 2);
     if (layer.rotation) ctx.rotate(rad(layer.rotation));
@@ -617,13 +621,14 @@ class Renderer {
 }
 
 /* ── Pinceladas de máscara ── */
-export function paintStroke(ctx, stroke) {
+export function paintStroke(ctx, stroke, color) {
   const pts = stroke.pts || [];
   if (pts.length === 0) return;
   ctx.save();
   ctx.globalCompositeOperation = stroke.mode === 'erase' ? 'destination-out' : 'source-over';
   ctx.strokeStyle = stroke.mode === 'erase' ? 'rgba(0,0,0,1)' : 'rgba(255,255,255,1)';
   ctx.fillStyle = stroke.mode === 'erase' ? 'rgba(0,0,0,1)' : 'rgba(255,255,255,1)';
+  if (color) ctx.strokeStyle = ctx.fillStyle = color;
   ctx.lineWidth = Math.max(1, stroke.size);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';

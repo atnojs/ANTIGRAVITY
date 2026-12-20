@@ -7,7 +7,7 @@
    ============================================================ */
 
 import { emit } from './core.20261205.js?v=1';
-import { server } from './persist.js?v=20261210';
+import { server } from './persist.js?v=20261220u';
 
 /* Contrato mínimo del cliente con el motor Flow. El catálogo visible de modelos
    vive en ai.js (selector y notas) y la autoridad de nombres es el servidor;
@@ -183,7 +183,7 @@ export async function fetchFlowBlob(job) {
 /** Fuerza la descarga con el nombre correcto (imagen o vídeo). */
 export async function downloadFlowJob(job) {
   const blob = await fetchFlowBlob(job);
-  const ext = job.type === 'video' ? 'mp4' : (blob.type.includes('png') ? 'png' : 'jpg');
+  const ext = job.type === 'video' ? 'mp4' : ({'image/png':'png','image/webp':'webp','image/jpeg':'jpg'}[blob.type] || 'jpg');
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

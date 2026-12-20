@@ -7,7 +7,7 @@ import {
   moveLayerTo, mutate, getResource, fmtDate, fmtBytes, canUndo, canRedo,
   clamp, LIMITS,
 } from './core.20261205.js?v=1';
-import { modelById, catalog } from './ai.js?v=13';
+import { modelById, catalog } from './ai.js?v=20261220u';
 
 export const $ = (id) => document.getElementById(id);
 export const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
@@ -258,7 +258,12 @@ export function renderLayers() {
       mutate('visibilidad de capa', () => { const l = getLayer(layer.id); if (l) l.visible = !l.visible; });
       renderLayers();
     });
-    if (!layer.visible) visibleBtn.classList.add('is-off');
+    visibleBtn.setAttribute('aria-pressed', String(layer.visible));
+    if (!layer.visible) {
+      visibleBtn.classList.add('is-off');
+      thumb.style.opacity = '.35';
+      meta.lastElementChild.textContent = 'Oculta · Pulsa el ojo para mostrar';
+    }
 
     const lockBtn = iconBtn(layer.locked ? '#i-lock' : '#i-unlock', layer.locked ? 'Desbloquear capa' : 'Bloquear capa', () => {
       mutate('bloqueo de capa', () => { const l = getLayer(layer.id); if (l) l.locked = !l.locked; });
@@ -274,6 +279,7 @@ export function renderLayers() {
       selectLayer(layer.id);
     });
     item.addEventListener('keydown', (event) => {
+      if (event.target !== item) return;
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectLayer(layer.id); }
     });
     item.addEventListener('dragstart', (event) => {
@@ -501,6 +507,8 @@ export function renderRecipes(recipes = state.ui.recipes) {
 /* ══════════════ Selector de modelo ══════════════ */
 export function setActiveModel(modelId) {
   state.ui.model = modelId;
+  $('editModel').value = modelId;
+  $('editModelNote').textContent = modelById(modelId).note;
   // Solo el selector de imagen: vídeo y filtros usan la misma clase visual.
   $$('#modelSelector .model-toggle').forEach((button) => {
     const active = button.dataset.model === modelId;
@@ -514,6 +522,8 @@ export function setActiveModel(modelId) {
 
 /* ══════════════ Paneles ══════════════ */
 export function switchLeftTab(tab) {
+  $('app').classList.remove('is-left-collapsed');
+  if (document.body.dataset.leftTab !== tab) $('panelBody').scrollTop = 0;
   $$('.rail-btn[data-tab]').forEach((button) => {
     const active = button.dataset.tab === tab;
     button.classList.toggle('is-active', active);

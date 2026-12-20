@@ -2,7 +2,7 @@
    persist.js — IndexedDB, sincronización con el servidor y versiones
    ============================================================ */
 
-import {
+import { on,
   state, emit, addResource, markSaved, setSaveState, uid, SCHEMA,
 } from './core.20261205.js?v=1';
 
@@ -118,12 +118,18 @@ export const server = {
 };
 
 /* ══════════════ Persistencia local ══════════════ */
+let revision = 0;
+on('project:dirty', () => { revision++; });
+
 export async function saveLocal(reason = 'auto') {
+  const started = revision;
+  const project = state.project;
+  const doc = state.doc;
   if (!state.doc || !state.project) return;
   state.flags.saving += 1;
   if (reason !== 'silent') setSaveState('saving');
   try {
-    await idb.put(STORE_DOCS, state.doc);
+    await idb.put(STORE_DOCS, doc);
     for (const res of state.resources.values()) {
       if (!res.blob) continue;
       const existing = await idb.get(STORE_RESOURCES, res.id);
@@ -134,14 +140,17 @@ export async function saveLocal(reason = 'auto') {
         });
       }
     }
-    localStorage.setItem('uis:lastProject', state.project.id);
+    if (project !== state.project || doc !== state.doc) return;
+    localStorage.setItem('uis:lastProject', project.id);
     let sync = 'local';
     let uploadFailures = 0;
     if (state.ui.mode === 'server' && server.writable) {
       // Primero las imágenes: un proyecto que apunta a recursos que no existen en el
       // servidor no se puede recuperar en otro dispositivo.
       uploadFailures = await flushPendingUploads();
-      sync = await syncServer();
+      if (project !== state.project || doc !== state.doc) return;
+      sync = await syncServer(project);
+      if (project !== state.project || doc !== state.doc) return;
     }
     // El proyecto se escribe después de sincronizar para guardar la versión real del servidor.
     await idb.put(STORE_PROJECTS, {
@@ -152,6 +161,7 @@ export async function saveLocal(reason = 'auto') {
       height: state.doc.height,
       thumbnail: state.project.thumbnail || null,
     });
+    if (project !== state.project || doc !== state.doc) return;
     if (sync === 'conflict') {
       // Hay una copia más reciente en el servidor: no se puede decir «guardado».
       setSaveState('dirty');
@@ -169,7 +179,13 @@ export async function saveLocal(reason = 'auto') {
         message: `${uploadFailures} imagen(es) no se han podido guardar en el servidor. El proyecto está guardado, pero en otro dispositivo faltarán esos recursos. Revisa el límite de subida del hosting.`,
       });
     } else {
+      if (started !== revision) {
+        setSaveState('dirty');
+        scheduleSave('newer-edits');
+        return;
+      }
       markSaved();
+      return sync;
     }
   } catch (error) {
     state.ui.saveState = 'error';
@@ -180,15 +196,15 @@ export async function saveLocal(reason = 'auto') {
   }
 }
 
-async function syncServer() {
+async function syncServer(project) {
   try {
     const result = await server.call('project.save', {
       project: { id: state.project.id, name: state.project.name },
       doc: state.doc,
       baseVersion: state.project.version || 0,
     });
-    state.project.version = result.version ?? state.project.version;
-    state.project.syncedAt = Date.now();
+    project.version = result.version ?? project.version;
+    project.syncedAt = Date.now();
     return 'ok';
   } catch (error) {
     if (error.status === 409) {

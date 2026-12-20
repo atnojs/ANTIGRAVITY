@@ -1,0 +1,26 @@
+/* Controles que permanecen accesibles al cerrar los paneles. */
+#restoreLeft, #restoreRight { display:none; position:absolute; top:12px; z-index:12; background:#10262d; color:#94fafa; border:1px solid #337176; }
+#restoreLeft { left:10px; }
+#restoreRight { right:10px; }
+@media (min-width:1101px) {
+  .app.is-left-collapsed #restoreLeft, .app.is-right-collapsed #restoreRight { display:inline-flex; }
+  .workspace > .canvas-area { grid-column:3; grid-row:1; }
+  .workspace > .panel-right { grid-column:4; grid-row:1; }
+}
+#maskStatus, #editModelNote { line-height:1.45; color:#add1d6; margin:6px 0 10px; overflow-wrap:anywhere; }
+#maskMode, #editScope, #maskControls { margin-bottom:10px; }
+#editScope, #editModel { width:100%; margin-top:6px; }
+#maskMode .seg[aria-pressed=true] { background:#00d0d0; color:#061b1e; }
+#flowCreate, #flowEdit { color:#82efed; border-color:#316364; margin:6px 0; white-space:normal; }
+#flowStudio { padding:0; width:98vw; height:97dvh; max-width:none; max-height:none; background:#0b141a; color:#ecffff; border:1px solid #337176; border-radius:14px; margin:auto; }
+#flowStudio:not([open]) { display:none; }
+#flowStudio[open] { display:flex; flex-direction:column; }
+#flowStudio::backdrop { background:rgba(2,8,11,.85); }
+#flowStudio header { display:flex; align-items:center; gap:12px; padding:8px 14px; flex-wrap:wrap; }
+#flowMessage { flex:1; color:#a0dedf; font-size:13px; }
+#flowFrame { flex:1; width:100%; min-height:0; border:0; }
+@media (max-width:640px) {
+  #flowStudio { width:100vw; height:100dvh; border:0; border-radius:0; }
+  #flowMessage { order:3; flex-basis:100%; }
+  #flowReturn { margin-left:auto; }
+}

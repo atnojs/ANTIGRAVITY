@@ -6,7 +6,7 @@ import {
   state, emit, getLayer, selectLayer, clamp, makeTextLayer, makeShapeLayer, addLayer,
   pushHistory, markDirty,
 } from './core.20261205.js?v=1';
-import { renderer, hitTestHandle, pointInLayer, hitTestCrop, fitTextLayer } from './render.js?v=20261210';
+import { renderer, hitTestHandle, pointInLayer, hitTestCrop, fitTextLayer } from './render.js?v=20261220u';
 
 const SNAP_DEG = 15;
 const MIN_SIZE = 8;
@@ -170,8 +170,9 @@ function topmostLayerAt(point) {
 /* ── Máscara ── */
 function startMask(event, point) {
   const layer = getLayer();
-  if (!layer || layer.locked) {
-    emit('toast', { type: 'warn', message: 'Selecciona una capa desbloqueada para pintar la máscara.' });
+  if (point.x < 0 || point.y < 0 || point.x >= state.doc.width || point.y >= state.doc.height) return;
+  if (!layer?.visible || layer.locked) {
+    emit('toast', { type: 'warn', message: 'En Capas, elige una capa visible y desbloqueada para pintar.' });
     return;
   }
   event.preventDefault();

@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="assets/css/base.css?v=13" />
 <link rel="stylesheet" href="assets/css/studio.css?v=15" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1117'/%3E%3Cpath d='M8 22l6-12 4 8 2-4 4 8' stroke='%232ee8ff' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="assets/css/guided.css?v=20261220u" />
 </head>
 <body>
 <a class="skip-link" href="#stage">Saltar al lienzo</a>
@@ -254,6 +255,7 @@
 
         <!-- ── GENERACIÓN ── -->
         <section class="tabpane is-active" data-pane="generate" aria-labelledby="panelTitle">
+          <button class="btn btn-ghost btn-block" id="flowCreate">Flow Studio · Generar y crear series ↗</button>
           <div class="field">
             <label for="promptInput">Descripción de la imagen</label>
             <textarea id="promptInput" rows="5" placeholder="Describe lo que quieres generar. Todo texto o audio generado debe estar obligatoriamente en español."></textarea>
@@ -359,7 +361,25 @@
         <!-- ── EDICIÓN ── -->
         <section class="tabpane" data-pane="edit" hidden>
           <div class="group">
-            <h3 class="group-title">Máscara de la capa</h3>
+            <h3 class="group-title">Editar con IA</h3>
+            <label for="editModel">Modelo · compartido con Generar</label>
+            <select id="editModel"></select>
+            <div class="field">
+              <label for="editResolution">Resolución de salida</label>
+              <select id="editResolution"></select>
+            </div>
+            <p class="field-note" id="editModelNote"></p>
+            <button type="button" class="btn btn-ghost btn-block" id="flowEdit">Editar el lienzo en Flow Studio ↗</button>
+            <p class="field-note">Envía las capas visibles. En Flow puedes crear otra máscara, usar referencias o editar por zonas.</p>
+          </div>
+          <div class="group">
+            <label for="editScope" class="group-title">1 · ¿Qué quieres cambiar?</label>
+            <select id="editScope">
+              <option value="mask">Solo la zona que pinte</option>
+              <option value="all">Todo el lienzo visible</option>
+            </select>
+            <div id="maskControls">
+            <p class="field-note" id="maskStatus" role="status"></p>
             <div class="segmented" id="maskMode" role="group" aria-label="Modo de máscara">
               <button class="seg" data-mode="paint" aria-pressed="true">Pintar</button>
               <button class="seg" data-mode="erase" aria-pressed="false">Borrar</button>
@@ -375,9 +395,15 @@
             <div class="btn-row">
               <button class="btn btn-ghost btn-sm" id="invertMaskBtn">Invertir</button>
               <button class="btn btn-ghost btn-sm" id="clearMaskBtn">Limpiar</button>
-              <button class="btn btn-ghost btn-sm" id="toggleMaskBtn" aria-pressed="false">Ocultar máscara</button>
+              <button class="btn btn-ghost btn-sm" id="toggleMaskBtn" aria-pressed="true">Ocultar máscara</button>
             </div>
-            <p class="field-note">La máscara se guarda en coordenadas del documento: mantiene la alineación con cualquier zoom o desplazamiento.</p>
+            </div>
+            <p class="field-note" id="wholeHint" hidden>Se enviará la composición visible sin máscara. Revisa el resultado antes de añadirlo.</p>
+            <div class="field">
+              <label for="inpaintPrompt">2 · Describe el cambio</label>
+              <textarea id="inpaintPrompt" rows="3" placeholder="Ej. Sustituye la taza por un jarrón azul. Conserva la luz y las sombras."></textarea>
+            </div>
+            <button class="btn btn-primary btn-block" id="inpaintBtn">3 · Rellenar zona</button>
           </div>
 
           <div class="group">
@@ -395,12 +421,7 @@
           </div>
 
           <div class="group">
-            <h3 class="group-title">Edición con IA</h3>
-            <div class="field">
-              <label for="inpaintPrompt">Instrucción de inpainting</label>
-              <textarea id="inpaintPrompt" rows="3" placeholder="Qué debe aparecer dentro de la máscara pintada"></textarea>
-            </div>
-            <button class="btn btn-ghost btn-block" id="inpaintBtn"><svg class="ico"><use href="#i-wand"/></svg>Rellenar la máscara</button>
+            <h3 class="group-title">Otras ediciones</h3>
             <div class="divider"></div>
             <button class="btn btn-ghost btn-block" id="removeBgBtn"><svg class="ico"><use href="#i-mask"/></svg>Quitar fondo por color (local)</button>
             <button class="btn btn-ghost btn-block" id="removeBgAiBtn"><svg class="ico"><use href="#i-sparkles"/></svg>Quitar fondo con IA</button>
@@ -632,6 +653,8 @@
 
     <!-- ── Lienzo ── -->
     <main class="canvas-area" id="stage" tabindex="-1">
+      <button id="restoreLeft" class="btn btn-ghost btn-sm" aria-controls="leftPanel">› Herramientas</button>
+      <button id="restoreRight" class="btn btn-ghost btn-sm" aria-controls="rightPanel">Capas ‹</button>
       <div class="stage-inner" id="stageInner">
         <div class="canvas-wrap" id="canvasWrap">
           <canvas id="viewCanvas" aria-label="Lienzo de composición"></canvas>
@@ -1039,8 +1062,14 @@
 <input type="file" id="projectInput" accept=".json,application/json" hidden />
 
 <script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
-<script type="module" src="assets/js/app.20261205b.js?v=20261213d"></script>
+<script type="module" src="assets/js/app.20261205b.js?v=20261220u"></script>
 <script src="lightbox-zoom.20261026.js" defer></script>
 <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
+<dialog id="flowStudio" aria-label="Flow Studio">
+  <header><strong>Flow Studio</strong><span id="flowMessage" role="status"></span>
+    <button class="btn btn-ghost btn-sm" id="flowReturn">Volver al lienzo</button>
+  </header>
+  <iframe title="Generación y edición avanzada de Flow Studio" id="flowFrame"></iframe>
+</dialog>
 </body>
 </html>

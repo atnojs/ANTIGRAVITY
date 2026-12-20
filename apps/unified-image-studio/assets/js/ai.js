@@ -3,7 +3,7 @@
    ============================================================ */
 
 import { state, emit, uid, getResource, blobToBase64, dataUrlToBlob } from './core.20261205.js?v=1';
-import { server } from './persist.js?v=20261210';
+import { server } from './persist.js?v=20261220u';
 
 /* Catálogo espejo del contrato canónico del servidor
    (lib/canonical-image-model.php) más el motor Flow, que se ejecuta en el PC.
@@ -13,6 +13,12 @@ export const MODELS = [
   { id: 'flow-nano-banana-2', group: 'FLOW · GOOGLE', label: 'NANO BANANA 2', provider: 'flow', model: 'Nano Banana 2', note: 'Nano Banana 2 en tu PC con Google Flow. Es el modelo inicial de un trabajo nuevo.' },
   { id: 'flow-nano-banana-pro', group: 'FLOW · GOOGLE', label: 'NANO BANANA PRO', provider: 'flow', model: 'Nano Banana Pro', note: 'Nano Banana Pro con Flow: más detalle, tarda algo más.' },
   { id: 'flow-nano-banana-2-lite', group: 'FLOW · GOOGLE', label: 'NANO BANANA 2 LITE', provider: 'flow', model: 'Nano Banana 2 Lite', note: 'Nano Banana 2 Lite con Flow: el más rápido.' },
+  { id: 'openai-image-2-6-flare', label: 'Flare', provider: 'openai', model: 'gpt-image-2.6-flare', quality: 'max', note: 'OpenAI Flare · calidad máxima.' },
+  { id: 'openai-image-2-6-sunburst', label: 'Sunburst', provider: 'openai', model: 'gpt-image-2.6-sunburst', quality: 'max', note: 'OpenAI Sunburst · calidad máxima.' },
+  { id: 'mai-flash', label: 'MAI Flash', provider: 'openrouter', model: 'microsoft/mai-image-2.7-flash', note: 'Microsoft MAI Flash · 1K.' },
+  { id: 'mai-pro', label: 'MAI Pro', provider: 'openrouter', model: 'microsoft/mai-image-2.7', note: 'Microsoft MAI Pro · 1K.' },
+  { id: 'flux-fast', label: 'FLUX Fast', provider: 'openrouter', model: 'black-forest-labs/flux-3-1-image', quality: 'low', note: 'FLUX · rápido.' },
+  { id: 'flux-quality', label: 'FLUX Quality', provider: 'openrouter', model: 'black-forest-labs/flux-3-1-image', quality: 'high', note: 'FLUX · alta calidad.' },
   { id: 'openai-medium', group: 'OPENAI 2.5', label: 'MEDIUM', provider: 'openai', model: 'gpt-image-2.5-flare', quality: 'medium', note: 'Flare en calidad media: la opción más rápida de la gama 2.5.' },
   { id: 'openai-high', group: 'OPENAI 2.5', label: 'HIGH', provider: 'openai', model: 'gpt-image-2.5-flare', quality: 'high', note: 'Flare en calidad alta: más detalle que MEDIUM.' },
   { id: 'openai-max-flare', group: 'OPENAI 2.5', label: 'MAX FLARE', provider: 'openai', model: 'gpt-image-2.5-flare', quality: 'max', note: 'Calidad máxima del modelo flare.' },
