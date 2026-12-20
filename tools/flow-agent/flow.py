@@ -49,6 +49,7 @@ from playwright.async_api import async_playwright
 
 import flow_provider as flow
 from flow_provider import settings
+from flow_provider.project import new_project_button, projects_tab, wait_for_home
 
 # Consola UTF-8 en Windows (acentos/emojis sin romper la salida).
 if hasattr(sys.stdout, "reconfigure"):
@@ -136,19 +137,26 @@ async def cmd_login(_args) -> int:
         # Poll hasta detectar que ya estamos dentro de Flow logueados.
         logged = False
         for i in range(80):  # ~240s
-            await page.wait_for_timeout(3000)
-            url = page.url
-            try:
-                ready = await page.locator('button:has-text("Proyecto nuevo")').count() > 0
-            except Exception:
-                ready = False
-            if ready and "accounts.google" not in url:
+            await asyncio.sleep(3)
+            if not ctx.pages:
+                break
+            ready = False
+            for tab in ctx.pages:
+                if not tab.url.startswith(("https://flow.google.com/", "https://labs.google/")):
+                    continue
+                try:
+                    if "/project/" in tab.url or await new_project_button(tab).is_visible() or await projects_tab(tab).is_visible():
+                        ready = True
+                        break
+                except Exception:
+                    continue
+            if ready:
                 logged = True
                 print("  -> Sesion detectada. Guardando...")
-                await page.wait_for_timeout(3000)
+                await asyncio.sleep(3)
                 break
             if i % 5 == 0:
-                print(f"  esperando login... ({url})")
+                print("  esperando inicio de sesión en Google Flow...")
 
         await ctx.close()
 
@@ -160,11 +168,23 @@ async def cmd_login(_args) -> int:
 
 
 async def cmd_status(_args) -> int:
-    if session_exists():
-        print(f"OK: sesion presente en {settings.FLOW_CHROME_PROFILE}")
+    if not session_exists():
+        print("SIN SESIÓN. Ejecuta Renovar-Flow.bat.")
+        return 1
+    await flow.startup()
+    try:
+        page = await flow.get_page()
+        await page.goto(FLOW_URL, wait_until="domcontentloaded")
+        await page.wait_for_timeout(3000)
+        if "/project/" not in page.url:
+            await wait_for_home(page)
+        print("OK: Google Flow reconoce la sesión.")
         return 0
-    print("SIN SESION. Corre primero: python flow.py login")
-    return 1
+    except RuntimeError as exc:
+        print(str(exc))
+        return 1
+    finally:
+        await flow.shutdown()
 
 
 # ---------------------------------------------------------------------------

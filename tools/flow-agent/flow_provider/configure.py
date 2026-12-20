@@ -21,7 +21,7 @@ SEL_MODEL_TRIGGER = 'button[aria-label="Seleccionar familia de modelos"]'
 
 VIDEO_RATIO_FALLBACK = {"4:3": "16:9", "1:1": "16:9", "3:4": "9:16"}
 
-IMAGE_MODELS = ["Nano Banana Pro", "Nano Banana 2 Lite", "Nano Banana 2"]
+IMAGE_MODELS = ["Nano Banana 3", "Nano Banana Pro", "Nano Banana 2 Lite", "Nano Banana 2"]
 VIDEO_MODELS = ["Veo 3.1 - Lite", "Veo 3.1 - Fast", "Veo 3.1 - Quality", "Omni Flash"]
 
 # Flow renombra modelos sin avisar: el 2026-10-26 «Nano Banana 2» pasó a
@@ -99,10 +99,28 @@ async def select_image_mode(
 
     await _open_tune(page)
     await _click_radio(page, SEL_RADIO_IMAGEN, "toggle Imagen")
-    await _click_radio(page, f'[role="radio"]:has-text("{aspect_ratio}")', f"ratio {aspect_ratio}")
-    if count in (1, 2, 3, 4):
-        await _click_radio(page, f'[role="radio"]:has-text("x{count}")', f"cantidad x{count}")
     await _select_model(page, model, IMAGE_MODELS)
+    # El modelo elegido puede cambiar las proporciones disponibles.
+    ratio = page.locator('button[aria-label^="Relación de aspecto"], button[aria-label^="Aspect ratio"]').first
+    pattern = re.compile(r"(?<![0-9])" + re.escape(aspect_ratio) + r"(?![0-9])")
+    if await ratio.is_visible():
+        if not pattern.search(await ratio.inner_text()):
+            await ratio.click()
+            option = page.locator('[role="menuitemradio"]').filter(has_text=pattern).first
+            await option.wait_for(state="visible", timeout=5000)
+            await option.click()
+        from playwright.async_api import expect
+        await expect(ratio).to_contain_text(pattern, timeout=5000)
+    else:
+        radio = page.locator('[role="radio"]').filter(has_text=pattern).first
+        await radio.click(timeout=5000)
+        if await radio.get_attribute("aria-checked") != "true":
+            raise ValueError(f"Flow no confirmó la proporción {aspect_ratio}.")
+    if count in (1, 2, 3, 4):
+        quantity = page.locator(f'[role="radio"]:has-text("x{count}")').first
+        await quantity.click(timeout=5000)
+        if await quantity.get_attribute("aria-checked") != "true":
+            raise ValueError(f"Flow no confirmó la cantidad x{count}.")
     await _close_tune(page)
 
 

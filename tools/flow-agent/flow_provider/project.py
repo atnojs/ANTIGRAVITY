@@ -8,6 +8,41 @@ HOME_URL = "https://flow.google.com/"
 
 
 import re
+from urllib.parse import urlsplit
+
+
+def new_project_button(page):
+    return page.get_by_role("button", name=re.compile(
+        r"Nuevo proyecto|Proyecto nuevo|New project", re.I
+    )).first
+
+
+def projects_tab(page):
+    return page.get_by_role("tab", name=re.compile(r"Proyectos|Projects", re.I)).first
+
+
+async def login_required(page):
+    url = urlsplit(page.url)
+    if url.hostname == "accounts.google.com":
+        return True
+    login = page.locator('a[href^="https://accounts.google.com/ServiceLogin"], a[aria-label="Iniciar sesión"], a[aria-label="Sign in"]')
+    return url.hostname == "flow.google.com" and url.path.rstrip("/") == "/about" and await login.count() > 0
+
+
+async def wait_for_home(page):
+    skip = page.locator(".walkthrough-dialog").get_by_role("button", name=re.compile(r"^(Skip|Omitir|Saltar)$", re.I))
+    await page.add_locator_handler(skip, lambda button: button.click())
+    opened = False
+    for _ in range(30):
+        if await new_project_button(page).is_visible():
+            return
+        if not opened and await projects_tab(page).is_visible():
+            await projects_tab(page).click(timeout=5000)
+            opened = True
+        if await login_required(page):
+            raise RuntimeError("Google Flow necesita iniciar sesión en el PC. Abre Renovar-Flow.bat en tools/flow-agent y vuelve a intentarlo.")
+        await page.wait_for_timeout(1000)
+    raise RuntimeError("Google Flow no mostró Nuevo proyecto en 30 segundos. Comprueba la página de Flow y los avisos pendientes en el PC.")
 
 async def _dismiss_fullscreen_viewer(page) -> None:
     """Presiona Escape para cerrar cualquier visor/lightbox que se haya abierto accidentalmente."""
@@ -60,10 +95,8 @@ async def create_project() -> tuple[str, str]:
     except Exception:
         pass
 
-    # Click en "Nuevo proyecto" (antes "Proyecto nuevo"; 2026-09 UI en inglés "New project")
-    new_btn = page.locator('button:has-text("Nuevo proyecto"), button:has-text("New project")')
-    await new_btn.first.wait_for(state="visible", timeout=15000)
-    await new_btn.first.click()
+    await wait_for_home(page)
+    await new_project_button(page).click(timeout=15000)
 
     # Esperar URL de proyecto
     await page.wait_for_url("**/project/**", timeout=15000)

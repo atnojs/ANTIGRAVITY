@@ -35,6 +35,13 @@ def _sniff_image_ext(data: bytes) -> str | None:
 SEL_TILE_VIDEO = 'flow-grid-tile-container:has(img[alt="Miniatura de vídeo generada"])'
 SEL_TILE_IMAGE = 'flow-grid-tile-container:has(img[alt*="generada"], img[alt*="Recuadro que muestra la imagen del usuario"])'
 
+def generated_tile(page):
+    # Las referencias subidas también tienen Descargar. Solo el resultado
+    # generado ofrece Reutilizar petición. Flow ordena de nuevo a antiguo.
+    reuse = page.locator('button[aria-label="Reutilizar petición"], button[aria-label="Reuse prompt"]')
+    return page.locator(SEL_TILE_IMAGE).filter(has=reuse).first
+
+
 RES_MENU_TEXTS = {
     "1K": ["Tamaño original", "720p"],
     "2K": ["2K", "Resolución mejorada"],
@@ -111,9 +118,7 @@ async def _capture_image_url(page, resolution: str) -> str:
 
     page.on("response", on_response)
     try:
-        # .last: el tile más nuevo es el resultado generado (la imagen de
-        # referencia subida también coincide con el selector y va antes).
-        tile = page.locator(SEL_TILE_IMAGE).last
+        tile = generated_tile(page)
         if await tile.count() == 0:
             raise Exception("No hay tile de imagen terminado.")
         await tile.scroll_into_view_if_needed()
@@ -163,11 +168,24 @@ async def _capture_image_url(page, resolution: str) -> str:
 async def download_latest(output_path: str, resolution: str = "1K", is_video: bool = False) -> str:
     """Descarga el último resultado. Retorna el path guardado. Debe llamarse con lock."""
     page = await get_page()
-    url = await (_capture_video_url(page) if is_video else _capture_image_url(page, resolution))
-    resp = await page.request.get(url)
-    if not resp.ok:
-        raise Exception("Descarga HTTP %s: %s" % (resp.status, url[:120]))
-    body = await resp.body()
+    body = None
+    if not is_video:
+        tile = generated_tile(page)
+        await tile.hover(timeout=15000)
+        button = tile.locator('button[aria-label="Descargar"], button[aria-label="Download"]').first
+        if await button.count():
+            async with page.expect_download(timeout=45000) as event:
+                await button.click(timeout=5000)
+            download = await event.value
+            body = (await download.path()).read_bytes()
+    if body is None:
+        url = await (_capture_video_url(page) if is_video else _capture_image_url(page, resolution))
+        resp = await page.request.get(url)
+        if not resp.ok:
+            raise Exception("Descarga HTTP %s" % resp.status)
+        body = await resp.body()
+    if not is_video and not _sniff_image_ext(body):
+        raise RuntimeError("La descarga de Flow no contiene una imagen válida.")
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(body)

@@ -778,11 +778,14 @@ def show_status(cfg: dict) -> int:
         abiertos = chrome_using_profile(profile)
         print('perfil de Flow: %s (%s Chrome usándolo)' % ('libre' if abiertos == 0 else 'en uso', abiertos))
         if abiertos > 0:
-            ok = False
+            print('Cierra primero el asistente de acceso o espera a que termine el trabajo activo.')
+            return 2
     try:
         proc = subprocess.run([sys.executable, FLOW_PY, 'status'], cwd=flow_dir(),
                               env=child_env(cfg), capture_output=True, text=True,
                               encoding='utf-8', errors='replace', timeout=180)
+        if proc.returncode != 0:
+            ok = False
         print('sesión de Flow: %s' % ((proc.stdout or proc.stderr or '').strip()[:400] or 'sin salida'))
     except Exception as exc:  # noqa: BLE001
         print('sesión de Flow: FALLO (%s)' % type(exc).__name__)

@@ -1915,3 +1915,9 @@ Ampliación con datos de la entrada del 2026-10-16:
 - Solución. Actualizar el render y distinguir el último texto transferido de un borrador editado en Flow.
 - Verificación. Chrome, ocultar y mostrar una capa cambia el alfa 255 → 0 → 255. Reabrir Flow con una segunda instrucción la actualiza. En producción, + Al lienzo crea otra capa y ocultarla recupera la anterior.
 - Commit. dd1605f0
+
+### [2026-12-20] Unified · Flow espera Nuevo proyecto o descarga la referencia
+- Síntoma. Timeout de 15 segundos en create_project. La carpeta de perfil por sí sola no acredita una sesión.
+- Causa. Google puede pedir acceso o abrir Flujos rápidos con un tutorial. La proporción se elige en un desplegable y la última tarjeta puede ser la referencia.
+- Solución. Usar Renovar-Flow.bat si el diagnóstico pide acceso, abrir Proyectos, confirmar proporción y cantidad, descargar la tarjeta que ofrece Reutilizar petición.
+- Verificación. flow_agent.py --status comprueba ambas colas y Google. Prueba real de generar y editar con Nano Banana 2 Lite a 4:3, dos JPEG de 1200 × 896, avión naranja y amarillo respectivamente.
