@@ -21,9 +21,154 @@
 
   <script src="orbital.js?v=20261213b"></script>
   <link rel="stylesheet" href="centro-mando.css?v=20261213b" />
+  <style>
+    #compare {white-space:nowrap;cursor:pointer}
+    @media(max-width:1050px){.topnav{display:none}}
+    @media(max-width:680px){.topbar__meta .clock,.topbar__hair{display:none}.topbar__meta,.topbar__inner{gap:6px}.topbar__meta .pill-edit{padding:0 8px;font-size:12px}}
+    @media(max-width:420px){.brand__sub,.brand__copy{display:none}}
+  </style>
+  <style id="aurora-theme">.aurora{position:fixed;inset:0;z-index:-3;overflow:hidden;pointer-events:none;
+    background:radial-gradient(ellipse at 88% 53%,#2d135f,transparent 45%),radial-gradient(ellipse at 24% 74%,#053751,transparent 50%),#040b20}
+  .aurora canvas{position:absolute;inset:-5%;width:110%;height:110%}
+  @media(prefers-reduced-motion:no-preference){
+    .aurora canvas{animation:shimmer 13s ease-in-out infinite alternate}
+    .aurora canvas+canvas{animation-duration:18s;animation-direction:alternate-reverse}
+  }
+  @keyframes shimmer{
+    from{transform:translate(-3%,-2%) scale(1.02);filter:hue-rotate(-14deg)}
+    to{transform:translate(3%,2%) scale(1.07);filter:hue-rotate(24deg)}
+  }
+
+  .stars{
+    position:fixed; inset:0; z-index:-2; pointer-events:none; opacity:.55;
+    background-image:
+      radial-gradient(1.2px 1.2px at 10% 18%, #e0f7ff 50%, transparent 51%),
+      radial-gradient(1px 1px at 26% 74%, #ffffff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 66% 12%, #a5f3fc 50%, transparent 51%),
+      radial-gradient(1px 1px at 84% 34%, #ffffff 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 42% 58%, #dbeafe 50%, transparent 51%),
+      radial-gradient(1px 1px at 92% 76%, #e0f2fe 50%, transparent 51%),
+      radial-gradient(1px 1px at 7% 90%, #cfe9ff 50%, transparent 51%);
+  }
+:root{--accent:#2ee8ff;--accent-rgb:46,232,255;--data:#a78bfa;--ink:white;--muted:#cbd5e1;--muted-2:#b4c6de;--font-display:Arial,sans-serif;--font-body:Arial,sans-serif;--font-mono:Arial,sans-serif}
+html{background:#030816}
+body{isolation:isolate;background:#030816;margin:1vh auto;width:97%;max-width:1590px;min-height:97vh;border:1px solid #accdff99;border-radius:20px;box-shadow:inset 0 0 4px #adffff9c,inset 0 0 24px #6a8aff1a,0 0 20px #22ccff30}
+body:before,body:after,.ambient-grid,.cursor-halo,#orbital-canvas,.hero__orbit,.hero__sub,.eyebrow,.space__card:before,.space__plaque:after{display:none!important}
+.shell{width:94%;max-width:1440px;margin-inline:auto}
+.topbar{position:sticky;top:0;background:#04192c99;backdrop-filter:blur(6px);border-radius:20px 20px 0 0;border-bottom:1px solid #7bd8ff55}
+.brand__mark{background:linear-gradient(137deg,#01efff,#061937 47%,#ac49ff)}
+#compare.pill-edit,.topnav a:hover{background:linear-gradient(115deg,#02cbe7,#405ff3 58%,#a228f7);color:white;box-shadow:0 0 15px #446fff85,inset 0 0 5px #a7ffffaa;border-radius:9px}
+.hero{min-height:0;padding:24px 0;margin:0}
+.hero__copy{width:auto;flex:none}.hero__head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.hero__title{font:700 clamp(24px,3vw,42px)/1.15 Arial;letter-spacing:-.03em;margin:0}
+.hero__line{display:inline;color:white;-webkit-text-stroke:0;-webkit-text-fill-color:white}
+.hero__summary{flex:1;max-width:620px;margin:0;padding:10px 18px;border:1px solid #7bd8ff55;background:#04192c66;border-radius:13px;backdrop-filter:blur(6px)}
+.summary__value{font-size:22px}
+.section{padding:10px 0 24px;margin:0}
+.section__head{margin-bottom:16px}
+.section h2{font-size:23px}
+.filter input{background:#b4d6ff21;border:1px solid #adcaff77;border-radius:12px}
+.spaces-grid,.links-grid,#tiles-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.space__card,.tile-card{border:1px solid #bbdaf487;border-radius:13px;background:linear-gradient(120deg,#31577980,#0b23469e 72%,#49709270);backdrop-filter:blur(11px);box-shadow:inset 0 0 9px #bcdeff21,0 7px 20px #0003;transition:transform .28s,box-shadow .25s}
+.tilt{transform:none!important}.space__plaque{background:transparent;min-height:144px;padding:16px}
+.space__title,.tile__title{font:700 clamp(14px,1.05vw,17px)/1.25 Arial;letter-spacing:0}
+.space__card:is(:hover,:focus-within),.tile-card:is(:hover,:focus-visible){border-color:#ceffff;box-shadow:0 0 0 2px #5cfaff,0 0 13px 4px #00eaff,0 12px 36px #008affaf,inset 0 0 15px #8efaff88;background:linear-gradient(140deg,#466b94b8,#0c294ad9)}
+.space.is-open{grid-column:1/-1}
+@media(min-width:861px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.space:not(.is-open):hover .space__card,.tile-card:hover{transform:perspective(900px) translateY(-9px) rotateZ(-3deg) scale(1.045);z-index:3}}
+@media(min-width:1050px){.spaces-grid,.links-grid,#tiles-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.space,.tile-wrap,.space__body-row,.tile__heading{min-width:0}.space__title,.tile__title{white-space:normal;overflow-wrap:anywhere}.space__plaque,.tile-card{padding:12px}}
+@media(max-width:860px){.spaces-grid,.links-grid,#tiles-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.spaces-grid,.links-grid,#tiles-grid{grid-template-columns:1fr}.clock,.topbar__hair{display:none}.hero__summary{width:100%;flex:auto}.filter{max-width:100%}}
+[hidden]{display:none!important}
+
+.space.is-open .space__card{
+ background:linear-gradient(120deg,#31577980,#0b23469e 72%,#49709270);
+ backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px);
+ border:1px solid #7aefffaa;border-radius:13px;
+ box-shadow:inset 0 0 9px #bcdeff21,0 0 13px #00d8ff57;
+}
+.space.is-open .space__plaque{background:linear-gradient(90deg,#acf3ff18,#5a68d91c,#00eeff12)}
+.space.is-open .space__body{animation:none}
+.space.is-open .space__body-head{border-color:#7bd8ff55}
+.space.is-open .space__body-title,.space.is-open .tile__domain{color:#d8eaff}
+.space.is-open .space__body-title b{color:#2ee8ff}
+.space.is-open .space__body-close{color:white;background:linear-gradient(115deg,#02cbe7,#405ff3 58%,#a228f7);border:1px solid #adcaff77;border-radius:9px;padding:8px 14px;box-shadow:0 0 15px #446fff85,inset 0 0 5px #a7ffffaa}
+.space.is-open .space__body-close:is(:hover,:focus-visible){box-shadow:0 0 12px #00eaff}
+.space.is-open .links-grid .tile-card{background:linear-gradient(120deg,#31577980,#0b23469e 72%,#49709270);border:1px solid #bbdaf487;border-radius:13px;backdrop-filter:blur(11px);box-shadow:inset 0 0 9px #bcdeff21,0 7px 20px #0003}
+.space.is-open .links-grid .tile-card:is(:hover,:focus-visible){border-color:#ceffff;box-shadow:0 0 0 2px #5cfaff,0 0 13px #00eaff}
+.space.is-open .tile__icon,.space.is-open .space__chevron{background:#0b23469e;border:1px solid #7aefffaa;color:#2ee8ff}
+
+.space:not(.is-open) .space__card{
+ transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease;
+}
+.space:not(.is-open):is(:hover,:focus-within) .space__card,
+.space.is-open .space__card,
+#tiles-grid .tile-card,.space.is-open .links-grid .tile-card{
+ border-color:#22d3ee;
+ box-shadow:inset 0 0 9px #bcdeff21,0 0 9px #00eaff42,0 7px 20px #0003;
+}
+.space:not(.is-open):is(:hover,:focus-within) .space__card,
+#tiles-grid .tile-card:is(:hover,:focus-visible),
+.space.is-open .links-grid .tile-card:is(:hover,:focus-visible){
+ border-color:#2ee8ff;
+ box-shadow:0 0 0 1px #2ee8ff,0 0 15px #00eaffaa,inset 0 0 12px #8efaff44;
+}
+@media(prefers-reduced-motion:reduce){.space:not(.is-open) .space__card{transition:none}}
+.tile-wrap{content-visibility:visible;contain:none;overflow:visible}.tile-wrap:is(:hover,:focus-within){z-index:4}
+.reveal{opacity:1!important;transform:none!important;filter:none!important;animation:none!important}
+body.edit-mode .space:hover .space__card{transform:none}
+@media(prefers-reduced-motion:reduce){.aurora canvas{animation:none!important}}
+  </style>
+  <script>
+    try {
+      if(localStorage.getItem('centro-mando.estilo')==='original')
+        document.getElementById('aurora-theme').media='not all';
+    } catch {}
+  </script>
 </head>
 
 <body>
+  <div id="aurora-bg" hidden aria-hidden="true"><div class="aurora" aria-hidden="true"></div>
+<script>
+// Cintas de luz en capas. Se dibujan una vez y se animan con CSS.
+(function(){
+ let seed=879;
+ const random=()=> (seed=seed*16807%2147483647)/2147483647;
+ const sky=document.querySelector('.aurora');
+ for(let i=0;i<2;i++){
+  let canvas=document.createElement('canvas');
+  canvas.width=1800;canvas.height=1000;
+  sky.append(canvas);
+  const c=canvas.getContext('2d');
+  if(!c) return;
+  c.globalCompositeOperation='lighter';
+  const hue=i?265:177;
+  function y(x,t){
+    const u=x/1800, a=Math.sin(u*16+t*.8), b=Math.sin(u*33+t*1.5);
+    return (i?760:500) - (i?110:230)*Math.exp(-Math.pow((u-.99)/.082,2))+a*(i?46:98)+b*(i?14:34)+(i?0:92*Math.sin(u*8))+
+      t*(30+27*Math.sin(u*20))+12*Math.sin(u*57+t);
+  }
+  for(let x=0;x<1800;x++){
+    let h=y(x,0), size=190+75*Math.sin(x/55)+random()*30;
+    let g=c.createLinearGradient(0,h-size*1.7,0,h+size*.5);
+    let col='hsla('+(hue+20*Math.sin(x/140))+',100%,53%,';
+    for(let [p,v] of [[0,0],[.45,.09],[.68,.56],[.77,.67],[.84,.24],[1,0]])g.addColorStop(p,col+v*(.7+random()*.3)+')');
+    c.fillStyle=g;c.fillRect(x,0,1,1000);
+  }
+  for(let j=0;j<130;j++){
+    let t=(random()-.5)*2.9;
+    c.strokeStyle='hsla('+(hue+random()*28)+',100%,66%,'+(.014+random()*.035)+')';
+    c.lineWidth=random()*3+.6;c.beginPath();
+    for(let x=0;x<=1800;x+=3)c.lineTo(x,y(x,t)+Math.sin(x/62+j)*4);
+    c.stroke();
+  }
+  for(let j=0;j<970;j++){
+    let x=random()*1800,h=random()*1000,r=random()**6*2+.35;
+    c.fillStyle='hsla('+hue+',90%,72%,'+random()*.7+')';c.beginPath();c.arc(x,h,r,0,7);c.fill();
+  }
+ }
+})();
+</script>
+<div class="stars" aria-hidden="true"></div></div>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
   <canvas id="orbital-canvas" aria-hidden="true"></canvas>
@@ -58,6 +203,7 @@
           <span id="clock-date" class="clock__date">Cargando fecha…</span>
         </div>
         <span class="topbar__hair" aria-hidden="true"></span>
+        <button id="compare" type="button" class="pill-edit">Ver original</button>
         <button id="edit-mode-btn" class="pill-edit" type="button" aria-pressed="false" aria-haspopup="dialog">
           <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
           <span id="edit-mode-label">Editar</span>
@@ -525,6 +671,25 @@
   </noscript>
 
   <script src="centro-mando.js?v=20261213b" defer></script>
+  <script>
+    (() => {
+      const theme = document.getElementById('aurora-theme');
+      const button = document.getElementById('compare');
+      const background = document.getElementById('aurora-bg');
+      function apply(aurora) {
+        theme.media = aurora ? 'all' : 'not all';
+        background.hidden = !aurora;
+        button.textContent = aurora ? 'Ver original' : 'Ver aurora';
+        window.dispatchEvent(new Event('resize'));
+      }
+      apply(theme.media !== 'not all');
+      button.addEventListener('click', () => {
+        const aurora = background.hidden;
+        apply(aurora);
+        try { localStorage.setItem('centro-mando.estilo', aurora ? 'aurora' : 'original'); } catch {}
+      });
+    })();
+  </script>
 </body>
 
 </html>
