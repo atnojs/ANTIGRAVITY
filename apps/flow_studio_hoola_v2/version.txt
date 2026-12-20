@@ -1,3 +1,11 @@
+20261220b-flow-studio-v2 2026-12-20
+Arreglo del zoom de las tarjetas del historial: .card-actions heredaba bottom
+además de top/right, se estiraba casi toda la altura de la foto y capturaba el
+puntero aunque estuviera transparente. Se ancla arriba a la derecha (inset
+10px 10px auto auto !important), solo sus .icon-btn reciben pointer-events y
+la imagen recupera cursor y clic de zoom en toda su superficie, en Aurora y en
+Original. Cambia index.html (estilo base compartido); no cambia lógica ni JS.
+
 20261220a-flow-studio-v2 2026-12-20
 Nueva piel «Aurora · Estilo Enlaces Varios», seleccionable con el botón
 Ver original / Ver aurora (Aurora por defecto, preferencia local persistente).
