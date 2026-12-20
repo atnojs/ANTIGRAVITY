@@ -1,3 +1,11 @@
+20261220c-flow-studio-v2 2026-12-20
+Leyenda visible al pasar el ratón o enfocar con teclado cada botón de la barra
+de acciones de las tarjetas (editar, escalar, descargar, repetir, copiar,
+eliminar y continuar escena). Reutiliza el aria-label del botón y lo muestra en
+una capa flotante fuera de la foto, para que no la recorte ningún formato.
+Nuevo ayuda-botones.20261220a.js; index.html añade su carga y los estilos base.
+Sin cambios de lógica ni en las acciones de los botones.
+
 20261220b-flow-studio-v2 2026-12-20
 Arreglo del zoom de las tarjetas del historial: .card-actions heredaba bottom
 además de top/right, se estiraba casi toda la altura de la foto y capturaba el
