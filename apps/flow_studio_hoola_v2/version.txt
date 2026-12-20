@@ -1,3 +1,15 @@
+20261220a-flow-studio-v2 2026-12-20
+Nueva piel «Aurora · Estilo Enlaces Varios», seleccionable con el botón
+Ver original / Ver aurora (Aurora por defecto, preferencia local persistente).
+Fondo fijo con las dos cintas de luz (semilla 879) y estrellas del panel de
+referencia, marco de 1590 px con radio 20, cristal --aurora-glass uniforme,
+Arial, degradado cian-violeta para activos y acción principal, tarjetas de
+radio 13 con hover 3D en escritorio y 3/2/1 columnas. Assets nuevos:
+estilo-enlaces.20261220a.css y estilo-enlaces.20261220a.js; index.html añade
+#aurora-bg, #aurora-theme y #cambiar-estilo. Sin cambios de lógica, datos,
+modelos ni backend. Evidencia en
+tools/evidencias/2026-12-20-flow-studio-enlaces-varios/.
+
 20261213k-flow-studio-v2 2026-12-13
 Nuevo estilo editorial segun las capturas y flow_studio_design_system.md:
 obsidiana #0B1016, paneles #121922, cian #22D3EE, menta #34D399, ambar para
