@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-21 — TrickVault: cabecera y guía compactas, CTA protagonista
+
+- **Petición:** «esos 2 campos mucho más pequeños y centrados. dale más importancia al boton de generar imagen»; después, «por defeccto quiero el estilo aurora».
+- **Cambio:** nueva revisión de la capa Aurora (`estilo-enlaces.20261221a.css`, enlazada desde `index.html`; se conserva la ruta antigua como fallback de caché). Cabecera y guía pasan de ~1350×64/66 px a **560×48/46 px centradas** en escritorio (paddings, iconos, título y textos más pequeños); en 390/360 mantienen el ancho útil y bajan a 46 / 57,8 px de alto. «Genera imagen» pasa de 153,8×36,3 a **195,6×48 px**, borde 2 px, halo reforzado y tipografía 15 px (móvil 178,5×46 y 14 px). Se añadió pastilla oscura a «Actualizado…» para recuperar contraste. Aurora por defecto intacta; JS, lógica, datos y `app.css` sin cambios.
+- **Verificación:** PASS independiente **96,2** (`tools/evidencias/2026-12-21-trickvault-cabecera-compacta/VERIFICACION-INDEPENDIENTE.md`); 39/39 local, 13/13 producción, cabecera 6/6 local y 6/6 producción, botón Original 6/6, 20/20 geometrías, contraste 48/48 (p05+mediana), descarga JSON válida (1361 tarjetas) y 51/51 imágenes reales; 40 favoritos intactos. Lighthouse producción 66–69/100/96/100 escritorio y 35/100/96/100 móvil; rendimiento <90 y `nested-interactive` en edición son limitaciones preexistentes.
+- **Commits:** `f29dc090` (CSS cabecera compacta) y `87a6f832` (CSS versionado + enlace); producción sirve los hashes de HEAD.
+
 ## 2026-12-21 — TrickVault: piel Aurora «Estilo Enlaces Varios»
 
 - **Petición:** añadir a `apps/trickvault` el estilo de `SKILL_ESTILO_ENLACES_VARIOS`; después, que en la piel Original el botón «Ver aurora» quede arriba a la derecha.

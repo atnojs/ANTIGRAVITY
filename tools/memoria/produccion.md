@@ -3,6 +3,12 @@
 Foto fechada de qué está publicado. **Sirve para cazar el clásico "arreglado en local y
 sin desplegar"**, no para certificar que cada app funciona.
 
+## [2026-12-21] TrickVault — cabecera compacta centrada y CTA protagonista
+
+- **Publicado:** `main` = `origin/main` = `87a6f832` (app; commits `f29dc090` + `87a6f832` sobre `452cb220`).
+- **Servido:** HTML `76aa90ede57bbe9870d1232c72d79297c4ff0e91cff860b787a3e3a18fc610cd`, CSS nuevo `estilo-enlaces.20261221a.css` `33f96bb6bb6c85b981c3575ac559a0ab1afeafbcbc376f6f3d38826b103b5680`, JS `6641ec42ac89c108c129479158f532a3fcaecc78f3498890e47b6e332d891ce0`; idénticos a los blobs de HEAD. La ruta CSS antigua sigue respondiendo 200 como fallback.
+- **Comprobado:** PASS independiente **96,2** (`tools/evidencias/2026-12-21-trickvault-cabecera-compacta/VERIFICACION-INDEPENDIENTE.md`); cabecera/guía 560×48/46 centradas, CTA 195,6×48 (15 px, borde 2 px), Aurora por defecto, 13/13 producción, 39/39 local, 6/6 cabecera local y producción, 20/20 geometrías, 48/48 contraste, 1361 tarjetas en descarga JSON y 51/51 imágenes reales; 40 favoritos intactos. Lighthouse 66–69/100/96/100 escritorio y 35/100/96/100 móvil; rendimiento <90 preexistente.
+
 ## [2026-12-21] TrickVault — piel Aurora «Estilo Enlaces Varios»
 
 - **Publicado:** `main` = `origin/main` = `452cb220` (commits `2c26fa65` piel, `2783e404` contraste, `452cb220` botón Original arriba a la derecha).
