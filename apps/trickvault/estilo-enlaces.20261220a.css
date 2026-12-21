@@ -18,6 +18,7 @@
     --aurora-muted-2: #b4c6de;
     --aurora-glass: linear-gradient(120deg, #31577940, #0b23464f 72%, #49709238);
     --aurora-primary: linear-gradient(115deg, #02cbe7, #405ff3 58%, #a228f7);
+    --aurora-primary-shade: inset 0 0 0 100px rgba(3, 17, 38, .5);
     --aurora-halo: 0 0 0 1px #2ee8ff, 0 0 15px #00eaffaa, inset 0 0 12px #8efaff44;
     --aurora-text-shadow: 0 1px 3px #030816, 0 0 10px rgba(3, 8, 22, .55);
     --aurora-card-shadow: inset 0 0 9px #bcdeff21, 0 7px 20px #0003;
@@ -354,7 +355,7 @@ html[data-estilo="aurora"] .app-link-btn {
     text-shadow: var(--aurora-text-shadow);
     -webkit-backdrop-filter: blur(11px);
     backdrop-filter: blur(11px);
-    box-shadow: 0 0 15px #446fff85, inset 0 0 5px #a7ffffaa !important;
+    box-shadow: 0 0 15px #446fff85, var(--aurora-primary-shade), inset 0 0 5px #a7ffffaa !important;
     transition: border-color .2s ease, box-shadow .2s ease, filter .2s ease !important;
 }
 html[data-estilo="aurora"] .app-link-btn:hover,
@@ -362,8 +363,7 @@ html[data-estilo="aurora"] .app-link-btn:focus-visible {
     border-color: #2ee8ff !important;
     background: var(--aurora-primary) !important;
     color: #fff !important;
-    box-shadow: 0 0 20px #446fffcc, inset 0 0 5px #a7ffffaa !important;
-    filter: brightness(1.08);
+    box-shadow: 0 0 20px #446fffcc, var(--aurora-primary-shade), inset 0 0 5px #a7ffffaa !important;
     transform: none !important;
 }
 
@@ -515,7 +515,7 @@ html[data-estilo="aurora"] .dup-btn.is-on {
     background: var(--aurora-primary) !important;
     color: #fff !important;
     text-shadow: var(--aurora-text-shadow);
-    box-shadow: 0 0 15px #446fff85, inset 0 0 5px #a7ffffaa !important;
+    box-shadow: 0 0 15px #446fff85, var(--aurora-primary-shade), inset 0 0 5px #a7ffffaa !important;
 }
 html[data-estilo="aurora"] .date-input {
     padding: 6px 9px !important;
@@ -582,15 +582,14 @@ html[data-estilo="aurora"] .app-container.home-mode .btn-primary {
     border: 1px solid #7aefffaa !important;
     background: var(--aurora-primary) !important;
     color: #fff !important;
-    box-shadow: 0 0 15px #446fff85, inset 0 0 5px #a7ffffaa !important;
+    box-shadow: 0 0 15px #446fff85, var(--aurora-primary-shade), inset 0 0 5px #a7ffffaa !important;
 }
 html[data-estilo="aurora"] .btn-primary:hover,
 html[data-estilo="aurora"] .app-container.home-mode .btn-primary:hover {
     border-color: #2ee8ff !important;
     background: var(--aurora-primary) !important;
     color: #fff !important;
-    box-shadow: 0 0 20px #446fffcc, inset 0 0 5px #a7ffffaa !important;
-    filter: brightness(1.08);
+    box-shadow: 0 0 20px #446fffcc, var(--aurora-primary-shade), inset 0 0 5px #a7ffffaa !important;
     transform: none !important;
 }
 html[data-estilo="aurora"] .btn-glass,
@@ -1135,7 +1134,7 @@ html[data-estilo="aurora"] .folder-chip.fav-chip.current {
     background: var(--aurora-primary) !important;
     color: #fff !important;
     text-shadow: var(--aurora-text-shadow);
-    box-shadow: 0 0 15px #446fff85, inset 0 0 5px #a7ffffaa !important;
+    box-shadow: 0 0 15px #446fff85, var(--aurora-primary-shade), inset 0 0 5px #a7ffffaa !important;
 }
 html[data-estilo="aurora"] .folder-chip.fav-chip {
     border-color: rgba(255, 209, 102, .55) !important;
