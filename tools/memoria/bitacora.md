@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-21 — TrickVault: piel Aurora «Estilo Enlaces Varios»
+
+- **Petición:** añadir a `apps/trickvault` el estilo de `SKILL_ESTILO_ENLACES_VARIOS`; después, que en la piel Original el botón «Ver aurora» quede arriba a la derecha.
+- **Cambio:** nueva hoja posterior `estilo-enlaces.20261220a.css` (id `aurora-theme`) y `estilo-enlaces.20261220a.js` (dos canvas semilla 879, estrellas, preferencia `trickvault.estilo`). Aurora por defecto con selector «Ver original / Ver aurora»; marco 1590/97vh/radio 20, Arial, cristal `--aurora-glass`, `--fc` por grupo, degradado 115° con sombra interior al 50 % para contraste, tarjetas 13/blur 11, hover 3D de carpeta y −3 px en enlaces, rejilla 5/3/2/1 a 1050/861/701/700. Original conserva `app.css` y su lógica; el botón de Aurora queda fijo arriba a la derecha (16 px escritorio/tablet, 10,4 px móvil). Mejoras sin efecto visual: `<main>`, `role=heading aria-level=1`, iconos decorativos `aria-hidden` y nombre accesible de carpeta por contenido visible.
+- **Verificación:** PASS independiente **95,6** (`VERIFICACION-INDEPENDIENTE.md`); 39/39 local, 13/13 producción, 6/6 botón Original, 20/20 geometrías (360…1440), contraste 48/48 con criterio p05+mediana, axe 0 en lectura, descarga JSON válida (1361 tarjetas) y 51/51 imágenes reales; 40 favoritos intactos. Lighthouse producción 69/100/96/100 escritorio y 35/100/96/100 móvil; rendimiento <90 y `nested-interactive` en edición son limitaciones preexistentes. Evidencia: `tools/evidencias/2026-12-20-trickvault-enlaces-varios/`.
+- **Commits:** `2c26fa65` (piel), `2783e404` (contraste), `452cb220` (botón Original arriba a la derecha); producción sirve los mismos SHA-256 que HEAD.
+
 ## 2026-12-19 — TrickVault: arrastrar para ordenar en Favoritos
 
 - **Petición:** en modo edición, arrastrar para ordenar no funcionaba dentro de la carpeta Favoritos; en las demás sí.

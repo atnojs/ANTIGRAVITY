@@ -3,6 +3,12 @@
 Foto fechada de qué está publicado. **Sirve para cazar el clásico "arreglado en local y
 sin desplegar"**, no para certificar que cada app funciona.
 
+## [2026-12-21] TrickVault — piel Aurora «Estilo Enlaces Varios»
+
+- **Publicado:** `main` = `origin/main` = `452cb220` (commits `2c26fa65` piel, `2783e404` contraste, `452cb220` botón Original arriba a la derecha).
+- **Servido:** HTML `17c4a0be9f1a21f931a5076af50184a0f09b95812d4c625d9dcc7eb71d3c19c5`, CSS `63271327b5e5e4c6ecdb7b582c72f54dcf71eb3327129dfbf6e266c718715d90`, JS `6641ec42ac89c108c129479158f532a3fcaecc78f3498890e47b6e332d891ce0`; idénticos a los blobs de HEAD.
+- **Comprobado:** PASS independiente **95,6** (`tools/evidencias/2026-12-20-trickvault-enlaces-varios/VERIFICACION-INDEPENDIENTE.md`); 13/13 producción, 39/39 local, 6/6 botón Original, 20/20 geometrías, descarga JSON válida (1361 tarjetas), 51/51 imágenes reales, 40 favoritos intactos.
+
 ## [2026-10-15] Barrido de las 80 rutas de `apps/`
 
 **Método:** para cada carpeta de `apps/` con `index.html` (hasta 2 niveles), petición HTTP a
