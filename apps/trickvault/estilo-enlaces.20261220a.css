@@ -193,12 +193,14 @@ html[data-estilo="aurora"] .app-branding {
     flex-direction: row !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    gap: 10px !important;
-    min-height: 64px;
-    margin: 0 0 18px !important;
-    padding: 10px 14px !important;
+    gap: 8px !important;
+    width: min(100%, 560px) !important;
+    max-width: 560px !important;
+    min-height: 48px;
+    margin: 0 auto 10px !important;
+    padding: 7px 10px !important;
     border: 1px solid #7bd8ff55 !important;
-    border-radius: 13px !important;
+    border-radius: 12px !important;
     background: var(--aurora-glass) !important;
     -webkit-backdrop-filter: blur(6px) !important;
     backdrop-filter: blur(6px) !important;
@@ -207,16 +209,16 @@ html[data-estilo="aurora"] .app-branding {
 }
 html[data-estilo="aurora"] .app-branding .app-logo {
     display: grid;
-    flex: 0 0 40px;
-    width: 40px;
-    height: 40px;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
     place-items: center;
-    border-radius: 12px;
+    border-radius: 9px;
     border: 1px solid #7aefff66;
     background: linear-gradient(137deg, #01efff, #061937 47%, #ac49ff);
     box-shadow: 0 0 15px #446fff55, inset 0 0 6px #a7ffff66;
     color: #eaffff;
-    font-size: 22px;
+    font-size: 17px;
     line-height: 1;
     filter: none !important;
 }
@@ -230,10 +232,10 @@ html[data-estilo="aurora"] .app-title {
     margin: 0 !important;
     padding: 0 !important;
     font-family: Arial, Helvetica, sans-serif !important;
-    font-size: 16px !important;
+    font-size: 14px !important;
     font-weight: 700 !important;
     line-height: 1 !important;
-    letter-spacing: .08em !important;
+    letter-spacing: .065em !important;
     text-transform: uppercase;
     color: #fff !important;
     background: none !important;
@@ -243,11 +245,11 @@ html[data-estilo="aurora"] .app-title {
     text-shadow: var(--aurora-text-shadow) !important;
 }
 html[data-estilo="aurora"] .app-subtitle {
-    margin: 4px 0 0 !important;
+    margin: 2px 0 0 !important;
     padding: 0 !important;
     color: var(--aurora-muted-2) !important;
     font-family: Arial, Helvetica, sans-serif !important;
-    font-size: 11px !important;
+    font-size: 10px !important;
     font-weight: 400 !important;
     line-height: 1.25 !important;
     letter-spacing: .01em !important;
@@ -263,15 +265,15 @@ html[data-estilo="aurora"] .tv-theme-switch {
 }
 html[data-estilo="aurora"] .tv-theme-toggle {
     flex: 0 0 auto;
-    min-height: 32px;
+    min-height: 28px;
     margin: 0;
-    padding: 7px 13px !important;
+    padding: 5px 10px !important;
     border: 1px solid #7aefffaa !important;
     border-radius: 9px !important;
     background: var(--aurora-glass) !important;
     color: #fff !important;
-    font: 700 11px / 1.1 Arial, Helvetica, sans-serif !important;
-    letter-spacing: .07em;
+    font: 700 10px / 1.1 Arial, Helvetica, sans-serif !important;
+    letter-spacing: .05em;
     text-transform: uppercase;
     white-space: nowrap;
     -webkit-backdrop-filter: blur(11px);
@@ -291,14 +293,14 @@ html[data-estilo="aurora"] .tv-theme-toggle:hover {
 html[data-estilo="aurora"] .prompt-guide {
     display: flex !important;
     align-items: center !important;
-    gap: 12px !important;
-    width: 100% !important;
-    max-width: none !important;
-    margin: 0 0 14px !important;
-    padding: 12px 16px !important;
+    gap: 8px !important;
+    width: min(100%, 560px) !important;
+    max-width: 560px !important;
+    margin: 0 auto 12px !important;
+    padding: 7px 11px !important;
     overflow: visible !important;
     border: 1px solid #bbdaf487 !important;
-    border-radius: 13px !important;
+    border-radius: 12px !important;
     background: var(--aurora-glass) !important;
     -webkit-backdrop-filter: blur(11px) !important;
     backdrop-filter: blur(11px) !important;
@@ -311,51 +313,52 @@ html[data-estilo="aurora"] .prompt-guide::after {
     animation: none !important;
 }
 html[data-estilo="aurora"] .prompt-guide-icon {
-    flex: 0 0 40px !important;
-    width: 40px !important;
-    height: 40px !important;
-    border-radius: 10px !important;
+    flex: 0 0 30px !important;
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 8px !important;
     border: 1px solid #7aefffaa !important;
     background: var(--aurora-glass) !important;
     color: #2ee8ff !important;
-    font-size: 1.35rem !important;
+    font-size: 1rem !important;
     box-shadow: inset 0 0 9px #bcdeff21 !important;
 }
 html[data-estilo="aurora"] .prompt-guide-kicker {
-    margin-bottom: 3px !important;
+    margin-bottom: 1px !important;
     color: #2ee8ff !important;
     font-family: Arial, Helvetica, sans-serif !important;
-    font-size: 10px !important;
+    font-size: 8.5px !important;
     font-weight: 700 !important;
     line-height: 1.35 !important;
-    letter-spacing: .12em !important;
+    letter-spacing: .1em !important;
     text-shadow: var(--aurora-text-shadow);
 }
 html[data-estilo="aurora"] .prompt-guide p {
     margin: 0 !important;
     color: #fff !important;
     font-family: Arial, Helvetica, sans-serif !important;
-    font-size: clamp(14px, 1.05vw, 17px) !important;
+    font-size: 13.5px !important;
     font-weight: 700 !important;
-    line-height: 1.28 !important;
+    line-height: 1.25 !important;
     letter-spacing: 0 !important;
     text-shadow: var(--aurora-text-shadow) !important;
 }
 html[data-estilo="aurora"] .app-link-wrap {
-    margin: 0 auto 18px !important;
+    margin: 2px auto 20px !important;
 }
 html[data-estilo="aurora"] .app-link-btn {
-    padding: 10px 18px !important;
-    border: 1px solid #7aefffaa !important;
-    border-radius: 9px !important;
+    min-height: 48px;
+    padding: 12px 28px !important;
+    border: 2px solid #9ceeff !important;
+    border-radius: 12px !important;
     background: var(--aurora-primary) !important;
     color: #fff !important;
-    font: 700 13px / 1.1 Arial, Helvetica, sans-serif !important;
-    letter-spacing: .03em !important;
+    font: 700 15px / 1.1 Arial, Helvetica, sans-serif !important;
+    letter-spacing: .04em !important;
     text-shadow: var(--aurora-text-shadow);
     -webkit-backdrop-filter: blur(11px);
     backdrop-filter: blur(11px);
-    box-shadow: 0 0 15px #446fff85, var(--aurora-primary-shade), inset 0 0 5px #a7ffffaa !important;
+    box-shadow: 0 0 0 1px rgba(122, 239, 255, .35), 0 0 22px rgba(68, 111, 255, .62), 0 0 42px rgba(110, 125, 255, .34), var(--aurora-primary-shade), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
     transition: border-color .2s ease, box-shadow .2s ease, filter .2s ease !important;
 }
 html[data-estilo="aurora"] .app-link-btn:hover,
@@ -363,7 +366,7 @@ html[data-estilo="aurora"] .app-link-btn:focus-visible {
     border-color: #2ee8ff !important;
     background: var(--aurora-primary) !important;
     color: #fff !important;
-    box-shadow: 0 0 20px #446fffcc, var(--aurora-primary-shade), inset 0 0 5px #a7ffffaa !important;
+    box-shadow: 0 0 0 1px #2ee8ff, 0 0 28px rgba(0, 234, 255, .75), 0 0 54px rgba(93, 125, 255, .42), var(--aurora-primary-shade), inset 0 1px 0 rgba(255, 255, 255, .45) !important;
     transform: none !important;
 }
 
@@ -1010,6 +1013,10 @@ html[data-estilo="aurora"] .trick-card .date-updated {
 }
 html[data-estilo="aurora"] .trick-card .date-updated {
     color: #a5e8ff !important;
+    margin: -2px -6px -2px 0 !important;
+    padding: 2px 6px !important;
+    border-radius: 6px !important;
+    background: rgba(3, 15, 30, .55) !important;
 }
 html[data-estilo="aurora"] .trick-card .card-footer .btn {
     border-radius: 999px !important;
@@ -1533,52 +1540,56 @@ html[data-estilo="aurora"] .edit-access-trigger:focus-visible {
         padding: 14px 12px 18px !important;
     }
     html[data-estilo="aurora"] .app-branding {
-        flex-wrap: wrap;
-        gap: 8px !important;
-        min-height: 58px;
-        margin-bottom: 14px !important;
-        padding: 10px 12px !important;
+        flex-wrap: nowrap;
+        gap: 7px !important;
+        min-height: 46px;
+        margin-bottom: 8px !important;
+        padding: 6px 8px !important;
     }
     html[data-estilo="aurora"] .app-branding .app-logo {
-        flex-basis: 36px !important;
-        width: 36px !important;
-        height: 36px !important;
-        border-radius: 10px !important;
-        font-size: 19px !important;
+        flex-basis: 28px !important;
+        width: 28px !important;
+        height: 28px !important;
+        border-radius: 8px !important;
+        font-size: 16px !important;
     }
     html[data-estilo="aurora"] .app-title {
-        font-size: 16px !important;
-        letter-spacing: .08em !important;
+        font-size: 14px !important;
+        letter-spacing: .06em !important;
     }
     html[data-estilo="aurora"] .app-subtitle {
         display: none !important;
     }
     html[data-estilo="aurora"] .tv-theme-toggle {
-        min-height: 30px;
-        padding: 6px 10px !important;
-        font-size: 10px !important;
-        letter-spacing: .04em !important;
+        min-height: 26px;
+        padding: 4px 8px !important;
+        font-size: 9.5px !important;
+        letter-spacing: .03em !important;
     }
     html[data-estilo="aurora"] .prompt-guide {
-        align-items: flex-start !important;
-        gap: 10px !important;
-        padding: 11px 12px !important;
+        align-items: center !important;
+        gap: 8px !important;
+        margin-bottom: 10px !important;
+        padding: 7px 9px !important;
     }
     html[data-estilo="aurora"] .prompt-guide-icon {
-        flex-basis: 36px !important;
-        width: 36px !important;
-        height: 36px !important;
-        font-size: 1.2rem !important;
+        flex-basis: 28px !important;
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 15px !important;
     }
     html[data-estilo="aurora"] .prompt-guide-kicker {
-        font-size: 9px !important;
+        font-size: 8px !important;
     }
     html[data-estilo="aurora"] .prompt-guide p {
-        font-size: 13.5px !important;
+        font-size: 12.5px !important;
+        line-height: 1.2 !important;
     }
     html[data-estilo="aurora"] .app-link-btn {
-        padding: 9px 15px !important;
-        font-size: 12px !important;
+        min-height: 46px;
+        padding: 11px 24px !important;
+        font-size: 14px !important;
+        border-radius: 11px !important;
     }
     html[data-estilo="aurora"] .section-header h2,
     html[data-estilo="aurora"] .home-mode .section-header h2 {
