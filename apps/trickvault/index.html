@@ -10,8 +10,45 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Electrolize&family=Montserrat:wght@600;700;800&family=Poppins:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="app.css?v=20261127-glass">
+    <!-- Piel Aurora «Estilo Enlaces Varios»: hoja posterior, desactivable sin tocar app.css -->
+    <link rel="stylesheet" href="estilo-enlaces.20261220a.css" id="aurora-theme">
+    <style id="trickvault-theme-base">
+        #cambiar-estilo[hidden], html[data-estilo="original"] #aurora-bg { display: none !important; }
+        .tv-theme-switch { display: flex; justify-content: center; width: 100%; margin-top: 8px; }
+        .tv-theme-toggle {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 34px; padding: 6px 12px;
+            border: 1px solid var(--border, rgba(148, 197, 255, .25));
+            border-radius: 999px;
+            background: var(--card-bg, rgba(15, 23, 42, .45));
+            color: var(--text, #e5e7eb);
+            font: inherit; font-size: .78rem; line-height: 1.15;
+            cursor: pointer;
+            transition: border-color .18s ease, box-shadow .18s ease, color .18s ease;
+        }
+        .tv-theme-toggle:hover { border-color: var(--acc, #22d3ee); color: #fff; }
+        @media (prefers-reduced-motion: reduce) { .tv-theme-toggle { transition: none; } }
+    </style>
+    <script>
+    (function () {
+        try {
+            if (localStorage.getItem('trickvault.estilo') === 'original') {
+                document.getElementById('aurora-theme').media = 'not all';
+                document.documentElement.dataset.estilo = 'original';
+            } else {
+                document.documentElement.dataset.estilo = 'aurora';
+            }
+        } catch (error) {
+            document.documentElement.dataset.estilo = 'aurora';
+        }
+    })();
+    </script>
 </head>
 <body>
+    <div id="aurora-bg" aria-hidden="true">
+        <div class="aurora"></div>
+        <div class="stars"></div>
+    </div>
     <div id="root"></div>
 
     <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
@@ -7251,7 +7288,6 @@ function CategoryGrid({ tricks, folders, onSelectCategory, canEdit, onDeleteFold
                     onKeyDown={(e) => cardKeyDown(e, cat.id)}
                     role="button"
                     tabIndex="0"
-                    aria-label={`${cat.label}: ${cat.id === 'favorites' ? favCount : (counts[cat.id] || 0)} trucos`}
                     draggable={canEdit && cat.id !== 'favorites'}
                     title={canEdit ? (cat.id === 'favorites' ? 'Favoritos siempre va primero' : "Arrastra esta carpeta sobre otra para cambiar su posición") : undefined}
                     onDragStart={(e) => handleFolderDragStart(e, cat)}
@@ -7282,8 +7318,8 @@ function CategoryGrid({ tricks, folders, onSelectCategory, canEdit, onDeleteFold
                         >✕</button>
                     )}
                     {canEdit && cat.id !== 'favorites' && <span className="folder-drag-handle" aria-hidden="true">⠿</span>}
-                    <div className="bg-icon">{cat.bgIcon}</div>
-                    <div className={`cat-icon ${cat.color}`}>{cat.icon}</div>
+                    <div className="bg-icon" aria-hidden="true">{cat.bgIcon}</div>
+                    <div className={`cat-icon ${cat.color}`} aria-hidden="true">{cat.icon}</div>
                     <h3>{cat.label}</h3>
                     <span className="cat-count">{cat.id === 'favorites' ? favCount : (counts[cat.id] || 0)} trucos</span>
                 </div>
@@ -8432,7 +8468,7 @@ function App() {
     const totalFavs = useMemo(() => tricks.filter(t => t.isFavorite).length, [tricks]);
 
     return (
-        <div className={`app-container ${view === 'categories' ? 'home-mode' : ''}`}>
+        <main className={`app-container ${view === 'categories' ? 'home-mode' : ''}`}>
             {loading && (
                 <div className="loading-overlay">
                     <div className="spinner-triple">
@@ -8445,11 +8481,14 @@ function App() {
             )}
 
             {/* TÍTULO CENTRADO */}
-            <div className="app-branding" aria-label="TrickVault">
-                <span className="app-logo">💎</span>
+            <div className="app-branding">
+                <span className="app-logo" aria-hidden="true">💎</span>
                 <div className="app-title-wrap">
-                    <div className="app-title">TrickVault</div>
+                    <div className="app-title" role="heading" aria-level="1">TrickVault</div>
                     <div className="app-subtitle">Tu colección personal de trucos</div>
+                </div>
+                <div className="tv-theme-switch">
+                    <button type="button" id="cambiar-estilo" className="tv-theme-toggle" hidden>Ver original</button>
                 </div>
             </div>
 
@@ -8644,7 +8683,7 @@ function App() {
                 >✏️</button>
                 TrickVault — Hecho con 💎 y Neon Glassmorphism
             </footer>
-        </div>
+        </main>
     );
 }
 
@@ -8654,5 +8693,6 @@ ReactDOM.createRoot(document.getElementById('root')).render(<App />);
 
 <!-- Zoom con la rueda del raton en el visor de imagen grande -->
 <script src="lightbox-zoom.20261026.js?v=20261026" defer></script>
+<script src="estilo-enlaces.20261220a.js" defer></script>
 </body>
 </html>
