@@ -27,6 +27,19 @@
             transition: border-color .18s ease, box-shadow .18s ease, color .18s ease;
         }
         .tv-theme-toggle:hover { border-color: var(--acc, #22d3ee); color: #fff; }
+        html[data-estilo="original"] .tv-theme-switch {
+            position: fixed; top: 1rem; right: 1rem; z-index: 70;
+            width: auto; margin: 0; justify-content: flex-end;
+        }
+        html[data-estilo="original"] .tv-theme-toggle {
+            background: rgba(8, 27, 55, .82);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, .36);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+        @media (max-width: 480px) {
+            html[data-estilo="original"] .tv-theme-switch { top: .65rem; right: .65rem; }
+        }
         @media (prefers-reduced-motion: reduce) { .tv-theme-toggle { transition: none; } }
     </style>
     <script>
