@@ -164,14 +164,9 @@ export async function generate({
     emit('job:failed', { error: error.message });
     throw error;
   } finally {
-    setTimeout(() => {
-      if (activeJob?.done || activeJob?.status === 'failed') {
-        const finished = activeJob;
-        activeJob = null;
-        notify(null);
-        void finished;
-      }
-    }, 800);
+    // La siguiente zona puede comenzar en cuanto se resuelve la anterior.
+    activeJob = null;
+    notify(null);
   }
 }
 

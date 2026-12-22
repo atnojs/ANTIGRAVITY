@@ -17,7 +17,7 @@ import {
   renderLayers, renderLayerProps, renderRefs, renderVersions, renderProjects, renderAssets,
   renderRecipes, setActiveModel, switchLeftTab, switchRightTab, setToolUI, paintStorageInfo,
   pintarRellenoRango, sincronizarRangos,
-} from './ui.js?v=20261220aur';
+} from './ui.js?v=20261222smart';
 import {
   server, saveNow, scheduleSave, listProjects, loadProject, deleteProject, saveVersion,
   listVersions, deleteVersion, storageInfo, clearLocalCache, uploadResource, lastProjectId, idb,
@@ -29,26 +29,25 @@ import {
 import {
   MODELS, modelById, loadCatalog, catalog, generate,
   recoverPendingJobs, resumeJob, resourceToDataUrl, clearDataUrlCache, onJob, currentJob,
-} from './ai.js?v=20261220u';
+} from './ai.js?v=20261222smart';
 import {
   FLOW_IMAGE_RATIOS, DEFAULT_FLOW_VIDEO_MODEL,
   flowState, refreshFlowState, listFlowJobs, createFlowImage, createFlowVideo,
   statusFlowJobs, retryFlowJob, deleteFlowJob, cancelFlowJob, downloadFlowJob, fetchFlowBlob,
 } from './flow.js?v=20261220u';
 
+import { bindSmartEdit } from './smart-edit.js?v=20261222smart';
 import { bindStudio } from './studio-bridge.js?v=20261220u';
 
 const stageInner = $('stageInner');
 const canvasWrap = $('canvasWrap');
 
 /** Sello de versión: se muestra en la ayuda y en la consola para saber qué build corre. */
-const BUILD = 'v1.7 · 2026-12-20 · Edición guiada y Flow Studio';
+const BUILD = 'v1.8 · Edición inteligente por zonas';
 
 let generationBusy = false;
 let pendingResult = null;
-/* Relleno de máscara encolado con Flow: qué trabajos son y sobre qué capa y caja
-   se compone el resultado cuando el PC termina. */
-const rellenos = new Map();
+
 
 /* ══════════════════════ Arranque ══════════════════════ */
 async function boot() {
@@ -505,27 +504,13 @@ function bindLeftPanel() {
   compact.addEventListener('change', resetPanels);
   resetPanels();
   bindStudio({ state, renderer, importFiles, closePanels });
-  const whole = () => $('editScope').value === 'all';
+  const whole = () => $('editScope').value !== 'mask';
   $('editScope').onchange = () => {
     if (whole() && state.selection.tool === 'mask') setTool('select');
     if (getLayer()?.mask?.strokes?.length && state.ui.showMask === whole()) $('toggleMaskBtn').click();
     maskStatus();
   };
-  function maskStatus() {
-    $('maskControls').hidden = whole();
-    $('wholeHint').hidden = !whole();
-    $('inpaintBtn').textContent = whole() ? '3 · Editar lienzo' : '3 · Rellenar zona';
-    const l = getLayer();
-    const count = l?.mask?.strokes?.length || 0;
-    $('maskStatus').textContent = !l ? 'Importa una imagen o selecciona una capa en Capas.'
-      : !l.visible || l.locked ? l.name + ' · En Capas, activa el ojo y abre el candado.'
-      : l.name + ' · ' + (count ? (l.mask.inverted ? 'Selección invertida' : 'Zona marcada') + (state.ui.showMask ? ' en cian.' : ' · vista oculta.') : 'Pulsa Pintar y arrastra sobre la imagen. El cian indica qué cambiará.')
-        + (state.selection.tool === 'mask' ? ' B pinta, E borra, V mueve.' : '');
-    $('inpaintBtn').disabled = whole() ? !state.doc?.layers.some(layer => layer.visible) : !l?.visible || l.locked || !count;
-    $('flowEdit').disabled = !state.doc;
-  }
-  for (const event of ['doc:change','selection:change','layers:change','tool:change','history:change']) on(event,maskStatus);
-  maskStatus();
+  const maskStatus = bindSmartEdit({ratioFor:ratioFlowParaCaja,fitBox:ajustarCajaAlRatio,closePanels,refreshLibrary});
   $$('.rail-btn[data-tab]').forEach((button) => {
     button.addEventListener('click', () => {
       // Elegir una herramienta de imagen devuelve a la sección Imagen.
@@ -615,7 +600,7 @@ function bindLeftPanel() {
   $('clearMaskBtn').addEventListener('click', () => {
     const layer = getLayer();
     if (!layer) return;
-    mutate('limpiar máscara', () => { layer.mask = { enabled: false, strokes: [] }; });
+    mutate('limpiar máscara', () => { layer.mask = { ...layer.mask, enabled: false, inverted:false, strokes: [] }; });
     renderer.invalidateMask(layer.id);
     renderLayers();
     renderer.requestRender('mask-clear');
@@ -663,7 +648,7 @@ function bindLeftPanel() {
   $('rotateCwBtn').addEventListener('click', () => rotateDocument(90));
   $('rotateCcwBtn').addEventListener('click', () => rotateDocument(-90));
   $('flipHBtn').addEventListener('click', flipDocument);
-  $('inpaintBtn').addEventListener('click', () => runInpaint());
+
   $('removeBgBtn').addEventListener('click', removeBackgroundLocal);
   $('removeBgAiBtn')?.addEventListener('click', removeBackgroundAi);
 
@@ -1336,7 +1321,7 @@ async function regenerateResult() {
 }
 
 async function runGeneration() {
-  const prompt = $('promptInput').value.trim();
+  let prompt = $('promptInput').value.trim();
   if (!prompt) { toast('Escribe una descripción para generar.', 'warn'); $('promptInput').focus(); return; }
   if (generationBusy) { toast('Ya hay una generación en curso. Espera a que termine.', 'warn'); return; }
 
@@ -1354,51 +1339,56 @@ async function runGeneration() {
   // La vista previa anterior estorbaba: se retira antes de lanzar la nueva.
   if (pendingResult) discardResult();
 
-  const images = [];
-  for (const ref of state.ui.refs) {
-    const dataUrl = await resourceToDataUrl(ref.resourceId);
-    if (dataUrl) images.push(dataUrl);
-  }
-  if (state.ui.useCanvasRef && state.doc?.layers?.length) {
-    const canvas = renderer.compositeToCanvas({ width: state.doc.width, height: state.doc.height });
-    images.push(canvas.toDataURL('image/png'));
-  }
-
+  const roles=[];
+  const images=[];
+  const model=state.ui.model;
+  const ratio=$('aspectSelect').value;
+  const count=flowUi.imageCount;
+  const resolution=Number($('resolutionSelect').value);
+  const isFlow=modelById(model).provider==='flow';
+  const lines=isFlow ? $('seriesLines').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean) : [];
+  const keep=$('genKeep').value.trim(),avoid=$('genAvoid').value.trim();
+  const refs=structuredClone(state.ui.refs);
+  const useCanvas=state.ui.useCanvasRef && state.doc?.layers?.length;
+  if(lines.length && !window.confirm('Se enviarán '+lines.length+' escenas × '+count+' variantes = '+(lines.length*count)+' imágenes. ¿Generar la serie en Flow?')) return;
   generationBusy = true;
   const btn = $('generateBtn');
   const text = $('generateBtnText');
   btn.disabled = true;
   text.textContent = 'PROCESANDO…';
 
-  const selected = modelById(state.ui.model);
-  const isFlow = selected?.provider === 'flow';
-
+  let queued=0;
   try {
+    if(isFlow && refs.length+Number(!!useCanvas)>2) throw Error('Flow admite dos imágenes en total, incluido el lienzo.');
+    for (const ref of refs) {
+      const dataUrl = await resourceToDataUrl(ref.resourceId);
+      if (!dataUrl) throw Error('No se pudo leer una referencia. Vuelve a añadirla.');
+      images.push(dataUrl);
+      roles.push('Imagen '+images.length+': referencia de '+ref.role+'.');
+    }
+    if (useCanvas) {
+      images.push(renderer.compositeToCanvas().toDataURL());
+      roles.push('Imagen '+images.length+': composición actual del lienzo.');
+    }
+    prompt=[prompt,keep && 'Conserva: '+keep,avoid && 'Evita: '+avoid,...roles].filter(Boolean).join('\n');
+    if (!isFlow && prompt.length>11800) throw Error('Acorta la descripción y las instrucciones a 11.800 caracteres en total.');
     if (isFlow) {
-      if (images.length > 2) {
-        toast('Flow admite dos imágenes en total. Quita referencias o desactiva el lienzo como referencia.', 'warn');
-        return;
+      const prompts=lines.length ? lines.map(line=>prompt+'\nEscena: '+line) : [prompt];
+      if(prompts.some(t=>t.length>1500)) throw Error('Flow admite 1.500 caracteres por imagen. Acorta la descripción, los controles o la escena.');
+      for (const task of prompts) {
+        const ids=await runFlowImage({prompt:task,model,ratio,images,mode:images.length?'edit':'generate',count,series:!!lines.length});
+        queued+=ids.length;
       }
-      // Motor Flow: se encola en el servidor y lo ejecuta el PC.
-      await runFlowImage({
-        prompt,
-        model: state.ui.model,
-        ratio: $('aspectSelect').value,
-        images,
-        // Con referencias se edita y sin ellas se genera, pero en los dos casos
-        // se respeta la cantidad elegida: cada trabajo es una variante.
-        mode: images.length ? 'edit' : 'generate',
-        count: flowUi.imageCount,
-      });
+      if(lines.length) toast('Serie encolada. Consulta las '+queued+' imágenes en Biblioteca.', 'ok');
       return;
     }
 
     showLoading('IA generando imagen…', 'Enviando la solicitud al proveedor. No cierres esta pestaña.');
     const job = await generate({
       prompt,
-      model: state.ui.model,
-      aspect: $('aspectSelect').value,
-      resolution: Number($('resolutionSelect').value),
+      model,
+      aspect: ratio,
+      resolution,
       images,
     });
     if (job?.error) throw new Error(job.error);
@@ -1408,7 +1398,7 @@ async function runGeneration() {
     updateTopbar();
     toast('Resultado listo. Acéptalo para añadirlo al lienzo.', 'ok');
   } catch (error) {
-    toast(`No se pudo generar: ${error.message}`, 'error', { duration: 9000 });
+    toast((queued ? 'Se encolaron '+queued+' imágenes. Revisa Biblioteca antes de repetir. ' : '') + error.message, 'error', { duration: 9000 });
   } finally {
     generationBusy = false;
     btn.disabled = false;
@@ -1429,13 +1419,6 @@ function showResultPreview(result) {
 async function acceptResult(mode) {
   const result = pendingResult;
   if (!result) return;
-  // Relleno de máscara: NUNCA se pega la imagen entera del proveedor. Se recorta
-  // a lo pintado y entra como capa propia (antes salía centrada y por eso el
-  // cambio aparecía donde le daba la gana).
-  if (result.job?.kind === 'inpaint') {
-    await aplicarRellenoDirecto(result);
-    return;
-  }
   const blob = dataUrlToBlob(result.dataUrl);
   const dims = await readImageDimensions(blob);
   const resource = addResource({ name: `${mode === 'variant' ? 'variante' : 'ia'}-${Date.now()}.png`, mime: 'image/png', blob, width: dims.width, height: dims.height });
@@ -1480,160 +1463,6 @@ function discardResult() {
   $('aiPreviewImg').src = '';
 }
 
-/* ══════════════════════ Relleno de máscara ══════════════════════
-   El proveedor puede devolver la imagen entera (y Flow no acepta máscaras), así
-   que el resultado SIEMPRE se recorta a lo pintado y entra como capa propia: lo
-   de fuera de la máscara no se toca. */
-
-/** Carga una imagen desde data: URL. */
-function cargarImagen(src) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error('No se pudo leer la imagen del resultado.'));
-    img.src = src;
-  });
-}
-
-/** Máscara en alfa (blanco = se queda): lo pintado, o todo menos lo pintado. */
-function mascaraAlfaDeCapa(layer) {
-  const doc = state.doc;
-  const pintado = renderer.maskCanvasFor(layer);
-  if (!layer?.mask?.inverted) return pintado;
-  const canvas = document.createElement('canvas');
-  canvas.width = doc.width;
-  canvas.height = doc.height;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.globalCompositeOperation = 'destination-out';
-  ctx.drawImage(pintado, 0, 0);
-  ctx.globalCompositeOperation = 'source-over';
-  return canvas;
-}
-
-/** Máscara para el proveedor: el modelo edita donde hay TRANSPARENCIA. */
-function mascaraParaProveedor(layer) {
-  const doc = state.doc;
-  const pintado = renderer.maskCanvasFor(layer);
-  const canvas = document.createElement('canvas');
-  canvas.width = doc.width;
-  canvas.height = doc.height;
-  const ctx = canvas.getContext('2d');
-  if (layer?.mask?.inverted) {
-    // Se edita todo menos lo pintado: lo pintado se deja opaco.
-    ctx.drawImage(pintado, 0, 0);
-  } else {
-    ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.drawImage(pintado, 0, 0);
-    ctx.globalCompositeOperation = 'source-over';
-  }
-  return canvas;
-}
-
-/**
- * Recorta el resultado del proveedor a lo pintado y lo deja como recurso.
- * `caja` permite escalar el resultado a una región concreta (relleno por recorte
- * con Flow); sin caja se escala al documento completo.
- */
-async function componerRellenoEnMascara(layer, dataUrl, caja = null) {
-  const doc = state.doc;
-  if (!doc || !layer) return null;
-  try {
-    const img = await cargarImagen(dataUrl);
-    const parche = document.createElement('canvas');
-    parche.width = doc.width;
-    parche.height = doc.height;
-    const ctx = parche.getContext('2d');
-    const cajaFinal = caja || { x: 0, y: 0, w: doc.width, h: doc.height };
-    // Escala tipo «cover»: si la proporción del resultado no coincide con la
-    // caja (puede pasar cuando la caja se recorta al tamaño del documento) se
-    // recorta el origen en vez de estirar la imagen.
-    const ratioDestino = cajaFinal.w / Math.max(1, cajaFinal.h);
-    const ratioOrigen = img.width / Math.max(1, img.height);
-    let sx = 0;
-    let sy = 0;
-    let sw = img.width;
-    let sh = img.height;
-    if (ratioOrigen > ratioDestino) {
-      sw = img.height * ratioDestino;
-      sx = (img.width - sw) / 2;
-    } else if (ratioOrigen < ratioDestino) {
-      sh = img.width / ratioDestino;
-      sy = (img.height - sh) / 2;
-    }
-    ctx.drawImage(img, sx, sy, sw, sh, cajaFinal.x, cajaFinal.y, cajaFinal.w, cajaFinal.h);
-    ctx.globalCompositeOperation = 'destination-in';
-    renderer.invalidateMask(layer.id);
-    ctx.drawImage(mascaraAlfaDeCapa(layer), 0, 0, doc.width, doc.height);
-    renderer.invalidateMask(layer.id);
-    ctx.globalCompositeOperation = 'source-over';
-    const blob = await canvasToBlob(parche, 'image/png');
-    if (state.doc !== doc) return null;
-    return addResource({
-      name: `relleno-${Date.now()}.png`,
-      mime: 'image/png',
-      blob,
-      width: parche.width,
-      height: parche.height,
-    });
-  } catch (error) {
-    console.error('Relleno de máscara: no se pudo componer', error);
-    return null;
-  }
-}
-
-/** Añade el relleno como capa propia, encima y alineada con el documento. */
-function anadirCapaDeRelleno(recurso, etiqueta) {
-  const doc = state.doc;
-  const capa = makeImageLayer({
-    name: `Relleno de máscara · ${etiqueta}`,
-    resourceId: recurso.id,
-    x: 0,
-    y: 0,
-    w: doc.width,
-    h: doc.height,
-  });
-  mutate('relleno de máscara', () => { doc.layers.push(capa); });
-  selectLayer(capa.id);
-  setEmptyState(false);
-  renderLayers();
-  renderAssets();
-  renderer.requestRender('relleno');
-  scheduleSave('relleno');
-  return capa;
-}
-
-/** Caja de la máscara en coordenadas del documento, con margen alrededor. */
-function cajaDeLaMascara(layer, doc) {
-  // Con la máscara INVERTIDA se rellena todo menos lo pintado: la zona es el
-  // documento entero. Recortarla a la caja del trazo dejaría el resto vacío.
-  if (layer?.mask?.inverted) return { x: 0, y: 0, w: doc.width, h: doc.height };
-  const trazos = (layer?.mask?.strokes || []).filter((trazo) => trazo.mode !== 'erase');
-  let x0 = Infinity;
-  let y0 = Infinity;
-  let x1 = -Infinity;
-  let y1 = -Infinity;
-  for (const trazo of trazos) {
-    const radio = Math.max(1, (trazo.size || 1) / 2);
-    for (const punto of trazo.pts || []) {
-      x0 = Math.min(x0, punto[0] - radio);
-      y0 = Math.min(y0, punto[1] - radio);
-      x1 = Math.max(x1, punto[0] + radio);
-      y1 = Math.max(y1, punto[1] + radio);
-    }
-  }
-  if (!Number.isFinite(x0)) return { x: 0, y: 0, w: doc.width, h: doc.height };
-  const margen = Math.max(48, Math.round(Math.max(x1 - x0, y1 - y0) * 0.3));
-  const x = clamp(Math.floor(x0 - margen), 0, Math.max(0, doc.width - 8));
-  const y = clamp(Math.floor(y0 - margen), 0, Math.max(0, doc.height - 8));
-  const w = clamp(Math.ceil(x1 + margen) - x, 8, doc.width - x);
-  const h = clamp(Math.ceil(y1 + margen) - y, 8, doc.height - y);
-  return { x, y, w, h };
-}
-
 /** Proporción de Flow más parecida a la caja (Flow solo admite estas). */
 function ratioFlowParaCaja(w, h) {
   const disponibles = FLOW_IMAGE_RATIOS;
@@ -1666,73 +1495,6 @@ function ajustarCajaAlRatio(caja, ratio) {
   return { x, y, w, h };
 }
 
-/** Relleno con un modelo de Flow (Nano Banana 3): se recorta la zona, se edita
- *  y el parche se compone dentro de la máscara cuando el PC termina. */
-async function encolarRellenoFlow(layer, prompt, etiqueta) {
-  const doc = state.doc;
-  const selection = captureSelection(layer);
-  const composite = renderer.compositeToCanvas();
-  let caja = cajaDeLaMascara(layer, doc);
-  const ratio = ratioFlowParaCaja(caja.w, caja.h);
-  caja = ajustarCajaAlRatio(caja, ratio);
-
-  const recorte = document.createElement('canvas');
-  recorte.width = Math.max(1, Math.round(caja.w));
-  recorte.height = Math.max(1, Math.round(caja.h));
-  recorte.getContext('2d').drawImage(
-    composite,
-    caja.x, caja.y, caja.w, caja.h,
-    0, 0, recorte.width, recorte.height,
-  );
-
-  const jobs = await createFlowImage({
-    prompt,
-    model: state.ui.model,
-    ratio,
-    images: [recorte.toDataURL('image/png')],
-    mode: 'edit',
-    count: 1,
-  });
-  const ids = jobs.map((job) => job.id);
-  for (const id of ids) rellenos.set(id, {selection, caja, etiqueta});
-  watchFlowJobs(ids, { source: 'image' });
-  toast(`Relleno encolado con ${etiqueta}: cuando el PC termine se aplicará solo dentro de lo pintado.`, 'ok', { duration: 9000 });
-  return ids;
-}
-
-/** Aplica el resultado de Flow recortado a la máscara (capa nueva). */
-async function aplicarRellenoFlow(job) {
-  if (!rellenos.has(job.id)) return;
-  const { selection, caja, etiqueta } = rellenos.get(job.id);
-  rellenos.delete(job.id);
-  try {
-    const layer = savedSelection(selection);
-    if (!layer) { toast('Cambió el documento o la capa: el resultado queda en Biblioteca.', 'warn'); return; }
-    const blob = await fetchFlowBlob(job);
-    const dataUrl = await blobToDataUrl(blob);
-    if (!savedSelection(selection)) { toast('El documento cambió. Resultado en Biblioteca.', 'warn'); return; }
-    const recurso = await componerRellenoEnMascara(layer, dataUrl, caja);
-    if (!recurso) { toast('No se pudo recortar el relleno a la máscara: no se ha aplicado nada.', 'error'); return; }
-    void uploadResource(recurso);
-    anadirCapaDeRelleno(recurso, etiqueta);
-    toast('Relleno aplicado dentro de la máscara, como capa nueva.', 'ok');
-  } catch (error) {
-    toast(`No se pudo aplicar el relleno: ${error.message}`, 'error');
-  }
-}
-
-/** Aplica el resultado de un proveedor directo (ya venía recortado por la máscara). */
-async function aplicarRellenoDirecto(result) {
-  const layer = result.selection ? savedSelection(result.selection) : getLayer(result.layerId);
-  if (!layer) { toast('Vuelve al documento y al tamaño originales para aplicar el relleno.', 'warn'); return; }
-  const recurso = await componerRellenoEnMascara(layer, result.dataUrl);
-  if (!recurso) { toast('No se pudo recortar el relleno a la máscara: no se ha aplicado nada.', 'error'); return; }
-  void uploadResource(recurso);
-  anadirCapaDeRelleno(recurso, modelById(state.ui.model)?.label || 'IA');
-  discardResult();
-  toast('Relleno aplicado dentro de la máscara, como capa nueva.', 'ok');
-}
-
 // El mismo modelo debe servir para generación y edición, incluidas las acciones rápidas.
 async function editWithModel(options) {
   const {width, height} = state.doc || {width:1,height:1};
@@ -1742,94 +1504,6 @@ async function editWithModel(options) {
     return null;
   }
   return generate({...options, aspect, resolution:Number($('resolutionSelect').value)});
-}
-
-async function editWholeCanvas() {
-  const prompt = $('inpaintPrompt').value.trim();
-  if (!prompt) { $('inpaintPrompt').focus(); toast('Describe el cambio que quieres hacer.', 'warn'); return; }
-  showLoading('Editando el lienzo…', modelById(state.ui.model).label);
-  try {
-    const job = await editWithModel({prompt, model:state.ui.model, kind:'edit',
-      images:[renderer.compositeToCanvas().toDataURL('image/png')]});
-    if (!job) return;
-    if (!job.image) throw Error(job.error || 'El proveedor no devolvió una imagen.');
-    pendingResult = {job, dataUrl:job.image.startsWith('data:') ? job.image : 'data:' + (job.mimeType || 'image/png') + ';base64,' + job.image};
-    showResultPreview(pendingResult);
-  } catch (e) { toast(e.message,'error'); }
-  finally { hideLoading(); }
-}
-
-function captureSelection(layer) {
-  const {id,width,height} = state.doc;
-  return {id,width,height,layerId:layer.id,mask:structuredClone(layer.mask)};
-}
-
-function savedSelection(selection) {
-  const doc = state.doc;
-  if (!selection || !doc || doc.id !== selection.id || doc.width !== selection.width ||
-      doc.height !== selection.height || !getLayer(selection.layerId)) return null;
-  return {id:'pending-' + selection.layerId, mask:selection.mask};
-}
-
-async function runInpaint() {
-  if ($('editScope').value === 'all') return editWholeCanvas();
-  const layer = getLayer();
-  if (!layer) { toast('Selecciona la capa que quieres editar.', 'warn'); return; }
-  if (!layer.visible || layer.locked) { toast('Elige una capa visible y desbloqueada.', 'warn'); return; }
-  if (!layer.mask?.strokes?.length) { toast('Pinta la zona a rellenar en la máscara.', 'warn'); return; }
-  const prompt = $('inpaintPrompt').value.trim();
-  const area = mascaraAlfaDeCapa(layer);
-  const context = area.getContext('2d');
-  let marked = false;
-  for (let y = 0; y < area.height && !marked; y += 128) {
-    const pixels = context.getImageData(0, y, area.width, Math.min(128, area.height-y)).data;
-    for (let i=3; i<pixels.length; i+=4) if (pixels[i]) { marked = true; break; }
-  }
-  if (!marked) { toast('La selección está vacía. Pulsa Pintar y marca una zona.', 'warn'); return; }
-  if (!prompt) { toast('Escribe qué debe aparecer dentro de la máscara.', 'warn'); return; }
-  if (!server.available || !server.writable) {
-    toast('El inpainting necesita el proxy del servidor y una clave configurada.', 'error');
-    return;
-  }
-  const elegido = modelById(state.ui.model);
-  // Con un modelo de Flow (Nano Banana 3) el relleno va por la cola del PC: se
-  // recorta la zona pintada, se edita con el modelo elegido y el parche se
-  // compone dentro de la máscara al terminar. Flow no acepta máscaras, pero el
-  // recorte garantiza que lo de fuera de lo pintado no cambie.
-  if (elegido?.provider === 'flow') {
-    showLoading('Rellenando la máscara…', `Se encola en tu PC con ${elegido.label}.`);
-    try {
-      await encolarRellenoFlow(layer, prompt, elegido.label);
-    } catch (error) {
-      toast(`No se pudo encolar el relleno: ${error.message}`, 'error');
-    } finally {
-      hideLoading();
-    }
-    return;
-  }
-  showLoading('Rellenando la máscara…', 'Se envía la composición y la máscara al proveedor.');
-  try {
-    const composite = renderer.compositeToCanvas();
-    const selection = captureSelection(layer);
-    const mask = mascaraParaProveedor(layer);
-    const job = await generate({
-      prompt,
-      model: state.ui.model,
-      aspect: ratioFlowParaCaja(composite.width, composite.height),
-      resolution: Number($('resolutionSelect').value),
-      images: [composite.toDataURL('image/png')],
-      mask: mask.toDataURL('image/png'),
-      kind: 'inpaint',
-    });
-    if (job?.error) throw new Error(job.error);
-    // Se guarda la capa de origen: al aceptar, el relleno se recorta a SU máscara.
-    pendingResult = { job: {...job, kind:'inpaint'}, selection, layerId: layer.id, dataUrl: job.image.startsWith('data:') ? job.image : `data:${job.mimeType || 'image/png'};base64,${job.image}` };
-    showResultPreview(pendingResult);
-  } catch (error) {
-    toast(`El inpainting falló: ${error.message}`, 'error');
-  } finally {
-    hideLoading();
-  }
 }
 
 /* ── Quitar fondo (local, por color) ── */
@@ -2018,6 +1692,11 @@ function openExport() {
     toast('Añade al menos una capa antes de exportar.', 'warn');
     return;
   }
+  const scale=$('exportScale');
+  for(const opt of scale.options) {
+    opt.disabled=Number(opt.value)*Math.max(state.doc.width,state.doc.height)>LIMITS.maxDimension;
+  }
+  if(scale.selectedOptions[0]?.disabled) scale.value='1';
   updateExportOptions();
   openModal('exportModal');
 }
@@ -2224,7 +1903,8 @@ function saveRecipe() {
     model: state.ui.model,
     aspect: $('aspectSelect').value,
     resolution: Number($('resolutionSelect').value),
-    prompt: $('promptInput').value.slice(0, 2000),
+    prompt: $('promptInput').value,
+    keep: $('genKeep').value, avoid: $('genAvoid').value, series: $('seriesLines').value,
     refs: state.ui.refs.map((ref) => ({ role: ref.role })),
     at: Date.now(),
   };
@@ -2249,6 +1929,10 @@ function applyRecipe(recipe) {
 }
 
 function applyRecipeUnlocked(recipe) {
+  $('genKeep').value=recipe.keep || '';
+  $('genAvoid').value=recipe.avoid || '';
+  $('seriesLines').value=recipe.series || '';
+  $('generationGuide').open=!!(recipe.keep || recipe.avoid || recipe.series);
   setActiveModel(recipe.model);
   $('aspectSelect').value = recipe.aspect;
   $('resolutionSelect').value = String(recipe.resolution);
@@ -2332,30 +2016,15 @@ function watchFlowJobs(ids, { source = 'image', autoPreview = false } = {}) {
           flowWatch.ids.delete(job.id);
           toast(`${job.type === 'video' ? 'Vídeo' : 'Imagen'} listo: ${job.id.slice(0, 8)}. Está en Biblioteca.`, 'ok');
           void refreshLibrary();
-          // Relleno de máscara con Flow: se compone dentro de lo pintado.
-          if (rellenos.has(job.id) && job.type === 'image') {
-            void aplicarRellenoFlow(job);
-          } else if (preview && job.type === 'image') {
+          if (preview && job.type === 'image') {
             showFlowPreview(job);
           }
         } else if (job.status === 'failed') {
           flowWatch.ids.delete(job.id);
-          const eraRelleno = rellenos.has(job.id);
-          if (eraRelleno) {
-            rellenos.delete(job.id);
-          }
-          toast(eraRelleno
-            ? `El relleno de la máscara falló: ${job.error || 'mira Biblioteca para reintentarlo.'}`
-            : (job.error || 'Un trabajo de Flow falló. Revisa Biblioteca para reintentarlo.'), 'error', { duration: 10000 });
+          toast(job.error || 'Un trabajo de Flow falló. Revisa Biblioteca para reintentarlo.', 'error', { duration: 10000 });
           void refreshLibrary();
         } else if (job.status === 'unknown') {
           flowWatch.ids.delete(job.id);
-          if (rellenos.has(job.id)) {
-            rellenos.delete(job.id);
-            toast('El PC dejó de responder durante el relleno de la máscara: el trabajo queda en Biblioteca.', 'warn', { duration: 12000 });
-            void refreshLibrary();
-            continue;
-          }
           toast('El PC dejó de responder. El trabajo queda pendiente de comprobar en Biblioteca: no se ha reenviado.', 'warn', { duration: 12000 });
           void refreshLibrary();
         }
@@ -2551,13 +2220,14 @@ function useCanvasAsStartFrame() {
 }
 
 /** Encola una imagen con Flow. Devuelve al instante: el seguimiento es en segundo plano. */
-async function runFlowImage({ prompt, model, ratio, images, count = 1, mode = 'generate' }) {
+async function runFlowImage({ prompt, model, ratio, images, count = 1, mode = 'generate', series = false }) {
   const jobs = await createFlowImage({ prompt, model, ratio, images, count, mode });
   const ids = jobs.map((job) => job.id);
-  toast(ids.length > 1
+  if (!ids.length) throw Error('Flow no confirmó el trabajo.');
+  if (!series) toast(ids.length > 1
     ? `${ids.length} variantes encoladas. Se generan en tu PC; puedes seguir trabajando.`
     : 'Trabajo encolado en tu PC. Puedes seguir trabajando o cerrar la pestaña.', 'ok');
-  watchFlowJobs(ids, { source: 'image', autoPreview: true });
+  watchFlowJobs(ids, { source: 'image', autoPreview: !series });
   return ids;
 }
 
@@ -2837,6 +2507,7 @@ function syncFlowControls() {
       state.ui.aspect = '1:1';
     }
   }
+  $('seriesOptions').hidden=!isFlow;
   // La resolución la decide Flow: el control no aplica.
   const resolution = $('resolutionSelect');
   if (resolution) {
@@ -3009,7 +2680,7 @@ function bindShortcuts() {
   window.addEventListener('keydown', (event) => {
     // Escape es la salida de emergencia del diálogo abierto: funciona también
     // con el cursor dentro de un campo (no escribe nada).
-    if ($('flowStudio').open) return;
+    if ($('flowStudio').open || $('editReview').open) return;
     if (event.key === 'Escape' && closeTopModal()) {
       event.preventDefault();
       return;

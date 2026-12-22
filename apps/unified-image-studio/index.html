@@ -23,6 +23,7 @@
   } catch {}
 </script>
 <script defer src="assets/js/aurora.js?v=20261220a"></script>
+<link rel="stylesheet" href="assets/css/smart-edit.css?v=20261222smart" />
 </head>
 <body>
 <div id="aurora-bg" hidden aria-hidden="true"><div class="aurora"></div><div class="stars"></div></div>
@@ -270,7 +271,7 @@
 
         <!-- ── GENERACIÓN ── -->
         <section class="tabpane is-active" data-pane="generate" aria-labelledby="panelTitle">
-          <button class="btn btn-ghost btn-block" id="flowCreate">Flow Studio · Generar y crear series ↗</button>
+          <button class="btn btn-ghost btn-block" id="flowCreate">Abrir Flow Studio ↗</button>
           <div class="field">
             <label for="promptInput">Descripción de la imagen</label>
             <textarea id="promptInput" rows="5" placeholder="Describe lo que quieres generar. Todo texto o audio generado debe estar obligatoriamente en español."></textarea>
@@ -280,6 +281,18 @@
             </div>
           </div>
 
+          <div class="field">
+            <details id="generationGuide">
+              <summary>Control de imagen y series</summary>
+              <div class="field"><label for="genKeep">Qué conservar</label><input id="genKeep" type="text" placeholder="Producto, colores, proporciones…"></div>
+              <div class="field"><label for="genAvoid">Qué evitar</label><input id="genAvoid" type="text" placeholder="Marcas de agua, texto…"></div>
+              <div id="seriesOptions">
+                <label for="seriesLines">Serie de Flow · una escena por línea</label>
+                <textarea id="seriesLines" rows="3" placeholder="Al amanecer&#10;Bajo la lluvia&#10;De noche"></textarea>
+                <p class="field-note">Cada escena usa la descripción y las mismas referencias. Deja vacío para una imagen normal.</p>
+              </div>
+            </details>
+          </div>
           <div class="field">
             <span class="field-label">Modelo · <span class="model-quality-hint" style="display:inline">Calidad / Precio</span></span>
             <div class="model-selector" id="modelSelector" role="group" aria-label="Seleccionar modelo de generación">
@@ -384,16 +397,20 @@
               <select id="editResolution"></select>
             </div>
             <p class="field-note" id="editModelNote"></p>
-            <button type="button" class="btn btn-ghost btn-block" id="flowEdit">Editar el lienzo en Flow Studio ↗</button>
-            <p class="field-note">Envía las capas visibles. En Flow puedes crear otra máscara, usar referencias o editar por zonas.</p>
           </div>
           <div class="group">
             <label for="editScope" class="group-title">1 · ¿Qué quieres cambiar?</label>
             <select id="editScope">
-              <option value="mask">Solo la zona que pinte</option>
+              <option value="mask">Zonas pintadas del lienzo</option>
+              <option value="layer">Solo la capa seleccionada</option>
               <option value="all">Todo el lienzo visible</option>
             </select>
             <div id="maskControls">
+              <div id="zoneList" role="group" aria-label="Zonas de la capa"></div>
+              <div class="btn-row">
+                <button class="btn btn-ghost btn-sm" id="zoneAdd">+ Añadir zona</button>
+                <button class="btn btn-ghost btn-sm" id="zoneRemove">Quitar zona</button>
+              </div>
             <p class="field-note" id="maskStatus" role="status"></p>
             <div class="segmented" id="maskMode" role="group" aria-label="Modo de máscara">
               <button class="seg" data-mode="paint" aria-pressed="true">Pintar</button>
@@ -415,10 +432,33 @@
             </div>
             <p class="field-note" id="wholeHint" hidden>Se enviará la composición visible sin máscara. Revisa el resultado antes de añadirlo.</p>
             <div class="field">
-              <label for="inpaintPrompt">2 · Describe el cambio</label>
+              <label id="zonePromptLabel" for="inpaintPrompt">2 · Describe el cambio</label>
               <textarea id="inpaintPrompt" rows="3" placeholder="Ej. Sustituye la taza por un jarrón azul. Conserva la luz y las sombras."></textarea>
             </div>
-            <button class="btn btn-primary btn-block" id="inpaintBtn">3 · Rellenar zona</button>
+            <div class="field"><label for="keepPrompt">Qué conservar</label>
+              <input type="text" id="keepPrompt" placeholder="Rostro, postura, iluminación…" /></div>
+            <div class="field"><label for="avoidPrompt">Qué evitar</label>
+              <input type="text" id="avoidPrompt" placeholder="Logos, texto, reflejos…" /></div>
+            <div class="btn-row">
+              <img hidden id="editRefPreview" alt="Referencia para la edición" />
+              <button id="editRefPick" class="btn btn-ghost btn-sm">+ Imagen de referencia</button>
+              <button hidden id="editRefClear" class="btn btn-sm btn-ghost">Quitar</button>
+              <input id="editRefFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+            </div>
+            <select id="editRefRole" hidden aria-label="Uso de la referencia">
+              <option value="estilo">Estilo</option><option value="identidad">Identidad</option>
+              <option value="producto">Producto</option><option value="pose">Pose</option>
+              <option value="composición">Composición</option><option value="vestuario">Vestuario</option>
+            </select>
+            <div class="field"><label for="editCount">Variantes</label>
+            <select id="editCount"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+            <p class="field-note" id="editCost" role="status"></p>
+            <button class="btn btn-primary btn-block" id="inpaintBtn">3 · Preparar edición</button>
+            <p class="field-note">El recorte protege el exterior de las zonas. Conservar y evitar son instrucciones para la IA.</p>
+            <details><summary>Más herramientas de Flow Studio</summary>
+              <p class="field-note">Abre las series, el escalado y el vídeo con una copia del lienzo visible sin máscaras.</p>
+              <button type="button" class="btn btn-ghost btn-block" id="flowEdit">Abrir en Flow Studio ↗</button>
+            </details>
           </div>
 
           <div class="group">
@@ -852,7 +892,7 @@
               <label for="exportScale">Escala</label>
               <select id="exportScale">
                 <option value="0.25">25 %</option><option value="0.5">50 %</option>
-                <option value="1" selected>100 % (documento)</option><option value="2">200 %</option>
+                <option value="1" selected>100 % (documento)</option><option value="2">2× · 200 %</option><option value="4">4× · 400 %</option><option value="8">8× · 800 %</option>
               </select>
             </div>
             <div class="field">
@@ -1070,7 +1110,7 @@
 <input type="file" id="projectInput" accept=".json,application/json" hidden />
 
 <script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
-<script type="module" src="assets/js/app.20261205b.js?v=20261220aur"></script>
+<script type="module" src="assets/js/app.20261205b.js?v=20261222smart"></script>
 <script src="lightbox-zoom.20261026.js" defer></script>
 <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
 <dialog id="flowStudio" aria-label="Flow Studio">
@@ -1078,6 +1118,17 @@
     <button class="btn btn-ghost btn-sm" id="flowReturn">Volver al lienzo</button>
   </header>
   <iframe title="Generación y edición avanzada de Flow Studio" id="flowFrame"></iframe>
+</dialog>
+<dialog id="editReview" aria-labelledby="editHeading">
+  <h2 id="editHeading">Edición inteligente</h2>
+  <p id="editProgress" role="status"></p>
+  <div id="editView" hidden>
+    <div id="editVariants"></div>
+    <div id="editPlan"></div>
+    <canvas id="editCompare" aria-label="Comparación de la imagen antes y después"></canvas>
+    <div class="edit-slider">Antes<input type="range" min="0" max="100" value="50" id="editSplit" aria-label="Proporción visible de la imagen original">Después</div>
+  </div>
+  <div class="btn-row"><button class="btn btn-ghost" id="editDismiss">Cerrar</button><button class="btn btn-primary" id="editSend" hidden>Generar</button><button class="btn btn-primary" id="editApply" disabled>Añadir como capa</button></div>
 </dialog>
 </body>
 </html>

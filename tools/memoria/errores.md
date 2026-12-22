@@ -1921,3 +1921,9 @@ Ampliación con datos de la entrada del 2026-10-16:
 - Causa. Google puede pedir acceso o abrir Flujos rápidos con un tutorial. La proporción se elige en un desplegable y la última tarjeta puede ser la referencia.
 - Solución. Usar Renovar-Flow.bat si el diagnóstico pide acceso, abrir Proyectos, confirmar proporción y cantidad, descargar la tarjeta que ofrece Reutilizar petición.
 - Verificación. flow_agent.py --status comprueba ambas colas y Google. Prueba real de generar y editar con Nano Banana 2 Lite a 4:3, dos JPEG de 1200 × 896, avión naranja y amarillo respectivamente.
+
+### [2026-12-22] Unified · secuencias de edición por zonas
+- Síntoma. La segunda zona recibía «Ya hay una generación en curso» tras completarse la primera.
+- Causa. ai.js mantenía el trabajo terminado como activo durante 800 ms.
+- Solución. Liberar el trabajo en finally antes de permitir la siguiente solicitud. Revisar cada combinación de zona y variante antes de enviar.
+- Verificación. Dos zonas y dos variantes producen cuatro solicitudes simuladas. Con dos recortes reales de Flow, la diferencia RGBA fuera de la unión de las máscaras fue cero.
