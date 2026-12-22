@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-22 — Foto A4: papelera por miniatura para eliminar una foto
+
+- **Petición:** «quiero poder eliminar por searado [separado] algún elemento de los que haya en el lienzo además de vaciar el lienzo».
+- **Cambio:** en `webs/foto-a4/`, cada miniatura de «Imágenes» lleva ahora su papelera (`.thumb-del`, 30×30 px, `aria-label` «Eliminar <nombre>»), hermana del botón de seleccionar dentro de `.thumb-item`. `deleteItemById(id)` quita solo esa foto; si no era la seleccionada respeta la selección, y si lo era pasa al vecino; el foco va a la siguiente papelera (o a «Añadir fotos» si era la última). Se conservan «Vaciar lienzo», «Eliminar» de Propiedades y Supr; deshacer/rehacer y autoguardado siguen funcionando. «Eliminar» de Propiedades toma el estilo de peligro. Ayuda y README actualizados. Assets nuevos fechados `app.20261222a.js/.css` (los `app.20261028f.*` se quedan para la caché); además `#page` recibe `role="group"` (Lighthouse Accessibility 95 → 100).
+- **Verificación:** producción (`89d7c5d7`; HTML con `app.20261222a.*`, SHA-256 servido = local): 3 fotos → papelera de verde → 2 items y toast; Undo → 3; borrar + recargar → 2; Vaciar → 0 y recargar → 0; consola 0 errores; 15/15 peticiones 200; 360/390/768/1440 sin scroll horizontal; Lighthouse prod móvil/escritorio Accessibility 100, Best Practices 100, SEO 100 (Rendimiento no lo expone la herramienta MCP; traza LCP 66 ms). PASS independiente **96,6** y autoevaluación 95,0; evidencia en `tools/evidencias/2026-12-22-foto-a4-eliminar/` (`verificador-scorecard.md`, `AUTOEVALUACION.md`, `medidas.md`), comparativa `tools/comparativa_borrado_individual_foto-a4.png`.
+- **Commit:** `89d7c5d7` (`feat(foto-a4): papelera por miniatura para eliminar una foto`).
+
 ## 2026-12-21 — TrickVault: cabecera y guía compactas, CTA protagonista
 
 - **Petición:** «esos 2 campos mucho más pequeños y centrados. dale más importancia al boton de generar imagen»; después, «por defeccto quiero el estilo aurora».
