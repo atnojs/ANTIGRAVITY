@@ -9,10 +9,9 @@ Flow tiene 3 fases post-submit para imágenes:
 Incluye detección de errores de generación ("No se pudo generar") con retry automático.
 """
 import asyncio
+import re
 from .browser import get_page
 
-# UI 2026-09: alt nuevo "Recuadro que muestra la imagen del usuario"
-SEL_RESULT_IMAGE = 'img[alt="Imagen generada"], img[alt="Recuadro que muestra la imagen del usuario"]'
 SEL_RESULT_CARD  = '[aria-roledescription="draggable"]'
 SEL_MORE_MENU    = '[aria-roledescription="draggable"] button:has(i:text-is("more_vert"))'
 
@@ -91,74 +90,34 @@ async def _handle_generation_error(page, max_retries: int, attempt: int) -> bool
 
 
 async def wait_for_image(timeout_ms: int = 1_800_000, max_retries: int = 2, pre_submit_count: int | None = None) -> None:
-    """Espera que la imagen sea generada y que el toolbar esté listo. Reintenta si Flow falla.
+    """Espera un resultado descargable nuevo, sin contar las referencias."""
+    from .download import generated_tiles
 
-    Sin límite práctico: 30 min por intento (2026-10-22; antes 4 min). En horas
-    punta Flow puede tardar bastante más y el corte prematuro tiraba la generación."""
     page = await get_page()
-
-    success_loc = page.locator(SEL_RESULT_IMAGE)
-    error_loc   = page.locator(SEL_ERROR_TEXT)
-    quota_loc   = page.locator(SEL_QUOTA_TEXT)
-    race        = success_loc.or_(error_loc).or_(quota_loc)
-
-    for attempt in range(max_retries + 1):
-        try:
-            await race.first.wait_for(state="visible", timeout=timeout_ms)
-        except Exception:
-            if await quota_loc.count() > 0 and await success_loc.count() == 0:
-                raise TimeoutError("CUOTA_AGOTADA: Has alcanzado tu límite de uso en Flow. Espera a que se restablezca.")
-            raise TimeoutError(f"Generación de imagen no completó en {timeout_ms // 1000}s")
-
-        # ¿Cuota agotada? (UI 2026-09-27: card de error propia, no hay imagen)
-        if await quota_loc.count() > 0 and await success_loc.count() == 0:
-            raise TimeoutError("CUOTA_AGOTADA: Has alcanzado tu límite de uso en Flow. Espera a que se restablezca.")
-
-        # ¿Error de generación?
-        if await error_loc.count() > 0 and await success_loc.count() == 0:
+    results = generated_tiles(page)
+    baseline = pre_submit_count or 0
+    quota = page.locator(SEL_QUOTA_TEXT).first
+    error = page.locator(SEL_ERROR_TEXT).first
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + timeout_ms / 1000
+    attempt = 0
+    while loop.time() < deadline:
+        if await results.count() > baseline:
+            if await results.first.locator("img").evaluate_all(
+                "imgs => imgs.some(img => img.complete && img.naturalWidth > 0)"
+            ):
+                return
+        if await quota.is_visible():
+            raise TimeoutError("CUOTA_AGOTADA: Has alcanzado tu límite de uso en Flow.")
+        if await error.is_visible():
             if await _handle_generation_error(page, max_retries, attempt):
+                attempt += 1
+                deadline = loop.time() + timeout_ms / 1000
                 continue
-        break
-
-    # Confirmar carga según estrategia:
-    generic_fn = (
-        "() => {"
-        "const imgs = document.querySelectorAll('img[alt=\"Imagen generada\"], img[alt=\"Recuadro que muestra la imagen del usuario\"], [data-tile-id] img');"
-        "const img = imgs[imgs.length - 1];"
-        "return img && img.complete && img.naturalWidth > 0;"
-        "}"
-    )
-    if pre_submit_count is not None:
-        # Modo estricto: esperar MAS imagenes generadas que el baseline.
-        # (Se cuentan solo resultados 'Imagen generada'; los draggables
-        # incluyen referencias adjuntas y son un baseline engañoso.)
-        try:
-            await page.wait_for_function(
-                f"""() => {{
-                    const imgs = document.querySelectorAll('img[alt="Imagen generada"], img[alt="Recuadro que muestra la imagen del usuario"]');
-                    if (imgs.length <= {pre_submit_count}) return false;
-                    const img = imgs[0];
-                    return img && img.complete && img.naturalWidth > 0;
-                }}""",
-                timeout=timeout_ms
-            )
-        except Exception:
-            # Fallback UI 2026-09+: el resultado puede venir sin el alt clásico.
-            await page.wait_for_function(generic_fn, timeout=150000)
-    else:
-        # Confirmar que la imagen general esté cargada
-        try:
-            await page.wait_for_function(
-                """() => {
-                    const img = document.querySelector('img[alt="Imagen generada"], img[alt="Recuadro que muestra la imagen del usuario"]');
-                    return img && img.complete && img.naturalWidth > 0;
-                }""",
-                timeout=timeout_ms
-            )
-        except Exception:
-            await page.wait_for_function(generic_fn, timeout=150000)
-    # Hover omitido para evitar apertura accidental de visualizadores a pantalla completa
-    return
+            if not await page.locator('[data-tile-id]').filter(has_text=re.compile(r"\d+\s*%")).count():
+                raise RuntimeError("Flow no pudo generar la imagen. Revisa el aviso en el proyecto.")
+        await asyncio.sleep(0.5)
+    raise TimeoutError("Flow no entregó una imagen nueva. Comprueba el proyecto antes de repetir el envío.")
 
 
 async def wait_for_video(timeout_ms: int = 3_600_000, max_retries: int = 2, pre_submit_count: int | None = None) -> None:

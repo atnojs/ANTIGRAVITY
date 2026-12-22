@@ -117,7 +117,7 @@ async def generate_image_edit(prompt: str, image_path: str, model: str, ratio: s
     await select_image_mode(model=model, aspect_ratio=ratio, count=count)
     await upload_standalone_image(image_path)
     
-    pre_submit = await get_canvas_count()
+    pre_submit = await get_generated_count()
     await submit_prompt(prompt)
     await wait_for_image(pre_submit_count=pre_submit)
     
@@ -129,7 +129,7 @@ async def generate_image_edit_from_ingredients(prompt: str, ingredient_uuids: li
     await select_image_mode(model=model, aspect_ratio=ratio, count=count)
     await select_ingredients_by_name(ingredient_uuids)
     
-    pre_submit = await get_canvas_count()
+    pre_submit = await get_generated_count()
     await submit_prompt(prompt)
     await wait_for_image(pre_submit_count=pre_submit)
     

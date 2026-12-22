@@ -376,7 +376,8 @@ async def get_generated_count(is_video: bool = False) -> int:
     if is_video:
         sel = 'img[alt="Miniatura de vídeo generada"]'
     else:
-        sel = 'img[alt="Imagen generada"], img[alt="Recuadro que muestra la imagen del usuario"]'
+        from .download import generated_tiles
+        return await generated_tiles(page).count()
     return await page.locator(sel).count()
 
 

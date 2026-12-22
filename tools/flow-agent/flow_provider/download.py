@@ -37,11 +37,15 @@ def _sniff_image_ext(data: bytes) -> str | None:
 SEL_TILE_VIDEO = 'flow-grid-tile-container:has(img[alt="Miniatura de vídeo generada"])'
 SEL_TILE_IMAGE = 'flow-grid-tile-container:has(img[alt*="generada"], img[alt*="Recuadro que muestra la imagen del usuario"])'
 
-def generated_tile(page):
+def generated_tiles(page):
     # Las referencias subidas también tienen Descargar. Solo el resultado
     # generado ofrece Reutilizar petición. Flow ordena de nuevo a antiguo.
     reuse = page.locator('button[aria-label="Reutilizar petición"], button[aria-label="Reuse prompt"]')
-    return page.locator(SEL_TILE_IMAGE).filter(has=reuse).first
+    return page.locator(SEL_TILE_IMAGE).filter(has=reuse)
+
+
+def generated_tile(page):
+    return generated_tiles(page).first
 
 
 RES_MENU_TEXTS = {

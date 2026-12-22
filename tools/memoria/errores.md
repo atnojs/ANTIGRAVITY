@@ -1935,3 +1935,6 @@ Ampliación con datos de la entrada del 2026-10-16:
 
 ### 2026-12-22 · Flow y descarga de resultados
 Flow puede ocultar Descargar incluso tras el hover. Activar una sola vez el botón habilitado del resultado con Reutilizar petición y esperar el evento de descarga. Probar también con una referencia delante del resultado.
+
+### 2026-12-22 · Referencias en la espera de Flow
+La referencia subida comparte el texto alternativo con los resultados y podía ocultar avisos de cuota. Contar solo tarjetas con Reutilizar petición al enviar, esperar y descargar. Probar referencia sola, resultado previo y cuota.
