@@ -36,14 +36,14 @@ import {
   statusFlowJobs, retryFlowJob, deleteFlowJob, cancelFlowJob, downloadFlowJob, fetchFlowBlob,
 } from './flow.js?v=20261220u';
 
-import { bindSmartEdit } from './smart-edit.js?v=20261222smart';
+import { bindSmartEdit } from './smart-edit.js?v=20261222cut';
 import { bindStudio } from './studio-bridge.js?v=20261220u';
 
 const stageInner = $('stageInner');
 const canvasWrap = $('canvasWrap');
 
 /** Sello de versión: se muestra en la ayuda y en la consola para saber qué build corre. */
-const BUILD = 'v1.8 · Edición inteligente por zonas';
+const BUILD = 'v1.8.1 · Transparencia por zonas';
 
 let generationBusy = false;
 let pendingResult = null;

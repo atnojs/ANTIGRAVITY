@@ -1927,3 +1927,8 @@ Ampliación con datos de la entrada del 2026-10-16:
 - Causa. ai.js mantenía el trabajo terminado como activo durante 800 ms.
 - Solución. Liberar el trabajo en finally antes de permitir la siguiente solicitud. Revisar cada combinación de zona y variante antes de enviar.
 - Verificación. Dos zonas y dos variantes producen cuatro solicitudes simuladas. Con dos recortes reales de Flow, la diferencia RGBA fuera de la unión de las máscaras fue cero.
+
+### [2026-12-22] Unified · borrar la zona pintada con transparencia
+- Causa. Una imagen generada sobre una capa opaca no crea un hueco.
+- Solución. Hacer transparente esta zona usa destination-out en una copia de la composición. Oculta los originales al aceptar y selecciona PNG.
+- Verificación. Dos zonas pintadas, borrar la segunda. Alfa 255 y 0 en el PNG, Ctrl+Z devuelve 255 y 255. En una edición mixta solo se envía la instrucción generativa.

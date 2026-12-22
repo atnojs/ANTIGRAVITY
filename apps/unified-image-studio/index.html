@@ -23,7 +23,7 @@
   } catch {}
 </script>
 <script defer src="assets/js/aurora.js?v=20261220a"></script>
-<link rel="stylesheet" href="assets/css/smart-edit.css?v=20261222smart" />
+<link rel="stylesheet" href="assets/css/smart-edit.css?v=20261222cut" />
 </head>
 <body>
 <div id="aurora-bg" hidden aria-hidden="true"><div class="aurora"></div><div class="stars"></div></div>
@@ -412,9 +412,11 @@
                 <button class="btn btn-ghost btn-sm" id="zoneRemove">Quitar zona</button>
               </div>
             <p class="field-note" id="maskStatus" role="status"></p>
+            <button type="button" class="btn btn-ghost btn-block" id="cutZone">Hacer transparente esta zona</button>
+            <p class="field-note">Solo la zona activa · Sin IA. Para borrar el dibujo de la máscara usa Borrar.</p>
             <div class="segmented" id="maskMode" role="group" aria-label="Modo de máscara">
               <button class="seg" data-mode="paint" aria-pressed="true">Pintar</button>
-              <button class="seg" data-mode="erase" aria-pressed="false">Borrar</button>
+              <button class="seg" data-mode="erase" aria-pressed="false">Borrar máscara</button>
             </div>
             <div class="field">
               <label for="brushSize">Tamaño del pincel <span class="mono" id="brushSizeValue">80 px</span></label>
@@ -1110,7 +1112,7 @@
 <input type="file" id="projectInput" accept=".json,application/json" hidden />
 
 <script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
-<script type="module" src="assets/js/app.20261205b.js?v=20261222smart"></script>
+<script type="module" src="assets/js/app.20261205b.js?v=20261222cut"></script>
 <script src="lightbox-zoom.20261026.js" defer></script>
 <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
 <dialog id="flowStudio" aria-label="Flow Studio">

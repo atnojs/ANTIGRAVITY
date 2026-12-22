@@ -28,6 +28,20 @@ function choose(layer,list,index) {
   const [zone]=list.splice(index,1);
   layer.mask={...layer.mask,...zone,active:index,others:list,enabled:!!zone.strokes.length};
 }
+// Solo órdenes explícitas de vaciado. «Cristal transparente» sigue siendo una edición con IA.
+function clearIntent(zone) {
+  const text=zone.prompt.toLowerCase().trim().replace(/[.,;:!¡]/g,' ').replace(/\s+/g,' ').trim();
+  return /^(?:(?:eliminar?|borrar?|quitar?) (?:lo pintado|la zona(?: pintada)?|la seleccion|la selección|el área pintada|el contenido)(?: y)? )?(?:(?:dejar|hacer|volver|deja|haz)(?:lo|la)? (?:la zona |lo pintado |la zona pintada |el fondo )?)?(?:totalmente |completamente )?transparente$/.test(text);
+}
+
+function erase(canvas,mask) {
+  const ctx=canvas.getContext('2d');
+  ctx.save();
+  ctx.globalCompositeOperation='destination-out';
+  ctx.drawImage(mask,0,0);
+  ctx.restore();
+}
+
 function raster(zone,source) {
   const c=surface(source.width,source.height);
   const ctx=c.getContext('2d');
@@ -146,9 +160,15 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
     const value=masked()?list[active].prompt:wholePrompt;
     if(prompt.value!==value) prompt.value=value;
 
-    const count=Number($('editCount').value)*(masked()?list.length:1);
+    $('cutZone').disabled=busy || !usable || !list[active].strokes.length;
+    const edits=masked()?list.filter(z=>!clearIntent(z)).length:1;
+    const count=Number($('editCount').value)*edits;
     $('editCost').textContent=count+' '+(count===1?'solicitud':'solicitudes')+' · '+(masked()?'Una por zona y variante. Si se solapan, prevalece la última.':'Una por variante.');
     $('inpaintBtn').textContent='3 · Preparar '+($('editCount').value==='1'?'edición':$('editCount').value+' variantes');
+    if(masked() && edits<list.length){
+      $('editCost').textContent=count+(count===1?' solicitud':' solicitudes')+' de IA · '+(list.length-edits)+(list.length-edits===1?' zona':' zonas')+' con borrado local.';
+      if(!edits) $('inpaintBtn').textContent='Revisar transparencia';
+    }
     $('inpaintBtn').disabled=busy || (scope.value==='all'?!state.doc?.layers.some(l=>l.visible && l.opacity>0):!usable);
     $('flowEdit').disabled=!state.doc;
   };
@@ -217,11 +237,15 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
       }
       const line=document.createElement('p');
       line.style.borderLeft='4px solid '+color;
-      line.textContent=(mode==='mask'?'Zona '+(i+1)+' · ':'')+t.prompt;
+      line.textContent=(mode==='mask'?'Zona '+(t.number || i+1)+' · ':'')+t.prompt;
       plan.append(line);
     }
     $('editHeading').textContent='Revisar edición · '+label;
     $('editProgress').textContent=total+' '+(total===1?'solicitud':'solicitudes')+' en total. '+(withRef?'Se enviará la referencia. ':'')+'Puede consumir cuota. Mantén esta pestaña abierta.';
+    if(tasks.some(t=>t.clear)) {
+      $('editProgress').textContent=(total ? total+(total===1?' solicitud':' solicitudes')+' de IA. ' : 'Sin IA ni consumo de cuota. ')+'Al aplicar, se ocultarán las capas visibles y se añadirá una copia con transparencia. Las originales se conservan.';
+    }
+    $('editSend').textContent=total?'Generar':'Ver resultado';
     $('editVariants').replaceChildren();
     $('editApply').hidden=true;$('editSend').hidden=false;
     $('editDismiss').textContent='Volver a editar';
@@ -284,23 +308,36 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
       const next=makeImageLayer({name,resourceId:resource.id,x:0,y:0,w:doc.width,h:doc.height});
       state.ui.beforeImage=renderer.snapshotImage();
       mutate('aplicar edición',()=>{
-        if(mode==='layer') {
+        if(preview.cut) {
+          for(const original of doc.layers) original.visible=false;
+          doc.background={type:'transparent',color:'#ffffff'};
+          doc.layers.push(next);
+        } else if(mode==='layer') {
           layer.visible=false;
           doc.layers.splice(doc.layers.indexOf(layer)+1,0,next);
         } else doc.layers.push(next);
       });
+      if(preview.cut){
+        $('exportTransparent').checked=true;
+        document.querySelector('#exportFormat [data-format="image/png"]')?.click();
+      }
       selectLayer(next.id);renderLayers();renderAssets();setEmptyState(false);
       renderer.requestRender('smart-edit');scheduleSave('smart-edit');
       dlg.close();closePanels();toast('Edición añadida como capa. Ctrl+Z deshace el cambio.','ok');
     }catch(e){$('editProgress').textContent=e.message;$('editApply').disabled=false;}
   };
-  $('inpaintBtn').onclick=async()=>{
+  $('inpaintBtn').onclick=()=>prepare(false);
+  $('cutZone').onclick=()=>prepare(true);
+  async function prepare(activeOnly){
     if(busy) return;
     const doc=state.doc,layer=getLayer(),mode=scope.value;
     if(!doc) return;
     if(doc.layers.length>=LIMITS.maxLayers){toast('No queda espacio para otra capa.','warn');return;}
     const list=masked()?structuredClone(zones(layer)):[{prompt:prompt.value}];
-    const variants=Number($('editCount').value);
+    if(activeOnly) list.splice(0,list.length,list[layer.mask.active || 0]);
+    const isClear=zone=>masked() && (activeOnly || clearIntent(zone));
+    const cut=list.some(isClear);
+    const variants=list.every(isClear)?1:Number($('editCount').value);
     const model=modelById(state.ui.model);
     const config={model:state.ui.model,flow:model.provider==='flow',ref,resolution:Number($('editResolution').value)};
     const keep=$('keepPrompt').value.trim(),avoid=$('avoidPrompt').value.trim();
@@ -309,7 +346,7 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
     try {
       const relevant=single()?[layer]:doc.layers.filter(l=>l.visible);
       if(relevant.some(l=>l.type==='image' && !imageFor(l.resourceId))) throw Error('Espera a que se carguen todas las imágenes visibles.');
-      const before=renderer.compositeToCanvas({includeLayers:!single()});
+      const before=renderer.compositeToCanvas({includeLayers:!single(),background:cut && doc.background?.type==='color'?doc.background.color:'transparent'});
       if(single()) {
         renderer.paintLayerOnto(before.getContext('2d'),layer);
         if(layer.mask?.clip && layer.mask.enabled){
@@ -318,12 +355,13 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
         }
       }
       const tasks=list.map((zone,i)=>{
-        if(!zone.prompt.trim()) throw Error(masked()?'Escribe la instrucción de la zona '+(i+1)+'.':'Describe qué quieres cambiar.');
+        if(!isClear(zone) && !zone.prompt.trim()) throw Error(masked()?'Escribe la instrucción de la zona '+(i+1)+'.':'Describe qué quieres cambiar.');
         let box={x:0,y:0,w:doc.width,h:doc.height};
         if(masked() || single()) {
           box=bounds(single()?before:raster(zone,before),masked());
           if(!box) throw Error(single()?'La capa está vacía.':'Pinta la zona '+(i+1)+' antes de continuar.');
         }
+        if(isClear(zone)) return {zone,clear:true,number:activeOnly?(layer.mask.active||0)+1:i+1,prompt:'Borrar los píxeles de la máscara y dejar transparencia real.'};
         const ratio=ratioFor(box.w,box.h);
         box=fitBox(box,ratio);
         const instruction=[zone.prompt.trim(),keep && 'Conserva: '+keep+'.',avoid && 'Evita: '+avoid+'.',
@@ -332,22 +370,25 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
         if(instruction.length>(config.flow?1500:11800)) throw Error('Acorta las instrucciones de la zona '+(i+1)+'. No se ha enviado nada.');
         return {zone,box,ratio,prompt:instruction};
       });
-      if(!server.available || !server.writable) throw Error('Inicia sesión con el candado de la barra superior para editar con IA.');
+      if(!list.every(isClear) && (!server.available || !server.writable)) throw Error('Inicia sesión con el candado de la barra superior para editar con IA.');
       ui();
-      const total=tasks.length*variants;
-      const ok=await review(before,tasks,mode,model.label,total,!!ref);
+      const total=tasks.filter(t=>!t.clear).length*variants;
+      const label=total?model.label:'Transparencia';
+      const ok=await review(before,tasks,mode,label,total,!!ref);
       if(!ok || !running()){finish();return;}
       busy=true;ui();
-      preview={before,doc,layer,mode,label:model.label,stamp:doc.updatedAt,index:0,results:[]};
+      preview={before,doc,layer,mode,label,cut,stamp:doc.updatedAt,index:0,results:[]};
       $('editVariants').replaceChildren();$('editApply').disabled=true;
       $('editDismiss').textContent='Detener siguientes envíos';
-      $('editSplit').value=50;$('editView').hidden=true;
+      $('editApply').textContent=cut?'Aplicar copia con transparencia':'Añadir como capa';
+      $('editSplit').value=cut?0:50;$('editView').hidden=true;
       for(let v=0;v<variants;v++) {
         const after=copy(before), output=surface(doc.width,doc.height);
         for(const [i,task] of tasks.entries()){
           if(!running()) return;
           $('editProgress').textContent=model.label+' · Variante '+(v+1)+' de '+variants+' · '+(mode==='mask'?'Zona '+(i+1)+' de '+tasks.length:'Procesando imagen');
           const mask=mode==='mask'?raster(task.zone,before):null;
+          if(task.clear){erase(after,mask);continue;}
           const image=await request(config,task,after,mask,running);
           if(!running()){image?.close?.();return;}
           const {x,y,w,h}=task.box;
@@ -361,7 +402,7 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
           if(mode==='layer') after.getContext('2d').clearRect(0,0,after.width,after.height);
           after.getContext('2d').drawImage(patch,x,y);
         }
-        const blob=await canvasToBlob(output,'image/png');
+        const blob=await canvasToBlob(cut?after:output,'image/png');
         if(!running()) return;
         const thumb=surface($('editCompare').width,$('editCompare').height);
         thumb.getContext('2d').drawImage(after,0,0,thumb.width,thumb.height);
@@ -376,7 +417,7 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
         };
         $('editVariants').append(btn);btn.click();
       }
-      $('editProgress').textContent='Compara y elige qué variante añadir. El original se conserva.';
+      $('editProgress').textContent=cut?'El damero indica transparencia. Exporta en PNG para conservarla.':'Compara y elige qué variante añadir. El original se conserva.';
     }catch(e){
       if(id!==run)return;
       if(dlg.open)$('editProgress').textContent=e.message;
@@ -384,7 +425,7 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
     }finally{
       if(id===run) {
         finish();
-        if(config.flow && dlg.open) void refreshLibrary();
+        if(!list.every(isClear) && config.flow && dlg.open) void refreshLibrary();
       }
     }
   };

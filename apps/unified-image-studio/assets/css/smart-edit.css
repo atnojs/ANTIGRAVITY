@@ -23,3 +23,7 @@
 #generationGuide summary {font-size:13px;color:var(--cyan);cursor:pointer;padding:6px 0}
 #generationGuide .field,#seriesOptions {margin-top:10px}
 #seriesLines {margin:5px 0}
+
+#cutZone {border-color:#28ccde;color:#b9faff;margin:8px 0}
+#editCompare {background:repeating-conic-gradient(#bbc4ce 0 25%,#edf1f4 0 50%) 0 0/18px 18px}
+#editReview .btn-row button {white-space:normal;height:auto;min-height:36px}
