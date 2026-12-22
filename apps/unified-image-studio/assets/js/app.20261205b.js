@@ -36,14 +36,14 @@ import {
   statusFlowJobs, retryFlowJob, deleteFlowJob, cancelFlowJob, downloadFlowJob, fetchFlowBlob,
 } from './flow.js?v=20261222nb3';
 
-import { bindSmartEdit } from './smart-edit.js?v=20261222nb3';
+import { bindSmartEdit } from './smart-edit.js?v=20261222zones';
 import { bindStudio } from './studio-bridge.js?v=20261220u';
 
 const stageInner = $('stageInner');
 const canvasWrap = $('canvasWrap');
 
 /** Sello de versión: se muestra en la ayuda y en la consola para saber qué build corre. */
-const BUILD = 'v1.8.2 · Nano Banana 3';
+const BUILD = 'v1.8.3 · Edición por zona';
 
 let generationBusy = false;
 let pendingResult = null;

@@ -411,9 +411,10 @@
                 <button class="btn btn-ghost btn-sm" id="zoneAdd">+ Añadir zona</button>
                 <button class="btn btn-ghost btn-sm" id="zoneRemove">Quitar zona</button>
               </div>
+            <button type="button" class="btn btn-ghost btn-block" id="splitStroke" hidden>Separar último trazo en otra zona</button>
             <p class="field-note" id="maskStatus" role="status"></p>
             <button type="button" class="btn btn-ghost btn-block" id="cutZone">Hacer transparente esta zona</button>
-            <p class="field-note">Solo la zona activa · Sin IA. Para borrar el dibujo de la máscara usa Borrar.</p>
+            <p class="field-note">Cada trazo se suma a la zona activa. Para otro cambio, pulsa «+ Añadir zona» antes de pintar.</p>
             <div class="segmented" id="maskMode" role="group" aria-label="Modo de máscara">
               <button class="seg" data-mode="paint" aria-pressed="true">Pintar</button>
               <button class="seg" data-mode="erase" aria-pressed="false">Borrar máscara</button>
@@ -456,7 +457,8 @@
             <select id="editCount"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
             <p class="field-note" id="editCost" role="status"></p>
             <button class="btn btn-primary btn-block" id="inpaintBtn">3 · Preparar edición</button>
-            <p class="field-note">El recorte protege el exterior de las zonas. Conservar y evitar son instrucciones para la IA.</p>
+            <button type="button" class="btn btn-ghost btn-block" id="editAllZones" hidden>Preparar todas las zonas</button>
+            <p class="field-note">Solo se aplican los píxeles de la selección. Comprueba el resultado antes de añadirlo.</p>
             <details><summary>Más herramientas de Flow Studio</summary>
               <p class="field-note">Abre las series, el escalado y el vídeo con una copia del lienzo visible sin máscaras.</p>
               <button type="button" class="btn btn-ghost btn-block" id="flowEdit">Abrir en Flow Studio ↗</button>
@@ -1112,7 +1114,7 @@
 <input type="file" id="projectInput" accept=".json,application/json" hidden />
 
 <script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
-<script type="module" src="assets/js/app.20261205b.js?v=20261222nb3"></script>
+<script type="module" src="assets/js/app.20261205b.js?v=20261222zones"></script>
 <script src="lightbox-zoom.20261026.js" defer></script>
 <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
 <dialog id="flowStudio" aria-label="Flow Studio">

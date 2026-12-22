@@ -1938,3 +1938,6 @@ Flow puede ocultar Descargar incluso tras el hover. Activar una sola vez el bot�
 
 ### 2026-12-22 · Referencias en la espera de Flow
 La referencia subida comparte el texto alternativo con los resultados y podía ocultar avisos de cuota. Contar solo tarjetas con Reutilizar petición al enviar, esperar y descargar. Probar referencia sola, resultado previo y cuota.
+
+### 2026-12-22 · Edición de zonas
+Preparar edición enviaba todas las máscaras y Flow solo recibía el recorte sin guía. Usar por defecto la activa, marcarla en la entrada y comprobar el alfa del resultado sobre las zonas no elegidas. El lote requiere una acción explícita.

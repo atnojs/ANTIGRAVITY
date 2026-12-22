@@ -82,9 +82,21 @@ function drawCover(ctx,image,w,h) {
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function request(config,task,source,mask,running) {
   const {box,ratio,prompt}=task;
-  const images=[crop(source,box).toDataURL()];
+  const input=crop(source,box);
+  if(config.flow && mask) {
+    // Flow admite imágenes de referencia, pero no un canal de máscara separado.
+    const guide=crop(mask,box), ink=guide.getContext('2d');
+    ink.globalCompositeOperation='source-in';
+    ink.fillStyle='#ff00d4';
+    ink.fillRect(0,0,box.w,box.h);
+    const ctx=input.getContext('2d');
+    ctx.globalAlpha=.72;
+    ctx.drawImage(guide,0,0);
+  }
+  const images=[input.toDataURL()];
   if(config.ref) images.push(config.ref);
-  const options={model:config.model,prompt,images};
+  // El agente teclea en Flow. Un salto de línea puede enviar la petición antes de tiempo.
+  const options={model:config.model,prompt:config.flow?prompt.replace(/\s+/g,' ').trim():prompt,images};
   if(config.flow) {
     const [job]=await createFlowImage({...options,ratio,mode:'edit',count:1});
     if(!job?.id) throw Error('Flow no confirmó el trabajo.');
@@ -153,6 +165,9 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
       b.onclick=()=>{if(i!==active) changeZones('seleccionar zona',(_,z)=>i);};
       bar.append(b);
     });
+    const current=list[active];
+    $('splitStroke').hidden=!usable || current.inverted || current.strokes.at(-1)?.mode==='erase' ||
+      current.strokes.filter(stroke=>stroke.mode!=='erase').length<2;
     $('zoneAdd').disabled=!usable;
     $('zoneRemove').disabled=!usable || list.length===1;
     $('zonePromptLabel').textContent=masked()?'2 · Cambio en la zona '+(active+1):'2 · Describe el cambio';
@@ -161,14 +176,16 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
     if(prompt.value!==value) prompt.value=value;
 
     $('cutZone').disabled=busy || !usable || !list[active].strokes.length;
-    const edits=masked()?list.filter(z=>!clearIntent(z)).length:1;
-    const count=Number($('editCount').value)*edits;
-    $('editCost').textContent=count+' '+(count===1?'solicitud':'solicitudes')+' · '+(masked()?'Una por zona y variante. Si se solapan, prevalece la última.':'Una por variante.');
-    $('inpaintBtn').textContent='3 · Preparar '+($('editCount').value==='1'?'edición':$('editCount').value+' variantes');
-    if(masked() && edits<list.length){
-      $('editCost').textContent=count+(count===1?' solicitud':' solicitudes')+' de IA · '+(list.length-edits)+(list.length-edits===1?' zona':' zonas')+' con borrado local.';
-      if(!edits) $('inpaintBtn').textContent='Revisar transparencia';
-    }
+    const count=Number($('editCount').value);
+    const clear=masked() && clearIntent(list[active]);
+    const target=masked()?'zona '+(active+1):'edición';
+    $('inpaintBtn').textContent=(clear?'Revisar transparencia · ':'3 · Preparar ')+target;
+    $('editCost').textContent=(masked()?'Solo zona '+(active+1)+' · ':'')+
+      (clear?'Sin IA':count+(count===1?' solicitud':' solicitudes'));
+    const all=$('editAllZones');
+    all.hidden=!masked() || list.length<2;
+    all.disabled=busy || !usable;
+    if(!all.hidden) all.textContent='Preparar las '+list.length+' zonas · '+count*list.filter(z=>!clearIntent(z)).length+' envíos de IA';
     $('inpaintBtn').disabled=busy || (scope.value==='all'?!state.doc?.layers.some(l=>l.visible && l.opacity>0):!usable);
     $('flowEdit').disabled=!state.doc;
   };
@@ -184,6 +201,11 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
     renderer.requestRender('zones');
     ui();
   }
+  $('splitStroke').onclick=()=>changeZones('separar último trazo',(i,z)=>{
+    const current=z[i], last=current.strokes.at(-1);
+    z[i]={...current,strokes:current.strokes.slice(0,-1)};
+    return z.push({strokes:[last],inverted:false,prompt:''})-1;
+  });
   $('zoneAdd').onclick=()=>changeZones('añadir zona',(_,z)=>z.push({strokes:[],inverted:false,prompt:''})-1);
   $('zoneRemove').onclick=()=>changeZones('eliminar zona',(i,z)=>{z.splice(i,1);return Math.min(i,z.length-1);});
   prompt.oninput=()=>{
@@ -328,14 +350,16 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
   };
   $('inpaintBtn').onclick=()=>prepare(false);
   $('cutZone').onclick=()=>prepare(true);
-  async function prepare(activeOnly){
+  $('editAllZones').onclick=()=>prepare(false,true);
+  async function prepare(forceClear,allZones=false){
     if(busy) return;
     const doc=state.doc,layer=getLayer(),mode=scope.value;
     if(!doc) return;
     if(doc.layers.length>=LIMITS.maxLayers){toast('No queda espacio para otra capa.','warn');return;}
-    const list=masked()?structuredClone(zones(layer)):[{prompt:prompt.value}];
-    if(activeOnly) list.splice(0,list.length,list[layer.mask.active || 0]);
-    const isClear=zone=>masked() && (activeOnly || clearIntent(zone));
+    const active=layer?.mask?.active || 0;
+    const selected=masked()?zones(layer):[{prompt:prompt.value}];
+    const list=structuredClone(allZones?selected:[selected[masked()?active:0]]);
+    const isClear=zone=>masked() && (forceClear || clearIntent(zone));
     const cut=list.some(isClear);
     const variants=list.every(isClear)?1:Number($('editCount').value);
     const model=modelById(state.ui.model);
@@ -355,20 +379,22 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
         }
       }
       const tasks=list.map((zone,i)=>{
-        if(!isClear(zone) && !zone.prompt.trim()) throw Error(masked()?'Escribe la instrucción de la zona '+(i+1)+'.':'Describe qué quieres cambiar.');
+        const number=(allZones?i:active)+1;
+        if(!isClear(zone) && !zone.prompt.trim()) throw Error(masked()?'Escribe la instrucción de la zona '+number+'.':'Describe qué quieres cambiar.');
         let box={x:0,y:0,w:doc.width,h:doc.height};
         if(masked() || single()) {
           box=bounds(single()?before:raster(zone,before),masked());
-          if(!box) throw Error(single()?'La capa está vacía.':'Pinta la zona '+(i+1)+' antes de continuar.');
+          if(!box) throw Error(single()?'La capa está vacía.':'Pinta la zona '+number+' antes de continuar.');
         }
-        if(isClear(zone)) return {zone,clear:true,number:activeOnly?(layer.mask.active||0)+1:i+1,prompt:'Borrar los píxeles de la máscara y dejar transparencia real.'};
+        if(isClear(zone)) return {zone,clear:true,number,prompt:'Borrar los píxeles de la máscara y dejar transparencia real.'};
         const ratio=ratioFor(box.w,box.h);
         box=fitBox(box,ratio);
         const instruction=[zone.prompt.trim(),keep && 'Conserva: '+keep+'.',avoid && 'Evita: '+avoid+'.',
           ref && 'Edita la primera imagen. Usa la segunda solo como referencia de '+$('editRefRole').value+'.',
+          masked() && config.flow && 'La marca magenta de la primera imagen delimita la única zona editable. Sustituye la marca por el cambio solicitado. Ajusta el motivo completo dentro de esa silueta, sin dejar magenta ni bordes. Conserva el estilo del entorno.',
           masked() && 'Mantén el encuadre y la posición de los elementos.'].filter(Boolean).join('\n');
-        if(instruction.length>(config.flow?1500:11800)) throw Error('Acorta las instrucciones de la zona '+(i+1)+'. No se ha enviado nada.');
-        return {zone,box,ratio,prompt:instruction};
+        if(instruction.length>(config.flow?1500:11800)) throw Error('Acorta las instrucciones de la zona '+number+'. No se ha enviado nada.');
+        return {zone,number,box,ratio,prompt:instruction};
       });
       if(!list.every(isClear) && (!server.available || !server.writable)) throw Error('Inicia sesión con el candado de la barra superior para editar con IA.');
       ui();
@@ -381,15 +407,15 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
       $('editVariants').replaceChildren();$('editApply').disabled=true;
       $('editDismiss').textContent='Detener siguientes envíos';
       $('editApply').textContent=cut?'Aplicar copia con transparencia':'Añadir como capa';
-      $('editSplit').value=cut?0:50;$('editView').hidden=true;
+      $('editSplit').value=cut || mode==='mask'?0:50;$('editView').hidden=true;
       for(let v=0;v<variants;v++) {
         const after=copy(before), output=surface(doc.width,doc.height);
         for(const [i,task] of tasks.entries()){
           if(!running()) return;
-          $('editProgress').textContent=model.label+' · Variante '+(v+1)+' de '+variants+' · '+(mode==='mask'?'Zona '+(i+1)+' de '+tasks.length:'Procesando imagen');
+          $('editProgress').textContent=model.label+' · Variante '+(v+1)+' de '+variants+' · '+(mode==='mask'?'Zona '+task.number:'Procesando imagen');
           const mask=mode==='mask'?raster(task.zone,before):null;
           if(task.clear){erase(after,mask);continue;}
-          const image=await request(config,task,after,mask,running);
+          const image=await request(config,task,before,mask,running);
           if(!running()){image?.close?.();return;}
           const {x,y,w,h}=task.box;
           const patch=surface(w,h),ctx=patch.getContext('2d');
