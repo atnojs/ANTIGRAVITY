@@ -11,6 +11,8 @@ UI 2026-09 (flow.google.com):
 import os
 from pathlib import Path
 
+from playwright.async_api import TimeoutError as PlaywrightTimeoutError
+
 from .browser import get_page
 
 # Flow sirve JPEG aunque el archivo se pida como .png. Detectamos el formato
@@ -174,9 +176,20 @@ async def download_latest(output_path: str, resolution: str = "1K", is_video: bo
         await tile.hover(timeout=15000)
         button = tile.locator('button[aria-label="Descargar"], button[aria-label="Download"]').first
         if await button.count():
-            async with page.expect_download(timeout=45000) as event:
-                await button.click(timeout=5000)
-            download = await event.value
+            try:
+                # Flow puede mantener los controles ocultos incluso tras el hover.
+                # Activar una sola vez el control habilitado del resultado.
+                async with page.expect_download(timeout=45000) as event:
+                    await button.evaluate("""el => {
+                        if (el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+                        el.click();
+                    }""", timeout=10000)
+                download = await event.value
+            except PlaywrightTimeoutError:
+                raise RuntimeError(
+                    "Flow ya generó la imagen, pero no inició la descarga. "
+                    "Abre el proyecto en Google Flow para recuperarla sin volver a generar."
+                ) from None
             body = (await download.path()).read_bytes()
     if body is None:
         url = await (_capture_video_url(page) if is_video else _capture_image_url(page, resolution))

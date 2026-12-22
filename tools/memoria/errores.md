@@ -1932,3 +1932,6 @@ Ampliación con datos de la entrada del 2026-10-16:
 - Causa. Una imagen generada sobre una capa opaca no crea un hueco.
 - Solución. Hacer transparente esta zona usa destination-out en una copia de la composición. Oculta los originales al aceptar y selecciona PNG.
 - Verificación. Dos zonas pintadas, borrar la segunda. Alfa 255 y 0 en el PNG, Ctrl+Z devuelve 255 y 255. En una edición mixta solo se envía la instrucción generativa.
+
+### 2026-12-22 · Flow y descarga de resultados
+Flow puede ocultar Descargar incluso tras el hover. Activar una sola vez el botón habilitado del resultado con Reutilizar petición y esperar el evento de descarga. Probar también con una referencia delante del resultado.

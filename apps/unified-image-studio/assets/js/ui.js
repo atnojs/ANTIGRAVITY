@@ -7,7 +7,7 @@ import {
   moveLayerTo, mutate, getResource, fmtDate, fmtBytes, canUndo, canRedo,
   clamp, LIMITS,
 } from './core.20261205.js?v=1';
-import { modelById, catalog } from './ai.js?v=20261222smart';
+import { modelById, catalog } from './ai.js?v=20261222nb3';
 
 export const $ = (id) => document.getElementById(id);
 export const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));

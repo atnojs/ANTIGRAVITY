@@ -1,10 +1,10 @@
 import {state, LIMITS, on, getLayer, mutate, markDirty, addResource, makeImageLayer, selectLayer, imageFor} from './core.20261205.js?v=1';
 import {renderer, paintStroke} from './render.js?v=20261220u';
 import {server, scheduleSave} from './persist.js?v=20261220u';
-import {modelById, generate} from './ai.js?v=20261222smart';
-import {createFlowImage, statusFlowJobs, fetchFlowBlob} from './flow.js?v=20261220u';
+import {modelById, generate} from './ai.js?v=20261222nb3';
+import {createFlowImage, statusFlowJobs, fetchFlowBlob} from './flow.js?v=20261222nb3';
 import {canvasToBlob} from './exporter.js?v=20261220u';
-import {$, toast, renderLayers, renderAssets, setEmptyState} from './ui.js?v=20261222smart';
+import {$, toast, renderLayers, renderAssets, setEmptyState} from './ui.js?v=20261222nb3';
 
 function surface(w,h) {
   const c=document.createElement('canvas');

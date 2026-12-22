@@ -17,7 +17,7 @@ import {
   renderLayers, renderLayerProps, renderRefs, renderVersions, renderProjects, renderAssets,
   renderRecipes, setActiveModel, switchLeftTab, switchRightTab, setToolUI, paintStorageInfo,
   pintarRellenoRango, sincronizarRangos,
-} from './ui.js?v=20261222smart';
+} from './ui.js?v=20261222nb3';
 import {
   server, saveNow, scheduleSave, listProjects, loadProject, deleteProject, saveVersion,
   listVersions, deleteVersion, storageInfo, clearLocalCache, uploadResource, lastProjectId, idb,
@@ -29,21 +29,21 @@ import {
 import {
   MODELS, modelById, loadCatalog, catalog, generate,
   recoverPendingJobs, resumeJob, resourceToDataUrl, clearDataUrlCache, onJob, currentJob,
-} from './ai.js?v=20261222smart';
+} from './ai.js?v=20261222nb3';
 import {
   FLOW_IMAGE_RATIOS, DEFAULT_FLOW_VIDEO_MODEL,
   flowState, refreshFlowState, listFlowJobs, createFlowImage, createFlowVideo,
   statusFlowJobs, retryFlowJob, deleteFlowJob, cancelFlowJob, downloadFlowJob, fetchFlowBlob,
-} from './flow.js?v=20261220u';
+} from './flow.js?v=20261222nb3';
 
-import { bindSmartEdit } from './smart-edit.js?v=20261222cut';
+import { bindSmartEdit } from './smart-edit.js?v=20261222nb3';
 import { bindStudio } from './studio-bridge.js?v=20261220u';
 
 const stageInner = $('stageInner');
 const canvasWrap = $('canvasWrap');
 
 /** Sello de versión: se muestra en la ayuda y en la consola para saber qué build corre. */
-const BUILD = 'v1.8.1 · Transparencia por zonas';
+const BUILD = 'v1.8.2 · Nano Banana 3';
 
 let generationBusy = false;
 let pendingResult = null;
@@ -71,11 +71,7 @@ async function boot() {
   bindExport();
   bindMisc();
 
-  // Migración de default: quien tuviera guardado un modelo antiguo pasa a Flow Lite.
-  if (['flow-nano-banana-2', 'openai-image-2-low', 'flux-quality'].includes(state.ui.model)) {
-    state.ui.model = 'flow-nano-banana-2-lite';
-  }
-  setActiveModel(state.ui.model);
+  setActiveModel('flow-nano-banana-3');
   switchLeftTab('generate');
   switchRightTab('layers');
   renderRecipes(loadRecipes());

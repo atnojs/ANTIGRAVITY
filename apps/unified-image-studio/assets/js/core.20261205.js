@@ -61,7 +61,7 @@ export const state = {
     maskMode: 'paint',
     brushSize: 80,
     brushHardness: 80,
-    model: 'flow-nano-banana-2-lite',
+    model: 'flow-nano-banana-3',
     aspect: '1:1',
     resolution: 1024,
     refs: [],

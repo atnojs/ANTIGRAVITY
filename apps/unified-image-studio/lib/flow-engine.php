@@ -61,7 +61,7 @@ function uis_flow_video_models(): array
 }
 
 /** Modelo inicial al empezar un trabajo nuevo: Nano Banana 2. */
-const UIS_FLOW_DEFAULT_IMAGE_MODEL = 'flow-nano-banana-2';
+const UIS_FLOW_DEFAULT_IMAGE_MODEL = 'flow-nano-banana-3';
 const UIS_FLOW_DEFAULT_VIDEO_MODEL = 'veo-3.1-lite';
 
 function uis_flow_image_ratios(): array
