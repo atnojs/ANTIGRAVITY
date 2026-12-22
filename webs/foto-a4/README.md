@@ -9,14 +9,18 @@ Pensada para usarse desde el móvil: el lienzo ocupa siempre el ancho de la pant
 
 1. **Añadir fotos** (también puedes arrastrarlas o pegarlas con Ctrl+V).
 2. Mueve la foto con el dedo, escala con los tiradores y gira con el círculo superior.
-3. Al seleccionar una foto aparece una barra abajo con espejo horizontal, espejo vertical,
-   girar 90°, traer al frente, enviar al fondo, duplicar y eliminar.
-4. **Imprimir** abre el diálogo del móvil: elige la impresora, papel A4, márgenes «ninguno»
+3. Al seleccionar una foto aparecen sus propiedades debajo del folio: espejo H/V, girar 90°,
+   ajustar, cubrir, centrar, al frente, al fondo, duplicar y eliminar.
+4. Para quitar **solo una foto**, pulsa la **papelera** de su miniatura en **Imágenes**
+   (o selecciónala y usa **Eliminar** / la tecla **Supr**). **Vaciar lienzo** quita todas
+   las fotos de una vez y **Deshacer** recupera el último cambio.
+5. **Imprimir** abre el diálogo del móvil: elige la impresora, papel A4, márgenes «ninguno»
    y escala 100 %.
 
 ## Qué incluye
 
 - Varias fotos en el mismo folio, cada una independiente y con su orden de capa.
+- Borrado individual con la papelera de cada miniatura, además de «Vaciar lienzo».
 - Tiradores en esquinas (proporcional) y lados (estiran un eje); giro con imán a 0/90/180/270°.
 - Espejo horizontal y vertical por foto.
 - Exportar **PDF** y **PNG** a 300 ppp (2480 × 3508 px).
