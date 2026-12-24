@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-24 (5) — `apps/anadir_enlaces`: el cursor sigue visible al añadir enlaces
+
+- **Petición:** «cuando el campo de los enlaces se llena aparece la barra lateral… quiero que al añadir enlaces siempre sea visible el último añadido, o sea que el deslizador se mueva solo de tal forma que el cursor siempre visible».
+- **Cambio:** `caretIntoView()` en `apps/anadir_enlaces/index.html`: espejo del textarea para medir la línea del cursor y ajuste de `scrollTop` en cada `input` (pegar o escribir). No cambia el salto al pegar ni el resto.
+- **Verificación:** 76/76 en Chrome real sobre producción; pegar 14 URLs → scrollTop 196 = 384−188, cursor 676/676 al final; escribir al final lo mantiene; biblioteca 145 intacta; Lighthouse 100/100/100/100; captura 09-prod-scroll-1440.png.
+- **Commit:** `da677a49`.
+
 ## 2026-12-24 (4) — `apps/anadir_enlaces`: botón «Salir de edición»
 
 - **Petición:** «añade otro botón para salir del modo edición de la app: enlaces_varios».
