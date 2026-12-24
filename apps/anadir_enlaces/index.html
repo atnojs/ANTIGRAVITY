@@ -295,6 +295,7 @@
 
     <div class="row">
       <button type="button" class="ghost" id="authBtn" aria-haspopup="dialog">Contraseña de edición</button>
+      <button type="button" class="ghost" id="logoutBtn">Salir de edición</button>
       <button type="button" class="primary" id="processBtn">Procesar enlaces</button>
     </div>
 
@@ -346,7 +347,8 @@
       processBtn=$("processBtn"), saveBtn=$("saveBtn"), reviewEl=$("review"),
       itemsEl=$("items"), chipsEl=$("chips");
   var authBtn=$("authBtn"), authDialog=$("authDialog"), authForm=$("authForm"),
-      authPass=$("authPass"), authError=$("authError"), authSubmit=$("authSubmit"), authCancel=$("authCancel");
+      authPass=$("authPass"), authError=$("authError"), authSubmit=$("authSubmit"), authCancel=$("authCancel"),
+      logoutBtn=$("logoutBtn");
 
   var baseState=null, baseUpdatedAt=null, items=[], busy=false, saved=false;
 
@@ -861,6 +863,20 @@
           : friendlyError(err));
         authPass.select();
       });
+  });
+
+  logoutBtn.addEventListener("click", function(){
+    if(busy || authBusy || logoutBtn.disabled) return;
+    logoutBtn.disabled=true;
+    api("logout",{body:{}})
+      .then(function(){
+        baseState=null; baseUpdatedAt=null; items=[]; saved=false;
+        reviewEl.className="review"; itemsEl.innerHTML=""; chipsEl.innerHTML="";
+        setBusy(false);
+        setStatus("<strong>Edición cerrada.</strong> Ya no se puede leer ni guardar la biblioteca hasta volver a desbloquearla con la contraseña.","ok");
+      })
+      .catch(function(err){ setStatus(esc(friendlyError(err)),"error"); })
+      .then(function(){ logoutBtn.disabled=false; });
   });
 
   updateCount();
