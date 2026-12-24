@@ -305,9 +305,11 @@
 
   /* ---------- título y portada ---------- */
   function youtubeTitle(url){
-    return fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent(url))
+    /* La CSP del sitio no deja llamar a youtube.com desde el navegador:
+       el oEmbed se pide al PHP de este mismo directorio (solo YouTube). */
+    return fetch("oembed.php?url="+encodeURIComponent(url), {cache:"no-store"})
       .then(function(r){ if(!r.ok) throw new Error("oembed"); return r.json(); })
-      .then(function(d){ return { title:(d.title||"").trim(), author:(d.author_name||"").trim() }; })
+      .then(function(d){ return { title:String((d && d.title)||"").trim(), author:String((d && d.author)||"").trim() }; })
       .catch(function(){ return { title:"", author:"" }; });
   }
   function checkYoutubeThumb(id){
