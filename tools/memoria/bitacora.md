@@ -5,6 +5,14 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-24 (4) — `apps/anadir_enlaces`: botón «Salir de edición»
+
+- **Petición:** «añade otro botón para salir del modo edición de la app: enlaces_varios».
+- **Cambio:** botón `#logoutBtn` «Salir de edición» en la fila de acciones; llama a `api("logout",{body:{}})` (POST a `../enlaces_varios/api.php?action=logout`), limpia `baseState`/revisión y anuncia «Edición cerrada»; deja `canEdit=false`.
+- **Verificación:** 72/72 en Chrome real sobre producción (incluye logout real 200, revisión limpia, guardar deshabilitado, botón reutilizable, `state.canEdit=false`), biblioteca 137 intacta; Lighthouse 100/100/100/100 en escritorio y móvil, captura `08-prod-logout-1440.png`. Evidencias en `tools/evidencias/2026-12-24-anadir-enlaces/`.
+- **Commit:** `bfeda602`.
+- **Límite:** login/save con sesión real no probados (requiere la contraseña del dueño).
+
 ## 2026-12-24 (3) — `apps/anadir_enlaces`: popup de contraseña de edición y fuera la descarga
 
 - **Petición:** «elimina lo de descargar la app y genera un botón que al clicar aparezca el popup de poner la contraseña de edición de la app: enlaces-varios».
