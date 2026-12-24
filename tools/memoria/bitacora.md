@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-24 (8) — `apps/enlaces_varios`: iluminar la carpeta del enlace al pasar el ratón en edición
+
+- **Petición:** «quiero que en modo edición también se ilumine la carpeta donde se encuentra el enlace al pasar el raton».
+- **Cambio:** `apps/enlaces_varios/index.html`: `bindFolderHint(card, card.dataset.category)` se ejecuta siempre (antes solo si `!serverMeta.canEdit`). En edición se mantiene la tarjeta plana (sin 3D); el foco también ilumina la carpeta.
+- **Verificación:** 19/19 en Chrome real sobre producción (lectura y edición, hover/focus/leave, carpeta exacta, otra categoría, 390px, estado real intacto 148 vídeos). Evidencias en `tools/evidencias/2026-12-24-enlaces-varios-hover-edicion/`; captura `02-edicion-hover-vista.png`. Lighthouse 98/100/80 con 2 incidencias preexistentes (heading-order, meta-description).
+- **Commit:** `d395ce25`.
+
 ## 2026-12-24 (7) — `apps/anadir_enlaces`: se retira la rejilla de 5 columnas (era de otra app); se conservan IA y cursor
 
 - **Petición:** «olvida lo de los 5 galletas por línea, es de otra app. haz solo lo del botón y el modelo».
