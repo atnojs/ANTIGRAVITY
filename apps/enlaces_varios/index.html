@@ -914,7 +914,7 @@
 
   /* ---------- Estado ---------- */
   var state = { videos:[], categories:DEFAULT_CATS.slice() };
-  var view = { folder:"all", platform:"all", query:"" };
+  var view = { newestFirst:false, folder:"all", platform:"all", query:"" };
   var serverMeta = {
     loading:true, connected:true, authConfigured:true, canEdit:false,
     updatedAt:0, pendingSaves:0, lastSavedAt:null, lastError:null
@@ -1387,10 +1387,18 @@
   function renderFolders(){
     var c=counts(), html="";
     html+=virtualFolderHtml("all","Todos los vídeos","all","#2ee8ff",c.all);
+    html+='<div class="folder-row"><button type="button" id="sort-newest" class="folder'+(view.newestFirst?" active":"")+'" style="--fc:#2ee8ff" aria-pressed="'+view.newestFirst+'" title="Ordenar por fecha de alta">'+
+      '<span class="f-ico">'+icon("clock",18)+'</span><span class="f-name">Más recientes primero</span></button></div>';
     state.categories.forEach(function(cat){ html+=userFolderHtml(cat,c[cat.id]||0); });
     $("folder-list").innerHTML=html;
+    $("sort-newest").addEventListener("mousemove",spotlight);
+    $("sort-newest").addEventListener("click",function(){
+      view.newestFirst=!view.newestFirst;
+      render();
+      $("sort-newest").focus({preventScroll:true});
+    });
 
-    Array.prototype.forEach.call($("folder-list").querySelectorAll(".folder"),function(btn){
+    Array.prototype.forEach.call($("folder-list").querySelectorAll("[data-folder]"),function(btn){
       btn.addEventListener("click",function(){ view.folder=btn.dataset.folder; render(); });
       btn.addEventListener("mousemove",spotlight);
     });
@@ -1430,7 +1438,7 @@
   }
 
   function canDragVideos(){
-    return serverMeta.canEdit && !view.query.trim();
+    return serverMeta.canEdit && !view.newestFirst && !view.query.trim();
   }
 
   function visibleVideos(){
@@ -1443,7 +1451,9 @@
       })
       .filter(function(o){ return view.platform==="all" || o.v.platform===view.platform; });
 
-    if(view.query.trim()){
+    if(view.newestFirst){
+      list.sort(function(a,b){ return b.v.createdAt-a.v.createdAt || a.idx-b.idx; });
+    }else if(view.query.trim()){
       list.sort(function(a,b){ return b.score-a.score || a.idx-b.idx; });
     }
     return list;
