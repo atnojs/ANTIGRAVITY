@@ -5,6 +5,14 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-24 (3) — `apps/anadir_enlaces`: popup de contraseña de edición y fuera la descarga
+
+- **Petición:** «elimina lo de descargar la app y genera un botón que al clicar aparezca el popup de poner la contraseña de edición de la app: enlaces-varios».
+- **Cambio:** `apps/anadir_enlaces/index.html`: fuera `#downloadBtn`, `<footer>` (enlace) y su JS de descarga; botón `#authBtn` «Contraseña de edición» junto a «Procesar enlaces» que abre un `<dialog>` modal con `<input type=password>`, Cancelar/Escape, foco inicial en el campo y error en línea. Envía la contraseña a `../enlaces_varios/api.php?action=login` (mismo origen); éxito → cierra y anuncia «Edición desbloqueada». El 401 ahora remite al botón.
+- **Verificación:** 67/67 en Chrome real sobre producción (popup, 403 real, vacío, Escape/Cancelar/foco, login correcto simulado, 401, revisión, biblioteca 137 intacta), Lighthouse 100/100/100/100 escritorio y móvil, popup 362 px a 390 sin scroll, capturas 02–07. Evidencias `tools/evidencias/2026-12-24-anadir-enlaces/`.
+- **Commit:** `9bffcb5d` (HEAD = origin/main).
+- **Límite:** login y save con sesión real no probados (requiere la contraseña del dueño).
+
 ## 2026-12-24 (2) — `apps/anadir_enlaces`: Aurora, formulario simplificado y salto al pegar URL
 
 - **Petición:** «edita la app y elimina todo lo que te he marcado en rojo» (cabecera, campo de contraseña, aviso); «cuando pegue una URL el cursor se sitúe en el siguiente renglón»; «edita el estilo según esta skill» (`SKILL_ESTILO_ENLACES_VARIOS.md`).
