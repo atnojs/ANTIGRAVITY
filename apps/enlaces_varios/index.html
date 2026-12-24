@@ -1739,7 +1739,7 @@
         }
       });
 
-      if(!serverMeta.canEdit) bindFolderHint(card,card.dataset.category);
+      bindFolderHint(card,card.dataset.category);
       /* Flotación 3D reactiva al ratón + spotlight cian */
       card.addEventListener("mousemove",function(e){
         if(serverMeta.canEdit || dragState.kind) return;
