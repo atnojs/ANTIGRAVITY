@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-24 (7) — `apps/anadir_enlaces`: se retira la rejilla de 5 columnas (era de otra app); se conservan IA y cursor
+
+- **Petición:** «olvida lo de los 5 galletas por línea, es de otra app. haz solo lo del botón y el modelo».
+- **Cambio:** revertido en `apps/anadir_enlaces/index.html` solo el CSS de rejilla (vuelve `.items`/`.item` de `da677a49`). Se mantienen `clasificar.php`, el prompt afinado y el cursor de mano sin `translateY`.
+- **Verificación:** 85/85 en Chrome real sobre producción; `grid-template-columns` del artículo = 2 pistas (tarjeta de siempre); títulos sin recorte; cursor 200/200; IA por índice (simulada) y prueba real 15 asignaciones / 12 coincidencias; Lighthouse 100/100/100/100; biblioteca 148 intacta.
+- **Commit:** `f1ba7b61`.
+
 ## 2026-12-24 (6) — `apps/anadir_enlaces`: IA para las carpetas, 5 tarjetas por línea y cursor de mano en todo el botón
 
 - **Petición:** el botón de procesar enlaces no muestra la mano más que en una esquina; el modelo que decide la carpeta mete todos los enlaces en Recursos web; quiere que el modelo haga un buen trabajo; y ver 5 tarjetas (decía «galletas») por línea.
