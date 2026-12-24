@@ -5,6 +5,14 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-24 (6) — `apps/anadir_enlaces`: IA para las carpetas, 5 tarjetas por línea y cursor de mano en todo el botón
+
+- **Petición:** el botón de procesar enlaces no muestra la mano más que en una esquina; el modelo que decide la carpeta mete todos los enlaces en Recursos web; quiere que el modelo haga un buen trabajo; y ver 5 tarjetas (decía «galletas») por línea.
+- **Cambio:** `apps/anadir_enlaces/clasificar.php` (nuevo) llama a `xiaomi/mimo-v2.6-pro` vía OpenRouter (clave R de servidor) con las carpetas reales y título/autor/URL; solo con sesión de edición; salida validada contra ids; el frontend aplica por índice y conserva la heurística como respaldo. `.items` pasa a 5 columnas (3/2/1 según ancho); botones sin `translateY` en hover (cursor `pointer` en todo el interior). Prompt afinado (hashtags y carpetas específicas).
+- **Verificación:** 87/87 en Chrome real sobre producción; muestra de cursor 200/200; 5 tarjetas por fila a 1440 y 3/2/1 a 1049/860/700; prueba real del clasificador con sesión autorizada: 15 asignaciones, 12 coinciden con la categoría actual (reparto ia 1, postres 4, tecnología 2, música 2, comida 3, recursos web 3); Lighthouse 100/100/100/100; biblioteca 148 intacta. Captura 05 (5 columnas). Evidencias en `tools/evidencias/2026-12-24-anadir-enlaces/`.
+- **Commits:** `bc6b4337`, `29b9c478`.
+- **Límite:** save con la contraseña del dueño desde el navegador no probado (sí el clasificador con la sesión autorizada).
+
 ## 2026-12-24 (5) — `apps/anadir_enlaces`: el cursor sigue visible al añadir enlaces
 
 - **Petición:** «cuando el campo de los enlaces se llena aparece la barra lateral… quiero que al añadir enlaces siempre sea visible el último añadido, o sea que el deslizador se mueva solo de tal forma que el cursor siempre visible».
