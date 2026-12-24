@@ -374,7 +374,45 @@
     var n = extractUrls(linksEl.value).length;
     countEl.innerHTML = n ? "Se han detectado <strong>"+n+"</strong> enlace"+(n===1?"":"s")+" en el texto pegado." : "";
   }
-  linksEl.addEventListener("input", updateCount);
+  /* Mantiene visible el cursor / último renglón añadido dentro del textarea. */
+  function caretIntoView(){
+    if(!linksEl.value || document.activeElement!==linksEl) return;
+    var cs=getComputedStyle(linksEl);
+    var mirror=document.createElement("div");
+    mirror.style.cssText="position:absolute;top:-9999px;left:-9999px;visibility:hidden;pointer-events:none;";
+    mirror.style.width=linksEl.clientWidth+"px";
+    mirror.style.boxSizing="border-box";
+    mirror.style.whiteSpace="pre-wrap";
+    mirror.style.wordBreak=cs.wordBreak || "break-all";
+    mirror.style.overflowWrap=cs.overflowWrap || "break-word";
+    mirror.style.fontFamily=cs.fontFamily;
+    mirror.style.fontSize=cs.fontSize;
+    mirror.style.fontWeight=cs.fontWeight;
+    mirror.style.fontStyle=cs.fontStyle;
+    mirror.style.lineHeight=cs.lineHeight;
+    mirror.style.letterSpacing=cs.letterSpacing;
+    mirror.style.paddingTop=cs.paddingTop;
+    mirror.style.paddingRight=cs.paddingRight;
+    mirror.style.paddingBottom=cs.paddingBottom;
+    mirror.style.paddingLeft=cs.paddingLeft;
+    mirror.style.tabSize=cs.tabSize;
+    mirror.textContent=linksEl.value.slice(0,linksEl.selectionEnd);
+    var mark=document.createElement("span");
+    mark.textContent="\u200b";
+    mirror.appendChild(mark);
+    document.body.appendChild(mirror);
+    var top=mark.offsetTop;
+    var lineH=parseFloat(cs.lineHeight)||24;
+    var padTop=parseFloat(cs.paddingTop)||0, padBot=parseFloat(cs.paddingBottom)||0;
+    var viewTop=linksEl.scrollTop, viewBottom=viewTop+linksEl.clientHeight;
+    if(top < viewTop+padTop){
+      linksEl.scrollTop=Math.max(0, top-padTop);
+    } else if(top+lineH > viewBottom-padBot){
+      linksEl.scrollTop=top+lineH-linksEl.clientHeight+padBot;
+    }
+    mirror.parentNode.removeChild(mirror);
+  }
+  linksEl.addEventListener("input", function(){ updateCount(); caretIntoView(); });
 
   /* Al pegar una URL (o varias), el cursor queda en el renglón siguiente. */
   linksEl.addEventListener("paste", function(ev){
