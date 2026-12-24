@@ -5,6 +5,14 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-24 (2) — `apps/anadir_enlaces`: Aurora, formulario simplificado y salto al pegar URL
+
+- **Petición:** «edita la app y elimina todo lo que te he marcado en rojo» (cabecera, campo de contraseña, aviso); «cuando pegue una URL el cursor se sitúe en el siguiente renglón»; «edita el estilo según esta skill» (`SKILL_ESTILO_ENLACES_VARIOS.md`).
+- **Cambio:** `apps/anadir_enlaces/index.html`: fuera cabecera grande, bloque de contraseña y aviso; marca compacta h1 16 px; fondo Aurora (2 canvas semilla 879 + estrellas), marco 1590/97vh radio 20, cristal 13 px blur 11, degradado 115°, Arial. Login por la sesión ya abierta en Enlaces varios (sin campo de contraseña; el 401 explica cómo abrir «Modo edición»). Pegar URL o lista añade salto final y deja el cursor en el renglón siguiente; texto sin URL no cambia. Chips con separación.
+- **Verificación:** 56/56 comprobaciones en Chrome real sobre producción; pegado con Ctrl+V de 1 y 2 URLs, revisión nuevo+duplicado, 401 sin sesión, biblioteca intacta (136 vídeos), descarga 37.713 B, Lighthouse 100/100/100 (escritorio y móvil), sin scroll horizontal 390…1440 y reduced-motion. Evidencias `tools/evidencias/2026-12-24-anadir-enlaces/`.
+- **Commits:** `76c87551`, `f6ebb05e` (HEAD = origin/main).
+- **Límite:** save con sesión real no probado (requiere que el dueño abra Modo edición).
+
 ## 2026-12-24 — `apps/anadir_enlaces`: publicar la app de Añadir enlaces
 
 - **Petición:** «sube esta app: anadir-enlaces.html que se encuentra en Descargas» (`D:\Descargas\anadir-enlaces.html`).
