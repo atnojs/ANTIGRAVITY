@@ -5,6 +5,14 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-24 — `apps/anadir_enlaces`: publicar la app de Añadir enlaces
+
+- **Petición:** «sube esta app: anadir-enlaces.html que se encuentra en Descargas» (`D:\Descargas\anadir-enlaces.html`).
+- **Cambio:** creada `apps/anadir_enlaces/index.html` a partir del HTML de Descargas (solo ajustes mínimos: `meta description`, `theme-color`, `aria-busy` y `rel="noopener noreferrer"`). Añadido `apps/anadir_enlaces/oembed.php` porque la CSP del sitio bloquea `fetch` a `youtube.com/oembed`: el PHP consulta oEmbed solo para URLs de YouTube con ID válido. La app usa la API de `enlaces_varios` (`../enlaces_varios/api.php`).
+- **Verificación:** producción `https://atnojs.es/apps/anadir_enlaces/` sirve el HTML del commit (SHA-256 idéntico); Playwright Chrome a 1440/768/390, 36/36 comprobaciones, 0 errores de consola en la carga; sin sesión la API real rechaza 401 y la biblioteca queda intacta (136 vídeos, updatedAt igual); título y miniatura reales de YouTube vía oEmbed; descarga HTML válida en disco (33.614 B). Evidencias en `tools/evidencias/2026-12-24-anadir-enlaces/`.
+- **Commits:** `cf42e9fd` (alta), `58afae88` (oEmbed por CSP).
+- **Límite declarado:** no se probó el guardado con sesión real (requiere la contraseña de edición del dueño); la ruta de guardado sin sesión se comprobó con la API real (401, sin escritura).
+
 ## 2026-12-22 — Foto A4: papelera por miniatura para eliminar una foto
 
 - **Petición:** «quiero poder eliminar por searado [separado] algún elemento de los que haya en el lienzo además de vaciar el lienzo».
