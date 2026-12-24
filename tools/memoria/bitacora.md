@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-24 (9) — `apps/anadir_enlaces`: vaciar el campo de enlaces al guardar la biblioteca
+
+- **Petición:** «en modo edición, cuando actualice la biblioteca borra los enlaces que existan en el campo de los enlaces, que se quede vacío».
+- **Cambio:** en `saveLinks()` (rama de éxito, tras `saved=true`), `linksEl.value=""; updateCount();` antes de `renderReview()`. Si el guardado falla no se vacía.
+- **Verificación:** 13/13 en Chrome real con escrituras simuladas (campo y contador vacíos, revisión en «Guardado», biblioteca real 149 intacta); suite completa 86/86 (incluye que el 401 conserva el campo). Evidencias `tools/evidencias/2026-12-24-anadir-enlaces-borrado-campo/`.
+- **Commit:** `115fcb23`.
+
 ## 2026-12-24 (8) — `apps/enlaces_varios`: iluminar la carpeta del enlace al pasar el ratón en edición
 
 - **Petición:** «quiero que en modo edición también se ilumine la carpeta donde se encuentra el enlace al pasar el raton».
