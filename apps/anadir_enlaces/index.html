@@ -870,6 +870,8 @@
           " alta(s) no aparecen exactamente una vez. Compruébalo en «Enlaces varios» antes de reintentar.");
       saved=true;
       news.forEach(function(item){ item.savedOk=true; });
+      linksEl.value="";
+      updateCount();
       renderReview();
       var dups=items.length-news.length;
       var noCover=news.filter(function(i){return !i.hasRealCover;}).length;
