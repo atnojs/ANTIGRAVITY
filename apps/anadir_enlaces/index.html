@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Añadir enlaces</title>
+<meta name="description" content="Pega enlaces de vídeos o reels, revisa títulos, carpetas y portadas, y guárdalos en tu biblioteca Enlaces varios de atnojs.es.">
+<meta name="theme-color" content="#070b16">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#070b16; --panel:rgba(17,25,45,.72); --panel2:rgba(255,255,255,.055);
+    --line:rgba(148,197,255,.18); --text:#eef4ff; --muted:#a9b8d4; --faint:#7e8fb3;
+    --cyan:#22d3ee; --violet:#a78bfa; --green:#34d399; --amber:#fbbf24; --red:#fb7185;
+    --radius:20px;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; min-height:100vh; color:var(--text);
+    font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:
+      radial-gradient(900px 520px at 12% -10%, rgba(34,211,238,.28), transparent 60%),
+      radial-gradient(820px 560px at 95% 0%, rgba(167,139,250,.30), transparent 62%),
+      radial-gradient(700px 700px at 50% 115%, rgba(59,130,246,.18), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 18px 56px}
+  header{margin:6px 2px 22px}
+  h1{font-size:clamp(30px,5.4vw,46px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em;font-weight:800}
+  h1 .grad{background:linear-gradient(92deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{color:var(--muted);font-size:16.5px;line-height:1.55;margin:0;max-width:46em}
+  .glass{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    backdrop-filter:blur(18px) saturate(150%); -webkit-backdrop-filter:blur(18px) saturate(150%);
+    box-shadow:0 24px 60px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .card{padding:22px}
+  label{display:block;font-weight:700;font-size:14.5px;margin:0 0 8px}
+  .hint{color:var(--faint);font-size:13px;line-height:1.5;margin:8px 2px 0}
+  textarea,input[type="password"],input[type="text"],select{
+    width:100%; color:var(--text); background:rgba(4,8,20,.55);
+    border:1px solid var(--line); border-radius:14px; padding:13px 14px;
+    font:inherit; font-size:15.5px; outline:none; transition:border-color .15s, box-shadow .15s;
+  }
+  textarea{min-height:168px;resize:vertical;line-height:1.55;word-break:break-all}
+  textarea::placeholder,input::placeholder{color:#5f7096}
+  textarea:focus,input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.22)}
+  select{min-height:46px}
+  select option{background:#0d1528;color:var(--text)}
+  .row{display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin-top:18px}
+  .row .grow{flex:1 1 260px}
+  button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:12px 20px;font-weight:800;font-size:15.5px;transition:transform .12s,opacity .15s,box-shadow .15s}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  button:focus-visible,a:focus-visible{outline:3px solid rgba(34,211,238,.65);outline-offset:2px}
+  .primary{
+    color:#04121c; background:linear-gradient(92deg,var(--cyan),#818cf8 60%,var(--violet));
+    box-shadow:0 10px 30px rgba(56,189,248,.35);
+  }
+  .primary:not(:disabled):hover{box-shadow:0 12px 36px rgba(129,140,248,.5)}
+  .save{background:linear-gradient(92deg,#34d399,#22d3ee);color:#03251b;box-shadow:0 10px 30px rgba(52,211,153,.3)}
+  .ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line);font-weight:700}
+  .ghost:hover{border-color:rgba(148,197,255,.45)}
+  .count{color:var(--muted);font-size:14px;margin-top:10px;min-height:1.2em}
+  .count strong{color:var(--cyan)}
+  .note{
+    display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px 16px;border-radius:16px;
+    background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.35);color:#fde9bd;
+    font-size:14px;line-height:1.55;
+  }
+  .note svg{flex:0 0 auto;margin-top:2px}
+  .note code{background:rgba(0,0,0,.35);padding:1px 6px;border-radius:6px;font-size:13px}
+  #status{margin-top:18px;display:none;padding:15px 17px;border-radius:16px;font-size:15px;line-height:1.55;border:1px solid var(--line);background:rgba(34,211,238,.08)}
+  #status.show{display:block}
+  #status.error{background:rgba(251,113,133,.1);border-color:rgba(251,113,133,.45);color:#ffe0e6}
+  #status.ok{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.45);color:#d8ffee}
+  #status .spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:var(--cyan);border-radius:50%;vertical-align:-2px;margin-right:9px;animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){#status .spin{animation:none}html{scroll-behavior:auto}}
+  section.review{margin-top:26px;display:none}
+  section.review.show{display:block}
+  .review-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:0 2px 14px}
+  h2{font-size:23px;margin:0;letter-spacing:-.01em}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted)}
+  .chip b{color:var(--text)}
+  .items{display:grid;gap:14px}
+  .item{display:grid;grid-template-columns:172px 1fr;gap:18px;padding:16px;align-items:start}
+  .item.dup{opacity:.72}
+  .thumb{position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(140deg,rgba(34,211,238,.22),rgba(167,139,250,.28));aspect-ratio:16/10;display:grid;place-items:center}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .noimg{color:#dbeafe;font-weight:800;font-size:14px;text-align:center;padding:12px;line-height:1.4}
+  .thumb .plat{position:absolute;left:8px;bottom:8px;background:rgba(3,7,18,.78);color:#fff;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;letter-spacing:.02em}
+  .item-main{min-width:0}
+  .badges{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+  .badge{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:.02em}
+  .b-new{background:rgba(52,211,153,.16);color:#7ef0c1;border:1px solid rgba(52,211,153,.4)}
+  .b-dup{background:rgba(251,191,36,.14);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}
+  .b-cover{background:rgba(34,211,238,.13);color:#8be9fb;border:1px solid rgba(34,211,238,.38)}
+  .b-nocover{background:rgba(167,139,250,.15);color:#cdb8ff;border:1px solid rgba(167,139,250,.42)}
+  .b-saved{background:rgba(52,211,153,.25);color:#a7f3d0;border:1px solid rgba(52,211,153,.6)}
+  .item label{font-size:13px;color:var(--muted);margin-bottom:6px}
+  .item input[type="text"]{font-size:16px;font-weight:650}
+  .item .cols{display:grid;grid-template-columns:1fr 230px;gap:14px;margin-top:12px}
+  .url{color:var(--faint);font-size:12.5px;word-break:break-all;line-height:1.5;margin-top:10px}
+  .url a{color:#93c5fd;text-decoration:none;padding:4px 0;display:inline-block}
+  .url a:hover{text-decoration:underline}
+  .author{color:var(--muted);font-size:13.5px;margin-top:8px}
+  .dupinfo{color:#fcd34d;font-size:14px;line-height:1.55;margin-top:4px}
+  .remove{margin-top:12px;min-height:40px;padding:8px 14px;font-size:13.5px;border-radius:11px}
+  .actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:22px}
+  .actions .hint{margin:0;flex:1 1 240px}
+  footer{margin-top:30px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;color:var(--faint);font-size:13.5px;line-height:1.6}
+  footer a{color:#93c5fd;text-decoration:none;font-weight:700;padding:8px 2px;display:inline-block}
+  footer a:hover{text-decoration:underline}
+  @media (max-width:640px){
+    .wrap{padding:20px 13px 48px}
+    .card{padding:18px 15px}
+    .item{grid-template-columns:1fr;gap:13px;padding:14px}
+    .thumb{aspect-ratio:16/9}
+    .item .cols{grid-template-columns:1fr}
+    .row button,.actions button{width:100%}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Pegar enlaces, <span class="grad">guardarlos de una vez</span></h1>
+    <p class="lede">Pega aquí los enlaces de vídeos o reels —uno por línea o mezclados con texto— y la app comprueba duplicados, busca el título y la portada real, propone carpeta y, tras tu revisión, los guarda en tu biblioteca «Enlaces varios» con la palabra clave XYZ.</p>
+  </header>
+
+  <div class="glass card">
+    <label for="links">Enlaces</label>
+    <textarea id="links" placeholder="Pega aquí los enlaces…&#10;https://youtube.com/shorts/…&#10;https://www.instagram.com/reel/…" autocomplete="off" spellcheck="false"></textarea>
+    <p class="count" id="count" aria-live="polite"></p>
+
+    <div class="row">
+      <div class="grow">
+        <label for="password">Contraseña de edición</label>
+        <input type="password" id="password" placeholder="La de «Enlaces varios»" autocomplete="current-password">
+        <p class="hint">Solo se envía a tu servidor de atnojs.es para abrir la edición. No se guarda en esta página. Si ya tienes la edición abierta en este navegador, puedes dejarla en blanco.</p>
+      </div>
+      <button type="button" class="primary" id="processBtn">Procesar enlaces</button>
+    </div>
+
+    <div class="note" role="note">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+      <div><strong>Esta página debe vivir en atnojs.es</strong>, junto a «Enlaces varios» (por ejemplo en <code>apps/anadir_enlaces/</code>), porque usa la sesión de edición de ese mismo dominio. Fuera de ahí no podrá leer ni guardar en tu biblioteca.</div>
+    </div>
+
+    <div id="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <section class="review" id="review" aria-label="Revisión de enlaces">
+    <div class="review-head">
+      <h2>Revisión antes de guardar</h2>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="items" id="items"></div>
+    <div class="glass card actions" style="margin-top:18px">
+      <button type="button" class="save" id="saveBtn">Guardar en la biblioteca</button>
+      <p class="hint">Se guardan solo los marcados como nuevos, con la palabra clave XYZ, sin favorito ni visto. Los duplicados no se tocan. Puedes corregir el título y la carpeta de cada uno antes de guardar.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Tu biblioteca: <a href="https://atnojs.es/apps/enlaces_varios/" target="_blank" rel="noopener noreferrer">Enlaces varios en atnojs.es</a></span>
+    <button type="button" class="ghost" id="downloadBtn" style="min-height:42px;padding:9px 16px;font-size:14px">Descargar esta página (un solo HTML)</button>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var API = "../enlaces_varios/api.php?action=";
+  var $ = function(id){ return document.getElementById(id); };
+  var linksEl=$("links"), passEl=$("password"), countEl=$("count"), statusEl=$("status"),
+      processBtn=$("processBtn"), saveBtn=$("saveBtn"), reviewEl=$("review"),
+      itemsEl=$("items"), chipsEl=$("chips");
+
+  var baseState=null, baseUpdatedAt=null, items=[], busy=false, saved=false;
+
+  /* ---------- utilidades ---------- */
+  function setStatus(msg, kind, spinning){
+    statusEl.className = "show" + (kind ? " "+kind : "");
+    statusEl.innerHTML = (spinning ? '<span class="spin" aria-hidden="true"></span>' : "") + msg;
+  }
+  function esc(s){
+    return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function norm(s){
+    return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  }
+  function extractUrls(text){
+    var found = String(text||"").match(/https?:\/\/[^\s<>"'\)\]}]+/gi) || [];
+    return found.map(function(u){ return u.replace(/[.,;:!?]+$/,""); })
+                .filter(function(u){ try{ new URL(u); return true; }catch(e){ return false; } });
+  }
+  function updateCount(){
+    var n = extractUrls(linksEl.value).length;
+    countEl.innerHTML = n ? "Se han detectado <strong>"+n+"</strong> enlace"+(n===1?"":"s")+" en el texto pegado." : "";
+  }
+  linksEl.addEventListener("input", updateCount);
+
+  /* ---------- identidad y plataforma ---------- */
+  function parseUrl(u){ try{ return new URL(u); }catch(e){ return null; } }
+  function youtubeId(url){
+    var u=parseUrl(url); if(!u) return null;
+    var host=u.hostname.replace(/^(www\.|m\.|music\.)/,"");
+    if(host==="youtu.be"){
+      var seg=u.pathname.split("/").filter(Boolean)[0];
+      return seg || null;
+    }
+    if(host==="youtube.com" || host==="youtube-nocookie.com"){
+      var v=u.searchParams.get("v"); if(v) return v;
+      var m=u.pathname.match(/^\/(?:shorts|embed|live|v)\/([^\/\?#]+)/);
+      if(m) return m[1];
+    }
+    return null;
+  }
+  function platformOf(url){
+    var u=parseUrl(url); if(!u) return "web";
+    var h=u.hostname.toLowerCase();
+    if(youtubeId(url)) return "youtube";
+    if(/(^|\.)instagram\.com$/.test(h)) return "instagram";
+    if(/(^|\.)tiktok\.com$/.test(h)) return "tiktok";
+    if(/(^|\.)(facebook\.com|fb\.watch|fb\.com)$/.test(h)) return "facebook";
+    return "web";
+  }
+  function identityOf(url){
+    var u=parseUrl(url); if(!u) return "url:"+url;
+    var yt=youtubeId(url);
+    if(yt) return "youtube:"+yt;
+    var h=u.hostname.toLowerCase();
+    var m;
+    if(/(^|\.)instagram\.com$/.test(h)){
+      m=u.pathname.match(/\/(?:reel|reels|p)\/([^\/\?#]+)/);
+      if(m) return "instagram:"+m[1]; /* respeta mayúsculas */
+    }
+    if(/(^|\.)tiktok\.com$/.test(h)){
+      m=u.pathname.match(/\/video\/(\d+)/);
+      if(m) return "tiktok:"+m[1];
+    }
+    if(/(^|\.)(facebook\.com|fb\.watch|fb\.com)$/.test(h)){
+      m=u.pathname.match(/\/(?:videos?|reel|reels)\/(\d+)/);
+      if(m) return "facebook:"+m[1];
+      var v=u.searchParams.get("v");
+      if(v && /^\d+$/.test(v)) return "facebook:"+v;
+    }
+    u.hash="";
+    return "url:"+u.href;
+  }
+  var PLATFORM_LABEL={youtube:"YouTube",instagram:"Instagram",tiktok:"TikTok",facebook:"Facebook",web:"Web"};
+  function neutralTitle(url, platform){
+    var u=parseUrl(url);
+    if(platform==="instagram") return (u && /\/p\//.test(u.pathname)) ? "Publicación de Instagram" : "Reel de Instagram";
+    if(platform==="youtube") return "Vídeo de YouTube";
+    if(platform==="tiktok") return "Vídeo de TikTok";
+    if(platform==="facebook") return "Vídeo de Facebook";
+    return "Enlace de " + (u ? u.hostname.replace(/^www\./,"") : "web");
+  }
+
+  /* ---------- API de Enlaces varios ---------- */
+  function apiError(status, msg){
+    var e=new Error(msg); e.status=status; return e;
+  }
+  function api(action, options){
+    options=options||{};
+    var init={ credentials:"same-origin", cache:"no-store", headers:{} };
+    if(options.body!==undefined){
+      init.method="POST";
+      init.headers["Content-Type"]="application/json";
+      init.body=JSON.stringify(options.body);
+    }
+    return fetch(API+action, init).then(function(res){
+      return res.text().then(function(text){
+        var data=null;
+        try{ data=JSON.parse(text); }catch(e){}
+        if(!res.ok || !data || data.success!==true){
+          var detail=(data && (data.error||data.message)) || "";
+          throw apiError(res.status,
+            "La API respondió "+res.status+(detail?": "+detail:"")+" en «"+action+"».");
+        }
+        return data;
+      });
+    }, function(){
+      throw apiError(0,"No se pudo contactar con "+API+action+
+        ". Recuerda que esta página debe estar en atnojs.es, junto a «Enlaces varios».");
+    });
+  }
+  function friendlyError(err){
+    if(err && err.status===401)
+      return "Sesión de edición no válida (401). Revisa la contraseña y vuelve a procesar; no se ha guardado nada.";
+    if(err && err.status===409)
+      return "La biblioteca cambió mientras tanto (409). No se ha pisado nada: vuelve a pulsar «Procesar enlaces» para releerla y reaplicar.";
+    return (err && err.message) ? err.message : "Ha ocurrido un error inesperado. No se ha guardado nada.";
+  }
+
+  /* ---------- título y portada ---------- */
+  function youtubeTitle(url){
+    return fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent(url))
+      .then(function(r){ if(!r.ok) throw new Error("oembed"); return r.json(); })
+      .then(function(d){ return { title:(d.title||"").trim(), author:(d.author_name||"").trim() }; })
+      .catch(function(){ return { title:"", author:"" }; });
+  }
+  function checkYoutubeThumb(id){
+    /* La miniatura genérica de un vídeo inexistente mide 120x90; la real, 480x360. */
+    return new Promise(function(resolve){
+      var img=new Image();
+      img.onload=function(){ resolve(!(img.naturalWidth<=120 && img.naturalHeight<=90)); };
+      img.onerror=function(){ resolve(false); };
+      img.src="https://i.ytimg.com/vi/"+encodeURIComponent(id)+"/hqdefault.jpg";
+    });
+  }
+
+  /* ---------- carpeta propuesta ---------- */
+  function findCategory(ids, nameWords){
+    var cats=(baseState && baseState.categories)||[];
+    var i,c;
+    for(i=0;i<ids.length;i++)
+      for(var j=0;j<cats.length;j++)
+        if(cats[j].id===ids[i]) return cats[j].id;
+    for(i=0;i<cats.length;i++){
+      c=cats[i];
+      var n=norm(c.name);
+      for(var k=0;k<nameWords.length;k++)
+        if(n.indexOf(nameWords[k])!==-1) return c.id;
+    }
+    return null;
+  }
+  function proposeCategory(title, author){
+    var t=" "+norm(title)+" ", a=norm(author);
+    var rules=[
+      { ids:["import_maxmaxdata"], names:["maxmaxdata"],
+        test:function(){ return a.indexOf("maxmaxdata")!==-1 || t.indexOf("maxmaxdata")!==-1; } },
+      { ids:["comida"], names:["comida","cocina"],
+        test:function(){ return /\b(receta|cocina|cocinar|pollo|pasta|arroz|tortilla|horno|freidora|salsa|postre|tarta|pan casero|ingredientes|chef|comida)\b/.test(t); } },
+      { ids:["ia"], names:["ia","inteligencia"],
+        test:function(){ return /\b(inteligencia artificial|chatgpt|gemini|claude|copilot|prompt|prompts|modelo de ia|red neuronal|machine learning|deepseek|midjourney|stable diffusion)\b/.test(t) || /\bia\b/.test(t); } },
+      { ids:["hardware"], names:["hardware"],
+        test:function(){ return /\b(hardware|procesador|cpu|gpu|tarjeta grafica|placa base|memoria ram|ssd|disco duro|fuente de alimentacion|refrigeracion|overclock|montar un pc|componentes)\b/.test(t); } },
+      { ids:["windows"], names:["windows"],
+        test:function(){ return /\b(windows|microsoft edge|explorador de archivos|registro de windows)\b/.test(t); } },
+      { ids:["bricolage"], names:["bricol"],
+        test:function(){ return /\b(bricolaje|bricolage|taladro|madera|diy|reparar|reparacion|fontaneria|electricidad|herramientas|atornillar|soldar)\b/.test(t); } },
+      { ids:["import_diseno"], names:["diseno"],
+        test:function(){ return /\b(diseno|canva|photoshop|illustrator|figma|logo|tipografia|ilustracion|cartel)\b/.test(t); } },
+      { ids:["import_bienestar"], names:["bienestar","salud"],
+        test:function(){ return /\b(salud|ejercicio|yoga|meditacion|bienestar|espalda|estiramientos|entrenamiento|dormir|ansiedad)\b/.test(t); } },
+      { ids:["import_hogar"], names:["hogar"],
+        test:function(){ return /\b(hogar|limpieza|limpiar|ordenar la casa|organizacion en casa|lavadora|aspiradora)\b/.test(t); } },
+      { ids:["import_videos"], names:["video y edicion","edicion"],
+        test:function(){ return /\b(edicion de video|editar video|premiere|capcut|davinci|after effects|montaje de video|subtitulos)\b/.test(t); } },
+      { ids:["tecnologia"], names:["tecnolog"],
+        test:function(){ return /\b(tecnologia|movil|android|iphone|ios|aplicacion|app|gadget|smartwatch|auriculares|camara)\b/.test(t); } }
+    ];
+    for(var i=0;i<rules.length;i++){
+      if(rules[i].test()){
+        var id=findCategory(rules[i].ids, rules[i].names);
+        if(id) return id;
+      }
+    }
+    return findCategory(["import_recursos"],["recursos"]) ||
+           (((baseState.categories||[]).filter(function(c){return c.id!=="favoritos";})[0]||{}).id) ||
+           ((baseState.categories||[])[0]||{}).id || "";
+  }
+  function categoryName(id){
+    var cats=(baseState && baseState.categories)||[];
+    for(var i=0;i<cats.length;i++) if(cats[i].id===id) return cats[i].name;
+    return id||"—";
+  }
+
+  /* ---------- procesar ---------- */
+  function setBusy(on){
+    busy=on;
+    processBtn.disabled=on;
+    saveBtn.disabled=on || saved || !items.some(function(it){return it.status==="new";});
+    statusEl.setAttribute("aria-busy", on ? "true" : "false");
+  }
+
+  function processLinks(){
+    if(busy) return;
+    var urls=extractUrls(linksEl.value);
+    if(!urls.length){
+      setStatus("No se ha encontrado ningún enlace en el texto pegado. Pega al menos uno y vuelve a intentarlo.","error");
+      return;
+    }
+    saved=false; items=[]; reviewEl.className="review"; itemsEl.innerHTML="";
+    setBusy(true);
+    setStatus("Abriendo la edición y leyendo tu biblioteca…","",true);
+
+    var password=passEl.value;
+    var loginStep = password
+      ? api("login",{body:{password:password}})
+      : Promise.resolve(null);
+
+    loginStep
+      .then(function(){ return api("state"); })
+      .then(function(data){
+        if(!data.canEdit)
+          throw apiError(401,"La edición no está desbloqueada. Escribe la contraseña de edición y vuelve a procesar.");
+        if(!data.state || !Array.isArray(data.state.videos) || !Array.isArray(data.state.categories))
+          throw apiError(0,"La respuesta de la biblioteca no tiene el formato esperado; no se continúa por seguridad.");
+        baseState=data.state;
+        baseUpdatedAt=data.updatedAt;
+
+        var existing={};
+        baseState.videos.forEach(function(v){
+          var key=identityOf(v.url||"");
+          if(!(key in existing)) existing[key]=v;
+        });
+        var seenInBatch={};
+        var chain=Promise.resolve();
+
+        urls.forEach(function(url, idx){
+          chain=chain.then(function(){
+            setStatus("Procesando enlace "+(idx+1)+" de "+urls.length+"…","",true);
+            var platform=platformOf(url);
+            var identity=identityOf(url);
+            var dupVideo=existing[identity] || null;
+            var dupInBatch=!dupVideo && seenInBatch[identity];
+            if(!dupVideo && !dupInBatch) seenInBatch[identity]=true;
+
+            var item={
+              url:url, platform:platform, identity:identity,
+              status:(dupVideo||dupInBatch)?"dup":"new",
+              dupFolder:dupVideo?categoryName(dupVideo.category):(dupInBatch?"este mismo lote":null),
+              dupTitle:dupVideo?(dupVideo.title||""):"",
+              title:"", author:"", category:"", thumb:"", thumbKind:"generada",
+              coverDataUrl:null, hasRealCover:false, savedOk:false
+            };
+            items.push(item);
+            if(item.status==="dup"){
+              item.title=item.dupTitle || neutralTitle(url,platform);
+              return null;
+            }
+            return enrich(item);
+          });
+        });
+        return chain;
+      })
+      .then(function(){
+        renderReview();
+        var news=items.filter(function(i){return i.status==="new";}).length;
+        var dups=items.length-news;
+        var noCover=items.filter(function(i){return i.status==="new" && !i.hasRealCover;}).length;
+        setStatus("Revisión lista: <strong>"+news+"</strong> nuevo"+(news===1?"":"s")+
+          ", <strong>"+dups+"</strong> duplicado"+(dups===1?"":"s")+
+          (noCover? ", <strong>"+noCover+"</strong> sin portada real (llevará portada de texto)":"")+
+          ". Corrige título o carpeta si hace falta y pulsa «Guardar en la biblioteca».","ok");
+        reviewEl.scrollIntoView({behavior:"smooth",block:"start"});
+      })
+      .catch(function(err){ setStatus(esc(friendlyError(err)),"error"); })
+      .then(function(){ setBusy(false); });
+  }
+
+  function enrich(item){
+    if(item.platform==="youtube"){
+      var id=youtubeId(item.url);
+      return Promise.all([youtubeTitle(item.url), checkYoutubeThumb(id)]).then(function(r){
+        item.title=r[0].title || neutralTitle(item.url,"youtube");
+        item.author=r[0].author;
+        if(r[1]){
+          item.thumb="https://i.ytimg.com/vi/"+id+"/hqdefault.jpg";
+          item.thumbKind="original";
+          item.hasRealCover=true;
+        }
+        item.category=proposeCategory(item.title,item.author);
+      });
+    }
+    item.title=neutralTitle(item.url,item.platform);
+    item.category=proposeCategory(item.title,item.author);
+    return api("cover",{body:{url:item.url}}).then(function(data){
+      if(data.image){
+        item.coverDataUrl=data.image;
+        item.thumbKind="propia";
+        item.hasRealCover=true;
+      }
+    }).catch(function(err){
+      if(err && (err.status===401 || err.status===409)) throw err;
+      /* Sin portada de la plataforma: se conserva la de sustitución. */
+    });
+  }
+
+  /* ---------- revisión ---------- */
+  function renderReview(){
+    var news=items.filter(function(i){return i.status==="new";}).length;
+    var dups=items.length-news;
+    var noCover=items.filter(function(i){return i.status==="new" && !i.hasRealCover;}).length;
+    chipsEl.innerHTML=
+      '<span class="chip"><b>'+news+'</b> nuevos</span>'+
+      '<span class="chip"><b>'+dups+'</b> duplicados</span>'+
+      '<span class="chip"><b>'+noCover+'</b> sin portada real</span>'+
+      '<span class="chip">Biblioteca: <b>'+baseState.videos.length+'</b> vídeos</span>';
+
+    var cats=baseState.categories||[];
+    itemsEl.innerHTML=items.map(function(item,idx){
+      var imgSrc=item.coverDataUrl || item.thumb;
+      var thumbHtml=imgSrc
+        ? '<img src="'+esc(imgSrc)+'" alt="Portada de '+esc(item.title)+'" loading="lazy">'
+        : '<div class="noimg">'+esc(item.title)+'</div>';
+      var badges="";
+      if(item.savedOk) badges+='<span class="badge b-saved">Guardado ✓</span>';
+      else if(item.status==="new") badges+='<span class="badge b-new">Nuevo</span>';
+      else badges+='<span class="badge b-dup">Duplicado</span>';
+      if(item.status==="new")
+        badges+=item.hasRealCover
+          ? '<span class="badge b-cover">Portada real</span>'
+          : '<span class="badge b-nocover">Portada de texto</span>';
+
+      var body="";
+      if(item.status==="dup"){
+        body='<div class="dupinfo">Ya está en la carpeta <strong>'+esc(item.dupFolder||"—")+'</strong>. No se tocará.</div>'+
+             '<div class="author">'+esc(item.title)+'</div>';
+      }else{
+        var options=cats.map(function(c){
+          return '<option value="'+esc(c.id)+'"'+(c.id===item.category?" selected":"")+'>'+esc(c.name)+'</option>';
+        }).join("");
+        body=
+          '<label for="title-'+idx+'">Título en la biblioteca</label>'+
+          '<input type="text" id="title-'+idx+'" data-idx="'+idx+'" class="title-input" value="'+esc(item.title)+'" maxlength="200"'+(item.savedOk?" disabled":"")+'>'+
+          (item.author?'<div class="author">Autor: '+esc(item.author)+'</div>':"")+
+          '<div class="cols"><div>'+
+            '<label for="cat-'+idx+'">Carpeta propuesta</label>'+
+            '<select id="cat-'+idx+'" data-idx="'+idx+'" class="cat-select"'+(item.savedOk?" disabled":"")+'>'+options+'</select>'+
+          '</div></div>'+
+          (item.savedOk?"":'<button type="button" class="ghost remove" data-remove="'+idx+'">Quitar de este lote</button>');
+      }
+      return '<article class="glass item'+(item.status==="dup"?" dup":"")+'">'+
+        '<div class="thumb">'+thumbHtml+'<span class="plat">'+esc(PLATFORM_LABEL[item.platform]||"Web")+'</span></div>'+
+        '<div class="item-main"><div class="badges">'+badges+'</div>'+body+
+        '<div class="url"><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.url)+'</a></div>'+
+        '</div></article>';
+    }).join("");
+
+    reviewEl.className="review show";
+    Array.prototype.forEach.call(itemsEl.querySelectorAll(".title-input"),function(el){
+      el.addEventListener("input",function(){ items[+el.dataset.idx].title=el.value; });
+    });
+    Array.prototype.forEach.call(itemsEl.querySelectorAll(".cat-select"),function(el){
+      el.addEventListener("change",function(){ items[+el.dataset.idx].category=el.value; });
+    });
+    Array.prototype.forEach.call(itemsEl.querySelectorAll("[data-remove]"),function(el){
+      el.addEventListener("click",function(){
+        items.splice(+el.dataset.remove,1);
+        renderReview(); setBusy(false);
+      });
+    });
+    setBusy(false);
+  }
+
+  /* ---------- guardar ---------- */
+  function newId(i){
+    return "v"+Date.now().toString(36)+i.toString(36)+Math.random().toString(36).slice(2,8);
+  }
+  function saveLinks(){
+    if(busy || saved) return;
+    var news=items.filter(function(i){return i.status==="new";});
+    if(!news.length){ setStatus("No hay enlaces nuevos que guardar.","error"); return; }
+    for(var i=0;i<news.length;i++){
+      if(!news[i].title.trim()){
+        setStatus("Falta el título de uno de los enlaces nuevos. Complétalo en la revisión antes de guardar.","error");
+        return;
+      }
+    }
+    setBusy(true);
+    setStatus("Subiendo portadas y guardando en la biblioteca…","",true);
+
+    var now=Date.now();
+    news.forEach(function(item,idx){ item.newId=newId(idx); item.createdAt=now+idx; });
+
+    var chain=Promise.resolve();
+    news.forEach(function(item){
+      if(item.coverDataUrl){
+        chain=chain.then(function(){
+          return api("upload_thumb",{body:{videoId:"auto_"+item.newId, dataUrl:item.coverDataUrl}})
+            .then(function(data){
+              var url=data.url||data.thumb||data.path;
+              if(!url) throw apiError(0,"La subida de una portada no devolvió ruta local; no se guarda nada.");
+              item.thumb=url;
+              item.thumbKind="propia";
+            });
+        });
+      }
+    });
+
+    chain.then(function(){
+      var newState=JSON.parse(JSON.stringify(baseState));
+      news.forEach(function(item){
+        newState.videos.push({
+          id:item.newId, url:item.url, phrase:"XYZ", category:item.category,
+          title:item.title.trim(), notes:"", platform:item.platform,
+          thumb:item.thumb||"", thumbKind:item.thumbKind,
+          favorite:false, seen:false, createdAt:item.createdAt
+        });
+      });
+      return api("save",{body:{state:newState, baseUpdatedAt:baseUpdatedAt, force:false}});
+    }).then(function(){
+      return api("state");
+    }).then(function(data){
+      var counts={};
+      (data.state.videos||[]).forEach(function(v){ counts[v.id]=(counts[v.id]||0)+1; });
+      var missing=news.filter(function(item){ return counts[item.newId]!==1; });
+      baseState=data.state; baseUpdatedAt=data.updatedAt;
+      if(missing.length)
+        throw apiError(0,"Se guardó, pero al releer la biblioteca "+missing.length+
+          " alta(s) no aparecen exactamente una vez. Compruébalo en «Enlaces varios» antes de reintentar.");
+      saved=true;
+      news.forEach(function(item){ item.savedOk=true; });
+      passEl.value="";
+      renderReview();
+      var dups=items.length-news.length;
+      var noCover=news.filter(function(i){return !i.hasRealCover;}).length;
+      setStatus("<strong>Guardado y comprobado.</strong> Nuevos: "+news.length+
+        " · Duplicados omitidos: "+dups+
+        " · Sin portada real: "+noCover+
+        ". Palabra clave XYZ. La biblioteca tiene ahora "+baseState.videos.length+" vídeos.","ok");
+    }).catch(function(err){
+      setStatus(esc(friendlyError(err)),"error");
+    }).then(function(){ setBusy(false); });
+  }
+
+  processBtn.addEventListener("click", processLinks);
+  saveBtn.addEventListener("click", saveLinks);
+
+  /* Descargar esta misma página como un solo HTML para subirla a atnojs.es */
+  $("downloadBtn").addEventListener("click", function(){
+    var clone=document.documentElement.cloneNode(true);
+    var ta=clone.querySelector("#links"); if(ta) ta.textContent="";
+    var pw=clone.querySelector("#password"); if(pw) pw.removeAttribute("value");
+    var st=clone.querySelector("#status"); if(st){ st.className=""; st.innerHTML=""; st.setAttribute("aria-busy","false"); }
+    var rv=clone.querySelector("#review"); if(rv) rv.className="review";
+    var it=clone.querySelector("#items"); if(it) it.innerHTML="";
+    var ch=clone.querySelector("#chips"); if(ch) ch.innerHTML="";
+    var co=clone.querySelector("#count"); if(co) co.innerHTML="";
+    var blob=new Blob(["<!doctype html>\n"+clone.outerHTML],{type:"text/html;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="anadir-enlaces.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },4000);
+  });
+
+  updateCount();
+})();
+</script>
+</body>
+</html>
