@@ -5,6 +5,14 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-25 (7) — `apps/conversor_multimedia`: piel Aurora «Estilo Enlaces Varios»
+
+- **Petición:** «edita esta app: apps/conversor_multimedia y añade el estilo enlaces-vaios».
+- **Cambio:** capa posterior `estilo-enlaces.20261225a.css` + `estilo-enlaces.20261225a.js` (`#aurora-theme`, `html[data-estilo="aurora"]`): dos canvas semilla 879 + estrellas, marco 97 %/1590, cristal `--aurora-glass`, Arial 16/13, degradado 115°, píldoras, tarjetas 13 px, visor y responsive; selector `Ver original` / `Ver aurora` con Aurora por defecto (`localStorage` `conversor_multimedia.estilo`, `storage`, bloqueo). `index.html`: cabecera con marca, `<header>`, `aria-pressed` en los modos, ARIA de zonas y `role=region` (axe 0; antes 2 violaciones). Rendimiento: la primera miniatura del historial `fetchpriority="high"` y el resto `loading="lazy" fetchpriority="low"`; FFmpeg (32 MB) ya no se carga al abrir, solo al entrar en vídeo/audio o si una imagen lo necesita.
+- **Gate:** 3 rondas del verificador independiente: REWORK 93,8 (LCP lazy) → REWORK 94,3 (rendimiento bimodal) → **PASS 96,1**. 68/68 interacción, axe 0 en 4 estados, contraste real 75/75, audio WAV→MP3 real (21 987 B, SHA `05a963e8…57f23d`), descarga WebP 33 302 B; Lighthouse local 6/6 pasadas 100/100/100/100 escritorio y móvil (LCP ~603/1503 ms); producción 100/100/100/100 (LCP 406/1150 ms) y `verificar-produccion.cjs` 15/15. 15 anchos + zoom 200 % sin scroll.
+- **Commit:** `b2ba0ce3` (3 rutas de `apps/conversor_multimedia`), push a main; `origin/main` = HEAD. Producción sirve el HTML normalizado SHA-256 `8c9e2a2b…fa9e932` y CSS/JS idénticos al repo.
+- **Evidencias:** `tools/evidencias/2026-12-25-conversor-enlaces-varios/` (`AUTOEVALUACION.md`, `VERIFICACION-INDEPENDIENTE.md`, `resultados-*.json`, comparativas y `produccion-*`).
+
 ## 2026-12-25 (6) — TrickVault: los 4 comandos del Short de Xabi (cleanplate, sunglassestryon, furnitureswap, timessquaread)
 
 - **Encargo:** «examina esta url: https://www.youtube.com/shorts/h4jGYEYFqjI?feature=share y añade a la app: apps/tricvkault los que no tengamos».
