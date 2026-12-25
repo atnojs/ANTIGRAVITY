@@ -9,8 +9,8 @@ import {
   undo, redo, markDirty, resetHistory, pushHistory, LIMITS, fmtBytes, fmtDate,
   deserializeProject, dataUrlToBlob, serializeProject, blobToDataUrl,
 } from './core.20261205.js?v=1';
-import { renderer, fitTextLayer } from './render.js?v=20261220u';
-import { initTools, setTool } from './tools.js?v=20261220u';
+import { renderer, fitTextLayer } from './render.js?v=20261225layers';
+import { initTools, setTool } from './tools.js?v=20261225layers';
 import {
   $, $$, el, toast, openModal, closeModal, closeTopModal, anyModalOpen, confirmDialog,
   showLoading, hideLoading, updateTopbar, updateSaveState, updateViewportUI, setEmptyState,
@@ -25,7 +25,7 @@ import {
 } from './persist.js?v=20261220u';
 import {
   downloadExport, copyToClipboard, downloadProject, exportImage, canvasToBlob, estimateExport,
-} from './exporter.js?v=20261220u';
+} from './exporter.js?v=20261225layers';
 import {
   MODELS, modelById, loadCatalog, catalog, generate,
   recoverPendingJobs, resumeJob, resourceToDataUrl, clearDataUrlCache, onJob, currentJob,
@@ -36,7 +36,7 @@ import {
   statusFlowJobs, retryFlowJob, deleteFlowJob, cancelFlowJob, downloadFlowJob, fetchFlowBlob,
 } from './flow.js?v=20261222nb3';
 
-import { bindSmartEdit } from './smart-edit.js?v=20261225uis';
+import { bindSmartEdit } from './smart-edit.js?v=20261225layers';
 import { bindStudio } from './studio-bridge.js?v=20261220u';
 
 const stageInner = $('stageInner');
@@ -640,7 +640,10 @@ function bindLeftPanel() {
   on('crop:change', paintCropBar);
   // El marco de recorte pertenece a un documento concreto: si el documento
   // cambia (giro, volteo, deshacer, otro proyecto, tamaño nuevo) deja de valer.
-  on('doc:change', () => { if (state.ui.crop) stopDocumentTool(); });
+  on('doc:change', ({label} = {}) => {
+    if (state.ui.crop) stopDocumentTool();
+    if (state.ui.compare && label === 'visibilidad de capa') toggleCompare();
+  });
   $('rotateCwBtn').addEventListener('click', () => rotateDocument(90));
   $('rotateCcwBtn').addEventListener('click', () => rotateDocument(-90));
   $('flipHBtn').addEventListener('click', flipDocument);
@@ -815,12 +818,13 @@ function alignLayer(mode) {
 function bindRightPanel() {
   $$('.ptab').forEach((button) => button.addEventListener('click', () => switchRightTab(button.dataset.rtab)));
   let opacityTransaction = null;
-  $('layerOpacity').addEventListener('pointerdown', () => {
-    opacityTransaction = structuredClone(state.doc);
-  });
+  // El teclado también inicia una transacción y necesita un estado anterior.
+  on('selection:change', () => { opacityTransaction = null; });
   $('layerOpacity').addEventListener('input', (event) => {
     const layer = getLayer();
     if (!layer) return;
+    opacityTransaction ??= structuredClone(state.doc);
+    if (state.ui.compare) toggleCompare();
     layer.opacity = Number(event.target.value) / 100;
     $('opacityValue').textContent = `${event.target.value} %`;
     renderer.requestRender('opacity');
@@ -829,6 +833,7 @@ function bindRightPanel() {
     const layer = getLayer();
     if (!layer) return;
     if (opacityTransaction) {
+      state.doc.updatedAt = Date.now();
       pushHistory(opacityTransaction, 'opacidad de capa');
       markDirty();
       emit('doc:change', { label: 'opacidad' });
@@ -2368,6 +2373,7 @@ function findJob(id) {
 /** Añade un resultado de Flow al lienzo como capa nueva. */
 async function applyFlowJobToCanvas(job) {
   if (!job?.url) return;
+  if (state.doc?.layers.length >= LIMITS.maxLayers) { toast('No queda espacio para otra capa.', 'warn'); return; }
   try {
     const blob = await fetchFlowBlob(job);
     const dims = await new Promise((resolve, reject) => {
@@ -2379,7 +2385,7 @@ async function applyFlowJobToCanvas(job) {
         probe.src = url;
       }).catch(reject);
     });
-    const resource = addResource({ name: `${job.type}-${job.id.slice(0, 6)}.jpg`, mime: blob.type || 'image/jpeg', blob, width: dims.width, height: dims.height });
+    const resource = addResource({ name: `${job.type}-${job.id.slice(0, 6)}`+(blob.type==='image/png'?'.png':'.jpg'), mime: blob.type || 'image/jpeg', blob, width: dims.width, height: dims.height });
     void uploadResource(resource);
     if (!state.doc) {
       state.doc = createDoc({ name: 'Generación', width: dims.width, height: dims.height });
@@ -2388,7 +2394,7 @@ async function applyFlowJobToCanvas(job) {
     state.ui.beforeImage = renderer.snapshotImage();
     const fits = fitInside(dims.width, dims.height, state.doc.width, state.doc.height);
     const layer = makeImageLayer({
-      name: 'Resultado Flow',
+      name: job.mode === 'mask' ? 'Máscara · '+job.model : job.model === 'Codex' ? 'Resultado Codex' : 'Resultado Flow',
       resourceId: resource.id,
       x: Math.round((state.doc.width - fits.w) / 2),
       y: Math.round((state.doc.height - fits.h) / 2),

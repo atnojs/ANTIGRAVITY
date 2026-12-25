@@ -245,10 +245,10 @@ function uis_flow_create(PDO $db, array $body): array
         $model = $models[$modelKey]['flow'];
         $ratio = (string)($body['ratio'] ?? '1:1');
         if (!in_array($ratio, uis_flow_image_ratios(), true)) $ratio = '1:1';
-        $mode = ((string)($body['mode'] ?? 'generate')) === 'edit' ? 'edit' : 'generate';
+        $mode = in_array($body['mode'] ?? '', ['edit','mask-part'], true) ? $body['mode'] : 'generate';
         $count = (int)($body['count'] ?? 1);
         $count = max(1, min(4, $count));
-        if ($mode === 'edit') {
+        if ($mode === 'edit' || $mode === 'mask-part') {
             if ($refs === []) throw new InvalidArgumentException('Necesito la imagen que quieres editar.', 400);
             // Se permiten varias ediciones de la misma referencia: cada trabajo
             // lleva su propia copia y produce una variante. (Antes se forzaba a 1
@@ -453,6 +453,7 @@ function uis_flow_claim(PDO $db): ?array
     }
 
     $job = uis_flow_public_row($row);
+    if ($job['mode'] === 'mask-part') $job['mode'] = 'edit';
     $job['status'] = 'running';
     $job['refs'] = $refs;
     return $job;

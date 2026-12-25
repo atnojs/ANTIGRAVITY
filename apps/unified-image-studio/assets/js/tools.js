@@ -6,7 +6,7 @@ import {
   state, emit, getLayer, selectLayer, clamp, makeTextLayer, makeShapeLayer, addLayer,
   pushHistory, markDirty,
 } from './core.20261205.js?v=1';
-import { renderer, hitTestHandle, pointInLayer, hitTestCrop, fitTextLayer } from './render.js?v=20261220u';
+import { renderer, hitTestHandle, pointInLayer, hitTestCrop, fitTextLayer } from './render.js?v=20261225layers';
 
 const SNAP_DEG = 15;
 const MIN_SIZE = 8;

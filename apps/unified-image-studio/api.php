@@ -418,6 +418,7 @@ switch ($action) {
         uis_json(200, uis_flow_state($db));
         break;
 
+    case 'flow.mask.save':
     case 'codex.save':
         uis_require_auth();
         if ($method !== 'POST') uis_fail(405, 'Método no permitido.');
@@ -426,28 +427,29 @@ switch ($action) {
         $ratio = (string)($body['ratio'] ?? '');
         $prompt = trim((string)($body['prompt'] ?? ''));
         $mode = $body['mode'] ?? '';
+        $provider = $action === 'flow.mask.save' ? 'Flow' : 'Codex';
         if (!preg_match('/^[a-f0-9]{16}$/D', $id) || !preg_match('/^[0-9]{1,2}:[0-9]{1,2}$/D', $ratio)
-            || !in_array($mode, ['generate','edit'], true) || !$prompt || strlen($prompt)>320000
+            || !in_array($mode, $provider === 'Flow' ? ['mask'] : ['generate','edit','mask'], true) || !$prompt || strlen($prompt)>320000
             || !str_starts_with((string)($body['image'] ?? ''), 'data:image/png;base64,iVBORw0KGgo')) {
-            uis_fail(400, 'Resultado Codex no válido.');
+            uis_fail(400, 'Resultado de imagen no válido.');
         }
         try {
             // La fila intermedia es invisible para la cola y la biblioteca.
             $db->beginTransaction();
             $stmt = $db->prepare("INSERT OR IGNORE INTO flow_jobs (id,type,status,model,ratio,prompt,mode,created_at)
-                VALUES (?, 'image','running','Codex',?,?,?,?)");
-            $stmt->execute([$id,$ratio,'Codex · '.$prompt,$mode,time()]);
+                VALUES (?, 'image','running',?,?,?,?,?)");
+            $stmt->execute([$id,$provider,$ratio,$provider.($mode === 'mask' ? ' · Máscara · ' : ' · ').$prompt,$mode,time()]);
             if (!$stmt->rowCount()) {
                 $existing = $db->prepare("SELECT model,status FROM flow_jobs WHERE id=?");
                 $existing->execute([$id]);
                 $row = $existing->fetch();
-                if ($row['model'] !== 'Codex' || $row['status'] !== 'done') throw new RuntimeException();
+                if ($row['model'] !== $provider || $row['status'] !== 'done') throw new RuntimeException();
             }
             $job = uis_flow_finish($db,$id,['image'=>$body['image']],false);
             $db->commit();
         } catch (Throwable $e) {
             if ($db->inTransaction()) $db->rollBack();
-            uis_fail(500, 'No se pudo guardar la imagen de Codex. Comprueba el límite de 8 MB.');
+            uis_fail(500, 'No se pudo guardar la imagen. Comprueba el límite de 8 MB.');
         }
         uis_json(200,['ok'=>true,'job'=>$job]);
         break;
@@ -488,7 +490,7 @@ switch ($action) {
         $type = (string)($_GET['type'] ?? '');
         // Los trabajos cancelados no se muestran en la biblioteca: la persona ya
         // ha pedido que desaparezcan.
-        $sql = "SELECT * FROM flow_jobs WHERE status <> 'cancelled'";
+        $sql = "SELECT * FROM flow_jobs WHERE status <> 'cancelled' AND NOT (mode = 'mask-part' AND status = 'done')";
         $params = [];
         if ($type === 'image' || $type === 'video') {
             $sql .= ' AND type = ?';

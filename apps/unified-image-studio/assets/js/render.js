@@ -214,7 +214,7 @@ class Renderer {
 
     if (masked) {
       tctx.setTransform(1, 0, 0, 1, 0, 0);
-      tctx.clearRect(0, 0, doc.width, doc.height);
+      tctx.clearRect(0, 0, target.width, target.height);
       tctx.setTransform(this.renderScale, 0, 0, this.renderScale, 0, 0);
     }
 
@@ -236,8 +236,8 @@ class Renderer {
     if (masked) {
       tctx.save();
       tctx.setTransform(1, 0, 0, 1, 0, 0);
-      tctx.globalCompositeOperation = 'destination-in';
-      tctx.drawImage(this.maskCanvasFor(layer), 0, 0, doc.width, doc.height);
+      tctx.globalCompositeOperation = layer.mask.inverted ? 'destination-out' : 'destination-in';
+      tctx.drawImage(this.maskCanvasFor(layer), 0, 0, target.width, target.height);
       tctx.restore();
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -359,7 +359,7 @@ class Renderer {
     ctx.clearRect(0, 0, doc.width, doc.height);
     const layer = getLayer();
     const live = this.activeStroke && this.activeStroke.layerId === layer?.id ? this.activeStroke.stroke : null;
-    const show = state.ui.showMask && layer?.visible && (layer.mask?.strokes?.length > 0 || live) && !state.ui.compare;
+    const show = state.ui.showMask && layer?.visible && layer.opacity > 0 && (layer.mask?.strokes?.length > 0 || live) && !state.ui.compare;
     if (show) {
       if (layer.mask?.strokes?.length > 0) {
         const canvas = this.maskCanvasFor(layer);
@@ -571,7 +571,7 @@ class Renderer {
           holder.height = doc.height;
           const hctx = holder.getContext('2d');
           this.paintLayerOnto(hctx, layer);
-          hctx.globalCompositeOperation = 'destination-in';
+          hctx.globalCompositeOperation = layer.mask.inverted ? 'destination-out' : 'destination-in';
           hctx.drawImage(this.maskCanvasFor(layer), 0, 0);
           ctx.save();
           ctx.setTransform(sx, 0, 0, sy, 0, 0);
