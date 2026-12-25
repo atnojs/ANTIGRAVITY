@@ -5,6 +5,14 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-25 (5) — `webs/filee-app`: YouTube, Instagram y TikTok por la cola de Descargas
+
+- **Petición:** «solucionalo» tras el error CORS al pegar un Short de YouTube en el campo de URL.
+- **Cambio:** `fuente/src/descargas.js` + bloque URL de `Home.jsx`: detecta YouTube/Instagram/TikTok (ya no hace fetch directo, imposible por CORS y bloqueo del hosting), encola en `apps/descargas` (`add` mode video/1080/mp4, `subir_web:true`), pide la contraseña de acceso en el propio formulario si la API da 401 (POST a auth.php, sin guardarla), sondea `status`, descarga el fichero y lo deja en Preparados como vídeo; progreso visible, timeout 10 min, abort al salir. También `aria-label` en `.nav-item` (axe móvil: 9 button-name → 0) y URL a ancho completo en el login. README al día.
+- **Verificación:** PASS independiente **95,1/100** (pre-push, árbol febd8eaa). Mock fiel al contrato (login, contraseña mala, 45 %, short-prueba.mp4 con onda → perfil Audio), 401/403 reales, axe 0 a 390/1440, 3 suites FIN 0 FAIL. Producción sirve los hashes nuevos: el Short ya muestra el login de Descargas y no el error CORS. La descarga autenticada real con yt-dlp no la pudo ejecutar el agente (no hay sesión de Descargas; el `.private/password-acceso.txt` da 403, como ya anotó el agente de descargas): la prueba final con la contraseña la hace Antonio en el campo.
+- **Commit:** `febd8eaa` (9 rutas de `webs/filee-app/`), push; `origin/main` = HEAD.
+- **Evidencias:** `tools/evidencias/2026-12-25-filee-app-redes/` (`INFORME-VERIFICACION.md`, `verdicto-verificador.md`, `PRODUCCION.md`, capturas).
+
 ## 2026-12-25 (4) — `apps/descargas`: piel Aurora «Estilo Enlaces Varios»
 
 - **Petición:** «edita esta app: apps/descargas/ y añade el estilo enlaces-vaios».
