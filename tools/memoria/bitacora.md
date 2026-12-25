@@ -5,6 +5,14 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-25 (9) — `webs/pagina_privada`: piel Aurora «Estilo Enlaces Varios» (solo Aurora)
+
+- **Petición:** «lo mismo a esta url: webs/pagina_privada/privada solo el estilo aurora»; después: «corrige lo del envío duplicado del fondo, elimina uno de ellos».
+- **Cambio:** capa nueva `estilo-enlaces.20261225a.css` + `.js` en `webs/pagina_privada/` (solo Aurora, sin selector): fondo de dos canvas semilla 879 + estrellas, marco 97 %/1590, Arial, cristal `--aurora-glass`, tarjetas 13 px/blur 11, enlaces con borde cian y halo, popup/modal/formulario/edición; rejilla 5/3/2/1 sustituyendo la colocación Masonry (se anulan sus inline position/transform con !important). `privada.html`: `data-estilo="aurora"`, `#aurora-bg`, `<main>` + h1 sr-only + meta description, popup y formulario dentro de main; se elimina el 2.º fetch de estado de `window.load` y la doble asignación de background. `load_state.php`: `?sin_fondo=1` opcional omite el fondo de ~4 MB; `guardar_cambios.php` conserva el fondo si llega vacío/'none'.
+- **Gate:** PASS independiente **96,0** (autoeval 96,2; errata corregida): 59/59 interacción, axe 0 en 5 estados, contraste 193/193, 5/5 pasadas Lighthouse locales: escritorio 100/100/100/90 · móvil 96/100/100/90 (antes 75/97/100/80 · 68/97/100/80); `probar-guardar` conserva 4 056 521 del fondo; una sola petición load_state. Producción: `verificar-produccion.cjs` 20/20, Lighthouse 100/100/96/90 escritorio · 97/100/96/90 móvil (el 96 de BP es el 404 preexistente de /favicon2.ico).
+- **Commit:** `a9a49481` (5 rutas de `webs/pagina_privada/`), push a main; `origin/main` = HEAD.
+- **Evidencias:** `tools/evidencias/2026-12-25-pagina-privada-aurora/` (`AUTOEVALUACION.md`, `VERIFICACION-INDEPENDIENTE.md`, `resultados-*.json`, comparativas, `produccion-*`).
+
 ## 2026-12-25 (8) — `webs/filee-app`: convertir la URL solo al elegir formato, sin dejar el original
 
 - **Petición:** «al añadir una url lo que hace es que la descarga y no quiero eso, quiero poder modificar el archivo sin descargarlo»; aclarado con el usuario: «pego la URL, elijo formato y se descarga solo el resultado; que el vídeo original no quede en Descargas ni en mi carpeta».
