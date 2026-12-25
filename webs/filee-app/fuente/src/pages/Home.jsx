@@ -17,6 +17,7 @@ import {
 import { TEXT_FORMATS, docxTextPages, isTextFile, pdfTextPages, textFromFile, textKindOf, textPreview, textTo } from '../text.js';
 import Waveform from '../components/Waveform.jsx';
 import { fileFromUrl } from '../urlfile.js';
+import { DESCARGA_APP, DescargasAuthError, loginDescargas, queueSocialDownload, socialPlatform } from '../descargas.js';
 import {
   canvasBlobOf,
   convertImage,
@@ -142,11 +143,27 @@ export default function Home() {
   const [urlText, setUrlText] = useState('');
   const [urlBusy, setUrlBusy] = useState(false);
   const [urlError, setUrlError] = useState('');
+  /** Descargas (YouTube/Instagram/TikTok) pide sesión: se enseña su login aquí mismo. */
+  const [urlLogin, setUrlLogin] = useState(false);
+  const [urlPassword, setUrlPassword] = useState('');
+  const [urlProgress, setUrlProgress] = useState('');
+  const urlAbort = useRef(null);
   const input = useRef(null);
   const blobs = useRef(new Map());
   const lightbox = useRef(null);
   const lightboxImg = useRef(null);
   const panStart = useRef(null);
+
+  // Si se sale de Inicio con una descarga social en curso, se corta el sondeo.
+  useEffect(() => () => urlAbort.current?.abort(), []);
+
+  // El login de Descargas solo tiene sentido con un enlace de YouTube, Instagram o TikTok.
+  useEffect(() => {
+    if (urlLogin && !socialPlatform(urlText)) {
+      setUrlLogin(false);
+      setUrlPassword('');
+    }
+  }, [urlText, urlLogin]);
 
   const profile = PROFILES.find((p) => p.id === settings.profile) || PROFILES[0];
   // Sólo los formatos marcados en «Perfil» llegan al círculo, y en el orden del perfil.
@@ -387,14 +404,69 @@ export default function Home() {
     });
   };
 
-  /* ── Traer un archivo desde una URL pública ──────────────────── */
+  /* ── Traer un archivo desde una URL (directa o de una red con Descargas) ── */
   const onUrlSubmit = async (e) => {
     e.preventDefault();
     if (urlBusy) return;
     setUrlError('');
+
+    const raw = urlText.trim();
+    const platform = socialPlatform(raw);
+
+    // YouTube, Instagram y TikTok: los baja el worker de Descargas (yt-dlp en el PC).
+    if (platform) {
+      if (urlLogin && !urlPassword) {
+        setUrlError('Escribe la contraseña de acceso de Descargas.');
+        return;
+      }
+      setUrlBusy(true);
+      setUrlProgress('');
+      urlAbort.current?.abort();
+      const controller = new AbortController();
+      urlAbort.current = controller;
+      try {
+        if (urlLogin) {
+          await loginDescargas(urlPassword, controller.signal);
+          setUrlLogin(false);
+          setUrlPassword('');
+        }
+        const result = await queueSocialDownload(raw, {
+          signal: controller.signal,
+          onProgress: setUrlProgress,
+        });
+        addFiles(result.files);
+        setUrlText('');
+        toast(`Vídeo traído de Descargas: ${result.files[0].name}`);
+      } catch (err) {
+        if (err?.name !== 'AbortError') {
+          if (err?.code === 'auth' || err instanceof DescargasAuthError) {
+            setUrlLogin(true);
+            setUrlError(
+              'Para bajar vídeos de YouTube, Instagram o TikTok, Filee usa la cola de Descargas. Escribe la contraseña de acceso para iniciar sesión.',
+            );
+          } else {
+            setUrlError(err?.message || 'No se pudo traer el vídeo de la URL.');
+          }
+        }
+      } finally {
+        if (urlAbort.current === controller) {
+          urlAbort.current = null;
+          setUrlBusy(false);
+          setUrlProgress('');
+        }
+      }
+      return;
+    }
+
+    if (urlLogin) {
+      setUrlLogin(false);
+      setUrlPassword('');
+    }
+
+    // Enlace directo a un archivo: se descarga en el navegador (CORS mediante).
     setUrlBusy(true);
     try {
-      const file = await fileFromUrl(urlText);
+      const file = await fileFromUrl(raw);
       const kind = mediaKind(file) || (isTextFile(file) ? 'text' : fileKind(file));
       if (kind === 'other') {
         setUrlError(
@@ -595,9 +667,9 @@ export default function Home() {
             />
           </div>
 
-          <form className="url-form" onSubmit={onUrlSubmit} noValidate aria-busy={urlBusy}>
+          <form className={`url-form${urlLogin ? ' is-login' : ''}`} onSubmit={onUrlSubmit} noValidate aria-busy={urlBusy}>
             <label className="field-label" htmlFor="file-url">
-              O pega la URL de un archivo
+              O pega la URL de un archivo o de un vídeo
             </label>
             <div className="url-row">
               <input
@@ -613,17 +685,48 @@ export default function Home() {
                   setUrlText(e.target.value);
                   if (urlError) setUrlError('');
                 }}
-                aria-describedby="file-url-help"
+                aria-describedby={urlLogin ? 'file-url-help url-login-help' : 'file-url-help'}
                 aria-invalid={urlError ? 'true' : undefined}
                 disabled={urlBusy}
               />
               <button type="submit" className="btn url-submit" disabled={urlBusy}>
-                {urlBusy ? 'Descargando…' : 'Traer archivo'}
+                {urlBusy ? (urlLogin ? 'Entrando…' : 'Descargando…') : urlLogin ? 'Entrar y descargar' : 'Traer archivo'}
               </button>
             </div>
             <p className="url-help" id="file-url-help">
-              Enlace directo al archivo (imagen, PDF, DOCX, TXT/MD/HTML/EPUB, audio o vídeo). Se descarga en tu navegador; la web de origen debe permitirlo (CORS).
+              Enlace directo a un archivo (imagen, PDF, DOCX, TXT/MD/HTML/EPUB, audio o vídeo) o vídeo de YouTube, Instagram o TikTok. Estos últimos se bajan con la cola de Descargas; el resto, en tu navegador (CORS mediante).
             </p>
+            {urlLogin ? (
+              <div className="url-login">
+                <label className="field-label" htmlFor="url-password">
+                  Contraseña de acceso de Descargas
+                </label>
+                <input
+                  id="url-password"
+                  className="input"
+                  type="password"
+                  autoComplete="current-password"
+                  value={urlPassword}
+                  onChange={(e) => {
+                    setUrlPassword(e.target.value);
+                    if (urlError) setUrlError('');
+                  }}
+                  disabled={urlBusy}
+                  aria-describedby="url-login-help"
+                />
+                <p className="url-help" id="url-login-help">
+                  La misma contraseña de acceso de la web. Se valida en Descargas y no se guarda en Filee.{' '}
+                  <a href={DESCARGA_APP} target="_blank" rel="noopener noreferrer">
+                    Abrir Descargas
+                  </a>
+                </p>
+              </div>
+            ) : null}
+            {urlBusy && urlProgress ? (
+              <p className="url-progress" role="status" aria-live="polite">
+                {urlProgress}
+              </p>
+            ) : null}
             {urlError ? (
               <p className="url-error" role="alert">
                 {urlError}

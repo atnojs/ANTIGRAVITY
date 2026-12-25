@@ -2745,6 +2745,15 @@ code {
   flex: 0 0 auto;
 }
 
+.url-form.is-login .url-row .input,
+.url-form.is-login .url-row .btn {
+  flex: 1 1 100%;
+}
+
+.url-form.is-login .url-row .btn {
+  justify-content: center;
+}
+
 .url-help {
   font-size: 11px;
   line-height: 1.5;
@@ -2760,6 +2769,29 @@ code {
   color: #ffd7d2;
   font-size: 11.5px;
   line-height: 1.5;
+}
+
+.url-help a {
+  color: var(--acc);
+}
+
+.url-login {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.url-login .field-label {
+  margin-bottom: 0;
+}
+
+.url-progress {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--acc);
 }
 
 @media (max-width: 640px) {

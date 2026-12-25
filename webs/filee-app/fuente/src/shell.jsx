@@ -76,6 +76,7 @@ export function Sidebar({ collapsed, onToggleCollapse }) {
             key={item.id}
             type="button"
             className={`nav-item${settings.page === item.id ? ' is-active' : ''}`}
+            aria-label={item.label}
             aria-current={settings.page === item.id ? 'page' : undefined}
             title={collapsed ? item.label : undefined}
             onClick={() => set({ page: item.id })}
