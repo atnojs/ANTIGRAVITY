@@ -129,19 +129,6 @@ html[data-estilo="aurora"] ::selection {
     color: #fff;
 }
 
-/* Título semántico h1 solo para lectores de pantalla (axe: heading-one). */
-html[data-estilo="aurora"] .sr-only {
-    position: absolute !important;
-    width: 1px !important;
-    height: 1px !important;
-    padding: 0 !important;
-    margin: -1px !important;
-    overflow: hidden !important;
-    clip: rect(0, 0, 0, 0) !important;
-    white-space: nowrap !important;
-    border: 0 !important;
-}
-
 /* La cascada final manda Arial en toda la interfaz. */
 html[data-estilo="aurora"] h1,
 html[data-estilo="aurora"] h2,
@@ -162,35 +149,121 @@ html[data-estilo="aurora"] :is(a, button, input, textarea, [tabindex]):focus-vis
     outline-offset: 2px !important;
 }
 
-/* ---------- Contenedor y rejilla responsive 5 / 3 / 2 / 1 ---------- */
+/* ---------- Cabecera: marca a la izquierda y selector de piel a la derecha ---------- */
+html[data-estilo="aurora"] .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    min-height: 60px;
+    text-align: left;
+    background: var(--aurora-glass);
+    border: 1px solid #7bd8ff55;
+    border-radius: 13px;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    box-shadow: inset 0 1px 0 #bce7ff22;
+}
+html[data-estilo="aurora"] .header-brandline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+html[data-estilo="aurora"] .brand-mark {
+    display: grid;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 12px;
+    border: 1px solid #7aefff66;
+    background: linear-gradient(137deg, #01efff, #061937 47%, #ac49ff);
+    box-shadow: 0 0 15px #446fff55, inset 0 0 6px #a7ffff66;
+    color: #eaffff;
+}
+html[data-estilo="aurora"] .brand-mark svg { display: block; width: 22px; height: 22px; }
+html[data-estilo="aurora"] .brand-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+}
+html[data-estilo="aurora"] .app-title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #fff;
+    text-align: left;
+    text-shadow: var(--aurora-text-shadow);
+}
+html[data-estilo="aurora"] .app-subtitle {
+    margin-top: 3px;
+    font-size: 11px;
+    line-height: 1.3;
+    letter-spacing: .01em;
+    color: var(--aurora-muted-2);
+    text-align: left;
+    text-shadow: var(--aurora-text-shadow);
+}
+html[data-estilo="aurora"] .header-acciones {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+    min-width: 0;
+}
+html[data-estilo="aurora"] #cambiar-estilo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    margin: 0;
+    padding: 7px 12px;
+    border: 1px solid #7aefffaa;
+    border-radius: 9px;
+    background: var(--aurora-glass);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(11px);
+    backdrop-filter: blur(11px);
+    box-shadow: 0 0 10px #00d8ff44, inset 0 0 9px #bcdeff21;
+    text-shadow: var(--aurora-text-shadow);
+    transition: border-color .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+html[data-estilo="aurora"] #cambiar-estilo:hover {
+    border-color: #2ee8ff;
+    box-shadow: var(--aurora-halo);
+    color: #fff;
+}
+
+/* ---------- Contenedor: se conserva el Masonry original, sin rejilla ---------- */
 html[data-estilo="aurora"] .container {
     max-width: 1440px;
     margin: 0 auto;
-    padding: 18px 20px 22px;
+    padding: 12px 12px 18px;
     position: relative;
     z-index: 1;
 }
-html[data-estilo="aurora"] .columns-container {
-    display: grid !important;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 14px;
-    width: 100%;
-    padding: 5px;
-    position: relative;
-    height: auto !important;
-    min-height: 0 !important;
-}
-/* Masonry (v4) escribe posiciones inline; en Aurora manda la rejilla CSS. */
+/* Las columnas siguen colocándose con Masonry (sus width/position/transform
+   inline originales): aquí SOLO se cambia la piel, nunca su geometría ni el
+   número de columnas por fila. */
 html[data-estilo="aurora"] .column {
-    position: relative !important;
-    left: auto !important;
-    top: auto !important;
-    width: auto !important;
-    height: auto !important;
-    margin: 0 !important;
-    display: block;
-    padding: 15px 14px 16px;
+    padding: 15px;
     background: var(--aurora-glass);
     background-color: var(--aurora-base);
     border: 1px solid #bbdaf487;
@@ -199,15 +272,25 @@ html[data-estilo="aurora"] .column {
     backdrop-filter: blur(11px);
     box-shadow: var(--aurora-card-shadow);
     text-shadow: var(--aurora-text-shadow);
-    /* Masonry coloca con transform: translate3d inline; en la rejilla CSS eso
-       duplicaba la posición al redimensionar (scroll horizontal temporal). La
-       rejilla manda: se anula el transform heredado de Masonry. */
-    transform: none !important;
     transition: border-color .28s ease, box-shadow .28s ease;
 }
 html[data-estilo="aurora"] .column:hover {
     border-color: #22d3ee;
     box-shadow: 0 0 0 1px #2ee8ff, 0 0 15px #00eaffaa, inset 0 0 12px #8efaff44;
+}
+/* Efecto 3D de la skill: elevar 9 px, girar −3° y escalar 1.045 con halo.
+   Se usan las propiedades individuales translate/rotate/scale para NO pisar
+   el transform inline con el que Masonry coloca cada columna. Solo con
+   puntero fino, fuera de modo edición y sin reducción de movimiento. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    html[data-estilo="aurora"] body:not(.edit-mode) .column:hover {
+        translate: 0 -9px;
+        rotate: -3deg;
+        scale: 1.045;
+        z-index: 5;
+        border-color: #2ee8ff;
+        box-shadow: var(--aurora-halo);
+    }
 }
 
 /* ---------- Títulos de grupo ---------- */
@@ -384,42 +467,8 @@ html[data-estilo="aurora"] .add-column-btn:hover {
     filter: brightness(1.08);
 }
 
-/* El botón de edición estaba a 1 px y casi invisible. En Aurora es una píldora
-   discreta, visible y enfocable; la lógica y el texto los pone la página. */
-html[data-estilo="aurora"] #edit-mode-btn {
-    /* Fuera del flujo fijo: antes era un punto de 1 px en el centro inferior
-       que quedaba encima del contenido; ahora es una píldora al final. */
-    position: static !important;
-    transform: none !important;
-    display: block !important;
-    width: fit-content;
-    margin: 12px auto 22px;
-    padding: 6px 12px !important;
-    border: 1px solid #7bd8ff66 !important;
-    border-radius: 999px !important;
-    background: var(--aurora-glass) !important;
-    background-color: rgba(3, 13, 30, .35) !important;
-    color: var(--aurora-muted-2) !important;
-    font-family: Arial, Helvetica, sans-serif !important;
-    font-size: 10.5px !important;
-    font-weight: 700 !important;
-    line-height: 1.15 !important;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    opacity: .78 !important;
-    -webkit-backdrop-filter: blur(11px);
-    backdrop-filter: blur(11px);
-    box-shadow: var(--aurora-card-shadow) !important;
-    text-shadow: var(--aurora-text-shadow);
-    transition: border-color .2s ease, box-shadow .2s ease, opacity .2s ease, color .2s ease;
-}
-html[data-estilo="aurora"] #edit-mode-btn:hover,
-html[data-estilo="aurora"] #edit-mode-btn:focus-visible {
-    opacity: 1 !important;
-    border-color: #2ee8ff !important;
-    color: #fff !important;
-    box-shadow: var(--aurora-halo) !important;
-}
+/* #edit-mode-btn NO se toca: debe seguir exactamente como antes (1 px,
+   transparente, fija abajo al centro). Es la entrada oculta al modo edición. */
 
 /* ---------- Spacer (columnas vacías opcionales) ---------- */
 html[data-estilo="aurora"] .spacer-column {
@@ -733,24 +782,25 @@ html[data-estilo="aurora"] ::-webkit-scrollbar-track { background: rgba(0, 16, 2
 html[data-estilo="aurora"] ::-webkit-scrollbar-thumb { background: #2ee8ff88; border-radius: 999px; }
 html[data-estilo="aurora"] ::-webkit-scrollbar-thumb:hover { background: #2ee8ff; }
 
-/* ---------- Responsive: 3 / 2 / 1 columnas ---------- */
-@media (max-width: 1049px) {
-    html[data-estilo="aurora"] .columns-container { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
+/* ---------- Responsive: mismas columnas que la página (Masonry); solo tipografía ---------- */
 @media (max-width: 860px) {
-    html[data-estilo="aurora"] .columns-container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    html[data-estilo="aurora"] .container { padding: 14px 14px 20px; }
     html[data-estilo="aurora"] .links-list a { font-size: 14px !important; }
 }
 @media (max-width: 700px) {
-    html[data-estilo="aurora"] .columns-container { grid-template-columns: minmax(0, 1fr); }
-    html[data-estilo="aurora"] .container { padding: 12px 12px 18px; }
     html[data-estilo="aurora"] .column { padding: 14px 12px 15px; }
     html[data-estilo="aurora"] .column h2 { font-size: 16px !important; }
     html[data-estilo="aurora"] .links-list a { font-size: 15px !important; padding: 7px 8px; }
+    html[data-estilo="aurora"] .app-header { padding: 9px 10px; }
+    html[data-estilo="aurora"] .app-title { font-size: 15px; }
+    html[data-estilo="aurora"] .app-subtitle { font-size: 10.5px; }
 }
 @media (max-width: 480px) {
     html[data-estilo="aurora"] .links-list a { font-size: 15.5px !important; }
+    html[data-estilo="aurora"] .brand-mark { flex-basis: 34px; width: 34px; height: 34px; border-radius: 10px; }
+    html[data-estilo="aurora"] .brand-mark svg { width: 19px; height: 19px; }
+    html[data-estilo="aurora"] .app-title { font-size: 14px; }
+    html[data-estilo="aurora"] .app-subtitle { font-size: 10px; }
+    html[data-estilo="aurora"] #cambiar-estilo { min-height: 30px; padding: 6px 10px; font-size: 10px; }
 }
 
 /* En móvil el formulario y los modales mantienen los 16 px de los inputs

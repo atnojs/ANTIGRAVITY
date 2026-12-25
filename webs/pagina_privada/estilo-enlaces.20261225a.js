@@ -82,9 +82,64 @@
         sky.dataset.auroraLista = '1';
     }
 
+    const KEY = 'pagina_privada.estilo';
+    const root = document.documentElement;
+
+    // Masonry se recoloca cuando cambia el ancho disponible (al pasar de piel).
+    // El page ya tiene su observador de resize; además avisamos con un resize.
+    function avisarLayout() {
+        requestAnimationFrame(() => {
+            try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+        });
+    }
+
+    function initThemeToggle() {
+        const button = document.getElementById('cambiar-estilo');
+        const css = document.getElementById('aurora-theme');
+        const bg = document.getElementById('aurora-bg');
+        if (!button || !css || !bg) return false;
+        if (button.dataset.themeReady === '1') return true;
+        button.dataset.themeReady = '1';
+
+        function apply(aurora) {
+            css.media = aurora ? 'all' : 'not all';
+            bg.hidden = !aurora;
+            root.dataset.estilo = aurora ? 'aurora' : 'original';
+            button.textContent = aurora ? 'Ver original' : 'Ver aurora';
+            button.hidden = false;
+            avisarLayout();
+        }
+
+        // El <head> ya fijó data-estilo (y el media de la hoja) antes de pintar.
+        apply(root.dataset.estilo !== 'original');
+
+        button.addEventListener('click', () => {
+            const aurora = bg.hidden; // oculto = ahora mismo se ve el original
+            apply(aurora);
+            try {
+                localStorage.setItem(KEY, aurora ? 'aurora' : 'original');
+            } catch (e) { /* almacenamiento bloqueado: vale para esta sesión */ }
+        });
+
+        window.addEventListener('storage', (event) => {
+            if (event.key !== KEY) return;
+            apply(event.newValue !== 'original');
+        });
+        return true;
+    }
+
     function start() {
         if (!document.querySelector('#aurora-bg .aurora')) return;
         paintAurora();
+        if (!initThemeToggle()) {
+            const host = document.getElementById('contenido') || document.body;
+            if (host && typeof MutationObserver !== 'undefined') {
+                const observer = new MutationObserver(() => {
+                    if (initThemeToggle()) observer.disconnect();
+                });
+                observer.observe(host, { childList: true, subtree: true });
+            }
+        }
     }
 
     if (document.readyState === 'loading') {
