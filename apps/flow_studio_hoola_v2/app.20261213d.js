@@ -1965,7 +1965,7 @@
         zones: [],             // [{ id, prompt }] numeradas de la máscara
         armedZone: null,       // zona que recibirá el próximo trazo («＋ Zona»)
         nextZoneId: 1,
-        margin: 50,            // «Margen al aplicar» (% del grosor del pincel)
+        margin: 50,            // «Suavizado interior» (% del grosor del pincel)
         current: null,         // trazo en curso
         currentWidth: 0.05,    // grosor del trazo en curso (fracción)
         sourceKey: null,       // imagen para la que se está editando este borrador
@@ -2431,7 +2431,7 @@
         }
         if (els.maskHint) {
             els.maskHint.textContent = brush
-                ? 'Pinta cada zona: si el trazo está separado del resto se crea una zona nueva; «＋ Zona» arma el siguiente trazo. Cada zona guarda su propio prompt y se rellenan juntas al generar.'
+                ? 'Pinta cada zona: si el trazo está separado del resto se crea una zona nueva; «＋ Zona» arma el siguiente trazo. Cada zona usa su prompt o, si está vacío, el general.'
                 : 'Con el círculo se marca UNA sola zona. Para usar varias máscaras en una misma generación, elige Pincel: cada zona se numera y guarda su prompt.';
         }
     }
@@ -2556,17 +2556,6 @@
                 if (els.maskHint) els.maskHint.textContent = 'Pinta al menos una zona con el pincel antes de aplicar.';
                 return;
             }
-            const sinPrompt = pintadas.filter((zona) => !String(zona.prompt || '').trim());
-            // Con UNA sola zona sin prompt se permite aplicar: se usará el prompt
-            // principal de la app, como el pincel único de siempre. Los prompts por
-            // zona solo son obligatorios cuando hay 2 o más zonas.
-            if (pintadas.length > 1 && sinPrompt.length) {
-                const numero = maskDraft.zones.indexOf(sinPrompt[0]) + 1;
-                if (els.maskHint) els.maskHint.textContent = 'Escribe qué debe aparecer en la zona ' + numero + ' antes de aplicar.';
-                const campo = document.querySelector('[data-zone-prompt="' + sinPrompt[0].id + '"]');
-                if (campo) campo.focus();
-                return;
-            }
             const built = buildBrushMaskDataUrl();
             if (!built) {
                 if (els.maskHint) els.maskHint.textContent = 'No se pudo preparar la máscara. Inténtalo otra vez.';
@@ -2586,7 +2575,7 @@
             };
             closeMaskModal();
             updateMaskUI();
-            setSourceNote('Máscara aplicada en ' + pintadas.length + ' zona' + (pintadas.length === 1 ? '' : 's') + ': cada zona se rellenará con su prompt; el resto se conserva igual.');
+            setSourceNote('Máscara aplicada en ' + pintadas.length + ' zona' + (pintadas.length === 1 ? '' : 's') + ': una solicitud por zona. Si falta un prompt se usa el general.');
             return;
         }
         state.mask = { type: 'circle', cx: maskDraft.cx, cy: maskDraft.cy, r: maskDraft.r };
@@ -3051,12 +3040,6 @@
             .filter((zona) => zona.strokes.length);
     }
 
-    function maskMarginPx(maxWidthFrac, minSide) {
-        const pct = Math.max(0, Math.min(100, Number(state.mask && state.mask.margin != null ? state.mask.margin : 50)));
-        if (!pct) return 0;
-        return Math.max(8, Math.min(220, Math.round((maxWidthFrac || 0.05) * minSide * pct / 100)));
-    }
-
     function strokePath(ctx, strokes, widths, w, h) {
         const minSide = Math.min(w, h);
         ctx.save();
@@ -3084,56 +3067,50 @@
         ctx.restore();
     }
 
-    function zoneMaskDataUrl(zona, forProvider) {
-        const source = state.source;
-        if (!source || !source.width || !source.height) return null;
-        const w = source.width;
-        const h = source.height;
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return null;
-        if (forProvider) {
-            ctx.fillStyle = '#000000';
-            ctx.fillRect(0, 0, w, h);
-            ctx.globalCompositeOperation = 'destination-out';
-            strokePath(ctx, zona.strokes, zona.widths, w, h);
-            ctx.globalCompositeOperation = 'source-over';
-        } else {
-            strokePath(ctx, zona.strokes, zona.widths, w, h);
-        }
-        return canvas.toDataURL('image/png');
+    function zoneInstruction(zona) {
+        return [
+            'Edita la imagen 1 a tamaño y encuadre completos. La imagen 2 es solo un mapa de posición a la misma escala.',
+            'Modifica exclusivamente la región blanca del mapa. Conserva el resto de la imagen 1. No dibujes el mapa ni sus bordes.',
+            zona.context && 'Contexto general subordinado al cambio local: ' + zona.context,
+            'Cambio en la zona ' + zona.numero + ': ' + zona.prompt,
+        ].filter(Boolean).join('\n');
     }
 
-    /** Alfa de la zona dilatada por «Margen al aplicar» con borde suave. */
+    // Flow y los adaptadores de API transportan referencias, no un campo mask.
+    // La guía se genera a escala del original, sin incorporar otras zonas.
+    function zoneRequest(zona, canvas) {
+        const guide = document.createElement('canvas');
+        guide.width = canvas.width;
+        guide.height = canvas.height;
+        const ctx = guide.getContext('2d');
+        if (!ctx) throw new Error('No se pudo crear el mapa de zona.');
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, guide.width, guide.height);
+        strokePath(ctx, zona.strokes, zona.widths, guide.width, guide.height);
+        const map = guide.toDataURL('image/png');
+        if (!map.startsWith('data:image/png;base64,')) throw new Error('Mapa de zona inválido.');
+        const prompt = zoneInstruction(zona);
+        return { prompt, map };
+    }
+
     function zoneCompositeAlpha(zona, w, h) {
-        const minSide = Math.min(w, h);
-        const mayor = Math.max(0.01, ...(zona.widths && zona.widths.length ? zona.widths : [0.05]));
-        const margen = maskMarginPx(mayor, minSide);
         const base = document.createElement('canvas');
         base.width = w;
         base.height = h;
-        strokePath(base.getContext('2d'), zona.strokes, zona.widths, w, h);
-        if (!margen) return base;
-        const expandida = document.createElement('canvas');
-        expandida.width = w;
-        expandida.height = h;
-        const ex = expandida.getContext('2d');
-        const pasos = 36;
-        for (let i = 0; i < pasos; i += 1) {
-            const angulo = (Math.PI * 2 * i) / pasos;
-            ex.drawImage(base, Math.cos(angulo) * margen, Math.sin(angulo) * margen);
+        const ctx = base.getContext('2d');
+        strokePath(ctx, zona.strokes, zona.widths, w, h);
+        // Suavizar hacia dentro. La transparencia exterior nunca se expande.
+        if (zona.margin > 0) {
+            const soft = document.createElement('canvas');
+            soft.width = w;
+            soft.height = h;
+            const sx = soft.getContext('2d');
+            sx.filter = 'blur(' + Math.min(12, zona.margin * Math.min(w, h) / 20000) + 'px)';
+            sx.drawImage(base, 0, 0);
+            ctx.globalCompositeOperation = 'destination-in';
+            ctx.drawImage(soft, 0, 0);
         }
-        ex.drawImage(base, 0, 0);
-        const suave = document.createElement('canvas');
-        suave.width = w;
-        suave.height = h;
-        const sx = suave.getContext('2d');
-        sx.filter = `blur(${Math.max(2, Math.round(margen * 0.12))}px)`;
-        sx.drawImage(expandida, 0, 0);
-        sx.filter = 'none';
-        return suave;
+        return base;
     }
 
     async function composeZoneInto(canvas, resultUrl, zona) {
@@ -3152,8 +3129,15 @@
         pctx.globalCompositeOperation = 'destination-in';
         pctx.drawImage(zoneCompositeAlpha(zona, w, h), 0, 0);
         pctx.globalCompositeOperation = 'source-over';
-        canvas.getContext('2d').drawImage(patch, 0, 0);
+        const target = canvas.getContext('2d');
+        const before = target.getImageData(0, 0, w, h).data;
+        target.drawImage(patch, 0, 0);
+        const after = target.getImageData(0, 0, w, h).data;
         if (typeof result.close === 'function') result.close();
+        // El redondeo del alfa premultiplicado puede variar un canal en 1 o 2 niveles.
+        if (!after.some((value, i) => Math.abs(value - before[i]) > 2)) {
+            throw new Error('El modelo no cambió la zona seleccionada.');
+        }
         return true;
     }
 
@@ -3181,18 +3165,17 @@
         return job.image.startsWith('data:') ? job.image : `data:${job.mimeType || 'image/png'};base64,${job.image}`;
     };
 
-    async function runDirectZoneJob({ zona, model, sourceUrl }) {
+    async function runDirectZoneJob({ prompt, map, model, sourceUrl, style }) {
         const data = await apiCall('job.create', {
             method: 'POST',
             body: {
                 idempotencyKey: 'zone_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10),
                 kind: 'edit',
                 model: model.id,
-                prompt: editInstruction(zona.prompt, false),
+                prompt: style ? prompt + '\nUsa la imagen 3 solo como referencia de estilo.' : prompt,
                 aspectRatio: state.ratio,
                 resolution: state.resolution,
-                images: [sourceUrl],
-                mask: zoneMaskDataUrl(zona, true),
+                images: style ? [sourceUrl, map, style] : [sourceUrl, map],
                 projectId: null,
                 docId: null,
                 docVersion: 0,
@@ -3207,15 +3190,15 @@
         return url;
     }
 
-    async function runFlowZoneJob({ zona, sourceUrl }) {
+    async function runFlowZoneJob({ prompt, map, model, sourceUrl }) {
         const data = await post({
             action: 'request',
-            prompt: editInstruction(zona.prompt, false),
+            prompt,
             ratio: state.ratio,
-            model: state.model,
+            model: model.id,
             count: 1,
             mode: 'edit',
-            refs: [sourceUrl],
+            refs: [sourceUrl, map],
         });
         const id = (data.ids || [])[0];
         if (!id) throw new Error('la cola no devolvió ningún trabajo.');
@@ -3236,7 +3219,7 @@
 
     async function finishZones({ zonas, model, canvas }) {
         const finalUrl = canvas.toDataURL('image/png');
-        const prompt = zonas.map((zona) => zona.prompt).join(' · ');
+        const prompt = zonas.map((zona) => [zona.context, 'Zona ' + zona.numero + ': ' + zona.prompt].filter(Boolean).join(' — ')).join(' · ');
         const record = {
             id: 'zonas_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
             prompt,
@@ -3269,36 +3252,30 @@
         if (els.loadingSub) els.loadingSub.textContent = 'Cada zona se genera con su propio prompt. No cierres esta pestaña.';
         try {
             const sourceUrl = state.source.dataUrl;
+            const style = state.refs.find(Boolean)?.dataUrl;
             const canvas = await sourceCanvas();
             if (!canvas) throw new Error('la imagen que se edita aún no está cargada.');
-            let aplicadas = 0;
+            const aplicadas = [];
             const fallos = [];
             for (let i = 0; i < zonas.length; i += 1) {
                 const zona = zonas[i];
                 if (els.loadingText) els.loadingText.textContent = `Zona ${i + 1} de ${zonas.length}…`;
                 if (els.loadingSub) els.loadingSub.textContent = `Prompt: ${zona.prompt}`;
                 setNote(`Zona ${i + 1} de ${zonas.length}: ${zona.prompt}…`);
-                let aplicada = false;
-                for (let intento = 0; intento < 2 && !aplicada; intento += 1) {
-                    try {
-                        // Un reintento por zona: el proveedor falla de vez en cuando
-                        // (límite de peticiones, corte de red) y sin esto una zona
-                        // se quedaba sin rellenar aunque el resto ya estuviera hecho.
-                        if (intento) await new Promise((resolve) => setTimeout(resolve, 1200));
-                        const url = model.provider === 'flow'
-                            ? await runFlowZoneJob({ zona, sourceUrl })
-                            : await runDirectZoneJob({ zona, model, sourceUrl });
-                        await composeZoneInto(canvas, url, zona);
-                        aplicadas += 1;
-                        aplicada = true;
-                    } catch (error) {
-                        if (intento === 1) fallos.push(`zona ${i + 1}: ${error.message}`);
-                    }
+                try {
+                    const request = { ...zoneRequest(zona, canvas), sourceUrl, model, style };
+                    const url = model.provider === 'flow'
+                        ? await runFlowZoneJob(request)
+                        : await runDirectZoneJob(request);
+                    if (!(await composeZoneInto(canvas, url, zona))) throw new Error('Error al componer la zona.');
+                    aplicadas.push(zona);
+                } catch (error) {
+                    fallos.push(`zona ${zona.numero}: ${error.message}`);
                 }
             }
-            if (!aplicadas) throw new Error(fallos[0] || 'no se rellenó ninguna zona.');
-            await finishZones({ zonas, model, canvas });
-            if (fallos.length) setNote(`Zonas rellenadas: ${aplicadas} de ${zonas.length}. Avisos: ${fallos.join(' · ')}`, true);
+            if (!aplicadas.length) throw new Error(fallos[0] || 'no se rellenó ninguna zona.');
+            await finishZones({ zonas: aplicadas, model, canvas });
+            if (fallos.length) setNote(`Zonas rellenadas: ${aplicadas.length} de ${zonas.length}. Avisos: ${fallos.join(' · ')}`, true);
         } catch (error) {
             setNote('No se pudo rellenar por zonas: ' + error.message, true);
         } finally {
@@ -3330,10 +3307,17 @@
         // Máscara por zonas: cada zona se rellena con su propio prompt y al final
         // queda una sola imagen compuesta (el resto del lienzo no se toca).
         const zonasMascara = editing ? maskZonesForGeneration() : [];
-        // UNA sola zona SIN prompt propio = pincel único de siempre: se aplica con
-        // el prompt principal. Con 2+ zonas (o con prompt de zona) se rellena zona a zona.
-        const usarZonas = zonasMascara.length > 1 || (zonasMascara.length === 1 && Boolean(zonasMascara[0].prompt));
-        if (usarZonas) {
+        const general = els.prompt.value.trim();
+        if (editing && state.mask?.type === 'brush' && !zonasMascara.length) {
+            setNote('Vuelve a pintar la máscara antes de editar.', true);
+            return;
+        }
+        if (zonasMascara.length) {
+            for (const zona of zonasMascara) {
+                zona.context = zona.prompt ? general : '';
+                zona.prompt = zona.prompt || general;
+                zona.margin = state.mask.margin;
+            }
             const sinPrompt = zonasMascara.filter((zona) => !zona.prompt);
             if (sinPrompt.length) {
                 setNote(`Escribe qué debe aparecer en la zona ${sinPrompt[0].numero} antes de generar.`, true);
@@ -3342,6 +3326,18 @@
                     const campo = document.querySelector(`[data-zone-prompt="${sinPrompt[0].id}"]`);
                     if (campo) campo.focus();
                 }, 320);
+                return;
+            }
+            // flow_queue.php recorta a MAX_PROMPT. Comprobar todas antes de consumir cuota.
+            if (isFlowModel(state.model)) {
+                const larga = zonasMascara.find(zona => Array.from(zoneInstruction(zona)).length > 1500);
+                if (larga) {
+                    setNote(`Acorta el prompt general o el de la zona ${larga.numero}. La instrucción completa supera los 1500 caracteres de Flow. No se envió ninguna zona.`, true);
+                    return;
+                }
+            }
+            if (isFlowModel(state.model) && state.refs.some(Boolean)) {
+                setNote('En Flow la guía de zona ocupa la segunda referencia. Retira la referencia de estilo para editar por zonas.', true);
                 return;
             }
             const modelZonas = modelById(state.model);
