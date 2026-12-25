@@ -1,0 +1,771 @@
+/* ============================================================
+   PÁGINA PRIVADA · PIEL AURORA «Estilo Enlaces Varios» (2026-12-25)
+   Inspirada en skills/estilo-enlaces-varios/assets/panel-aurora.html
+   (extraído de apps/centro-mando/index.html, commit 4277b0e7).
+
+   Capa POSTERIOR al <style> original de privada.html. Aquí la piel es
+   únicamente Aurora (sin selector): todo el CSS va bajo
+   html[data-estilo="aurora"], atributo estático del <html>.
+   Mapa: .column = tarjeta de grupo; .links-list a = enlaces;
+   .tooltip = popup de descripción; modales/formulario = cristal Aurora.
+   ============================================================ */
+
+:root {
+    --aurora-accent: #2ee8ff;
+    --aurora-data: #a78bfa;
+    --aurora-ink: #f4fbff;
+    --aurora-muted: #cbd5e1;
+    --aurora-muted-2: #b4c6de;
+    --aurora-glass: linear-gradient(120deg, #31577940, #0b23464f 72%, #49709238);
+    /* Base oscura bajo el mismo cristal: deja ver las cintas sin perder AA. */
+    --aurora-base: rgba(3, 13, 30, .40);
+    --aurora-primary: linear-gradient(115deg, #02cbe7, #405ff3 58%, #a228f7);
+    --aurora-primary-shade: inset 0 0 0 100px rgba(3, 13, 30, .42);
+    --aurora-halo: 0 0 0 1px #2ee8ff, 0 0 15px #00eaffaa, inset 0 0 12px #8efaff44;
+    --aurora-text-shadow: 0 1px 3px #030816, 0 0 10px rgba(3, 8, 22, .55);
+    --aurora-card-shadow: inset 0 0 9px #bcdeff21, 0 7px 20px #0003;
+}
+
+html[data-estilo="aurora"] {
+    background: #030816 !important;
+    color-scheme: dark;
+    /* Tokens heredados que usan las reglas originales de la página. */
+    --bg-top: #030816;
+    --bg-mid: #04152d;
+    --bg-bot: #0b2346;
+    --accent: #2ee8ff;
+    --accent2: #a78bfa;
+    --card: rgba(11, 35, 70, .50);
+    --border: rgba(123, 216, 255, .42);
+    --glow: rgba(46, 232, 255, .55);
+    --glow-soft: rgba(46, 232, 255, .24);
+    --text: #f4fbff;
+    --muted: #cbd5e1;
+    --btn-text: #031018;
+    --danger: #ff6b8a;
+}
+
+/* ---------- Marco de cristal: la aurora se ve a través ---------- */
+html[data-estilo="aurora"] body {
+    width: 97%;
+    max-width: 1590px;
+    min-height: 97vh;
+    margin: 1vh auto;
+    padding: 0;
+    position: relative;
+    isolation: isolate;
+    border: 1px solid #accdff99;
+    border-radius: 20px;
+    background: #03112630 !important;
+    background-attachment: scroll !important;
+    background-size: auto !important;
+    background-position: 0 0 !important;
+    box-shadow: inset 0 0 4px #adffff9c, inset 0 0 24px #6a8aff1a, 0 0 20px #22ccff30;
+    color: var(--aurora-ink);
+    font-family: Arial, Helvetica, sans-serif !important;
+    letter-spacing: 0;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+}
+html[data-estilo="aurora"] body::before,
+html[data-estilo="aurora"] body::after {
+    display: none !important;
+    content: none !important;
+}
+
+/* ---------- Fondo fijo: dos cintas (semilla 879) + estrellas ---------- */
+#aurora-bg { display: block; }
+html[data-estilo="aurora"] #aurora-bg .aurora {
+    position: fixed;
+    inset: 0;
+    z-index: -3;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 88% 53%, #2d135f, transparent 45%),
+        radial-gradient(ellipse at 24% 74%, #053751, transparent 50%),
+        #040b20;
+}
+html[data-estilo="aurora"] #aurora-bg .aurora canvas {
+    position: absolute;
+    inset: -5%;
+    width: 110%;
+    height: 110%;
+}
+html[data-estilo="aurora"] #aurora-bg .stars {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    opacity: .55;
+    background-image:
+        radial-gradient(1.2px 1.2px at 10% 18%, #e0f7ff 50%, transparent 51%),
+        radial-gradient(1px 1px at 26% 74%, #ffffff 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 66% 12%, #a5f3fc 50%, transparent 51%),
+        radial-gradient(1px 1px at 84% 34%, #ffffff 50%, transparent 51%),
+        radial-gradient(1.2px 1.2px at 42% 58%, #dbeafe 50%, transparent 51%),
+        radial-gradient(1px 1px at 92% 76%, #e0f2fe 50%, transparent 51%),
+        radial-gradient(1px 1px at 7% 90%, #cfe9ff 50%, transparent 51%);
+}
+@media (prefers-reduced-motion: no-preference) {
+    html[data-estilo="aurora"] #aurora-bg .aurora canvas {
+        animation: privadaAuroraShimmer 13s ease-in-out infinite alternate;
+    }
+    html[data-estilo="aurora"] #aurora-bg .aurora canvas + canvas {
+        animation-duration: 18s;
+        animation-direction: alternate-reverse;
+    }
+}
+@keyframes privadaAuroraShimmer {
+    from { transform: translate(-3%, -2%) scale(1.02); filter: hue-rotate(-14deg); }
+    to { transform: translate(3%, 2%) scale(1.07); filter: hue-rotate(24deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    html[data-estilo="aurora"] #aurora-bg .aurora canvas { animation: none !important; }
+}
+
+html[data-estilo="aurora"] ::selection {
+    background: rgba(46, 232, 255, .28);
+    color: #fff;
+}
+
+/* Título semántico h1 solo para lectores de pantalla (axe: heading-one). */
+html[data-estilo="aurora"] .sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+/* La cascada final manda Arial en toda la interfaz. */
+html[data-estilo="aurora"] h1,
+html[data-estilo="aurora"] h2,
+html[data-estilo="aurora"] h3,
+html[data-estilo="aurora"] h4,
+html[data-estilo="aurora"] button,
+html[data-estilo="aurora"] input,
+html[data-estilo="aurora"] select,
+html[data-estilo="aurora"] textarea,
+html[data-estilo="aurora"] a,
+html[data-estilo="aurora"] .tooltip {
+    font-family: Arial, Helvetica, sans-serif !important;
+}
+
+/* Foco de teclado visible y homogéneo. */
+html[data-estilo="aurora"] :is(a, button, input, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #2ee8ff !important;
+    outline-offset: 2px !important;
+}
+
+/* ---------- Contenedor y rejilla responsive 5 / 3 / 2 / 1 ---------- */
+html[data-estilo="aurora"] .container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 18px 20px 22px;
+    position: relative;
+    z-index: 1;
+}
+html[data-estilo="aurora"] .columns-container {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 14px;
+    width: 100%;
+    padding: 5px;
+    position: relative;
+    height: auto !important;
+    min-height: 0 !important;
+}
+/* Masonry (v4) escribe posiciones inline; en Aurora manda la rejilla CSS. */
+html[data-estilo="aurora"] .column {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    display: block;
+    padding: 15px 14px 16px;
+    background: var(--aurora-glass);
+    background-color: var(--aurora-base);
+    border: 1px solid #bbdaf487;
+    border-radius: 13px;
+    -webkit-backdrop-filter: blur(11px);
+    backdrop-filter: blur(11px);
+    box-shadow: var(--aurora-card-shadow);
+    text-shadow: var(--aurora-text-shadow);
+    /* Masonry coloca con transform: translate3d inline; en la rejilla CSS eso
+       duplicaba la posición al redimensionar (scroll horizontal temporal). La
+       rejilla manda: se anula el transform heredado de Masonry. */
+    transform: none !important;
+    transition: border-color .28s ease, box-shadow .28s ease;
+}
+html[data-estilo="aurora"] .column:hover {
+    border-color: #22d3ee;
+    box-shadow: 0 0 0 1px #2ee8ff, 0 0 15px #00eaffaa, inset 0 0 12px #8efaff44;
+}
+
+/* ---------- Títulos de grupo ---------- */
+html[data-estilo="aurora"] .column h2 {
+    margin-bottom: 13px;
+    color: #fff;
+    font-size: clamp(14px, 1.05vw, 17px) !important;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    text-align: center;
+    text-shadow: var(--aurora-text-shadow);
+    word-break: normal;
+    overflow-wrap: break-word;
+    hyphens: auto;
+}
+
+/* ---------- Enlaces ---------- */
+html[data-estilo="aurora"] .links-list li {
+    margin-bottom: 2px;
+    text-align: center;
+    position: relative;
+}
+html[data-estilo="aurora"] .links-list a {
+    display: block;
+    padding: 5px 6px;
+    border: 1px solid rgba(34, 211, 238, .55);
+    border-radius: 8px;
+    background: rgba(3, 13, 30, .16);
+    color: var(--aurora-ink);
+    font-size: 13px !important;
+    font-weight: 600;
+    font-style: normal;
+    line-height: 1.35;
+    letter-spacing: 0;
+    text-decoration: none;
+    text-shadow: var(--aurora-text-shadow);
+    cursor: pointer;
+    overflow-wrap: break-word;
+    word-break: normal;
+    hyphens: auto;
+    transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+html[data-estilo="aurora"] .links-list a.two-words {
+    word-spacing: normal !important;
+    white-space: normal;
+    hyphens: auto;
+}
+html[data-estilo="aurora"] .links-list a:hover,
+html[data-estilo="aurora"] .links-list a:focus-visible {
+    color: #fff;
+    background: rgba(46, 232, 255, .12);
+    border-color: #2ee8ff;
+    box-shadow: 0 0 0 1px #2ee8ff, 0 0 12px #00eaff66;
+    text-shadow: 0 0 8px rgba(46, 232, 255, .45);
+}
+
+/* ---------- Edición: botones de enlace, añadir y eliminar ---------- */
+html[data-estilo="aurora"] .link-edit-buttons {
+    margin-top: 5px;
+}
+html[data-estilo="aurora"] .link-edit-buttons button {
+    background: var(--aurora-glass);
+    background-color: rgba(3, 13, 30, .28);
+    color: var(--aurora-ink);
+    border: 1px solid #7bd8ff66;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 0 3px;
+    text-shadow: var(--aurora-text-shadow);
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+}
+html[data-estilo="aurora"] .link-edit-buttons button:hover {
+    background: rgba(46, 232, 255, .14);
+    border-color: #2ee8ff;
+    color: #fff;
+    box-shadow: 0 0 12px #00eaff55;
+}
+html[data-estilo="aurora"] .link-edit-buttons button:last-child {
+    border-color: #ff8f9c;
+    color: #ffe4e8;
+    background: rgba(255, 107, 138, .12);
+}
+html[data-estilo="aurora"] .link-edit-buttons button:last-child:hover {
+    background: #ff6b8a;
+    color: #16060a;
+    box-shadow: 0 0 12px #ff6b8a88;
+}
+html[data-estilo="aurora"] .add-link-btn {
+    background: var(--aurora-glass);
+    background-color: rgba(3, 13, 30, .28);
+    border: 1px solid #7bd8ff66;
+    border-radius: 9px;
+    padding: 8px 10px;
+    margin-top: 10px;
+    color: var(--aurora-ink);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-shadow: var(--aurora-text-shadow);
+    cursor: pointer;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+}
+html[data-estilo="aurora"] .add-link-btn:hover {
+    border-color: #2ee8ff;
+    background: rgba(46, 232, 255, .12);
+    color: #fff;
+    box-shadow: var(--aurora-halo);
+}
+html[data-estilo="aurora"] .remove-column-btn {
+    background: rgba(255, 107, 138, .14);
+    color: #ffe4e8;
+    border: 1px solid #ff8f9c;
+    border-radius: 9px;
+    padding: 7px 10px;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-shadow: var(--aurora-text-shadow);
+    transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+html[data-estilo="aurora"] .remove-column-btn:hover {
+    background: #ff6b8a;
+    color: #16060a;
+    box-shadow: 0 0 12px #ff6b8a88;
+}
+
+/* ---------- Controles flotantes de edición ---------- */
+html[data-estilo="aurora"] .column-controls {
+    padding: 6px;
+    border: 1px solid #7bd8ff55;
+    border-radius: 999px;
+    background: var(--aurora-glass);
+    background-color: var(--aurora-base);
+    -webkit-backdrop-filter: blur(11px);
+    backdrop-filter: blur(11px);
+    box-shadow: var(--aurora-card-shadow);
+}
+html[data-estilo="aurora"] .change-bg-btn,
+html[data-estilo="aurora"] .add-column-btn {
+    background: var(--aurora-glass);
+    background-color: rgba(3, 13, 30, .35);
+    color: var(--aurora-ink);
+    border: 1px solid #7bd8ff66;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    text-shadow: var(--aurora-text-shadow);
+    box-shadow: none;
+    cursor: pointer;
+    margin-left: 6px;
+    transition: border-color .2s ease, box-shadow .2s ease, filter .2s ease, color .2s ease;
+}
+html[data-estilo="aurora"] .add-column-btn {
+    background: var(--aurora-primary);
+    background-color: transparent;
+    color: #fff;
+    border-color: #7aefffaa;
+    box-shadow: 0 0 15px #446fff85, var(--aurora-primary-shade), inset 0 0 5px #a7ffffaa;
+}
+html[data-estilo="aurora"] .change-bg-btn:hover,
+html[data-estilo="aurora"] .add-column-btn:hover {
+    border-color: #2ee8ff;
+    color: #fff;
+    box-shadow: var(--aurora-halo);
+    filter: brightness(1.08);
+}
+
+/* El botón de edición estaba a 1 px y casi invisible. En Aurora es una píldora
+   discreta, visible y enfocable; la lógica y el texto los pone la página. */
+html[data-estilo="aurora"] #edit-mode-btn {
+    /* Fuera del flujo fijo: antes era un punto de 1 px en el centro inferior
+       que quedaba encima del contenido; ahora es una píldora al final. */
+    position: static !important;
+    transform: none !important;
+    display: block !important;
+    width: fit-content;
+    margin: 12px auto 22px;
+    padding: 6px 12px !important;
+    border: 1px solid #7bd8ff66 !important;
+    border-radius: 999px !important;
+    background: var(--aurora-glass) !important;
+    background-color: rgba(3, 13, 30, .35) !important;
+    color: var(--aurora-muted-2) !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    opacity: .78 !important;
+    -webkit-backdrop-filter: blur(11px);
+    backdrop-filter: blur(11px);
+    box-shadow: var(--aurora-card-shadow) !important;
+    text-shadow: var(--aurora-text-shadow);
+    transition: border-color .2s ease, box-shadow .2s ease, opacity .2s ease, color .2s ease;
+}
+html[data-estilo="aurora"] #edit-mode-btn:hover,
+html[data-estilo="aurora"] #edit-mode-btn:focus-visible {
+    opacity: 1 !important;
+    border-color: #2ee8ff !important;
+    color: #fff !important;
+    box-shadow: var(--aurora-halo) !important;
+}
+
+/* ---------- Spacer (columnas vacías opcionales) ---------- */
+html[data-estilo="aurora"] .spacer-column {
+    background: var(--aurora-glass);
+    background-color: rgba(3, 13, 30, .18);
+    border: 1px dashed #7bd8ff66;
+    border-radius: 13px;
+    -webkit-backdrop-filter: blur(11px);
+    backdrop-filter: blur(11px);
+}
+html[data-estilo="aurora"] .spacer-controls { opacity: .55; }
+html[data-estilo="aurora"] .spacer-controls button {
+    background: var(--aurora-glass);
+    background-color: rgba(3, 13, 30, .3);
+    color: var(--aurora-ink);
+    border: 1px solid #7bd8ff66;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+}
+html[data-estilo="aurora"] .spacer-controls button:hover {
+    border-color: #2ee8ff;
+    box-shadow: 0 0 12px #00eaff44;
+}
+
+/* ---------- Popup de descripción (.tooltip dinámico) ---------- */
+html[data-estilo="aurora"] .tooltip {
+    background: var(--aurora-glass);
+    background-color: var(--aurora-base);
+    border: 1px solid #7bd8ff66;
+    border-radius: 13px;
+    padding: 14px 16px;
+    color: var(--aurora-ink);
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 13px;
+    line-height: 1.45;
+    text-shadow: var(--aurora-text-shadow);
+    -webkit-backdrop-filter: blur(11px);
+    backdrop-filter: blur(11px);
+    box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .9), inset 0 0 9px #bcdeff21;
+}
+html[data-estilo="aurora"] .tooltip .popup-description p { line-height: 1.45; }
+html[data-estilo="aurora"] .tooltip .popup-description img { border-radius: 9px; }
+html[data-estilo="aurora"] .popup-buttons button {
+    background: var(--aurora-glass);
+    background-color: rgba(3, 13, 30, .3);
+    color: var(--aurora-ink);
+    border: 1px solid #7bd8ff66;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    box-shadow: none;
+    opacity: 1;
+    text-shadow: var(--aurora-text-shadow);
+    cursor: pointer;
+    transition: border-color .2s ease, box-shadow .2s ease, filter .2s ease, color .2s ease, background .2s ease;
+}
+html[data-estilo="aurora"] .popup-buttons button:first-child {
+    background: var(--aurora-primary);
+    background-color: transparent;
+    color: #fff;
+    border-color: #7aefffaa;
+    box-shadow: 0 0 15px #446fff85, var(--aurora-primary-shade), inset 0 0 5px #a7ffffaa;
+}
+html[data-estilo="aurora"] .popup-buttons button:hover {
+    border-color: #2ee8ff;
+    color: #fff;
+    box-shadow: var(--aurora-halo);
+    filter: brightness(1.08);
+}
+
+/* ---------- Modal de contraseña ---------- */
+html[data-estilo="aurora"] .password-modal {
+    background: rgba(3, 8, 22, .74) !important;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+html[data-estilo="aurora"] .password-modal-content {
+    width: 92%;
+    max-width: 380px;
+    padding: 24px 22px;
+    border: 1px solid #7bd8ff66;
+    border-radius: 13px;
+    background: var(--aurora-glass);
+    background-color: var(--aurora-base);
+    color: var(--aurora-ink);
+    -webkit-backdrop-filter: blur(11px);
+    backdrop-filter: blur(11px);
+    box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .9), inset 0 0 9px #bcdeff21;
+    text-shadow: var(--aurora-text-shadow);
+}
+html[data-estilo="aurora"] .password-modal h3 {
+    color: #fff;
+    font-size: clamp(15px, 1.2vw, 18px);
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    text-shadow: var(--aurora-text-shadow);
+    margin-bottom: 14px;
+}
+html[data-estilo="aurora"] .password-modal input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #7bd8ff66;
+    border-radius: 10px;
+    background: rgba(3, 13, 30, .4) !important;
+    color: #fff !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 13.5px;
+    margin-bottom: 15px;
+    text-shadow: none;
+}
+html[data-estilo="aurora"] .password-modal input::placeholder { color: var(--aurora-muted-2); opacity: 1; }
+html[data-estilo="aurora"] .password-modal input:focus {
+    border-color: #2ee8ff;
+    box-shadow: 0 0 0 3px rgba(46, 232, 255, .22), inset 0 0 12px #8efaff22;
+}
+html[data-estilo="aurora"] .password-modal-buttons button {
+    background: var(--aurora-glass);
+    background-color: rgba(3, 13, 30, .3);
+    color: var(--aurora-ink);
+    border: 1px solid #7bd8ff66;
+    border-radius: 10px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: none;
+    text-shadow: var(--aurora-text-shadow);
+    cursor: pointer;
+    transition: border-color .2s ease, box-shadow .2s ease, filter .2s ease, background .2s ease;
+}
+html[data-estilo="aurora"] .password-modal-buttons button:first-child {
+    background: var(--aurora-primary);
+    background-color: transparent;
+    color: #fff;
+    border-color: #7aefffaa;
+    box-shadow: 0 0 15px #446fff85, var(--aurora-primary-shade), inset 0 0 5px #a7ffffaa;
+}
+html[data-estilo="aurora"] .password-modal-buttons button:hover {
+    border-color: #2ee8ff;
+    box-shadow: var(--aurora-halo);
+    filter: brightness(1.08);
+    color: #fff;
+}
+
+/* ---------- Formulario de enlace (añadir / editar) ---------- */
+html[data-estilo="aurora"] .add-link-form-container {
+    width: 92%;
+    max-width: 600px;
+    padding: 22px;
+    border: 1px solid #7bd8ff66;
+    border-radius: 13px;
+    background: var(--aurora-glass);
+    background-color: rgba(3, 13, 30, .76);
+    color: var(--aurora-ink);
+    font-family: Arial, Helvetica, sans-serif !important;
+    -webkit-backdrop-filter: blur(11px);
+    backdrop-filter: blur(11px);
+    box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .9), inset 0 0 9px #bcdeff21;
+    text-shadow: var(--aurora-text-shadow);
+}
+html[data-estilo="aurora"] .add-link-form-container h3 {
+    color: #fff;
+    font-size: clamp(15px, 1.2vw, 18px);
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    text-shadow: var(--aurora-text-shadow);
+    margin-bottom: 15px;
+}
+html[data-estilo="aurora"] .form-group label {
+    color: var(--aurora-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+html[data-estilo="aurora"] .form-group input,
+html[data-estilo="aurora"] .form-group textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #7bd8ff66;
+    background: rgba(3, 13, 30, .4) !important;
+    color: #fff !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 13.5px;
+    line-height: 1.45;
+    -webkit-backdrop-filter: blur(11px);
+    backdrop-filter: blur(11px);
+}
+html[data-estilo="aurora"] .form-group input::placeholder,
+html[data-estilo="aurora"] .form-group textarea::placeholder {
+    color: var(--aurora-muted-2);
+    opacity: 1;
+}
+html[data-estilo="aurora"] .form-group input:focus,
+html[data-estilo="aurora"] .form-group textarea:focus {
+    border-color: #2ee8ff;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(46, 232, 255, .22), inset 0 0 12px #8efaff22;
+}
+html[data-estilo="aurora"] .form-group textarea { resize: vertical; min-height: 100px; }
+html[data-estilo="aurora"] .checkbox-group { color: var(--aurora-ink); }
+html[data-estilo="aurora"] .checkbox-group input[type="checkbox"] { accent-color: #2ee8ff; }
+html[data-estilo="aurora"] .form-buttons button {
+    background: var(--aurora-glass);
+    background-color: rgba(3, 13, 30, .3);
+    color: var(--aurora-ink);
+    border: 1px solid #7bd8ff66;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: none;
+    opacity: 1;
+    text-shadow: var(--aurora-text-shadow);
+    cursor: pointer;
+    transition: border-color .2s ease, box-shadow .2s ease, filter .2s ease, background .2s ease;
+}
+html[data-estilo="aurora"] .form-buttons button:first-child {
+    background: var(--aurora-primary);
+    background-color: transparent;
+    color: #fff;
+    border-color: #7aefffaa;
+    box-shadow: 0 0 15px #446fff85, var(--aurora-primary-shade), inset 0 0 5px #a7ffffaa;
+}
+html[data-estilo="aurora"] .form-buttons button:hover {
+    border-color: #2ee8ff;
+    box-shadow: var(--aurora-halo);
+    filter: brightness(1.08);
+    color: #fff;
+}
+
+/* ---------- Herramientas de imagen del formulario ---------- */
+html[data-estilo="aurora"] .image-tools { gap: 8px; }
+html[data-estilo="aurora"] .image-tools button {
+    background: var(--aurora-glass);
+    background-color: rgba(3, 13, 30, .28);
+    color: var(--aurora-ink);
+    border: 1px solid #7bd8ff66;
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-shadow: var(--aurora-text-shadow);
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+}
+html[data-estilo="aurora"] .image-tools button:hover {
+    background: rgba(46, 232, 255, .12);
+    border-color: #2ee8ff;
+    color: #fff;
+    box-shadow: 0 0 12px #00eaff44;
+}
+html[data-estilo="aurora"] .paste-area {
+    border: 1px dashed #7bd8ff66;
+    border-radius: 10px;
+    background-color: rgba(3, 13, 30, .3);
+    color: var(--aurora-muted);
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+html[data-estilo="aurora"] .paste-area:hover {
+    background-color: rgba(46, 232, 255, .1);
+    border-color: #2ee8ff;
+}
+html[data-estilo="aurora"] .paste-area:focus {
+    border-color: #2ee8ff;
+    box-shadow: 0 0 0 3px rgba(46, 232, 255, .22);
+}
+html[data-estilo="aurora"] .description-preview {
+    border: 1px dashed #7bd8ff66;
+    border-radius: 10px;
+    background-color: rgba(3, 13, 30, .25);
+    min-height: 50px;
+    color: var(--aurora-ink);
+    font-family: Arial, Helvetica, sans-serif !important;
+}
+html[data-estilo="aurora"] .resizable-img-container {
+    border: 2px dashed rgba(123, 216, 255, .45);
+    border-radius: 6px;
+}
+html[data-estilo="aurora"] .edit-mode .resizable-img-container {
+    border-color: var(--aurora-accent);
+    box-shadow: 0 0 12px rgba(46, 232, 255, .25);
+}
+html[data-estilo="aurora"] .resize-handle {
+    background: var(--aurora-accent);
+    border-color: #fff;
+    box-shadow: 0 0 10px rgba(46, 232, 255, .55);
+}
+html[data-estilo="aurora"] .delete-image-btn {
+    background: #ff6b8a;
+    color: #16060a;
+    border-color: #fff;
+}
+html[data-estilo="aurora"] .edit-mode img:not(.resizable-img-container img) {
+    border-color: var(--aurora-accent);
+}
+
+/* ---------- Scrollbar ---------- */
+html[data-estilo="aurora"] ::-webkit-scrollbar { width: 8px; height: 8px; }
+html[data-estilo="aurora"] ::-webkit-scrollbar-track { background: rgba(0, 16, 24, .35); border-radius: 999px; }
+html[data-estilo="aurora"] ::-webkit-scrollbar-thumb { background: #2ee8ff88; border-radius: 999px; }
+html[data-estilo="aurora"] ::-webkit-scrollbar-thumb:hover { background: #2ee8ff; }
+
+/* ---------- Responsive: 3 / 2 / 1 columnas ---------- */
+@media (max-width: 1049px) {
+    html[data-estilo="aurora"] .columns-container { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+    html[data-estilo="aurora"] .columns-container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    html[data-estilo="aurora"] .container { padding: 14px 14px 20px; }
+    html[data-estilo="aurora"] .links-list a { font-size: 14px !important; }
+}
+@media (max-width: 700px) {
+    html[data-estilo="aurora"] .columns-container { grid-template-columns: minmax(0, 1fr); }
+    html[data-estilo="aurora"] .container { padding: 12px 12px 18px; }
+    html[data-estilo="aurora"] .column { padding: 14px 12px 15px; }
+    html[data-estilo="aurora"] .column h2 { font-size: 16px !important; }
+    html[data-estilo="aurora"] .links-list a { font-size: 15px !important; padding: 7px 8px; }
+}
+@media (max-width: 480px) {
+    html[data-estilo="aurora"] .links-list a { font-size: 15.5px !important; }
+}
+
+/* En móvil el formulario y los modales mantienen los 16 px de los inputs
+   (evita el zoom automático de iOS) y los objetivos táctiles a 44 px. */
+@media (max-width: 576px) {
+    html[data-estilo="aurora"] .form-group input,
+    html[data-estilo="aurora"] .form-group textarea,
+    html[data-estilo="aurora"] .password-modal input { font-size: 16px !important; }
+    html[data-estilo="aurora"] .image-tools button { padding: 8px 10px; font-size: 13px; }
+    html[data-estilo="aurora"] .popup-buttons button { min-height: 44px; }
+    html[data-estilo="aurora"] .password-modal-buttons button { min-height: 44px; }
+    html[data-estilo="aurora"] .form-buttons button { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html[data-estilo="aurora"] * { transition-duration: .01ms !important; }
+    html[data-estilo="aurora"] #aurora-bg .aurora canvas { animation: none !important; }
+}

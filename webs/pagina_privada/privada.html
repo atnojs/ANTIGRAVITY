@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-estilo="aurora">
 <head>
   <meta charset="UTF-8">
   <title>Privada</title>
+  <meta name="description" content="Página privada de enlaces y accesos organizados por secciones.">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
    
@@ -984,8 +985,13 @@
       box-shadow: 0 0 8px var(--glow-soft);
     }
   </style>
+  <!-- Piel Aurora «Estilo Enlaces Varios»: hoja posterior; única piel, sin selector -->
+  <link rel="stylesheet" href="estilo-enlaces.20261225a.css" id="aurora-theme" media="all">
 </head>
 <body>
+  <div id="aurora-bg" aria-hidden="true"><div class="aurora"></div><div class="stars"></div></div>
+  <main id="contenido">
+  <h1 class="sr-only">Página privada</h1>
   <div class="container">
     <div class="columns-container" id="columnsContainer">
       </div>
@@ -1010,6 +1016,7 @@
       </div>
     </div>
   </div>
+  </main>
 
   <script src="https://unpkg.com/imagesloaded@4/imagesloaded.pkgd.min.js"></script>
   <script src="https://unpkg.com/masonry-layout@4/dist/masonry.pkgd.min.js"></script>
@@ -1106,7 +1113,7 @@
           </div>
         `;
 
-        document.body.appendChild(linkFormContainer);
+        document.getElementById('contenido').appendChild(linkFormContainer);
         setupFormReferences();
         setupImageTools();
       }
@@ -1956,7 +1963,7 @@
       // Función para cargar desde el servidor
       async function loadFromServer() {
         try {
-          const response = await fetch('load_state.php');
+          const response = await fetch('load_state.php?sin_fondo=1');
           if (!response.ok) {
             throw new Error('Failed to load from server');
           }
@@ -1968,26 +1975,15 @@
         }
       }
 
-      // Al cargar la página, intentar cargar el estado desde el servidor (backup)
-      window.addEventListener('load', async function() {
-        const serverData = await fetch('load_state.php?t=' + Date.now())
-          .then(res => res.json())
-          .catch(err => {
-            console.error('Error cargando datos:', err);
-            return null;
-          });
-
-        if (serverData) {
-          loadWebsiteState(serverData);
-        }
-      });
+      // El estado se carga UNA sola vez en initialLoad() (DOMContentLoaded).
+      // Antes había un segundo fetch en window.load con el mismo estado: duplicaba
+      // la descarga. Se elimina ese segundo envío.
 
       // Función para cargar el estado del sitio
       function loadWebsiteState(data) {
         document.body.style.backgroundImage = 'none';
-        if (data.background) {
-          document.body.style.backgroundImage = data.background + '?t=' + Date.now();
-        }
+        // Antes se asignaba dos veces seguidas el mismo fondo (la primera con ?t=).
+        // Con sin_fondo no llega fondo; si algún día llega, se aplica una sola vez.
         if (data.background) {
           document.body.style.backgroundImage = data.background;
         }
@@ -2363,7 +2359,7 @@
               <button id="closePopup">Volver al menú</button>
             </div>
           `;
-          document.body.appendChild(popup);
+          document.getElementById('contenido').appendChild(popup);
 
           // Eliminar espacios no deseados en el popup
           const popupImages = popup.querySelectorAll('img');
@@ -2450,5 +2446,6 @@
 
   <script src="script.js" defer></script>
 <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
+<script src="estilo-enlaces.20261225a.js" defer></script>
 </body>
 </html>

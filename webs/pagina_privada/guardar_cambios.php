@@ -30,7 +30,7 @@ if (json_last_error() !== JSON_ERROR_NONE) {
 }
 
 // 3. VALIDAR ESTRUCTURA DE DATOS (puedes añadir más validaciones si es necesario)
-if (!isset($data['background']) || !isset($data['columns'])) {
+if (!isset($data['columns'])) {
     $response_array['error'] = 'Estructura de datos incorrecta recibida';
     echo json_encode($response_array);
     exit;
@@ -39,22 +39,34 @@ if (!isset($data['background']) || !isset($data['columns'])) {
 // 4. LÓGICA PARA GUARDAR EN EL ARCHIVO
 try {
     // Ruta corregida para guardar 'contenido_web.json' en la misma carpeta que este script
-    $ruta_archivo = __DIR__ . '/contenido_web.json'; 
+    $ruta_archivo = __DIR__ . '/contenido_web.json';
+
+    // La piel Aurora pide el estado con ?sin_fondo=1 (no necesita el data URL de ~4 MB)
+    // y el body queda en backgroundImage='none'. Si llega vacío o 'none', se conserva
+    // el fondo que ya hubiera en el servidor: nunca se pisa el fondo guardado.
+    $fondo = isset($data['background']) ? (string)$data['background'] : '';
+    if ($fondo === '' || $fondo === 'none') {
+        $actual = @file_get_contents($ruta_archivo);
+        $actualDatos = $actual !== false ? json_decode($actual, true) : null;
+        if (is_array($actualDatos) && isset($actualDatos['background'])) {
+            $fondo = $actualDatos['background'];
+        }
+    }
 
     $contenido_para_json_archivo = [
-        'background' => $data['background'],
+        'background' => $fondo,
         'columns' => $data['columns'],
         'ultima_actualizacion' => date('Y-m-d H:i:s')
     ];
-    
+
     $json_string_para_archivo = json_encode($contenido_para_json_archivo, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 
     if ($json_string_para_archivo === false) {
         throw new Exception("Error al codificar los datos a JSON para el archivo: " . json_last_error_msg());
     }
-    
+
     $bytes_escritos = file_put_contents($ruta_archivo, $json_string_para_archivo);
-    
+
     if ($bytes_escritos === false) {
         // Intenta obtener más detalles del error si file_put_contents falla
         $error_php = error_get_last();
@@ -64,11 +76,11 @@ try {
         }
         throw new Exception($mensaje_error_escritura);
     }
-    
+
     // Opcional: Forzar permisos si es estrictamente necesario y estás seguro.
     // A menudo es mejor configurar los permisos del directorio correctamente en el servidor.
-    // chmod($ruta_archivo, 0666); 
-    
+    // chmod($ruta_archivo, 0666);
+
     // Si todo fue bien:
     $response_array = [
         'success' => true,

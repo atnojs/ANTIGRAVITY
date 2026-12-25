@@ -31,5 +31,11 @@ if (json_last_error() !== JSON_ERROR_NONE) {
     exit;
 }
 
+// La piel Aurora pinta su propio fondo. Con ?sin_fondo=1 no se envía el data URL
+// de ~4 MB que el servidor guarda para el fondo personalizado (no se ve en Aurora).
+if (isset($_GET['sin_fondo']) && $_GET['sin_fondo'] === '1') {
+    $datos['background'] = '';
+}
+
 echo json_encode($datos);
 ?>
