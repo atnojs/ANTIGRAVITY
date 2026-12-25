@@ -18,6 +18,14 @@ descargas, descarga con **yt-dlp** y sube el resultado al servidor **por trozos*
    algo falla. Si la web responde `cancel: true` a un progreso, **mata yt-dlp** y manda
    `fail` con `"Cancelado por el usuario"`.
 
+### Trabajos temporales (`temporal: true`, los pide Filee)
+
+La API acepta `temporal: true` en `action=add` y se lo pasa al worker en `next`. En esos
+trabajos el worker **no mueve** el fichero a `download_dir`: se queda en su carpeta
+temporal (`.descargas-tmp/<job>`) y la borra al terminar de subirlo. Filee además borra
+el trabajo (`action=delete`) y su entrada de historial en cuanto tiene los bytes. Los
+trabajos normales (sin `temporal`) se comportan igual que siempre.
+
 ---
 
 ## 2. Ficheros

@@ -79,21 +79,21 @@ verdad el formato de los audios en el navegador.
   Aurora vive en `aurora.css` (posterior a `styles.css`) y solo se activa con
   `html[data-aurora="1"]`: el diseño original queda intacto. Aurora mantiene rutas,
   datos y conversiones; el fondo se desmonta al volver al estilo original.
-- **Pegar una URL**: en Inicio, bajo la zona de soltar, se pega el enlace **directo**
-  a un archivo (imagen, PDF, DOCX, TXT/MD/HTML/EPUB, audio o vídeo) y **«Traer archivo»**
-  lo descarga con `fetch` en el navegador y lo deja en «Preparados», igual que si se
-  soltara. Sin proxy ni subida: la web de origen debe permitir CORS. Si no lo permite,
-  la app lo explica y sugiere descargarlo. Tope: 200 MB. El nombre sale de
-  `Content-Disposition`, de la ruta de la URL o del `Content-Type`.
-- **Vídeos de YouTube, Instagram y TikTok**: si el enlace es de esas redes (watch,
-  Shorts, youtu.be, reel, TikTok…), no se hace `fetch` directo —el hosting no puede
-  bajar de YouTube y el navegador no leería la respuesta—: se encola en **Descargas**
-  (`/apps/descargas/`), lo baja el worker del PC con yt-dlp en MP4 a 1080p y vuelve a
-  «Preparados» como un vídeo normal (de ahí sale el audio a MP3, WAV… igual que con
-  un archivo soltado). El progreso se ve en el propio campo. La primera vez pide la
-  contraseña de acceso de Descargas: se escribe en el mismo formulario, la valida
-  `auth.php` y no se guarda en Filee. Hace falta el PC encendido con el worker de
-  Descargas conectado. Si el origen es otro y no admite CORS, sigue saliendo el aviso.
+- **Pegar una URL**: en Inicio se pega el enlace (directo a un archivo —imagen, PDF,
+  DOCX, TXT/MD/HTML/EPUB, audio o vídeo— o vídeo de YouTube, Instagram o TikTok) y
+  **«Preparar URL»** lo añade a «Preparados» **sin descargarlo todavía**. Después se
+  elige el formato en el círculo: entonces se trae, se convierte y se descarga **solo
+  el resultado**. El hueco de la URL dice «sin descargar» y no se abre como vista previa.
+  - Enlace directo: `fetch` en el navegador (CORS mediante; sin proxy). Tope 200 MB.
+    El nombre sale de `Content-Disposition`, de la ruta de la URL o del `Content-Type`.
+  - YouTube, Instagram y TikTok: se encolan en **Descargas** (`/apps/descargas/`) con
+    la marca `temporal`; lo baja el worker del PC con yt-dlp en MP4 a 1080p, Filee lo
+    convierte y **borra el original**: el worker no lo mueve a la carpeta de Descargas
+    (vive en su carpeta temporal, que se borra al terminar) y Filee elimina el trabajo
+    y su entrada del historial de Descargas al recibir los bytes. La primera vez pide la
+    contraseña de acceso de Descargas (se escribe en el formulario, la valida
+    `auth.php`, no se guarda). Hace falta el PC encendido con el worker conectado. El
+    progreso se ve en el propio campo. Si el origen no admite CORS, sigue saliendo el aviso.
 - **Tema en vivo**: en el estilo original, el acento cambia toda la interfaz, el
   aspecto pasa a claro y el redondeo y la escala se aplican al instante. Con Aurora
   activa, el marco, el acento cian y la tipografía los fija la skin (la página Tema lo
@@ -132,12 +132,14 @@ verdad el formato de los audios en el navegador.
   URL sirve una página HTML (`text/html`), se lee como documento HTML de texto; si
   devuelve otro contenido sin un formato admitido, se avisa. El tope de 200 MB se
   comprueba con `Content-Length` y con el tamaño real descargado.
-- **Vídeos de redes**: usan la cola de Descargas; hace falta el PC encendido con el
-  worker conectado y sesión en Descargas. Si el worker está apagado, el trabajo se
-  queda en cola en Descargas y Filee lo avisa a los 10 minutos. Se pide 1080p en MP4;
-  si el vídeo no llega a esa calidad, el worker baja la mejor disponible. Un enlace a
-  una lista o a un canal puede no ser un único vídeo y se avisa con el error de
-  Descargas.
+- **Vídeos de redes**: usan la cola de Descargas (marca `temporal`, sin copia en la
+  carpeta de Descargas ni en su historial); hace falta el PC encendido con el worker
+  conectado y sesión en Descargas. Si el worker está apagado, el trabajo se queda en
+  cola en Descargas y Filee lo avisa a los 10 minutos. Se pide 1080p en MP4; si el vídeo
+  no llega a esa calidad, el worker baja la mejor disponible. Un enlace a una lista o
+  a un canal puede no ser un único vídeo y se avisa con el error de Descargas. El
+  trabajo `temporal` necesita el worker de Descargas actualizado (se reinicia solo al
+  arrancar Windows); con el worker viejo el `temporal` se ignora y quedaría la copia.
 
 ## Qué está representado y no ejecutado
 

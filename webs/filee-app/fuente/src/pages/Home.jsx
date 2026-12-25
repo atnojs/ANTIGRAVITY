@@ -16,8 +16,9 @@ import {
 } from '../audio.js';
 import { TEXT_FORMATS, docxTextPages, isTextFile, pdfTextPages, textFromFile, textKindOf, textPreview, textTo } from '../text.js';
 import Waveform from '../components/Waveform.jsx';
-import { fileFromUrl } from '../urlfile.js';
+import { fileFromUrl, nameFromUrl } from '../urlfile.js';
 import { DESCARGA_APP, DescargasAuthError, loginDescargas, queueSocialDownload, socialPlatform } from '../descargas.js';
+
 import {
   canvasBlobOf,
   convertImage,
@@ -40,6 +41,30 @@ import {
   pdfToDocx,
   zipFiles,
 } from '../docs.js';
+
+const PLATFORM_LABEL = { youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok' };
+
+/** Nombre visible de una URL en «Preparados» (el definitivo llega al traerla). */
+function linkTitle(urlObj, platform) {
+  if (!platform) return nameFromUrl(urlObj);
+  const parts = urlObj.pathname.split('/').filter(Boolean);
+  let id = '';
+  if (platform === 'youtube') {
+    if (urlObj.hostname.replace(/^www\./, '') === 'youtu.be') id = parts[0] || '';
+    else if (parts[0] === 'watch') id = urlObj.searchParams.get('v') || '';
+    else if (['shorts', 'embed', 'live', 'v'].includes(parts[0] || '')) id = parts[1] || '';
+  } else {
+    id = parts[parts.length - 1] || '';
+  }
+  return `Vídeo de ${PLATFORM_LABEL[platform]}${id ? ` · ${id}` : ''}`;
+}
+
+/** Tipo aproximado por el nombre (para saber qué formatos vale antes de bajarla). */
+function kindFromLinkName(name) {
+  const probe = { name, type: '' };
+  const kind = mediaKind(probe) || (isTextFile(probe) ? 'text' : fileKind(probe));
+  return kind === 'other' ? 'remote' : kind;
+}
 
 const TYPE_LABEL = {
   svg: 'SVG',
@@ -148,22 +173,23 @@ export default function Home() {
   const [urlPassword, setUrlPassword] = useState('');
   const [urlProgress, setUrlProgress] = useState('');
   const urlAbort = useRef(null);
+  /** Formato que se estaba convirtiendo cuando Descargas pidió iniciar sesión. */
+  const urlRetry = useRef(null);
   const input = useRef(null);
   const blobs = useRef(new Map());
   const lightbox = useRef(null);
   const lightboxImg = useRef(null);
   const panStart = useRef(null);
 
-  // Si se sale de Inicio con una descarga social en curso, se corta el sondeo.
+  // Si se sale de Inicio con una descarga en curso, se corta el sondeo.
   useEffect(() => () => urlAbort.current?.abort(), []);
 
-  // El login de Descargas solo tiene sentido con un enlace de YouTube, Instagram o TikTok.
+  // Al aparecer el login de Descargas, el foco va a la contraseña.
   useEffect(() => {
-    if (urlLogin && !socialPlatform(urlText)) {
-      setUrlLogin(false);
-      setUrlPassword('');
-    }
-  }, [urlText, urlLogin]);
+    if (!urlLogin) return undefined;
+    const t = setTimeout(() => document.getElementById('url-password')?.focus(), 0);
+    return () => clearTimeout(t);
+  }, [urlLogin]);
 
   const profile = PROFILES.find((p) => p.id === settings.profile) || PROFILES[0];
   // Sólo los formatos marcados en «Perfil» llegan al círculo, y en el orden del perfil.
@@ -328,6 +354,28 @@ export default function Home() {
     return () => window.removeEventListener('keydown', onKey);
   }, [preview]);
 
+  /** Cambia el perfil activo si no tiene ningún formato de la familia que llega. */
+  const ajustarPerfil = (kinds) => {
+    const total = kinds.length;
+    if (!total) return;
+    const audios = kinds.filter((k) => k === 'audio' || k === 'video').length;
+    const docs = kinds.filter((k) => k === 'pdf' || k === 'docx' || k === 'text').length;
+    const imagenes = kinds.filter((k) => k === 'image').length;
+    const hayVideo = kinds.includes('video');
+    const marcados = (settings.profileFormats?.[settings.profile] ?? []).map((f) => String(f).toUpperCase());
+    const familia = (set) => marcados.some((f) => set.has(f));
+    if (audios === total && settings.profile !== 'audio' && !familia(AUDIO_FORMATS)) {
+      set({ profile: 'audio' });
+      toast(hayVideo ? 'Perfil cambiado a «Audio»: del vídeo se saca el audio.' : 'Perfil cambiado a «Audio»: elige el formato en el círculo.');
+    } else if (docs === total && settings.profile !== 'doc' && !familia(DOC_FORMATS)) {
+      set({ profile: 'doc' });
+      toast('Perfil cambiado a «Documentos»: elige el formato en el círculo.');
+    } else if (imagenes === total && settings.profile !== 'image' && !familia(IMAGE_FORMATS)) {
+      set({ profile: 'image' });
+      toast('Perfil cambiado a «Imágenes».');
+    }
+  };
+
   /* ── Preparar: no se convierte nada todavía ───────────────────── */
   const addFiles = (fileList) => {
     const files = Array.from(fileList || []);
@@ -345,22 +393,7 @@ export default function Home() {
 
     // El perfil se ajusta solo si el activo no tiene ningún formato de la familia
     // de lo que acabas de soltar (audio/vídeo, documentos o imágenes).
-    const audios = accepted.filter((x) => x.kind === 'audio' || x.kind === 'video').length;
-    const docs = accepted.filter((x) => x.kind === 'pdf' || x.kind === 'docx' || x.kind === 'text').length;
-    const imagenes = accepted.filter((x) => x.kind === 'image').length;
-    const hayVideo = accepted.some((x) => x.kind === 'video');
-    const marcados = (settings.profileFormats?.[settings.profile] ?? []).map((f) => String(f).toUpperCase());
-    const familia = (set) => marcados.some((f) => set.has(f));
-    if (audios === accepted.length && settings.profile !== 'audio' && !familia(AUDIO_FORMATS)) {
-      set({ profile: 'audio' });
-      toast(hayVideo ? 'Perfil cambiado a «Audio»: del vídeo se saca el audio.' : 'Perfil cambiado a «Audio»: elige el formato en el círculo.');
-    } else if (docs === accepted.length && settings.profile !== 'doc' && !familia(DOC_FORMATS)) {
-      set({ profile: 'doc' });
-      toast('Perfil cambiado a «Documentos»: elige el formato en el círculo.');
-    } else if (imagenes === accepted.length && settings.profile !== 'image' && !familia(IMAGE_FORMATS)) {
-      set({ profile: 'image' });
-      toast('Perfil cambiado a «Imágenes».');
-    }
+    ajustarPerfil(accepted.map((x) => x.kind));
 
     setLastDone(null);
     setPending((list) => [
@@ -404,84 +437,84 @@ export default function Home() {
     });
   };
 
-  /* ── Traer un archivo desde una URL (directa o de una red con Descargas) ── */
+  /* ── Pegar una URL: se queda en «Preparados» sin bajarse hasta elegir formato ── */
   const onUrlSubmit = async (e) => {
     e.preventDefault();
     if (urlBusy) return;
-    setUrlError('');
 
-    const raw = urlText.trim();
-    const platform = socialPlatform(raw);
-
-    // YouTube, Instagram y TikTok: los baja el worker de Descargas (yt-dlp en el PC).
-    if (platform) {
-      if (urlLogin && !urlPassword) {
+    // Descargas pidió sesión al intentar convertir una URL: se entra y se repite.
+    if (urlLogin) {
+      if (!urlPassword) {
         setUrlError('Escribe la contraseña de acceso de Descargas.');
         return;
       }
+      setUrlError('');
       setUrlBusy(true);
-      setUrlProgress('');
-      urlAbort.current?.abort();
-      const controller = new AbortController();
-      urlAbort.current = controller;
       try {
-        if (urlLogin) {
-          await loginDescargas(urlPassword, controller.signal);
-          setUrlLogin(false);
-          setUrlPassword('');
-        }
-        const result = await queueSocialDownload(raw, {
-          signal: controller.signal,
-          onProgress: setUrlProgress,
-        });
-        addFiles(result.files);
-        setUrlText('');
-        toast(`Vídeo traído de Descargas: ${result.files[0].name}`);
+        await loginDescargas(urlPassword);
+        setUrlLogin(false);
+        setUrlPassword('');
+        const reintento = urlRetry.current;
+        urlRetry.current = null;
+        setUrlBusy(false);
+        if (reintento) await convertAll(reintento);
       } catch (err) {
-        if (err?.name !== 'AbortError') {
-          if (err?.code === 'auth' || err instanceof DescargasAuthError) {
-            setUrlLogin(true);
-            setUrlError(
-              'Para bajar vídeos de YouTube, Instagram o TikTok, Filee usa la cola de Descargas. Escribe la contraseña de acceso para iniciar sesión.',
-            );
-          } else {
-            setUrlError(err?.message || 'No se pudo traer el vídeo de la URL.');
-          }
-        }
+        setUrlError(err?.message || 'No se pudo iniciar sesión en Descargas.');
       } finally {
-        if (urlAbort.current === controller) {
-          urlAbort.current = null;
-          setUrlBusy(false);
-          setUrlProgress('');
-        }
+        setUrlBusy(false);
       }
       return;
     }
 
-    if (urlLogin) {
-      setUrlLogin(false);
-      setUrlPassword('');
+    const raw = urlText.trim();
+    if (!raw) return; // doble Enter/clic después de preparar: el campo ya está vacío
+    let parsed;
+    try {
+      parsed = new URL(raw);
+    } catch {
+      setUrlError('La URL no es válida. Escribe una dirección completa que empiece por http:// o https://.');
+      return;
+    }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      setUrlError('Solo se admiten direcciones http:// o https://.');
+      return;
+    }
+    if (pending.some((p) => p.url === raw && !p.file)) {
+      toast('Esa URL ya está en «Preparados».');
+      return;
     }
 
-    // Enlace directo a un archivo: se descarga en el navegador (CORS mediante).
-    setUrlBusy(true);
-    try {
-      const file = await fileFromUrl(raw);
-      const kind = mediaKind(file) || (isTextFile(file) ? 'text' : fileKind(file));
-      if (kind === 'other') {
-        setUrlError(
-          'Esa URL no devuelve un formato que Filee pueda convertir. Prueba con una imagen, PDF, DOCX, TXT/MD/HTML/EPUB, audio o vídeo.',
-        );
-        return;
-      }
-      addFiles([file]);
-      setUrlText('');
-      toast(`Archivo traído de la URL: ${file.name}`);
-    } catch (err) {
-      setUrlError(err?.message || 'No se pudo traer el archivo de la URL.');
-    } finally {
-      setUrlBusy(false);
-    }
+    const platform = socialPlatform(raw);
+    const name = linkTitle(parsed, platform);
+    const kind = platform ? 'video' : kindFromLinkName(name);
+
+    setPending((list) => [
+      ...list,
+      {
+        id: `url-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        url: raw,
+        platform: platform || null,
+        file: null,
+        name,
+        size: null,
+        kind,
+        pages: null,
+        dims: null,
+        preview: null,
+        audio: null,
+        doc: null,
+      },
+    ]);
+    if (kind !== 'remote') ajustarPerfil([kind]);
+    setUrlText('');
+    setUrlError('');
+    setUrlProgress('');
+    setLastDone(null);
+    toast(
+      platform
+        ? 'URL preparada: elige un formato en el círculo; solo se descarga lo convertido.'
+        : 'URL preparada: elige un formato en el círculo para traerla y convertirla.',
+    );
   };
 
   /** Convierte un elemento preparado al formato pedido. */
@@ -554,6 +587,46 @@ export default function Home() {
     return await imageOutputs(canvases, base, fmt);
   };
 
+  /** Trae una URL de «Preparados» (solo al elegir formato) y la vuelve un archivo normal. */
+  const resolverRemoto = async (item, signal) => {
+    let incoming;
+    let cleaned = true;
+    if (item.platform) {
+      const result = await queueSocialDownload(item.url, { signal, onProgress: setUrlProgress });
+      incoming = result.files;
+      cleaned = result.cleaned !== false;
+    } else {
+      incoming = [await fileFromUrl(item.url)];
+    }
+    const file = incoming[0];
+    if (!file) throw new Error('No se pudo traer el archivo de la URL.');
+    if (!cleaned) toast('El archivo se trajo, pero no se pudo borrar el original de Descargas. Revísalo en Descargas.');
+
+    const kind = mediaKind(file) || (isTextFile(file) ? 'text' : fileKind(file));
+    if (kind === 'other') {
+      throw new Error(
+        'Esa URL no devuelve un formato que Filee pueda convertir. Prueba con una imagen, PDF, DOCX, TXT/MD/HTML/EPUB, audio o vídeo.',
+      );
+    }
+
+    // La URL ya es un archivo de verdad: se sustituye el hueco por el archivo normal
+    // (con su vista previa y su onda). Se puede reconvertir sin volver a bajarlo.
+    setPending((list) => list.filter((x) => x.id !== item.id));
+    addFiles(incoming);
+    return {
+      id: item.id,
+      file,
+      name: file.name,
+      size: file.size,
+      kind,
+      pages: null,
+      dims: null,
+      preview: null,
+      audio: null,
+      doc: null,
+    };
+  };
+
   /* ── Convertir al elegir formato en el menú ───────────────────── */
   const convertAll = async (format) => {
     if (!pending.length || converting || !formats.length) return;
@@ -564,30 +637,69 @@ export default function Home() {
       toast(`${format} lo convierte la app de escritorio; en el navegador no está disponible.`);
       return;
     }
+    const rechazar = (kind, nombre) => {
+      const esAudio = kind === 'audio' || kind === 'video';
+      if (esAudio && !audioTarget) {
+        toast(kind === 'video' ? `${nombre}: del vídeo solo se puede sacar el audio en el navegador.` : `${nombre}: «${format}» no es un formato de audio.`);
+        return true;
+      }
+      if (!esAudio && audioTarget) {
+        toast(`${nombre}: «${format}» es un formato de audio.`);
+        return true;
+      }
+      if (kind === 'image' && textTarget) {
+        toast(`${nombre}: de una imagen no se puede sacar texto (haría falta OCR).`);
+        return true;
+      }
+      // Solo el texto plano se limita a documentos: PDF y DOCX también salen a imagen (JPG, PNG…).
+      if (kind === 'text' && !textTarget && fmt !== 'pdf' && fmt !== 'docx') {
+        toast(`${nombre}: «${format}» no es un formato de documento.`);
+        return true;
+      }
+      return false;
+    };
+
     setConverting(format);
     setLastDone(null);
     const results = [];
     for (const item of pending) {
-      const esAudio = item.kind === 'audio' || item.kind === 'video';
-      if (esAudio && !audioTarget) {
-        toast(item.kind === 'video' ? `${item.name}: del vídeo solo se puede sacar el audio en el navegador.` : `${item.name}: «${format}» no es un formato de audio.`);
-        continue;
-      }
-      if (!esAudio && audioTarget) {
-        toast(`${item.name}: «${format}» es un formato de audio.`);
-        continue;
-      }
-      if (item.kind === 'image' && textTarget) {
-        toast(`${item.name}: de una imagen no se puede sacar texto (haría falta OCR).`);
-        continue;
-      }
-      // Solo el texto plano se limita a documentos: PDF y DOCX también salen a imagen (JPG, PNG…).
-      if (item.kind === 'text' && !textTarget && fmt !== 'pdf' && fmt !== 'docx') {
-        toast(`${item.name}: «${format}» no es un formato de documento.`);
+      let active = item;
+      if (item.url && !item.file) {
+        // Las URL no se bajan al añadirlas: se traen justo aquí, al elegir formato.
+        if (item.kind !== 'remote' && rechazar(item.kind, item.name)) continue;
+        setUrlError('');
+        urlAbort.current?.abort();
+        const controller = new AbortController();
+        urlAbort.current = controller;
+        try {
+          active = await resolverRemoto(item, controller.signal);
+        } catch (err) {
+          // Abortado = se ha salido de Inicio a mitad: se corta todo el bucle.
+          if (err?.name === 'AbortError') break;
+          if (err?.code === 'auth' || err instanceof DescargasAuthError) {
+            urlRetry.current = format;
+            setUrlLogin(true);
+            setUrlError(
+              'Para convertir vídeos de YouTube, Instagram o TikTok, Filee usa la cola de Descargas. Escribe la contraseña de acceso para iniciar sesión.',
+            );
+          } else {
+            const mensaje = err?.message || 'No se pudo traer la URL.';
+            setUrlError(mensaje);
+            toast(mensaje);
+          }
+          continue;
+        } finally {
+          if (urlAbort.current === controller) {
+            urlAbort.current = null;
+            setUrlProgress('');
+          }
+        }
+        if (rechazar(active.kind, active.name)) continue;
+      } else if (rechazar(active.kind, active.name)) {
         continue;
       }
       try {
-        const out = await convertItem(item, format);
+        const out = await convertItem(active, format);
         for (const r of out) {
           blobs.current.set(r.name, r.blob);
           results.push({ name: r.name, type: r.type, size: r.blob.size });
@@ -690,11 +802,11 @@ export default function Home() {
                 disabled={urlBusy}
               />
               <button type="submit" className="btn url-submit" disabled={urlBusy}>
-                {urlBusy ? (urlLogin ? 'Entrando…' : 'Descargando…') : urlLogin ? 'Entrar y descargar' : 'Traer archivo'}
+                {urlBusy ? 'Entrando…' : urlLogin ? 'Entrar y convertir' : 'Preparar URL'}
               </button>
             </div>
             <p className="url-help" id="file-url-help">
-              Enlace directo a un archivo (imagen, PDF, DOCX, TXT/MD/HTML/EPUB, audio o vídeo) o vídeo de YouTube, Instagram o TikTok. Estos últimos se bajan con la cola de Descargas; el resto, en tu navegador (CORS mediante).
+              La URL se queda en «Preparados» <strong>sin bajarse</strong>. Elige un formato en el círculo y entonces se trae y se convierte: solo se descarga el resultado. Los vídeos de YouTube, Instagram y TikTok van por la cola de Descargas.
             </p>
             {urlLogin ? (
               <div className="url-login">
@@ -719,10 +831,23 @@ export default function Home() {
                   <a href={DESCARGA_APP} target="_blank" rel="noopener noreferrer">
                     Abrir Descargas
                   </a>
+                  {' · '}
+                  <button
+                    type="button"
+                    className="link-btn url-login-cancel"
+                    onClick={() => {
+                      setUrlLogin(false);
+                      setUrlPassword('');
+                      urlRetry.current = null;
+                      setUrlError('');
+                    }}
+                  >
+                    Cancelar
+                  </button>
                 </p>
               </div>
             ) : null}
-            {urlBusy && urlProgress ? (
+            {urlProgress ? (
               <p className="url-progress" role="status" aria-live="polite">
                 {urlProgress}
               </p>
@@ -736,58 +861,79 @@ export default function Home() {
 
           {pending.length === 0 ? (
             <p className="pending-empty">
-              El archivo que sueltes aparecerá aquí y no se tocará hasta que elijas un formato. Se admiten imágenes, PDF, DOCX, TXT, MD, HTML, EPUB, audio y vídeo (del vídeo se saca el audio).
+              El archivo que sueltes aparecerá aquí y no se tocará hasta que elijas un formato. Si pegas una URL también se queda aquí, sin bajarse, hasta que elijas el formato. Se admiten imágenes, PDF, DOCX, TXT, MD, HTML, EPUB, audio y vídeo (del vídeo se saca el audio).
             </p>
           ) : (
             <ul className="pending-list">
-              {pending.map((p) => (
-                <li key={p.id} className="pending-card">
-                  <button type="button" className={`pending-figure${p.kind === 'audio' || p.kind === 'video' ? ' is-audio' : ''}${p.kind === 'text' ? ' is-text' : ''}`} onClick={() => setPreview(p)} aria-label={`Ver ${p.name} en grande`}>
-                    {p.kind === 'text' ? (
-                      p.doc && p.doc.preview ? (
-                        <pre className="pending-text">{p.doc.preview}</pre>
-                      ) : (
-                        <span className="pending-loading">Leyendo el texto…</span>
-                      )
-                    ) : p.kind === 'audio' || p.kind === 'video' ? (
-                      p.audio ? (
-                        p.audio.skipped ? (
-                          <span className="pending-loading">Audio largo: no se dibuja la onda</span>
+              {pending.map((p) => {
+                const remoto = Boolean(p.url && !p.file);
+                return (
+                  <li key={p.id} className={`pending-card${remoto ? ' is-remote' : ''}`}>
+                    <button
+                      type="button"
+                      className={`pending-figure${remoto ? ' is-remote' : ''}${!remoto && (p.kind === 'audio' || p.kind === 'video') ? ' is-audio' : ''}${!remoto && p.kind === 'text' ? ' is-text' : ''}`}
+                      onClick={() =>
+                        remoto ? toast('Elige un formato en el menú circular para traerla y convertirla.') : setPreview(p)
+                      }
+                      aria-label={remoto ? `${p.name}: elige un formato para traerla y convertirla` : `Ver ${p.name} en grande`}
+                    >
+                      {remoto ? (
+                        <span className="pending-remote">
+                          <Icon name="external" />
+                          <span>URL preparada · elige un formato para traerla y convertirla</span>
+                        </span>
+                      ) : p.kind === 'text' ? (
+                        p.doc && p.doc.preview ? (
+                          <pre className="pending-text">{p.doc.preview}</pre>
                         ) : (
-                          <Waveform peaks={p.audio.peaks} label={`Onda de ${p.name}`} />
+                          <span className="pending-loading">Leyendo el texto…</span>
                         )
+                      ) : p.kind === 'audio' || p.kind === 'video' ? (
+                        p.audio ? (
+                          p.audio.skipped ? (
+                            <span className="pending-loading">Audio largo: no se dibuja la onda</span>
+                          ) : (
+                            <Waveform peaks={p.audio.peaks} label={`Onda de ${p.name}`} />
+                          )
+                        ) : (
+                          <span className="pending-loading">Leyendo el audio…</span>
+                        )
+                      ) : p.preview ? (
+                        <img src={p.preview} alt={p.name} />
                       ) : (
-                        <span className="pending-loading">Leyendo el audio…</span>
-                      )
-                    ) : p.preview ? (
-                      <img src={p.preview} alt={p.name} />
-                    ) : (
-                      <span className="pending-loading">Preparando vista previa…</span>
-                    )}
-                  </button>
-                  <div className="pending-bar">
-                    <div className="pending-meta">
-                      <span className="pending-name" title={p.name}>
-                        {p.name}
-                      </span>
-                      <span className="pending-sub">
-                        {p.doc?.kind ? p.doc.kind.toUpperCase() : KIND_LABEL[p.kind] || 'Archivo'}
-                        {p.pages && p.pages > 1 ? ` · ${p.pages} páginas` : ''}
-                        {p.kind === 'audio' || p.kind === 'video'
-                          ? p.audio && p.audio.duration
-                            ? ` · ${clockTime(p.audio.duration)} · ${rateLabel(p.audio.sampleRate)} · ${channelLabel(p.audio.channels)}`
-                            : ''
-                          : ''}{' '}
-                        · {humanSize(p.size)}
-                        {p.dims ? ` · ${p.dims}` : ''}
-                      </span>
-                    </div>
-                    <button type="button" className="icon-btn" aria-label={`Quitar ${p.name}`} onClick={() => setPending((list) => list.filter((x) => x.id !== p.id))}>
-                      <Icon name="close" />
+                        <span className="pending-loading">Preparando vista previa…</span>
+                      )}
                     </button>
-                  </div>
-                </li>
-              ))}
+                    <div className="pending-bar">
+                      <div className="pending-meta">
+                        <span className="pending-name" title={p.name}>
+                          {p.name}
+                        </span>
+                        <span className="pending-sub">
+                          {remoto ? (
+                            <>URL · sin descargar · elige un formato en el círculo</>
+                          ) : (
+                            <>
+                              {p.doc?.kind ? p.doc.kind.toUpperCase() : KIND_LABEL[p.kind] || 'Archivo'}
+                              {p.pages && p.pages > 1 ? ` · ${p.pages} páginas` : ''}
+                              {p.kind === 'audio' || p.kind === 'video'
+                                ? p.audio && p.audio.duration
+                                  ? ` · ${clockTime(p.audio.duration)} · ${rateLabel(p.audio.sampleRate)} · ${channelLabel(p.audio.channels)}`
+                                  : ''
+                                : ''}{' '}
+                              · {humanSize(p.size)}
+                              {p.dims ? ` · ${p.dims}` : ''}
+                            </>
+                          )}
+                        </span>
+                      </div>
+                      <button type="button" className="icon-btn" aria-label={`Quitar ${p.name}`} onClick={() => setPending((list) => list.filter((x) => x.id !== p.id))}>
+                        <Icon name="close" />
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
 

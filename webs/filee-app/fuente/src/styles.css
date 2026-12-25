@@ -2409,6 +2409,29 @@ code {
   color: var(--dim);
 }
 
+/* URL que espera a que elijas formato: no se ha bajado nada todavía. */
+.pending-figure.is-remote {
+  cursor: default;
+  padding: 22px 14px;
+  background: var(--panel-2);
+}
+
+.pending-remote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: start;
+}
+
+.pending-remote .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--acc);
+}
+
 .pending-bar {
   display: flex;
   align-items: center;

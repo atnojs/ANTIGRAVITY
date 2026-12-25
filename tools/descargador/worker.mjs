@@ -1009,6 +1009,9 @@ function normalizarJob(job) {
     origen: job.origen === 'casa' ? 'casa' : 'fuera',
     // Tope de velocidad en MB/s ('' = sin tope).
     limitRate: ['1', '2', '3', '5', '10'].includes(String(job.limit_rate || '')) ? String(job.limit_rate) : '',
+    // Filee pide trabajos efímeros: no se mueven a la carpeta de Descargas y se
+    // borra la carpeta temporal cuando ya está subido.
+    temporal: job.temporal === true,
   };
 }
 
@@ -2043,9 +2046,16 @@ async function procesarJob(jobBruto) {
     ...f,
     meta: metadatos.get(f.nombre.replace(/\.[^.]+$/, '')) || null,
   }));
-  ficheros = moverFicherosAlDestino(dirJob, ficheros);
+  const temporal = job.temporal === true;
+  if (temporal) {
+    // Trabajo efímero (Filee): no se mueve a la carpeta de Descargas. Vive en
+    // la carpeta temporal y se borra en cuanto termina de subirse.
+    consola(`Trabajo efímero (Filee): ${ficheros.length} fichero(s) en la carpeta temporal; se borran al terminar.`);
+  } else {
+    ficheros = moverFicherosAlDestino(dirJob, ficheros);
+    consola(`Descarga terminada: ${ficheros.length} fichero(s) en ${config.downloadDir}.`);
+  }
   contexto.itemCount = ficheros.length;
-  consola(`Descarga terminada: ${ficheros.length} fichero(s) en ${config.downloadDir}.`);
 
   // 3) Subida por trozos + item_done (en orden)… o nada, si va solo al PC.
   if (job.subir === false) {
@@ -2125,6 +2135,7 @@ async function procesarJob(jobBruto) {
 
   logInfo(`Trabajo ${job.id} terminado correctamente (${ficheros.length} fichero/s)`);
   consola(`Trabajo ${job.id} TERMINADO correctamente (${ficheros.length} fichero/s).`);
+  if (temporal) borrarCarpetaDeTrabajo(dirJob);
 }
 
 /**

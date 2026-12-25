@@ -1477,6 +1477,8 @@ if (in_array($action, $workerActions, true)) {
                 // Si es false, el worker se queda el fichero en el PC y NO lo sube.
                 'subir'     => (bool)($job['subir'] ?? true),
                 'origen'    => (string)($job['origen'] ?? 'fuera'),
+                // Filee: el archivo es temporal y no debe quedar copia en el PC.
+                'temporal'  => (bool)($job['temporal'] ?? false),
                 // Tope de velocidad opcional (MB/s) y orden en la cola.
                 'limit_rate' => (string)($job['limit_rate'] ?? ''),
                 'orden'      => (int)($job['orden'] ?? 0),
@@ -1923,7 +1925,10 @@ if ($action === 'add') {
     // para que una pagina publica hable con 127.0.0.1, asi que la IP sigue
     // haciendo falta como red de seguridad.
     $origen = (!empty($body['en_casa']) || origenDelTrabajo() === 'casa') ? 'casa' : 'fuera';
-    $subir = $origen === 'fuera' || !empty($body['subir_web']);
+    // Trabajo efímero (Filee): el worker no deja copia en la carpeta de
+    // Descargas; se queda en su carpeta temporal y la borra al subirlo.
+    $temporal = !empty($body['temporal']);
+    $subir = $origen === 'fuera' || !empty($body['subir_web']) || $temporal;
 
     $job = [
         'id'               => 'j_' . bin2hex(random_bytes(8)),
@@ -1936,6 +1941,7 @@ if ($action === 'add') {
         // De donde se pidio y si hay que subirlo a la web o dejarlo en el PC.
         'origen'           => $origen,
         'subir'            => $subir,
+        'temporal'         => $temporal,
         'status'           => 'queued',
         'percent'          => 0.0,
         'speed'            => '',
