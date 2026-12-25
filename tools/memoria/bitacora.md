@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-25 (2) — `apps/enlaces_varios`: 4 tarjetas por fila en escritorio
+
+- **Petición:** «deja en cada fila 4 enlaces»; el usuario aclaró que la app es `apps/enlaces_varios/`.
+- **Cambio:** `apps/enlaces_varios/index.html` (1 inserción, 4 borrados): `.grid` de `repeat(5,minmax(0,1fr))` a `repeat(4,minmax(0,1fr))` en `@media(min-width:861px)` y se retira el bloque redundante de 861–1159 px. Desde 861 px quedan 4 columnas; por debajo no cambia (2 columnas de 701 a 860; 1 hasta 700). Sin cambios de HTML, JS, datos ni dependencias.
+- **Verificación:** PASS independiente 99,5. Producción sirve SHA-256 `d46b53c9…b4ff8` (113393 B), idéntico al local; a 1440 pasó de 5 a 4 tarjetas por fila (tarjeta 204,63→259,30 px), lo mismo a 1366/1280/1160; 1159/1024/861 ya tenían 4; 860/768 siguen con 2 y 700/390 con 1; 0 scroll horizontal en 11 anchos; Comida 17, búsqueda «chiste» 1, limpiar 149, teclado, hover y recarga OK; consola 0 errores; Lighthouse 98/100/80/100 (heading-order y meta-description preexistentes). Evidencias en `tools/evidencias/2026-12-25-enlaces-varios-cuatro-por-fila/`.
+- **Commit:** `78dfe314`.
+
 ## 2026-12-25 — `apps/enlaces_varios`: carpetas en dos columnas
 
 - **Petición:** «coloca las carpetas en dos columnas».
