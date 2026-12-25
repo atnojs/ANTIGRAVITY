@@ -1095,9 +1095,9 @@
     }
 
     /** Pinta en el lienzo las últimas imágenes guardadas, la más reciente primero. */
-    function paintRecentHistory() {
+    function paintRecentHistory(single = null) {
         if (!history) return;
-        const items = history.getAll().slice(0, HISTORY_ON_CANVAS);
+        const items = single ? [single] : history.getAll().slice(0, HISTORY_ON_CANVAS);
         const cards = [];
         items.forEach((item) => {
             const data = item.data || {};
@@ -1106,6 +1106,8 @@
             const job = {
                 id: 'h_' + item.id,
                 historyId: item.id,
+                mask: Boolean(data.mask),
+                refCount: Number(data.refCount) || 0,
                 prompt: data.prompt || 'Sin prompt',
                 ratio: data.ratio || '1:1',
                 model: item.model || '',
@@ -1437,6 +1439,46 @@
             els.loadingSub.textContent = 'Flow está trabajando en tu PC. Puedes seguir en segundo plano.';
         }
     }
+
+    // La extensión inicia Codex. La aplicación controla el overlay y el historial.
+    let codexActive = false;
+    els.btnGenerate.addEventListener('flow-codex-start', event => {
+        if (state.busy || codexActive || !history) return;
+        event.preventDefault();
+        codexActive = true;
+        setBusy(true);
+        showOverlay();
+        els.loadingSub.textContent = 'Codex está preparando la imagen.';
+    });
+    els.btnGenerate.addEventListener('flow-codex-end', () => {
+        if (!codexActive) return;
+        codexActive = false;
+        setBusy(false);
+        hideOverlay();
+        syncModelControls();
+    });
+    els.btnGenerate.addEventListener('flow-codex-save', async event => {
+        if (!codexActive || !history) return;
+        let attempt;
+        const reply = ok => els.btnGenerate.dispatchEvent(new CustomEvent('flow-codex-saved', { detail: ok ? attempt : 'error:' + attempt }));
+        try {
+            const payload = JSON.parse(event.detail);
+            attempt = payload.attempt;
+            const { id, data, imageData } = payload;
+            if (!/^h_[a-f0-9-]{36}$/.test(id) || !imageData.startsWith('data:image/png;base64,')) throw Error();
+            els.loadingText.textContent = 'Guardando en el historial.';
+            els.loadingSub.textContent = 'Codex ha terminado la imagen.';
+            const entry = await history.save({ id, data, imageData, model: 'Codex', type: 'image' });
+            if (entry.id !== id || !entry.imageUrl) throw Error();
+            renderHistory();
+            if (!els.grid.querySelector('[data-id="h_' + id + '"]')) paintRecentHistory(entry);
+            els.grid.scrollTop = 0;
+            setNote('Imagen de Codex guardada en el historial.');
+            reply(true);
+        } catch {
+            reply(false);
+        }
+    });
 
     function hideOverlay() {
         els.loadingOverlay.classList.add('hidden');
