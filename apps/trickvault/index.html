@@ -945,6 +945,11 @@ const CODE_FOLDER = {
     '/daytonightDSLR': 'xl-casaviajes', '/rainstorm': 'xl-luzcamara',
     '/summerVibesMood': 'xl-estilos', '/volumetricLighting': 'xl-luzcamara',
     '/removeShadowsAndCleanBG': 'xl-fotoproducto',
+    // 2026-12-25: comandos del Short «15 comandos de ChatGPT para editar fotos».
+    // /sunglassestryon y /timessquaread llevan la grafía del vídeo; ya existían
+    // /sunglassesstryon y /timesquaread con otra grafía.
+    '/cleanplate': 'xl-camararetrato', '/sunglassestryon': 'xl-moda',
+    '/furnitureswap': 'xl-casaviajes', '/timessquaread': 'xl-escenaprueba',
 };;
 
 const DIFFICULTIES = [
@@ -2923,6 +2928,10 @@ Object.assign(SEED_COMMAND_IMAGES, {
     '/summerVibesMood': 'assets/xl-juegos/summer.jpg?v=20261015-sujeto-unico',
     '/volumetricLighting': 'assets/luz-camara-personas/volumetriclight.jpg',
     '/removeShadowsAndCleanBG': 'assets/xl-estilos/transparent.jpg',
+    '/cleanplate': 'assets/xl-camararetrato/quitaobjeto.jpg',
+    '/sunglassestryon': 'assets/comida-moda/sunglassesstryon.jpg',
+    '/furnitureswap': 'assets/xl-casaviajes/virtualstaging.jpg',
+    '/timessquaread': 'assets/xl-escenaprueba/timesquaread.jpg',
 });
 
 // ── Códigos del Excel «500 comandos secretos de ChatGPT» que NO existían
@@ -3485,6 +3494,10 @@ const CAPTURE_COMMANDS = [
     ['/summerVibesMood', 'ambiente de verano cálido, luminoso y relajado', '2026-11-10'],
     ['/volumetricLighting', 'haces de luz volumétrica atravesando la niebla', '2026-11-10'],
     ['/removeShadowsAndCleanBG', 'quita las sombras y deja el fondo limpio', '2026-11-10'],
+    ['/cleanplate', 'borra a la gente del fondo y te deja solo a ti', '2026-12-25'],
+    ['/sunglassestryon', 'prueba seis modelos de gafas de sol sin cambiar tu cara', '2026-12-25'],
+    ['/furnitureswap', 'cambia tu sofá por el de la segunda foto', '2026-12-25'],
+    ['/timessquaread', 'tu producto en una pantalla gigante de Times Square, de noche', '2026-12-25'],
 ];
 
 // Variantes personales recuperadas de la copia de seguridad de Antonio.
@@ -5888,6 +5901,10 @@ const PROMPT_TEMPLATES = {
     "/summerVibesMood": "If the user attaches an image, you must apply only the style to it, ensuring the original image remains completely unchanged; in other words, you must recreate the user-provided image and apply solely the requested style. [OBJETO] in a relaxed summer mood: warm golden sunlight, turquoise and coral palette, palm leaf shadows, soft sun flare, gentle heat haze, airy pastel film grade with light grain, effortless holiday atmosphere, 8k resolution, all visible text and labels must be written in Spanish with no English words: every sign, label, headline and button must be in Spanish, never in English",
     "/volumetricLighting": "If the user attaches an image, you must apply only the style to it, ensuring the original image remains completely unchanged; in other words, you must recreate the user-provided image and apply solely the requested style. Cinematic volumetric lighting on [OBJETO]: thick atmospheric fog sliced by visible light shafts, glowing god rays and defined beams crossing the scene, dark surroundings, strong chiaroscuro contrast, floating dust particles, deep atmospheric perspective, 8k resolution, all visible text and labels must be written in Spanish with no English words: every sign, label, headline and button must be in Spanish, never in English",
     "/removeShadowsAndCleanBG": "If the user attaches an image, you must apply only the style to it, ensuring the original image remains completely unchanged; in other words, you must recreate the user-provided image and apply solely the requested style. Clean product photograph of [OBJETO] with every cast shadow removed and the background cleaned to a single uniform surface: no shadow under or behind the object, no clutter or props, even soft light from the front, seamless neutral backdrop, sharp well-defined object edges, e-commerce ready, 8k resolution, all visible text and labels must be written in Spanish with no English words: every sign, label, headline and button must be in Spanish, never in English",
+    "/cleanplate": "If the user attaches an image, you must apply only the style to it, ensuring the original image remains completely unchanged; in other words, you must recreate the user-provided image and apply solely the requested style. Clean plate edit of [OBJETO]: remove every stranger and all background people completely, leave only the main subject alone in the scene, rebuild the empty background naturally where the people stood, keep the subject's face, pose, clothing and lighting exactly as in the original photograph, photorealistic, 8k resolution, all visible text and labels must be written in Spanish with no English words: every sign, label, headline and button must be in Spanish, never in English",
+    "/sunglassestryon": "If the user attaches an image, you must apply only the style to it, ensuring the original image remains completely unchanged; in other words, you must recreate the user-provided image and apply solely the requested style. Virtual sunglasses try-on grid of [OBJETO]: six different pairs of sunglasses shown on the same person, aviator, square, round and cat-eye styles, each pair fitting naturally on the face with realistic lenses and reflections, the face, hair and identity stay exactly the same, fashion eyewear showcase, natural portrait lighting, 8k resolution, all visible text and labels must be written in Spanish with no English words: every sign, label, headline and button must be in Spanish, never in English",
+    "/furnitureswap": "If the user attaches an image, you must apply only the style to it, ensuring the original image remains completely unchanged; in other words, you must recreate the user-provided image and apply solely the requested style. Furniture swap edit of [OBJETO]: replace the sofa in the room with the sofa from the second reference photo, keep the room layout, walls, floor, lighting and all other objects exactly unchanged, natural perspective, correct scale, realistic contact shadows and matching materials, photorealistic interior photography, 8k resolution, all visible text and labels must be written in Spanish with no English words: every sign, label, headline and button must be in Spanish, never in English",
+    "/timessquaread": "If the user attaches an image, you must apply only the style to it, ensuring the original image remains completely unchanged; in other words, you must recreate the user-provided image and apply solely the requested style. Giant Times Square LED billboard advertisement of [OBJETO] at night: the product glowing on a massive screen above the New York City crossroads, neon lights, skyscrapers and traffic below, cinematic urban advertising, 8k resolution, all visible text and labels must be written in Spanish with no English words: every sign, label, headline and button must be in Spanish, never in English",
 };;
 
 // Prompts de los códigos de las infografías «Viral ChatGPT» y de las 30
