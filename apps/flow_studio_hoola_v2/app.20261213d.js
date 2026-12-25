@@ -1903,6 +1903,9 @@
         if (!has) {
             setSourceNote('Obligatoria para editar. También puedes escalarla sin pasar por Flow.');
         }
+        if (state.mode === 'edit' && !state.busy) {
+            setNote(has ? 'Imagen cargada. Describe el cambio o aplica una máscara.' : 'Sube la imagen que quieres editar.');
+        }
         updateMaskUI();
     }
 
@@ -3092,6 +3095,30 @@
         const prompt = zoneInstruction(zona);
         return { prompt, map };
     }
+
+    // Lectura síncrona para la extensión aislada. No inicia trabajos.
+    els.sourceThumb?.addEventListener('flow-codex-read-mask', () => {
+        const source = state.source;
+        const mask = state.mask;
+        if (!source || state.mode !== 'edit' || !mask || source.dataUrl !== els.sourceThumb.src) return;
+        const zones = mask.type === 'brush' ? maskZonesForGeneration() : [{
+            numero: 1, prompt: '', strokes: [[[mask.cx, mask.cy]]], widths: [mask.r * 2],
+        }];
+        const general = els.prompt.value.trim();
+        const plan = zones.map(zone => {
+            zone.context = zone.prompt ? general : '';
+            zone.prompt = zone.prompt || general;
+            if (!zone.prompt) return { missing: zone.numero };
+            zone.margin = mask.type === 'brush' ? mask.margin : 0;
+            const guide = zoneCompositeAlpha(zone, source.width, source.height);
+            const ctx = guide.getContext('2d');
+            ctx.globalCompositeOperation = 'destination-over';
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, guide.width, guide.height);
+            return { prompt: zoneInstruction(zone), map: guide.toDataURL('image/png'), label: zone.prompt };
+        });
+        els.sourceThumb.dataset.codexPlan = JSON.stringify(plan);
+    });
 
     function zoneCompositeAlpha(zona, w, h) {
         const base = document.createElement('canvas');
