@@ -277,7 +277,7 @@
             <textarea id="promptInput" rows="5" placeholder="Describe lo que quieres generar. Todo texto o audio generado debe estar obligatoriamente en español."></textarea>
             <div class="field-row">
               <span class="hint" id="promptCount">0 / 12.000</span>
-              <button class="link-btn" id="useDocAsContext" title="Usar la imagen actual como referencia">Usar lienzo como referencia</button>
+              <button class="link-btn" id="useDocAsContext" title="Usar la capa seleccionada como referencia">Usar capa como referencia</button>
             </div>
           </div>
 
@@ -401,22 +401,22 @@
           <div class="group">
             <label for="editScope" class="group-title">1 · ¿Qué quieres cambiar?</label>
             <select id="editScope">
-              <option value="mask">Zonas pintadas del lienzo</option>
+              <option value="mask">Máscaras de la capa seleccionada</option>
               <option value="layer">Solo la capa seleccionada</option>
               <option value="all">Todo el lienzo visible</option>
             </select>
             <div id="maskControls">
-              <label for="zoneFallback">Instrucción general opcional · solo para zonas sin texto</label>
+              <label for="zoneFallback">Instrucción general opcional · solo para máscaras sin texto</label>
               <textarea id="zoneFallback" rows="2"></textarea>
-              <div id="zoneList" role="group" aria-label="Zonas de la capa"></div>
+              <div id="zoneList" role="group" aria-label="Máscaras de la capa"></div>
               <div class="btn-row">
-                <button class="btn btn-ghost btn-sm" id="zoneAdd">+ Añadir zona</button>
-                <button class="btn btn-ghost btn-sm" id="zoneRemove">Quitar zona</button>
+                <button class="btn btn-ghost btn-sm" id="zoneAdd">+ Añadir máscara</button>
+                <button class="btn btn-ghost btn-sm" id="zoneRemove">Quitar máscara</button>
               </div>
-            <button type="button" class="btn btn-ghost btn-block" id="splitStroke" hidden>Separar último trazo en otra zona</button>
+            <button type="button" class="btn btn-ghost btn-block" id="splitStroke" hidden>Separar último trazo en otra máscara</button>
             <p class="field-note" id="maskStatus" role="status"></p>
-            <button type="button" class="btn btn-ghost btn-block" id="cutZone">Hacer transparente esta zona</button>
-            <p class="field-note">Cada trazo se suma a la zona activa. Para otro cambio, pulsa «+ Añadir zona» antes de pintar.</p>
+            <button type="button" class="btn btn-ghost btn-block" id="cutZone">Hacer transparente esta máscara</button>
+            <p class="field-note">Cada trazo se suma a la máscara activa. Para otro cambio, pulsa «+ Añadir máscara» antes de pintar.</p>
             <div class="segmented" id="maskMode" role="group" aria-label="Modo de máscara">
               <button class="seg" data-mode="paint" aria-pressed="true">Pintar</button>
               <button class="seg" data-mode="erase" aria-pressed="false">Borrar máscara</button>
@@ -459,7 +459,7 @@
             <select id="editCount"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
             <p class="field-note" id="editCost" role="status"></p>
             <button class="btn btn-primary btn-block" id="inpaintBtn">3 · Preparar edición</button>
-            <button type="button" class="btn btn-ghost btn-block" id="editAllZones" hidden>Preparar todas las zonas</button>
+            <button type="button" class="btn btn-ghost btn-block" id="editAllZones" hidden>Preparar todas las máscaras</button>
             <button type="button" class="btn btn-primary btn-block" data-uis-codex id="codexEdit">Editar con Codex</button>
             <button type="button" class="btn btn-ghost btn-block" data-uis-codex id="codexAll" hidden>Editar todas con Codex</button>
             <p class="field-note">Codex guarda un único PNG en Biblioteca. Mantén esta pestaña abierta hasta terminar.</p>
@@ -762,7 +762,7 @@
       </div>
 
       <div class="toolbar-float" role="toolbar" aria-label="Herramienta activa">
-        <button class="tool-btn is-active" data-tool="select" title="Seleccionar y mover (V)"><svg class="ico"><use href="#i-move"/></svg></button>
+        <button class="tool-btn is-active" data-tool="select" title="Mover la capa seleccionada (V)"><svg class="ico"><use href="#i-move"/></svg></button>
         <button class="tool-btn" data-tool="crop" title="Recortar y redimensionar con los tiradores" aria-label="Recortar y redimensionar"><svg class="ico"><use href="#i-crop"/></svg></button>
         <button class="tool-btn" data-tool="mask" title="Máscara (B)"><svg class="ico"><use href="#i-brush"/></svg></button>
         <button class="tool-btn" data-tool="text" title="Texto (T)"><svg class="ico"><use href="#i-text"/></svg></button>
@@ -1121,7 +1121,7 @@
 <input type="file" id="projectInput" accept=".json,application/json" hidden />
 
 <script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
-<script type="module" src="assets/js/app.20261205b.js?v=20261225layers"></script>
+<script type="module" src="assets/js/app.20261205b.js?v=20261225sel1"></script>
 <script src="lightbox-zoom.20261026.js" defer></script>
 <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
 <dialog id="flowStudio" aria-label="Flow Studio">

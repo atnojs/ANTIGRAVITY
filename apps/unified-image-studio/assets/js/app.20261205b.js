@@ -10,14 +10,14 @@ import {
   deserializeProject, dataUrlToBlob, serializeProject, blobToDataUrl,
 } from './core.20261205.js?v=1';
 import { renderer, fitTextLayer } from './render.js?v=20261225layers';
-import { initTools, setTool } from './tools.js?v=20261225layers';
+import { initTools, setTool } from './tools.js?v=20261225sel1';
 import {
   $, $$, el, toast, openModal, closeModal, closeTopModal, anyModalOpen, confirmDialog,
   showLoading, hideLoading, updateTopbar, updateSaveState, updateViewportUI, setEmptyState,
-  renderLayers, renderLayerProps, renderRefs, renderVersions, renderProjects, renderAssets,
+  layerLabel, restoredSelection, renderLayers, renderLayerProps, renderRefs, renderVersions, renderProjects, renderAssets,
   renderRecipes, setActiveModel, switchLeftTab, switchRightTab, setToolUI, paintStorageInfo,
   pintarRellenoRango, sincronizarRangos,
-} from './ui.js?v=20261222nb3';
+} from './ui.js?v=20261225sel1';
 import {
   server, saveNow, scheduleSave, listProjects, loadProject, deleteProject, saveVersion,
   listVersions, deleteVersion, storageInfo, clearLocalCache, uploadResource, lastProjectId, idb,
@@ -36,14 +36,14 @@ import {
   statusFlowJobs, retryFlowJob, deleteFlowJob, cancelFlowJob, downloadFlowJob, fetchFlowBlob,
 } from './flow.js?v=20261222nb3';
 
-import { bindSmartEdit } from './smart-edit.js?v=20261225layers';
+import { bindSmartEdit, selectedSource, resultOrigin, bindTarget } from './smart-edit.js?v=20261225sel1';
 import { bindStudio } from './studio-bridge.js?v=20261220u';
 
 const stageInner = $('stageInner');
 const canvasWrap = $('canvasWrap');
 
 /** Sello de versión: se muestra en la ayuda y en la consola para saber qué build corre. */
-const BUILD = 'v1.8.3 · Edición por zona';
+const BUILD = 'v1.8.4 · Máscaras por capa';
 
 let generationBusy = false;
 let pendingResult = null;
@@ -195,7 +195,7 @@ async function openProject(id, { silent = false } = {}) {
   state.doc = doc;
   // Los documentos antiguos guardaban cajas de texto enormes: se ciñen al abrir.
   fitAllTextLayers();
-  state.selection.layerId = doc.layers.at(-1)?.id || null;
+  state.selection.layerId = restoredSelection(doc);
   resetHistory();
   setEmptyState(doc.layers.length === 0 && !doc.__blank);
   renderLayers();
@@ -1297,8 +1297,8 @@ function bindGeneration() {
   $('generateBtn').addEventListener('click', runGeneration);
   $('useDocAsContext').addEventListener('click', () => {
     state.ui.useCanvasRef = !state.ui.useCanvasRef;
-    $('useDocAsContext').textContent = state.ui.useCanvasRef ? 'Quitar lienzo de referencias' : 'Usar lienzo como referencia';
-    toast(state.ui.useCanvasRef ? 'El lienzo actual se enviará como referencia.' : 'El lienzo ya no se envía como referencia.', 'info');
+    $('useDocAsContext').textContent = state.ui.useCanvasRef ? 'Quitar capa de referencias' : 'Usar capa como referencia';
+    toast(state.ui.useCanvasRef ? 'La capa seleccionada se enviará como referencia.' : 'La capa ya no se envía como referencia.', 'info');
   });
   $('acceptResult').addEventListener('click', () => acceptResult('apply'));
   $('variantResult').addEventListener('click', () => acceptResult('variant'));
@@ -1360,6 +1360,9 @@ async function runGeneration() {
 
   let queued=0;
   try {
+    const source=useCanvas?getLayer():null;
+    const contextImage=useCanvas?selectedSource(source).toDataURL():null;
+    const target=source?{doc:state.doc.id,layer:source.id}:null;
     if(isFlow && refs.length+Number(!!useCanvas)>2) throw Error('Flow admite dos imágenes en total, incluido el lienzo.');
     for (const ref of refs) {
       const dataUrl = await resourceToDataUrl(ref.resourceId);
@@ -1368,8 +1371,8 @@ async function runGeneration() {
       roles.push('Imagen '+images.length+': referencia de '+ref.role+'.');
     }
     if (useCanvas) {
-      images.push(renderer.compositeToCanvas().toDataURL());
-      roles.push('Imagen '+images.length+': composición actual del lienzo.');
+      images.push(contextImage);
+      roles.push('Imagen '+images.length+': capa seleccionada.');
     }
     prompt=[prompt,keep && 'Conserva: '+keep,avoid && 'Evita: '+avoid,...roles].filter(Boolean).join('\n');
     if (!isFlow && prompt.length>11800) throw Error('Acorta la descripción y las instrucciones a 11.800 caracteres en total.');
@@ -1378,6 +1381,7 @@ async function runGeneration() {
       if(prompts.some(t=>t.length>1500)) throw Error('Flow admite 1.500 caracteres por imagen. Acorta la descripción, los controles o la escena.');
       for (const task of prompts) {
         const ids=await runFlowImage({prompt:task,model,ratio,images,mode:images.length?'edit':'generate',count,series:!!lines.length});
+        for(const id of ids) bindTarget(id,target);
         queued+=ids.length;
       }
       if(lines.length) toast('Serie encolada. Consulta las '+queued+' imágenes en Biblioteca.', 'ok');
@@ -1394,7 +1398,7 @@ async function runGeneration() {
     });
     if (job?.error) throw new Error(job.error);
     if (!job?.image) throw new Error('El trabajo terminó sin imagen.');
-    pendingResult = { job, dataUrl: job.image.startsWith('data:') ? job.image : `data:${job.mimeType || 'image/png'};base64,${job.image}` };
+    pendingResult = { job, target, dataUrl: job.image.startsWith('data:') ? job.image : `data:${job.mimeType || 'image/png'};base64,${job.image}` };
     showResultPreview(pendingResult);
     updateTopbar();
     toast('Resultado listo. Acéptalo para añadirlo al lienzo.', 'ok');
@@ -1422,6 +1426,11 @@ async function acceptResult(mode) {
   if (!result) return;
   const blob = dataUrlToBlob(result.dataUrl);
   const dims = await readImageDimensions(blob);
+  const origin=result.target && state.doc?.layers.find(l=>l.id===result.target.layer);
+  if(result.target && (!origin || state.doc.id!==result.target.doc)){
+    toast('La capa de origen no está disponible en este proyecto.', 'warn');
+    return;
+  }
   const resource = addResource({ name: `${mode === 'variant' ? 'variante' : 'ia'}-${Date.now()}.png`, mime: 'image/png', blob, width: dims.width, height: dims.height });
   void uploadResource(resource);
 
@@ -1440,7 +1449,8 @@ async function acceptResult(mode) {
     w: fits.w, h: fits.h,
   });
   mutate(mode === 'variant' ? 'resultado como variante' : 'aplicar resultado IA', () => {
-    state.doc.layers.push(layer);
+    if(origin) state.doc.layers.splice(state.doc.layers.indexOf(origin)+1,0,layer);
+    else state.doc.layers.push(layer);
   });
   if (mode === 'variant') {
     await saveVersion(`Variante ${new Date().toLocaleTimeString('es-ES')}`);
@@ -1594,7 +1604,7 @@ async function removeBackgroundAi() {
     });
     if (!job) return;
     if (job?.error) throw new Error(job.error);
-    pendingResult = { job, dataUrl: job.image.startsWith('data:') ? job.image : `data:${job.mimeType || 'image/png'};base64,${job.image}` };
+    pendingResult = { job, target:layer?.type==='image'?{doc:state.doc?.id,layer:layer.id}:null, dataUrl: job.image.startsWith('data:') ? job.image : `data:${job.mimeType || 'image/png'};base64,${job.image}` };
     showResultPreview(pendingResult);
     toast('Resultado listo: acéptalo para sustituir el fondo sin tocar textos ni logos.', 'ok');
   } catch (error) {
@@ -1621,7 +1631,7 @@ async function runSceneComposition() {
     });
     if (!job) return;
     if (job?.error) throw new Error(job.error);
-    pendingResult = { job, dataUrl: job.image.startsWith('data:') ? job.image : `data:${job.mimeType || 'image/png'};base64,${job.image}` };
+    pendingResult = { job, target:layer?.type==='image'?{doc:state.doc?.id,layer:layer.id}:null, dataUrl: job.image.startsWith('data:') ? job.image : `data:${job.mimeType || 'image/png'};base64,${job.image}` };
     showResultPreview(pendingResult);
   } catch (error) {
     toast(`No se pudo componer: ${error.message}`, 'error');
@@ -1645,7 +1655,7 @@ async function runTryOn() {
     });
     if (!job) return;
     if (job?.error) throw new Error(job.error);
-    pendingResult = { job, dataUrl: job.image.startsWith('data:') ? job.image : `data:${job.mimeType || 'image/png'};base64,${job.image}` };
+    pendingResult = { job, target:layer?.type==='image'?{doc:state.doc?.id,layer:layer.id}:null, dataUrl: job.image.startsWith('data:') ? job.image : `data:${job.mimeType || 'image/png'};base64,${job.image}` };
     showResultPreview(pendingResult);
   } catch (error) {
     toast(`No se pudo probar la prenda: ${error.message}`, 'error');
@@ -1812,7 +1822,7 @@ function bindProjectActions() {
     }
     mutate('restaurar versión', () => {
       state.doc = structuredClone(doc);
-      state.selection.layerId = state.doc.layers.at(-1)?.id || null;
+      state.selection.layerId = restoredSelection(state.doc);
     });
     stopDocumentTool();
     fitAllTextLayers();
@@ -2052,7 +2062,8 @@ async function showFlowPreview(job) {
       reader.onload = () => resolve(String(reader.result));
       reader.readAsDataURL(blob);
     });
-    pendingResult = { job, dataUrl, flow: true };
+    const origin=resultOrigin(job.id,state.doc);
+    pendingResult = { job, dataUrl, flow: true, target:origin?{doc:state.doc.id,layer:origin.id}:null };
     showResultPreview(pendingResult);
   } catch { /* la vista previa es opcional: el resultado ya está en Biblioteca */ }
 }
@@ -2372,6 +2383,7 @@ function findJob(id) {
 
 /** Añade un resultado de Flow al lienzo como capa nueva. */
 async function applyFlowJobToCanvas(job) {
+  const doc=state.doc;
   if (!job?.url) return;
   if (state.doc?.layers.length >= LIMITS.maxLayers) { toast('No queda espacio para otra capa.', 'warn'); return; }
   try {
@@ -2385,6 +2397,8 @@ async function applyFlowJobToCanvas(job) {
         probe.src = url;
       }).catch(reject);
     });
+    if(state.doc!==doc) throw Error('Ha cambiado el documento.');
+    const origin=resultOrigin(job.id,doc);
     const resource = addResource({ name: `${job.type}-${job.id.slice(0, 6)}`+(blob.type==='image/png'?'.png':'.jpg'), mime: blob.type || 'image/jpeg', blob, width: dims.width, height: dims.height });
     void uploadResource(resource);
     if (!state.doc) {
@@ -2400,7 +2414,10 @@ async function applyFlowJobToCanvas(job) {
       y: Math.round((state.doc.height - fits.h) / 2),
       w: fits.w, h: fits.h,
     });
-    mutate('aplicar resultado de Flow', () => { state.doc.layers.push(layer); });
+    mutate('aplicar resultado de Flow', () => {
+      if(origin) doc.layers.splice(doc.layers.indexOf(origin)+1,0,layer);
+      else state.doc.layers.push(layer);
+    });
     selectLayer(layer.id);
     setEmptyState(false);
     renderLayers();
@@ -2697,7 +2714,6 @@ function bindShortcuts() {
       if (closeTopModal()) return;
       if (state.ui.crop?.active) { stopDocumentTool(); renderer.requestRender('crop-escape'); return; }
       if (state.ui.compare) toggleCompare();
-      selectLayer(null);
       return;
     }
     if (event.key === 'Enter' && state.ui.crop?.active) {
@@ -2892,7 +2908,7 @@ on('selection:change', () => {
 });
 on('layer:geometry', () => {
   renderLayerProps();
-  $('statusSelection').textContent = getLayer()?.name || 'Sin selección';
+  $('statusSelection').textContent = layerLabel(getLayer()) || 'Sin selección';
 });
 on('save:conflict', () => {});
 

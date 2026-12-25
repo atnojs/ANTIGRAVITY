@@ -162,7 +162,7 @@ export function updateTopbar() {
   $('undoBtn').disabled = !canUndo();
   $('redoBtn').disabled = !canRedo();
   $('statusDoc').textContent = doc ? `${doc.width} × ${doc.height} · ${doc.layers.length} capas` : 'Sin documento';
-  $('statusSelection').textContent = getLayer() ? getLayer().name : 'Sin selección';
+  $('statusSelection').textContent = getLayer() ? layerLabel(getLayer()) : 'Sin selección';
   $('statusZoom').textContent = `${Math.round(state.ui.zoom * 100)} %`;
   $('zoomValue').textContent = `${Math.round(state.ui.zoom * 100)} %`;
   $('dirtyDot').classList.toggle('is-dirty', state.flags.dirty);
@@ -219,7 +219,34 @@ export function setEmptyState(empty) {
 }
 
 /* ══════════════ Capas ══════════════ */
+// Los nombres originales y el orden del documento no se modifican.
+const panels = new Map();
+function panel(doc) {
+  if (!panels.has(doc.id)) {
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem('uis:panel:'+doc.id)); } catch {}
+    panels.set(doc.id, {ids:Array.isArray(saved?.ids) ? saved.ids : [], selected:saved?.selected});
+  }
+  const data = panels.get(doc.id);
+  for (const layer of doc.layers) if (!data.ids.includes(layer.id)) data.ids.push(layer.id);
+  return data;
+}
+export function restoredSelection(doc) {
+  const id = panel(doc).selected;
+  return doc.layers.some(l=>l.id===id) ? id : doc.layers.at(-1)?.id || null;
+}
+export function layerLabel(layer) {
+  if (!layer) return '';
+  const n = panel(state.doc).ids.indexOf(layer.id);
+  return n===0 ? 'Capa fondo' : 'Capa '+n;
+}
+
 export function renderLayers() {
+  if (state.doc && getLayer()) {
+    const data = panel(state.doc);
+    data.selected = getLayer().id;
+    try { localStorage.setItem('uis:panel:'+state.doc.id, JSON.stringify(data)); } catch {}
+  }
   const list = $('layerList');
   const doc = state.doc;
   list.innerHTML = '';
@@ -250,8 +277,8 @@ export function renderLayers() {
       : '<svg class="ico ico-sm"><use href="#i-shape"/></svg>';
 
     const meta = el('div', { class: 'layer-meta' }, [
-      el('div', { class: 'layer-name', text: layer.name }),
-      el('div', { class: 'layer-sub', text: layerSubtitle(layer) }),
+      el('div', { class: 'layer-name', text: layerLabel(layer), title: layer.name }),
+      el('div', { class: 'layer-sub', text: (layer.name ? layer.name+' · ' : '')+layerSubtitle(layer) }),
     ]);
 
     const visibleBtn = iconBtn(layer.visible ? '#i-eye' : '#i-eye-off', layer.visible ? 'Ocultar capa' : 'Mostrar capa', () => {
@@ -271,7 +298,7 @@ export function renderLayers() {
     });
     if (layer.locked) lockBtn.classList.add('is-off');
 
-    const removeBtn = iconBtn('#i-trash', 'Eliminar capa «' + layer.name + '»',
+    const removeBtn = iconBtn('#i-trash', 'Eliminar capa «' + layerLabel(layer) + '»',
       () => emit('layer:delete', {id: layer.id}), 'layer-delete');
     const buttons = el('div', { class: 'layer-btns' }, [visibleBtn, lockBtn, removeBtn]);
 
@@ -343,7 +370,7 @@ export function renderLayerProps() {
   const layer = getLayer();
   const ids = ['layerOpacity', 'dupLayerBtn'];
   ids.forEach((id) => { $(id).disabled = !layer; });
-  $('propsName').textContent = layer ? layer.name : 'Sin selección';
+  $('propsName').textContent = layer ? layerLabel(layer) : 'Sin selección';
   if (!layer) {
     $('opacityValue').textContent = '—';
     $('layerOpacity').value = '100';

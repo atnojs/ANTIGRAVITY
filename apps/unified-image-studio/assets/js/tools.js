@@ -3,7 +3,7 @@
    ============================================================ */
 
 import {
-  state, emit, getLayer, selectLayer, clamp, makeTextLayer, makeShapeLayer, addLayer,
+  state, emit, getLayer, clamp, makeTextLayer, makeShapeLayer, addLayer,
   pushHistory, markDirty,
 } from './core.20261205.js?v=1';
 import { renderer, hitTestHandle, pointInLayer, hitTestCrop, fitTextLayer } from './render.js?v=20261225layers';
@@ -104,7 +104,7 @@ function onPointerDown(event) {
 
   // Selección
   const layer = getLayer();
-  if (layer && !layer.locked) {
+  if (layer?.visible && !layer.locked) {
     const handle = hitTestHandle(layer, point, 10);
     if (handle === 'rotate') {
       event.preventDefault();
@@ -134,9 +134,8 @@ function onPointerDown(event) {
     }
   }
 
-  const hit = topmostLayerAt(point);
+  const hit = selectedLayerAt(point);
   if (hit) {
-    if (hit.id !== state.selection.layerId) selectLayer(hit.id);
     event.preventDefault();
     drag = {
       kind: 'move',
@@ -148,7 +147,6 @@ function onPointerDown(event) {
     setCursor('grabbing');
     renderer.requestRender('drag');
   } else {
-    selectLayer(null);
     drag = { kind: 'pan', startX: event.clientX, startY: event.clientY, panX: state.ui.pan.x, panY: state.ui.pan.y };
   }
 }
@@ -157,14 +155,9 @@ function angleOf(layer, point) {
   return deg(Math.atan2(point.y - (layer.y + layer.h / 2), point.x - (layer.x + layer.w / 2)));
 }
 
-function topmostLayerAt(point) {
-  const layers = state.doc.layers;
-  for (let i = layers.length - 1; i >= 0; i -= 1) {
-    const layer = layers[i];
-    if (!layer.visible || layer.locked) continue;
-    if (pointInLayer(layer, point)) return layer;
-  }
-  return null;
+function selectedLayerAt(point) {
+  const layer = getLayer();
+  return layer?.visible && !layer.locked && pointInLayer(layer, point) ? layer : null;
 }
 
 /* ── Máscara ── */
@@ -535,9 +528,8 @@ function onWheel(event) {
 function onDoubleClick(event) {
   if (!state.doc) return;
   const point = renderer.screenToDoc(event.clientX, event.clientY);
-  const layer = topmostLayerAt(point);
+  const layer = selectedLayerAt(point);
   if (layer?.type === 'text') {
-    selectLayer(layer.id);
     emit('text:edit', { layerId: layer.id });
   }
 }
