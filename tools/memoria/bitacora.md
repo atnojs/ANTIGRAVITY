@@ -5,6 +5,14 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-25 (4) — `apps/descargas`: piel Aurora «Estilo Enlaces Varios»
+
+- **Petición:** «edita esta app: apps/descargas/ y añade el estilo enlaces-vaios».
+- **Cambio:** capa nueva `estilo-enlaces.20261225a.css` + `estilo-enlaces.20261225a.js` (posterior a `app.20261121d.css`): Aurora por defecto con dos canvas semilla 879, marco 97 %/1590, cristal `--aurora-glass`, Arial 16/13, degradado 115° activo y selector `Ver original`/`Ver aurora` persistente (`descargas.estilo`, `storage`, `localStorage` bloqueado). `index.html` añade cabecera agrupada, marca y `role=dialog`/trampa de Tab en el acceso. Sin tocar API, cola, auth, worker, SW ni datos; el original vuelve con «Ver original».
+- **Verificación:** PASS independiente **95,8/100**; local PHP 8.3 + Chrome 159: interacción 30/30, fixture 11/11, axe 0 violaciones, foco 3/3, contraste real 105/105 (p05 y mediana). Lighthouse Rendimiento 100 escritorio y 93–94 móvil; Accesibilidad 100, Buenas prácticas 100, SEO 60 (`noindex` deliberado de app privada, causa aceptada). 12 anchos sin scroll; base de cristal oscurecida y velo del degradado activo para AA. Producción 11/11: HTML/CSS/JS nuevos por hash y login en Aurora a 1440/390. La app autenticada en producción sigue sin verificar por el 403 preexistente de `.private/password-acceso.txt`.
+- **Commit:** `111542e0` (3 rutas de `apps/descargas`), push a main; `origin/main` verificado.
+- **Evidencias:** `tools/evidencias/2026-12-25-descargas-enlaces-varios/` (`AUTOEVALUACION.md`, `VERIFICACION-INDEPENDIENTE.md`, `CIERRE-PRODUCCION.md`, comparativas).
+
 ## 2026-12-25 (3) — `webs/filee-app`: estilo Aurora de Enlaces varios y pegar URL
 
 - **Petición:** «edita esta app: webs/filee-app/ y añade el estilo enlaces-vaios» y «añade la opción de pegarle una urrl».
