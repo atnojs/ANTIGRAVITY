@@ -24,7 +24,7 @@
 </script>
 <script defer src="assets/js/aurora.js?v=20261220a"></script>
 <link rel="stylesheet" href="assets/css/smart-edit.css?v=20261222cut" />
-</head>
+<style>#codexAll[hidden],#stopCodex[hidden]{display:none!important}</style>\n</head>
 <body>
 <div id="aurora-bg" hidden aria-hidden="true"><div class="aurora"></div><div class="stars"></div></div>
 <a class="skip-link" href="#stage">Saltar al lienzo</a>
@@ -406,6 +406,8 @@
               <option value="all">Todo el lienzo visible</option>
             </select>
             <div id="maskControls">
+              <label for="zoneFallback">Instrucción general opcional · solo para zonas sin texto</label>
+              <textarea id="zoneFallback" rows="2"></textarea>
               <div id="zoneList" role="group" aria-label="Zonas de la capa"></div>
               <div class="btn-row">
                 <button class="btn btn-ghost btn-sm" id="zoneAdd">+ Añadir zona</button>
@@ -458,6 +460,9 @@
             <p class="field-note" id="editCost" role="status"></p>
             <button class="btn btn-primary btn-block" id="inpaintBtn">3 · Preparar edición</button>
             <button type="button" class="btn btn-ghost btn-block" id="editAllZones" hidden>Preparar todas las zonas</button>
+            <button type="button" class="btn btn-primary btn-block" data-uis-codex id="codexEdit">Editar con Codex</button>
+            <button type="button" class="btn btn-ghost btn-block" data-uis-codex id="codexAll" hidden>Editar todas con Codex</button>
+            <p class="field-note">Codex guarda un único PNG en Biblioteca. Mantén esta pestaña abierta hasta terminar.</p>
             <p class="field-note">Solo se aplican los píxeles de la selección. Comprueba el resultado antes de añadirlo.</p>
             <details><summary>Más herramientas de Flow Studio</summary>
               <p class="field-note">Abre las series, el escalado y el vídeo con una copia del lienzo visible sin máscaras.</p>
@@ -706,6 +711,7 @@
         <button class="btn btn-primary btn-block" id="generateBtn">
           <svg class="ico"><use href="#i-sparkles"/></svg><span id="generateBtnText">GENERAR</span>
         </button>
+        <button type="button" class="btn btn-ghost btn-block" data-uis-codex id="codexGenerate">Generar con Codex</button>
         <p class="field-note" id="generateNote">El trabajo queda registrado en el servidor: puedes cerrar la pestaña y recuperarlo.</p>
       </div>
     </aside>
@@ -1103,6 +1109,7 @@
   <div class="spinner-triple"><div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div></div>
   <p class="loading-text" id="loadingText">IA generando imagen…</p>
   <p class="secondary-status" id="loadingSecondary">Enviando la solicitud al proveedor.</p>
+  <button type="button" id="stopCodex" class="btn btn-ghost" hidden>Cancelar</button>
 </div>
 
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
@@ -1114,7 +1121,7 @@
 <input type="file" id="projectInput" accept=".json,application/json" hidden />
 
 <script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
-<script type="module" src="assets/js/app.20261205b.js?v=20261222zones"></script>
+<script type="module" src="assets/js/app.20261205b.js?v=20261225uis"></script>
 <script src="lightbox-zoom.20261026.js" defer></script>
 <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
 <dialog id="flowStudio" aria-label="Flow Studio">

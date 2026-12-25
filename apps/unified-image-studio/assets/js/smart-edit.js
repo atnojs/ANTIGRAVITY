@@ -4,7 +4,7 @@ import {server, scheduleSave} from './persist.js?v=20261220u';
 import {modelById, generate} from './ai.js?v=20261222nb3';
 import {createFlowImage, statusFlowJobs, fetchFlowBlob} from './flow.js?v=20261222nb3';
 import {canvasToBlob} from './exporter.js?v=20261220u';
-import {$, toast, renderLayers, renderAssets, setEmptyState} from './ui.js?v=20261222nb3';
+import {$, showLoading, hideLoading, toast, renderLayers, renderAssets, setEmptyState} from './ui.js?v=20261222nb3';
 
 function surface(w,h) {
   const c=document.createElement('canvas');
@@ -80,10 +80,16 @@ function drawCover(ctx,image,w,h) {
   ctx.drawImage(image,(w-image.width*scale)/2,(h-image.height*scale)/2,image.width*scale,image.height*scale);
 }
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function zoneMap(mask){
+  const c=copy(mask),ctx=c.getContext('2d');
+  ctx.globalCompositeOperation='source-in';ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);
+  ctx.globalCompositeOperation='destination-over';ctx.fillStyle='black';ctx.fillRect(0,0,c.width,c.height);
+  return c.toDataURL();
+}
 async function request(config,task,source,mask,running) {
   const {box,ratio,prompt}=task;
   const input=crop(source,box);
-  if(config.flow && mask) {
+  if(config.flow && mask && config.ref) {
     // Flow admite imágenes de referencia, pero no un canal de máscara separado.
     const guide=crop(mask,box), ink=guide.getContext('2d');
     ink.globalCompositeOperation='source-in';
@@ -94,6 +100,7 @@ async function request(config,task,source,mask,running) {
     ctx.drawImage(guide,0,0);
   }
   const images=[input.toDataURL()];
+  if(mask && (config.flow?!config.ref:modelById(config.model).provider!=='openai'))images.push(zoneMap(crop(mask,box)));
   if(config.ref) images.push(config.ref);
   // El agente teclea en Flow. Un salto de línea puede enviar la petición antes de tiempo.
   const options={model:config.model,prompt:config.flow?prompt.replace(/\s+/g,' ').trim():prompt,images};
@@ -138,11 +145,11 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
   const scope=$('editScope'), prompt=$('inpaintPrompt'), dlg=$('editReview');
   const masked=()=>scope.value==='mask';
   const single=()=>scope.value==='layer';
-  let ref='',busy=false,run=0,preview=null,wholePrompt='',projectId;
+  let pending=null,ref='',busy=false,run=0,preview=null,wholePrompt='',projectId;
   const ui=()=>{
     if(projectId!==state.project?.id) {
       projectId=state.project?.id;
-      wholePrompt='';
+      wholePrompt=$('zoneFallback').value='';
       $('keepPrompt').value=$('avoidPrompt').value='';
       $('editCount').value='1';
       $('editRefClear').click();
@@ -188,6 +195,11 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
     if(!all.hidden) all.textContent='Preparar las '+list.length+' zonas · '+count*list.filter(z=>!clearIntent(z)).length+' envíos de IA';
     $('inpaintBtn').disabled=busy || (scope.value==='all'?!state.doc?.layers.some(l=>l.visible && l.opacity>0):!usable);
     $('flowEdit').disabled=!state.doc;
+    $('codexEdit').disabled=$('inpaintBtn').disabled || Boolean(pending);
+    $('codexEdit').textContent=masked()?'Editar con Codex · zona '+(active+1):'Editar con Codex';
+    $('codexAll').hidden=all.hidden;
+    $('codexAll').disabled=all.disabled || Boolean(pending);
+    $('codexGenerate').disabled=busy || Boolean(pending);
   };
   function changeZones(label,fn) {
     const layer=getLayer();
@@ -259,7 +271,7 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
       }
       const line=document.createElement('p');
       line.style.borderLeft='4px solid '+color;
-      line.textContent=(mode==='mask'?'Zona '+(t.number || i+1)+' · ':'')+t.prompt;
+      line.textContent=(mode==='mask' && t.clear?'Zona '+t.number+' · ':'')+t.prompt;
       plan.append(line);
     }
     $('editHeading').textContent='Revisar edición · '+label;
@@ -351,19 +363,144 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
   $('inpaintBtn').onclick=()=>prepare(false);
   $('cutZone').onclick=()=>prepare(true);
   $('editAllZones').onclick=()=>prepare(false,true);
-  async function prepare(forceClear,allZones=false){
+  
+  function codexBatch(button,jobs){
+    return new Promise((resolve,reject)=>{
+      const images=[];
+      function end(error){
+        button.removeEventListener('uis-result',receive);
+        $('stopCodex').hidden=true;
+        $('stopCodex').onclick=null;
+        if(error)reject(error);else resolve(images);
+      }
+      function receive(event){
+        const m=JSON.parse(event.detail);
+        if(m.error)return end(Error(m.error));
+        if(m.index!==images.length)return;
+        images.push(m.image);
+        if(images.length===jobs.length)end();
+        else $('loadingSecondary').textContent='Petición '+(images.length+1)+' de '+jobs.length;
+      }
+      button.addEventListener('uis-result',receive);
+      $('stopCodex').hidden=false;
+      $('stopCodex').onclick=()=>{
+        document.dispatchEvent(new Event('uis-cancel'));
+        end(Error('Cancelado. Se descartará el resultado local.'));
+      };
+      if(button.dispatchEvent(new CustomEvent('uis-request',{bubbles:true,cancelable:true,detail:JSON.stringify(jobs)})))
+        end(Error('Activa la extensión Flow Studio · Codex local 1.2 en Chrome.'));
+    });
+  }
+  async function saveCodex(){
+    showLoading('Guardando en Biblioteca…','Espera a que termine el guardado.');
+    await server.call('codex.save',pending,{timeout:60000});
+    pending=null;
+    document.querySelector('#libraryFilter [data-filter="all"]:not([aria-pressed="true"])')?.click();
+    document.querySelector('.mode-btn[data-mode="library"]').click();
+    await refreshLibrary();
+    toast('Imagen de Codex guardada en Biblioteca.','ok');
+  }
+  async function codex(button,source,tasks,mode,reference){
+    if(busy)return;
+    busy=true;
+    try{
+      if(!server.available || !server.writable)throw Error('Inicia sesión para guardar en Biblioteca.');
+      const jobs=[];
+      const ratio=source?ratioFor(source.width,source.height):$('aspectSelect').value;
+      const original=source?.toDataURL();
+      const after=source && copy(source);
+      for(const task of tasks){
+        if(task.clear){erase(after,raster(task.zone,source));continue;}
+        const images=source?[original]:[];
+        if(mode==='mask'){
+          if(reference)throw Error('Para usar Codex con máscara, retira la referencia adicional.');
+          images.push(zoneMap(raster(task.zone,source)));
+        }else if(reference)images.push(reference);
+        if(!task.prompt.trim() || task.prompt.length>1200)throw Error('Codex necesita una instrucción de hasta 1200 caracteres por envío.');
+        if(images.some(url=>url.length>16000000))throw Error('Reduce el tamaño de la imagen para Codex.');
+        jobs.push({prompt:task.prompt,ratio,mode:source?'edit':'generate',images});
+      }
+      showLoading('Codex · '+(source?'Edición':'Generación'),jobs.length?'Petición 1 de '+jobs.length:'Aplicando transparencia localmente…');
+      const results=jobs.length?await codexBatch(button,jobs):[];
+      if(source){
+        for(const task of tasks){
+          if(task.clear)continue;
+          const img=new Image();
+          img.src=results.shift();
+          await img.decode();
+          const patch=surface(source.width,source.height), ctx=patch.getContext('2d');
+          ctx.drawImage(img,0,0,patch.width,patch.height);
+          if(mode!=='all'){
+            ctx.globalCompositeOperation='destination-in';
+            ctx.drawImage(mode==='mask'?raster(task.zone,source):source,0,0);
+          }
+          if(mode==='mask'){
+            const data=ctx.getImageData(0,0,patch.width,patch.height).data;
+            const base=source.getContext('2d').getImageData(0,0,patch.width,patch.height).data;
+            let changed=false;
+            for(let k=0;k<data.length;k+=4){
+              if(data[k+3] && (base[k+3]<255 || Math.abs(data[k]-base[k])>2 ||
+                Math.abs(data[k+1]-base[k+1])>2 || Math.abs(data[k+2]-base[k+2])>2)){
+                changed=true;break;
+              }
+            }
+            if(!changed)throw Error('Codex no modificó la zona '+task.number+'. No se guardó una edición parcial.');
+          }
+          if(mode!=='mask')after.getContext('2d').clearRect(0,0,source.width,source.height);
+          after.getContext('2d').drawImage(patch,0,0);
+        }
+      }
+      pending={id:crypto.randomUUID().replaceAll('-','').slice(0,16),image:source?after.toDataURL():results[0],ratio,
+        prompt:tasks.map(t=>mode==='mask'?'Zona '+t.number+': '+t.zone.prompt:t.prompt).join(' · '),mode:source?'edit':'generate'};
+      await saveCodex();
+    }catch(error){toast(error.message,'warn');}
+    finally{hideLoading();busy=false;retry.style.display=pending?'inline-flex':'none';ui();}
+  }
+  const retry=document.createElement('div');
+  const again=document.createElement('button'),download=document.createElement('button');
+  again.type=download.type='button';
+  again.className=download.className='btn btn-primary';
+  again.textContent='Reintentar guardado de Codex';
+  download.textContent='Descargar PNG y cerrar';
+  retry.append(again,download);
+  download.onclick=()=>{
+    if(!pending || busy)return;
+    const link=document.createElement('a');
+    link.download=pending.id+'.png';link.href=pending.image;link.click();
+    pending=null;retry.style.display='none';ui();
+  };
+  $('toastStack').before(retry);
+  retry.style.cssText='display:none;flex-wrap:wrap;gap:6px;max-width:95vw;position:fixed;bottom:18px;left:12px;z-index:10000';
+  again.onclick=async()=>{
+    if(!pending || busy)return;
+    busy=true;retry.style.display='none';
+    try{await saveCodex();}catch(e){toast(e.message,'error');}
+    finally{hideLoading();busy=false;retry.style.display=pending?'inline-flex':'none';ui();}
+  };
+  $('codexEdit').onclick=e=>prepare(false,false,e.currentTarget);
+  $('codexAll').onclick=e=>prepare(false,true,e.currentTarget);
+  $('codexGenerate').onclick=e=>{
+    if(state.ui.refs.length || (state.ui.useCanvasRef && state.doc?.layers.length) || $('seriesLines').value.trim())
+      return toast('Generar con Codex admite una imagen a partir de texto, sin referencias ni series.','warn');
+    const text=$('promptInput').value.trim();
+    if(!text)return toast('Describe la imagen que quieres generar.','warn');
+    const prompt=[text,$('genKeep').value && 'Conserva: '+$('genKeep').value,$('genAvoid').value && 'Evita: '+$('genAvoid').value].filter(Boolean).join('\n');
+    void codex(e.currentTarget,null,[{prompt}],'generate');
+  };
+  async function prepare(forceClear,allZones=false,button=null){
     if(busy) return;
     const doc=state.doc,layer=getLayer(),mode=scope.value;
     if(!doc) return;
-    if(doc.layers.length>=LIMITS.maxLayers){toast('No queda espacio para otra capa.','warn');return;}
+    if(!button && doc.layers.length>=LIMITS.maxLayers){toast('No queda espacio para otra capa.','warn');return;}
     const active=layer?.mask?.active || 0;
     const selected=masked()?zones(layer):[{prompt:prompt.value}];
     const list=structuredClone(allZones?selected:[selected[masked()?active:0]]);
+    if(masked() && !forceClear)for(const z of list)if(!z.prompt.trim())z.prompt=$('zoneFallback').value.trim();
     const isClear=zone=>masked() && (forceClear || clearIntent(zone));
     const cut=list.some(isClear);
     const variants=list.every(isClear)?1:Number($('editCount').value);
     const model=modelById(state.ui.model);
-    const config={model:state.ui.model,flow:model.provider==='flow',ref,resolution:Number($('editResolution').value)};
+    const config={model:state.ui.model,flow:!button && model.provider==='flow',ref,resolution:Number($('editResolution').value)};
     const keep=$('keepPrompt').value.trim(),avoid=$('avoidPrompt').value.trim();
     const id=++run;
     const running=()=>id===run && state.doc===doc;
@@ -389,13 +526,15 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
         if(isClear(zone)) return {zone,clear:true,number,prompt:'Borrar los píxeles de la máscara y dejar transparencia real.'};
         const ratio=ratioFor(box.w,box.h);
         box=fitBox(box,ratio);
-        const instruction=[zone.prompt.trim(),keep && 'Conserva: '+keep+'.',avoid && 'Evita: '+avoid+'.',
-          ref && 'Edita la primera imagen. Usa la segunda solo como referencia de '+$('editRefRole').value+'.',
-          masked() && config.flow && 'La marca magenta de la primera imagen delimita la única zona editable. Sustituye la marca por el cambio solicitado. Ajusta el motivo completo dentro de esa silueta, sin dejar magenta ni bordes. Conserva el estilo del entorno.',
+        const instruction=[masked() && 'Zona '+number+':',zone.prompt.trim(),
+          masked() && (button || (config.flow?!ref:model.provider!=='openai')) && 'Imagen 2: mapa de la única zona editable en blanco sobre negro. Edita solo el blanco en la imagen 1, sin reproducir el mapa.',keep && 'Conserva: '+keep+'.',avoid && 'Evita: '+avoid+'.',
+          ref && 'Edita la primera imagen. Usa la '+(masked() && !config.flow && model.provider!=='openai'?'tercera':'segunda')+' solo como referencia de '+$('editRefRole').value+'.',
+          masked() && config.flow && ref && 'La marca magenta de la primera imagen delimita la única zona editable. Sustituye la marca por el cambio solicitado. Ajusta el motivo completo dentro de esa silueta, sin dejar magenta ni bordes. Conserva el estilo del entorno.',
           masked() && 'Mantén el encuadre y la posición de los elementos.'].filter(Boolean).join('\n');
-        if(instruction.length>(config.flow?1500:11800)) throw Error('Acorta las instrucciones de la zona '+number+'. No se ha enviado nada.');
+        if(instruction.length>(button?1200:config.flow?1500:11800)) throw Error('Acorta las instrucciones de la zona '+number+'. No se ha enviado nada.');
         return {zone,number,box,ratio,prompt:instruction};
       });
+      if(button)return await codex(button,before,tasks,mode,ref);
       if(!list.every(isClear) && (!server.available || !server.writable)) throw Error('Inicia sesión con el candado de la barra superior para editar con IA.');
       ui();
       const total=tasks.filter(t=>!t.clear).length*variants;

@@ -418,6 +418,40 @@ switch ($action) {
         uis_json(200, uis_flow_state($db));
         break;
 
+    case 'codex.save':
+        uis_require_auth();
+        if ($method !== 'POST') uis_fail(405, 'Método no permitido.');
+        $body = uis_read_json();
+        $id = (string)($body['id'] ?? '');
+        $ratio = (string)($body['ratio'] ?? '');
+        $prompt = trim((string)($body['prompt'] ?? ''));
+        $mode = $body['mode'] ?? '';
+        if (!preg_match('/^[a-f0-9]{16}$/D', $id) || !preg_match('/^[0-9]{1,2}:[0-9]{1,2}$/D', $ratio)
+            || !in_array($mode, ['generate','edit'], true) || !$prompt || strlen($prompt)>320000
+            || !str_starts_with((string)($body['image'] ?? ''), 'data:image/png;base64,iVBORw0KGgo')) {
+            uis_fail(400, 'Resultado Codex no válido.');
+        }
+        try {
+            // La fila intermedia es invisible para la cola y la biblioteca.
+            $db->beginTransaction();
+            $stmt = $db->prepare("INSERT OR IGNORE INTO flow_jobs (id,type,status,model,ratio,prompt,mode,created_at)
+                VALUES (?, 'image','running','Codex',?,?,?,?)");
+            $stmt->execute([$id,$ratio,'Codex · '.$prompt,$mode,time()]);
+            if (!$stmt->rowCount()) {
+                $existing = $db->prepare("SELECT model,status FROM flow_jobs WHERE id=?");
+                $existing->execute([$id]);
+                $row = $existing->fetch();
+                if ($row['model'] !== 'Codex' || $row['status'] !== 'done') throw new RuntimeException();
+            }
+            $job = uis_flow_finish($db,$id,['image'=>$body['image']],false);
+            $db->commit();
+        } catch (Throwable $e) {
+            if ($db->inTransaction()) $db->rollBack();
+            uis_fail(500, 'No se pudo guardar la imagen de Codex. Comprueba el límite de 8 MB.');
+        }
+        uis_json(200,['ok'=>true,'job'=>$job]);
+        break;
+
     case 'flow.create':
         uis_require_auth();
         if ($method !== 'POST') uis_fail(405, 'Método no permitido.');
@@ -460,7 +494,7 @@ switch ($action) {
             $sql .= ' AND type = ?';
             $params[] = $type;
         }
-        $sql .= ' ORDER BY created_at DESC LIMIT ' . $limit;
+        $sql .= ' ORDER BY created_at DESC, rowid DESC LIMIT ' . $limit;
         $stmt = $db->prepare($sql);
         $stmt->execute($params);
         $seen = uis_flow_worker_seen($db);

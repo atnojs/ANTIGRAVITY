@@ -36,7 +36,7 @@ import {
   statusFlowJobs, retryFlowJob, deleteFlowJob, cancelFlowJob, downloadFlowJob, fetchFlowBlob,
 } from './flow.js?v=20261222nb3';
 
-import { bindSmartEdit } from './smart-edit.js?v=20261222zones';
+import { bindSmartEdit } from './smart-edit.js?v=20261225uis';
 import { bindStudio } from './studio-bridge.js?v=20261220u';
 
 const stageInner = $('stageInner');

@@ -458,7 +458,7 @@ function uis_flow_claim(PDO $db): ?array
     return $job;
 }
 
-function uis_flow_finish(PDO $db, string $id, array $body): array
+function uis_flow_finish(PDO $db, string $id, array $body, bool $fromAgent = true): array
 {
     $stmt = $db->prepare('SELECT * FROM flow_jobs WHERE id = ?');
     $stmt->execute([$id]);
@@ -518,7 +518,7 @@ function uis_flow_finish(PDO $db, string $id, array $body): array
         "UPDATE flow_jobs SET status = 'done', file = ?, mime = ?, bytes = ?, width = ?, height = ?,
             error = '', finished_at = ?, updated_at = ?, worker_seen = ? WHERE id = ?"
     )->execute([$filename, $mime, strlen($bytes), $width, $height, time(), time(), time(), $id]);
-    uis_flow_touch($db);
+    if ($fromAgent) uis_flow_touch($db);
 
     foreach ((array)json_decode((string)($row['refs'] ?: '[]'), true) as $ref) {
         $name = basename((string)($ref['file'] ?? ''));
