@@ -10,6 +10,7 @@ import Watched from './pages/Watched.jsx';
 import Theme from './pages/Theme.jsx';
 import Engines from './pages/Engines.jsx';
 import About from './pages/About.jsx';
+import AuroraBackground from './components/AuroraBackground.jsx';
 
 const PAGES = {
   inicio: Home,
@@ -91,9 +92,16 @@ function Window() {
   );
 }
 
+function AuroraLayer() {
+  const { settings } = useSettings();
+  if (settings.skin === 'original') return null;
+  return <AuroraBackground />;
+}
+
 export default function App() {
   return (
     <SettingsProvider>
+      <AuroraLayer />
       <Window />
       <Toasts />
     </SettingsProvider>

@@ -1,8 +1,10 @@
 # Filee 2.5 — réplica web de la aplicación
 
-Reproducción de la **interfaz de la app de escritorio** Filee 2.5 (Avalonia, .NET),
-con la estética de la casa: cian `#00D0D0` y verde `#26C626`, Electrolize, paneles
-de vidrio azulado y bordes de 2 px.
+Reproducción de la **interfaz de la app de escritorio** Filee 2.5 (Avalonia, .NET).
+Por defecto usa el **estilo Aurora de Enlaces varios** (Arial, cristal azul, cian
+`#2ee8ff` y violeta, cintas de luz); el botón «Ver original» recupera la estética
+clásica de la casa: cian `#00D0D0` y verde `#26C626`, Electrolize, paneles de vidrio
+azulado y bordes de 2 px.
 
 > **Aviso.** No es oficial ni está afiliada a Filee. El producto, sus textos y sus
 > capturas son de **Myeonggu Kim (KnifeLemon)**, que lo publica con licencia MIT —
@@ -69,8 +71,24 @@ verdad el formato de los audios en el navegador.
   escala, tema, carpetas supervisadas, el perfil activo y **los formatos marcados de
   cada perfil** (lo que aparece en el menú circular) se guardan en `localStorage` y
   sobreviven a la recarga.
-- **Tema en vivo**: el acento cambia toda la interfaz, el aspecto pasa a claro y el
-  redondeo y la escala se aplican al instante.
+- **Estilo Aurora (Enlaces varios)**: la app arranca con el aspecto de Enlaces varios
+  / Centro de Mando: cintas de luz en dos canvas (semilla 879), estrellas, marco
+  centrado de hasta 1590 px, cristal azul translúcido, Arial y acentos cian/violeta.
+  El botón **«Ver original / Ver aurora»** de la cabecera alterna entre ese aspecto y
+  el diseño original de Filee; la elección se guarda en los ajustes (`skin`). La capa
+  Aurora vive en `aurora.css` (posterior a `styles.css`) y solo se activa con
+  `html[data-aurora="1"]`: el diseño original queda intacto. Aurora mantiene rutas,
+  datos y conversiones; el fondo se desmonta al volver al estilo original.
+- **Pegar una URL**: en Inicio, bajo la zona de soltar, se pega el enlace **directo**
+  a un archivo (imagen, PDF, DOCX, TXT/MD/HTML/EPUB, audio o vídeo) y **«Traer archivo»**
+  lo descarga con `fetch` en el navegador y lo deja en «Preparados», igual que si se
+  soltara. Sin proxy ni subida: la web de origen debe permitir CORS. Si no lo permite,
+  la app lo explica y sugiere descargarlo. Tope: 200 MB. El nombre sale de
+  `Content-Disposition`, de la ruta de la URL o del `Content-Type`.
+- **Tema en vivo**: en el estilo original, el acento cambia toda la interfaz, el
+  aspecto pasa a claro y el redondeo y la escala se aplican al instante. Con Aurora
+  activa, el marco, el acento cian y la tipografía los fija la skin (la página Tema lo
+  avisa); el resto de ajustes sigue guardado y vuelve con «Ver original».
 - **Ventana**: minimizar, maximizar, cerrar y volver a abrir; barra lateral
   contraíble.
 - **Descarga de motores**: progreso simulado con estado final «Instalado».
@@ -99,6 +117,12 @@ verdad el formato de los audios en el navegador.
 - Los audios de más de 100 MB no dibujan la onda (para no cargar el archivo entero);
   se convierten igual, aunque un audio o vídeo de horas pedirá mucha memoria al
   navegador.
+- **Pegar una URL depende de CORS**: el navegador solo deja leer la respuesta si la
+  web de origen envía `Access-Control-Allow-Origin`. No hay proxy que lo evite a
+  propósito. Tampoco se admite `data:`, `file:` ni `javascript:`; solo http(s). Si la
+  URL sirve una página HTML (`text/html`), se lee como documento HTML de texto; si
+  devuelve otro contenido sin un formato admitido, se avisa. El tope de 200 MB se
+  comprueba con `Content-Length` y con el tamaño real descargado.
 
 ## Qué está representado y no ejecutado
 
@@ -117,12 +141,14 @@ filee-app/
 └── fuente/                 ← proyecto Vite (React 18)
     ├── src/
     │   ├── App.jsx  shell.jsx  state.jsx  ui.jsx  icons.jsx  styles.css
+    │   ├── aurora.css      ← capa del estilo Aurora (hoja posterior, tras styles.css)
+    │   ├── urlfile.js      ← traer un File desde una URL (CORS, nombre, tipo y tope)
     │   ├── convert.js      ← imágenes y PDF de una página
     │   ├── docs.js         ← PDF y DOCX (pdf.js, docx-preview, html2canvas, fflate)
     │   ├── audio.js        ← audio: decodificar, WAV/AIFF/FLAC/MP3 y onda
     │   ├── audioWebCodecs.js ← OGG (Opus), M4A y AAC con WebCodecs
     │   ├── pdf.worker.min.js  ← worker de pdf.js (se sirve como archivo aparte)
-    │   ├── components/Logo.jsx  Waveform.jsx
+    │   ├── components/Logo.jsx  Waveform.jsx  AuroraBackground.jsx
     │   └── pages/  (Home, General, Shortcuts, Presets, Areas, Watched, Theme, Engines, About)
     └── test/               ← pruebas automáticas (no se publican)
         ├── index.html  main.js   ← conversiones con archivos reales

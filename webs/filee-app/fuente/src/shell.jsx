@@ -14,13 +14,32 @@ export const NAV = [
   { id: 'acerca', label: 'Acerca de', icon: 'info' },
 ];
 
+/** Ver original / Ver aurora: la etiqueta anuncia el estilo al que se cambia. */
+export function SkinToggle() {
+  const { settings, set } = useSettings();
+  const aurora = settings.skin !== 'original';
+  return (
+    <button
+      type="button"
+      id="cambiar-estilo"
+      className="skin-toggle"
+      onClick={() => set({ skin: aurora ? 'original' : 'aurora' })}
+      aria-label={aurora ? 'Ver original: cambiar al estilo original de Filee' : 'Ver aurora: cambiar al estilo Aurora de Enlaces varios'}
+      title={aurora ? 'Cambiar al estilo original' : 'Cambiar al estilo Aurora'}
+    >
+      {aurora ? 'Ver original' : 'Ver aurora'}
+    </button>
+  );
+}
+
 export function TitleBar({ onMinimize, onMaximize, onClose }) {
   return (
-    <div className="titlebar">
+    <header className="titlebar">
       <div className="titlebar-brand">
         <Logo className="titlebar-logo" />
         <span>Filee</span>
       </div>
+      <SkinToggle />
       <div className="titlebar-controls">
         <button type="button" className="win-btn" aria-label="Minimizar" onClick={onMinimize}>
           <Icon name="minus" />
@@ -32,7 +51,7 @@ export function TitleBar({ onMinimize, onMaximize, onClose }) {
           <Icon name="close" />
         </button>
       </div>
-    </div>
+    </header>
   );
 }
 

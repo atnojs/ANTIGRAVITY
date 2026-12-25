@@ -15,6 +15,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from '../src/App.jsx';
 import '../src/styles.css';
+import '../src/aurora.css';
 
 const log = [];
 const pre = document.getElementById('log');

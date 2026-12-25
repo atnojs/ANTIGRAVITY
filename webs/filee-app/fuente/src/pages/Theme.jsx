@@ -19,6 +19,13 @@ export default function Theme() {
     <>
       <h1 className="page-title">Tema</h1>
 
+      {settings.skin !== 'original' ? (
+        <p className="hint hint-aurora">
+          Estás en el estilo Aurora (Enlaces varios): su marco, su acento cian y su tipografía son fijos. Pulsa «Ver original» arriba para
+          que estos ajustes se apliquen a la vista original de Filee.
+        </p>
+      ) : null}
+
       <Card title="Estilo de tema">
         <div className="style-cards">
           <button type="button" className={`style-card${settings.themeStyle === 'soft' ? ' is-active' : ''}`} onClick={() => set({ themeStyle: 'soft' })}>

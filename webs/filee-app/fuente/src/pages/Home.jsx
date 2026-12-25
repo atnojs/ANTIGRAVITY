@@ -16,6 +16,7 @@ import {
 } from '../audio.js';
 import { TEXT_FORMATS, docxTextPages, isTextFile, pdfTextPages, textFromFile, textKindOf, textPreview, textTo } from '../text.js';
 import Waveform from '../components/Waveform.jsx';
+import { fileFromUrl } from '../urlfile.js';
 import {
   canvasBlobOf,
   convertImage,
@@ -138,6 +139,9 @@ export default function Home() {
   /** Zoom de la vista previa: escala y desplazamiento en píxeles. */
   const [zoom, setZoom] = useState({ scale: 1, x: 0, y: 0 });
   const [panning, setPanning] = useState(false);
+  const [urlText, setUrlText] = useState('');
+  const [urlBusy, setUrlBusy] = useState(false);
+  const [urlError, setUrlError] = useState('');
   const input = useRef(null);
   const blobs = useRef(new Map());
   const lightbox = useRef(null);
@@ -383,6 +387,31 @@ export default function Home() {
     });
   };
 
+  /* ── Traer un archivo desde una URL pública ──────────────────── */
+  const onUrlSubmit = async (e) => {
+    e.preventDefault();
+    if (urlBusy) return;
+    setUrlError('');
+    setUrlBusy(true);
+    try {
+      const file = await fileFromUrl(urlText);
+      const kind = mediaKind(file) || (isTextFile(file) ? 'text' : fileKind(file));
+      if (kind === 'other') {
+        setUrlError(
+          'Esa URL no devuelve un formato que Filee pueda convertir. Prueba con una imagen, PDF, DOCX, TXT/MD/HTML/EPUB, audio o vídeo.',
+        );
+        return;
+      }
+      addFiles([file]);
+      setUrlText('');
+      toast(`Archivo traído de la URL: ${file.name}`);
+    } catch (err) {
+      setUrlError(err?.message || 'No se pudo traer el archivo de la URL.');
+    } finally {
+      setUrlBusy(false);
+    }
+  };
+
   /** Convierte un elemento preparado al formato pedido. */
   const convertItem = async (item, format) => {
     const fmt = format.toLowerCase();
@@ -468,7 +497,6 @@ export default function Home() {
     const results = [];
     for (const item of pending) {
       const esAudio = item.kind === 'audio' || item.kind === 'video';
-      const esTexto = item.kind === 'text' || item.kind === 'pdf' || item.kind === 'docx';
       if (esAudio && !audioTarget) {
         toast(item.kind === 'video' ? `${item.name}: del vídeo solo se puede sacar el audio en el navegador.` : `${item.name}: «${format}» no es un formato de audio.`);
         continue;
@@ -481,7 +509,8 @@ export default function Home() {
         toast(`${item.name}: de una imagen no se puede sacar texto (haría falta OCR).`);
         continue;
       }
-      if (esTexto && !textTarget && fmt !== 'pdf' && fmt !== 'docx') {
+      // Solo el texto plano se limita a documentos: PDF y DOCX también salen a imagen (JPG, PNG…).
+      if (item.kind === 'text' && !textTarget && fmt !== 'pdf' && fmt !== 'docx') {
         toast(`${item.name}: «${format}» no es un formato de documento.`);
         continue;
       }
@@ -565,6 +594,42 @@ export default function Home() {
               }}
             />
           </div>
+
+          <form className="url-form" onSubmit={onUrlSubmit} noValidate aria-busy={urlBusy}>
+            <label className="field-label" htmlFor="file-url">
+              O pega la URL de un archivo
+            </label>
+            <div className="url-row">
+              <input
+                id="file-url"
+                className="input url-input"
+                type="url"
+                inputMode="url"
+                placeholder="https://…"
+                autoComplete="off"
+                spellCheck={false}
+                value={urlText}
+                onChange={(e) => {
+                  setUrlText(e.target.value);
+                  if (urlError) setUrlError('');
+                }}
+                aria-describedby="file-url-help"
+                aria-invalid={urlError ? 'true' : undefined}
+                disabled={urlBusy}
+              />
+              <button type="submit" className="btn url-submit" disabled={urlBusy}>
+                {urlBusy ? 'Descargando…' : 'Traer archivo'}
+              </button>
+            </div>
+            <p className="url-help" id="file-url-help">
+              Enlace directo al archivo (imagen, PDF, DOCX, TXT/MD/HTML/EPUB, audio o vídeo). Se descarga en tu navegador; la web de origen debe permitirlo (CORS).
+            </p>
+            {urlError ? (
+              <p className="url-error" role="alert">
+                {urlError}
+              </p>
+            ) : null}
+          </form>
 
           {pending.length === 0 ? (
             <p className="pending-empty">

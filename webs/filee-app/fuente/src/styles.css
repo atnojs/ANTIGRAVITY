@@ -2685,3 +2685,86 @@ code {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* ── Selector de estilo (Ver original / Ver aurora) ─────────────── */
+.titlebar .skin-toggle {
+  margin-inline-start: auto;
+}
+
+.titlebar-controls {
+  margin-inline-start: 4px;
+}
+
+.skin-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(0, 208, 208, 0.07);
+  color: var(--text);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.skin-toggle:hover {
+  background: rgba(0, 208, 208, 0.16);
+  border-color: var(--acc);
+}
+
+/* ── Pegar la URL de un archivo ─────────────────────────────────── */
+.url-form {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.url-form .field-label {
+  margin-bottom: 0;
+}
+
+.url-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.url-row .input {
+  flex: 1 1 150px;
+  min-width: 0;
+  max-width: none;
+}
+
+.url-row .btn {
+  flex: 0 0 auto;
+}
+
+.url-help {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+.url-error {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: #ffd7d2;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .url-row .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

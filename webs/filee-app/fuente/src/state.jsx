@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { MAX_SEGMENTS, PROFILES } from './profiles.js';
 
 const KEY = 'filee-app-settings-v1';
@@ -10,6 +10,8 @@ const DEFAULT_PROFILE_FORMATS = Object.fromEntries(
 
 export const DEFAULTS = {
   page: 'inicio',
+  /** Estilo visual: «aurora» (Enlaces varios) de serie; «original» conserva Filee. */
+  skin: 'aurora',
   lang: 'auto',
   autostart: false,
   onClose: 'ask',
@@ -140,6 +142,10 @@ export function useSettings() {
 /** Aplica al documento los ajustes visuales (acento, redondeo, escala). */
 export function useApplyTheme() {
   const { settings } = useSettings();
+  useLayoutEffect(() => {
+    // Antes del primer pintado: la hoja aurora.css se activa con este atributo.
+    document.documentElement.dataset.aurora = settings.skin === 'original' ? '0' : '1';
+  }, [settings.skin]);
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty('--acc', settings.accent);
