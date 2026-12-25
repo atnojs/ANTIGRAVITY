@@ -5,6 +5,17 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-25 (6) — TrickVault: los 4 comandos del Short de Xabi (cleanplate, sunglassestryon, furnitureswap, timessquaread)
+
+- **Encargo:** «examina esta url: https://www.youtube.com/shorts/h4jGYEYFqjI?feature=share y añade a la app: apps/tricvkault los que no tengamos».
+- **Fuente:** Short «15 comandos de ChatGPT para editar fotos que puedes probar gratis» (Xabi | IA, @Xabatz). Descripción con los 15 nombres en `tools/evidencias/2026-12-25-trickvault-short/fuente-descripcion.txt`; leída con `leer-url` (subtítulos) y la página.
+- **Criba:** 11 de los 15 ya estaban (`proshot`, `newbg`, `hdreal`, `together`, `hairstyles`, `blueprint`, `stickersheet`, `lifestyleshot`, `gravitydefying`, `bts`, `droneview`). Faltaban 4: `/cleanplate`, `/sunglassestryon`, `/furnitureswap`, `/timessquaread`. Ya había `/sunglassesstryon` y `/timesquaread` con otra grafía; se añaden las del vídeo, con prompt distinto (la búsqueda es por subcadena).
+- **Cambio (solo `apps/trickvault/index.html`, +17 líneas):** las 4 altas en `CODE_FOLDER` (Cámara y retrato, Moda, Casa y viajes, Escena prueba y anuncio), `CAPTURE_COMMANDS` con fecha de tanda `2026-12-25` (ids `cap-cmd-234`..`237`), `PROMPT_TEMPLATES` (preámbulo + `[OBJETO]` + cola español) y `SEED_COMMAND_IMAGES` con ejemplo existente reutilizado (`quitaobjeto`, `sunglassesstryon`, `virtualstaging`, `timesquaread`).
+- **Verificación:** `@babel/parser` PARSE OK (159 sentencias); Chrome real contra producción: 1361→1365 trucos, búsqueda de cada nuevo = 1 resultado con imagen cargada, «Últimas» = las 4, contadores de carpeta +1, recarga conserva, 393/768/1440 sin desbordes, consola solo el aviso Babel preexistente. Evidencias en `tools/evidencias/2026-12-25-trickvault-short/` (INFORME, JSON, capturas, comparativa).
+- **Pendiente (menor):** ejemplos reutilizados; generar los propios toca en el lote `trickvault-imagenes` con `openai-image-2-low`.
+- **Commit:** `878d4434` (aislado a `apps/trickvault/index.html`); HEAD = origin/main; producción sirve el HTML nuevo (last-modified 10:23:07 GMT).
+- **Gate:** autoevaluación 95,3 → verificador independiente PASS (se anexa en `tools/evidencias/2026-12-25-trickvault-short/`).
+
 ## 2026-12-25 (5) — `webs/filee-app`: YouTube, Instagram y TikTok por la cola de Descargas
 
 - **Petición:** «solucionalo» tras el error CORS al pegar un Short de YouTube en el campo de URL.
@@ -4319,4 +4330,3 @@ las cabeceras.
 - **Resultado:** 8 facturas (590 €), 6 PDF (236, 237, 239, 240, 241, 242); libro `Emitidas` filas 119-126; `K13` NOVIEMBRE **2.220**, `K15` **14.264**, `K18` **14.264**; desglose MIRA 1.966 / CLASES 4.213 / TALLERES 7.710 / VARIOS 375. Diff vs backup del 14.12: 32 celdas nuevas, 0 borradas/cambiadas; las 205-234 intactas. Copia en `D:\Descargas\Facturas Noviembre 2026\` (38 xlsx + 19 pdf + resumen).
 - **Verificación:** verificador independiente en cuatro rondas: REWORK 91,4 (235 duplicada por la de diciembre) → **PASS 94,7** con D1-D3 cerrados. Evidencias en `tools/evidencias/2026-12-14-facturas-noviembre-2026-pendientes/` (`RENUMERACION.md`, `DECISIONES_PENDIENTES_2026-12-14.md`, `VERIFICACION.md`, hashes, diff).
 - **Pendiente del dueño (fuera de este lote):** la factura 235 de diciembre (300 €, Asociación Dastimaal) sigue sin registrar en `Facturación 2026.xlsx` (`K14` DICIEMBRE = 0).
-
