@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-25 — `apps/enlaces_varios`: carpetas en dos columnas
+
+- **Petición:** «coloca las carpetas en dos columnas».
+- **Cambio:** `apps/enlaces_varios/index.html`: bloque CSS `@media(min-width:1280px)` que pasa `#folder-list` a rejilla de dos columnas para las 17 carpetas (icono, contador y nombre). «Todos los vídeos» y «Más recientes primero» siguen a ancho completo; en edición las filas `.editable` ocupan toda la fila para conservar tirador y botones. Sin cambios de JS ni datos.
+- **Verificación:** PASS independiente 99,1; producción sirve SHA-256 `7bbff61c…`; a 1440, 2 columnas de 114 px y lista de 756→653 px; a 1280, 2 columnas; 1279 y 1024 sin cambio; 390 sigue en carrusel horizontal sin scroll de página; clic, búsqueda, hover, teclado y recarga OK; consola 0 errores. Evidencias en `tools/evidencias/2026-12-25-enlaces-varios-carpetas-dos-columnas/`.
+- **Commit:** `51d8f8bc`.
+
 ## 2026-12-24 (9) — `apps/anadir_enlaces`: vaciar el campo de enlaces al guardar la biblioteca
 
 - **Petición:** «en modo edición, cuando actualice la biblioteca borra los enlaces que existan en el campo de los enlaces, que se quede vacío».
