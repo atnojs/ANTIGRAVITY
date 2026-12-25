@@ -5,6 +5,13 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-25 (3) — `webs/filee-app`: estilo Aurora de Enlaces varios y pegar URL
+
+- **Petición:** «edita esta app: webs/filee-app/ y añade el estilo enlaces-vaios» y «añade la opción de pegarle una urrl».
+- **Cambio:** capa `fuente/src/aurora.css` (sin tocar `styles.css`, scope `html[data-aurora="1"]`): cintas de luz en dos canvas con semilla 879 + estrellas, marco de hasta 1590 px / 97vh / radio 20, cristal `--aurora-glass`, Arial 13, blur 6/11 px, borde cian y halo. Botón `#cambiar-estilo` «Ver original / Ver aurora» en la cabecera (por defecto Aurora; `settings.skin` persistente). En Inicio, `#file-url` + «Traer archivo» (`fuente/src/urlfile.js`): fetch en el navegador (solo http/https, 200 MB, 60 s, CORS), mismo `addFiles`, errores en español. Extras: `<header>` en la barra de título (axe) y arreglo de la regresión 95453266 que bloqueaba PDF/DOCX → imagen (solo `kind === 'text'` queda limitado a documentos).
+- **Verificación:** PASS independiente **95,9/100** (ronda 2; ronda 1 95,6 y sus 3 menores corregidos: README, timeout en español, dist-test). Chrome local y producción a 1440/390: Aurora por defecto, toggle + recarga, 0 desbordes de 360 a 1440, axe 0 violaciones, 3 suites (app/main/audio) sin FAIL, URL `README.md` → `README.docx` de 8 217 B válido; producción sirve los hashes nuevos. Evidencias en `tools/evidencias/2026-12-25-filee-app-aurora/` y `tools/comparativa_filee-app_aurora.png`.
+- **Commit:** `8eaabdb1` (18 rutas de `webs/filee-app/`), push a main; `origin/main` = HEAD.
+
 ## 2026-12-25 (2) — `apps/enlaces_varios`: 4 tarjetas por fila en escritorio
 
 - **Petición:** «deja en cada fila 4 enlaces»; el usuario aclaró que la app es `apps/enlaces_varios/`.
