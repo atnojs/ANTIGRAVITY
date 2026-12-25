@@ -583,6 +583,26 @@
 #delete-video-yes{background:#bd2143!important;border-color:#ff8ba3!important}
 #delete-video button:hover{filter:brightness(1.13)}
 #delete-video button:focus-visible{outline:3px solid #6beeff;outline-offset:3px}
+
+  /* Carpetas en dos columnas en escritorio ancho. Los accesos virtuales y el modo
+     edición ocupan toda la fila para dejar sitio al tirador y a los botones. */
+  @media(min-width:1280px){
+    #folder-list{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; align-items:stretch}
+    #folder-list>.folder-row{min-width:0}
+    #folder-list>.folder-row:not([data-cat-id]),#folder-list>.folder-row.editable{grid-column:1/-1}
+    #folder-list>.folder-row[data-cat-id]:not(.editable) .folder{
+      display:grid; grid-template-columns:auto 1fr; grid-template-areas:"ico count" "name name";
+      column-gap:4px; row-gap:3px; align-items:center; padding:6px 8px; min-height:54px; height:100%
+    }
+    #folder-list>.folder-row[data-cat-id]:not(.editable) .folder .f-ico{grid-area:ico; width:26px; height:26px}
+    #folder-list>.folder-row[data-cat-id]:not(.editable) .folder .f-count{
+      grid-area:count; justify-self:end; align-self:start; font-size:11px; padding:1px 6px; white-space:nowrap
+    }
+    #folder-list>.folder-row[data-cat-id]:not(.editable) .folder .f-name{
+      grid-area:name; font-size:clamp(11px,.84vw,12px); line-height:1.2; white-space:normal;
+      overflow-wrap:break-word; text-overflow:clip
+    }
+  }
 </style>
 </head>
 <body>
