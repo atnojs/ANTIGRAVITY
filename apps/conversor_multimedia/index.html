@@ -261,25 +261,75 @@ body{max-width:1250px;margin:0 auto;padding:16px;background:transparent}
   main.is-images-layout #image-history-grid{max-height:none!important;overflow:visible}
 }
 </style>
+<!-- Piel Aurora «Estilo Enlaces Varios»: hoja posterior, desactivable sin tocar el <style> original -->
+<link rel="stylesheet" href="estilo-enlaces.20261225a.css" id="aurora-theme">
+<style id="conversor-theme-base">
+  #cambiar-estilo[hidden], html[data-estilo="original"] #aurora-bg { display: none !important; }
+  .brand-mark { display: none; }
+  .header-acciones { display: flex; justify-content: center; margin-top: 10px; }
+  #cambiar-estilo {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 6px 14px; border: 1px solid var(--border-cyan, rgba(0, 208, 208, .45));
+    border-radius: 999px; background: transparent; color: var(--cyan, #00d0d0);
+    font: inherit; font-size: 12px; font-weight: 600; line-height: 1.15; cursor: pointer;
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease, color .18s ease;
+  }
+  #cambiar-estilo:hover { background: var(--pink-light, rgba(0, 208, 208, .12)); border-color: var(--cyan, #00d0d0); box-shadow: 0 0 14px rgba(0, 208, 208, .3); }
+  #cambiar-estilo:focus-visible { outline: 3px solid var(--cyan, #00d0d0); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { #cambiar-estilo { transition: none; } }
+</style>
+<script>
+(function () {
+    /* Decide la hoja antes del primer pintado: Aurora en la primera visita. */
+    try {
+        if (localStorage.getItem('conversor_multimedia.estilo') === 'original') {
+            document.getElementById('aurora-theme').media = 'not all';
+            document.documentElement.dataset.estilo = 'original';
+        } else {
+            document.documentElement.dataset.estilo = 'aurora';
+        }
+    } catch (error) {
+        document.documentElement.dataset.estilo = 'aurora';
+    }
+})();
+</script>
 </head>
 <body>
 
-<div class="app-header">
-  <h1>Conversor multimedia</h1>
-  <p>Convierte y comprime tus archivos de forma privada · todo ocurre en tu navegador</p>
-</div>
+<div id="aurora-bg" aria-hidden="true"><div class="aurora"></div><div class="stars"></div></div>
+
+<div class="wrap">
+<header class="app-header">
+  <div class="header-brandline">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <path d="M20 7h-9a4 4 0 0 0-4 4v1"/>
+        <path d="M17 4l3 3-3 3"/>
+        <path d="M4 17h9a4 4 0 0 0 4-4v-1"/>
+        <path d="M7 20l-3-3 3-3"/>
+      </svg>
+    </span>
+    <div class="brand-copy">
+      <h1 class="app-title">Conversor multimedia</h1>
+      <p class="app-subtitle">Convierte y comprime tus archivos de forma privada · todo ocurre en tu navegador</p>
+    </div>
+  </div>
+  <div class="header-acciones">
+    <button type="button" id="cambiar-estilo" class="theme-toggle" hidden>Ver original</button>
+  </div>
+</header>
 
 <main id="main-content">
 <!-- Upload zone -->
 <div class="card" id="upload-card">
   <!-- Top buttons -->
-  <div class="top-buttons">
-    <button type="button" class="top-btn active" id="mode-images" aria-controls="mode-images-pane" aria-selected="true">SUBIR IMÁGENES</button>
-    <button type="button" class="top-btn" id="mode-video" aria-controls="mode-video-pane" aria-selected="false">SUBIR VÍDEOS</button>
-    <button type="button" class="top-btn" id="mode-audio" aria-controls="mode-audio-pane" aria-selected="false">SUBIR AUDIOS</button>
+  <div class="top-buttons" role="group" aria-label="Tipo de archivo">
+    <button type="button" class="top-btn active" id="mode-images" aria-controls="mode-images-pane" aria-pressed="true">SUBIR IMÁGENES</button>
+    <button type="button" class="top-btn" id="mode-video" aria-controls="mode-video-pane" aria-pressed="false">SUBIR VÍDEOS</button>
+    <button type="button" class="top-btn" id="mode-audio" aria-controls="mode-audio-pane" aria-pressed="false">SUBIR AUDIOS</button>
   </div>
-  <div class="upload-zone" id="main-upload-zone" role="button" tabindex="0" aria-label="Seleccionar archivos">
-    <div class="upload-zone-icon">📁</div>
+  <div class="upload-zone" id="main-upload-zone" role="button" tabindex="0">
+    <div class="upload-zone-icon" aria-hidden="true">📁</div>
     <div class="upload-zone-text">Arrastra archivos aquí o <strong>haz clic</strong></div>
   </div>
   <input type="file" id="img-input" multiple accept="image/*" hidden>
@@ -343,7 +393,7 @@ body{max-width:1250px;margin:0 auto;padding:16px;background:transparent}
         <button type="button" class="history-clear-btn" id="clear-image-history-btn" disabled>Limpiar historial</button>
       </div>
       <div class="history-scroll">
-        <div class="img-grid" id="image-history-grid" aria-live="polite" aria-label="Historial de imágenes convertidas"></div>
+        <div class="img-grid" id="image-history-grid" role="region" aria-live="polite" aria-label="Historial de imágenes convertidas"></div>
       </div>
     </div>
   </div>
@@ -389,7 +439,7 @@ body{max-width:1250px;margin:0 auto;padding:16px;background:transparent}
       <div class="card-title" id="video-history-title">Historial persistente de vídeos</div>
       <button type="button" class="history-clear-btn" id="clear-video-history-btn" disabled>Limpiar historial</button>
     </div>
-    <div class="video-history-list" id="video-history-list" aria-live="polite" aria-label="Historial de vídeos convertidos"></div>
+    <div class="video-history-list" id="video-history-list" role="region" aria-live="polite" aria-label="Historial de vídeos convertidos"></div>
   </section>
 </div>
 
@@ -431,6 +481,7 @@ body{max-width:1250px;margin:0 auto;padding:16px;background:transparent}
 </div>
 
 </main>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -585,12 +636,16 @@ function renderImageHistory() {
     scheduleHistoryScrollSync();
     return;
   }
-  grid.innerHTML = entries.map(entry => {
+  grid.innerHTML = entries.map((entry, index) => {
     const url = historyUrl(entry);
     const name = historyName(entry);
+    // La primera miniatura es el LCP en escritorio desde que la marca mide 16 px:
+    // se carga ya y con prioridad. El resto sigue diferido y con prioridad baja para
+    // que sus imágenes grandes (hasta 1,6 MB) no le quiten ancho de banda al LCP.
+    const prioridad = index === 0 ? ' fetchpriority="high"' : ' loading="lazy" fetchpriority="low"';
     return '<div class="img-grid-item">' +
       '<button type="button" class="img-zoom-btn" data-zoom-id="' + escapeHtml(entry.id) + '" title="Ver en grande" aria-label="Ver en grande: ' + escapeHtml(name) + '">' +
-      '<img src="' + escapeHtml(url) + '" alt="" loading="lazy" decoding="async">' +
+      '<img src="' + escapeHtml(url) + '" alt=""' + prioridad + ' decoding="async">' +
       '</button>' +
       '<div class="img-grid-actions" style="position:absolute;bottom:4px;left:50%;transform:translateX(-50%)">' +
       '<button type="button" class="btn-xs dl-btn" data-history-download data-history-type="image" data-history-id="' + escapeHtml(entry.id) + '">Descargar</button>' +
@@ -910,9 +965,9 @@ syncImagesLayout();
 
 $$('.top-btn').forEach(btn => {
   btn.addEventListener('click', () => {
-    $$('.top-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+    $$('.top-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed','false'); });
     btn.classList.add('active');
-    btn.setAttribute('aria-selected','true');
+    btn.setAttribute('aria-pressed','true');
     const mode = btn.id.replace('mode-','');
     currentMode = mode;
     syncImagesLayout();
@@ -1763,7 +1818,9 @@ $('#convert-audio-btn').addEventListener('click', async () => {
 
 /* Init */
 initializeMediaHistory();
-loadFFmpeg();
+/* FFmpeg (32 MB) NO se descarga al abrir la app: se carga al entrar en vídeo o audio
+   (loadFFmpeg en el cambio de modo) o cuando una conversión de imagen lo necesita.
+   Así la portada y el historial no compiten con un wasm que aún no se va a usar. */
 
 /* ============================================================ */
 /*  URL VIDEO DOWNLOAD                                           */
@@ -1843,5 +1900,6 @@ urlInput.addEventListener('keydown', (e) => {
 </script>
 <!-- Zoom con la rueda en el visor grande (módulo canónico compartido) -->
 <script src="./lightbox-zoom.20261026.js?v=20261026" defer></script>
+<script src="./estilo-enlaces.20261225a.js" defer></script>
 </body>
 </html>
