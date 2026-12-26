@@ -17,7 +17,7 @@ import {
   layerLabel, restoredSelection, renderLayers, renderLayerProps, renderRefs, renderVersions, renderProjects, renderAssets,
   renderRecipes, setActiveModel, switchLeftTab, switchRightTab, setToolUI, paintStorageInfo,
   pintarRellenoRango, sincronizarRangos,
-} from './ui.js?v=20261226layers4';
+} from './ui.js?v=20261226queue1';
 import {
   server, saveNow, scheduleSave, listProjects, loadProject, deleteProject, saveVersion,
   listVersions, deleteVersion, storageInfo, clearLocalCache, uploadResource, lastProjectId, idb,
@@ -29,14 +29,14 @@ import {
 import {
   MODELS, modelById, loadCatalog, catalog, generate,
   recoverPendingJobs, resumeJob, resourceToDataUrl, clearDataUrlCache, onJob, currentJob,
-} from './ai.js?v=20261222nb3';
+} from './ai.js?v=20261226queue1';
 import {
   FLOW_IMAGE_RATIOS, DEFAULT_FLOW_VIDEO_MODEL,
   flowState, refreshFlowState, listFlowJobs, createFlowImage, createFlowVideo,
   statusFlowJobs, retryFlowJob, deleteFlowJob, cancelFlowJob, downloadFlowJob, fetchFlowBlob,
 } from './flow.js?v=20261222nb3';
 
-import { bindSmartEdit, selectedSource, resultOrigin, bindTarget } from './smart-edit.js?v=20261226layers4';
+import { bindSmartEdit, selectedSource, resultOrigin, bindTarget } from './smart-edit.js?v=20261226queue1';
 import { bindStudio } from './studio-bridge.js?v=20261220u';
 
 const stageInner = $('stageInner');
@@ -1379,12 +1379,16 @@ async function runGeneration() {
     if (isFlow) {
       const prompts=lines.length ? lines.map(line=>prompt+'\nEscena: '+line) : [prompt];
       if(prompts.some(t=>t.length>1500)) throw Error('Flow admite 1.500 caracteres por imagen. Acorta la descripción, los controles o la escena.');
+      const submitted=[];
+      showLoading('Google Flow','Preparando solicitudes…');
       for (const task of prompts) {
         const ids=await runFlowImage({prompt:task,model,ratio,images,mode:images.length?'edit':'generate',count,series:!!lines.length});
         for(const id of ids) bindTarget(id,target);
         queued+=ids.length;
+        submitted.push(...ids);
       }
-      if(lines.length) toast('Serie encolada. Consulta las '+queued+' imágenes en Biblioteca.', 'ok');
+      await waitForFlowImages(submitted);
+      if(lines.length && submitted.some(id=>flowWatch.ids.has(id))) toast('Serie encolada. Consulta las '+queued+' imágenes en Biblioteca.', 'ok');
       return;
     }
 
@@ -1971,6 +1975,28 @@ const flowWatch = {
   timer: 0,
 };
 
+async function waitForFlowImages(ids){
+  const stop=$('stopFlow');
+  let background=false;
+  stop.hidden=false;
+  stop.textContent='Seguir en Biblioteca';
+  stop.onclick=()=>{background=true;};
+  const start=Date.now();
+  while(!background){
+    const pending=ids.filter(id=>flowWatch.ids.has(id));
+    if(!pending.length)break;
+    const elapsed=Math.floor((Date.now()-start)/1000);
+    if(elapsed>=2100 || flowWatch.failures>=4){
+      toast('Flow sigue en Biblioteca. Comprueba el estado antes de repetir.','warn');
+      break;
+    }
+    const running=pending.some(id=>flowWatch.jobs.get(id)?.status==='running');
+    const phase=flowWatch.failures?'Recuperando conexión':running?'Generando':'En cola';
+    $('loadingSecondary').textContent=phase+' · Imagen '+(ids.length-pending.length+1)+' de '+ids.length+' · '+elapsed+' s';
+    await new Promise(resolve=>setTimeout(resolve,300));
+  }
+}
+
 function paintFlowProgress() {
   const box = $('flowProgress');
   if (!box) return;
@@ -2006,18 +2032,24 @@ function watchFlowJobs(ids, { source = 'image', autoPreview = false } = {}) {
   paintFlowProgress();
   if (flowWatch.timer) return;
   const tick = async () => {
-    flowWatch.timer = 0;
-    const pendingIds = [...flowWatch.ids];
-    if (!pendingIds.length) { paintFlowProgress(); return; }
+    flowWatch.timer = -1;
+    const pendingIds = [...flowWatch.ids].slice(0,24);
+    if (!pendingIds.length) { flowWatch.timer=0; paintFlowProgress(); return; }
     let jobs = [];
     try {
       jobs = await statusFlowJobs(pendingIds);
+      flowWatch.failures=0;
+      for(const id of pendingIds)if(!jobs.some(job=>job.id===id))jobs.push({id,status:'unknown'});
     } catch {
       // Un fallo de consulta no reenvía ni cancela: se reintenta en el próximo ciclo.
+      flowWatch.failures=(flowWatch.failures||0)+1;
       flowWatch.timer = window.setTimeout(tick, 6000);
       return;
     }
     for (const job of jobs) {
+      if(job.status==='cancelled'){
+        previewJobs.delete(job.id);flowWatch.ids.delete(job.id);flowWatch.jobs.delete(job.id);continue;
+      }
       const before = flowWatch.jobs.get(job.id)?.status;
       const preview = previewJobs.has(job.id);
       if (['done','failed','unknown'].includes(job.status)) previewJobs.delete(job.id);
@@ -2032,7 +2064,7 @@ function watchFlowJobs(ids, { source = 'image', autoPreview = false } = {}) {
           }
         } else if (job.status === 'failed') {
           flowWatch.ids.delete(job.id);
-          toast(job.error || 'Un trabajo de Flow falló. Revisa Biblioteca para reintentarlo.', 'error', { duration: 10000 });
+          toast(/wait_for_selector/.test(job.error||'')?'El agente no pudo abrir el editor de Flow. Comprueba el PC.':job.error || 'Un trabajo de Flow falló. Revisa Biblioteca para reintentarlo.', 'error', { duration: 10000 });
           void refreshLibrary();
         } else if (job.status === 'unknown') {
           flowWatch.ids.delete(job.id);
@@ -2045,11 +2077,13 @@ function watchFlowJobs(ids, { source = 'image', autoPreview = false } = {}) {
     if (flowWatch.ids.size) {
       flowWatch.timer = window.setTimeout(tick, 3500);
     } else {
+      flowWatch.timer=0;
       void refreshFlowState().then(paintFlowAgent);
       // La lista se refresca una vez más para reflejar el estado final.
       void refreshLibrary();
     }
   };
+  flowWatch.failures=0;
   flowWatch.timer = window.setTimeout(tick, 2500);
 }
 
@@ -2307,7 +2341,10 @@ function renderFlowJobs(jobs) {
       }
     }
     if (job.status === 'unknown' || job.status === 'failed') {
-      actions.push(`<button class="btn btn-sm btn-primary" data-flow-retry="${job.id}">Reintentar</button>`);
+      if(job.mode==='mask-part')actions.push('<span>Vuelve a Editar con tus máscaras. No reenvíes este recorte.</span>');
+      else if(job.type==='image' && !MODELS.some(m=>m.provider==='flow' && m.model===job.model))
+        actions.push('<span>Elige un modelo disponible en Generar.</span>');
+      else actions.push(`<button class="btn btn-sm btn-primary" data-flow-retry="${job.id}">Reintentar</button>`);
     }
     // Parar mientras se genera (o retirar de la cola): cierra Chrome en el PC y
     // quita la tarjeta. Sin esto, un trabajo colgado no tenía salida.

@@ -7,7 +7,7 @@ import {
   moveLayerTo, mutate, getResource, fmtDate, fmtBytes, canUndo, canRedo,
   clamp, LIMITS,
 } from './core.20261205.js?v=1';
-import { modelById, catalog } from './ai.js?v=20261222nb3';
+import { modelById, catalog } from './ai.js?v=20261226queue1';
 
 export const $ = (id) => document.getElementById(id);
 export const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
@@ -142,16 +142,28 @@ export function confirmDialog({ title = 'Confirmar', text = '¿Seguro?', okLabel
   });
 }
 
-export function showLoading(text = 'IA generando imagen…', secondary = 'Enviando la solicitud al proveedor.') {
-  $('loadingText').textContent = text;
-  $('loadingSecondary').textContent = secondary;
-  $('loadingOverlay').classList.remove('hidden');
-  $('loadingOverlay').style.display = 'flex';
+let scrollBefore;
+export function showLoading(text, secondary) {
+  const dialog=$('loadingOverlay');
+  $('loadingSecondary').textContent=[text,secondary].filter(Boolean).join(' · ') || 'Procesando solicitud...';
+  if(dialog.open)return;
+  scrollBefore=[document.documentElement.style.overflow,document.body.style.overflow];
+  dialog.oncancel=e=>e.preventDefault();
+  dialog.classList.remove('hidden');
+  dialog.setAttribute('aria-busy','true');
+  dialog.showModal();
+  document.documentElement.style.overflow=document.body.style.overflow='hidden';
 }
 
 export function hideLoading() {
-  $('loadingOverlay').classList.add('hidden');
-  $('loadingOverlay').style.display = 'none';
+  const dialog=$('loadingOverlay');
+  if(!dialog.open)return;
+  dialog.close();
+  dialog.classList.add('hidden');
+  dialog.setAttribute('aria-busy','false');
+  $('stopFlow').hidden=true;
+  $('stopFlow').onclick=null;
+  [document.documentElement.style.overflow,document.body.style.overflow]=scrollBefore;
 }
 
 /* ══════════════ Barra superior / estado ══════════════ */
@@ -544,6 +556,7 @@ export function renderRecipes(recipes = state.ui.recipes) {
 
 /* ══════════════ Selector de modelo ══════════════ */
 export function setActiveModel(modelId) {
+  modelId=modelById(modelId).id;
   state.ui.model = modelId;
   $('editModel').value = modelId;
   $('editModel').dispatchEvent(new Event('uis-model'));

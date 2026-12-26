@@ -45,7 +45,6 @@ function uis_flow_image_models(): array
     return [
         'flow-nano-banana-3'      => ['label' => 'NANO BANANA 3', 'flow' => 'Nano Banana 3'],
         'flow-nano-banana-2'      => ['label' => 'NANO BANANA 2', 'flow' => 'Nano Banana 2'],
-        'flow-nano-banana-pro'    => ['label' => 'NANO BANANA PRO', 'flow' => 'Nano Banana Pro'],
         'flow-nano-banana-2-lite' => ['label' => 'NANO BANANA 2 LITE', 'flow' => 'Nano Banana 2 Lite'],
     ];
 }
@@ -592,6 +591,12 @@ function uis_flow_schedule(PDO $db, string $id): array
     if (!$row) throw new InvalidArgumentException('El trabajo no existe.', 404);
     if (!in_array((string)$row['status'], ['unknown', 'failed'], true)) {
         throw new InvalidArgumentException('Solo se puede reprogramar un trabajo fallido o pendiente de comprobación.', 409);
+    }
+    if ($row['mode'] === 'mask-part') {
+        throw new InvalidArgumentException('Vuelve a Editar para conservar las máscaras. No se reenvían recortes sueltos.', 409);
+    }
+    if ($row['type'] === 'image' && !in_array($row['model'], array_column(uis_flow_image_models(), 'flow'), true)) {
+        throw new InvalidArgumentException('Elige un modelo disponible para una nueva solicitud.', 409);
     }
     // Reintento pedido por la persona: se vuelve a empezar el contador de intentos.
     $db->prepare("UPDATE flow_jobs SET status = 'queued', started_at = 0, error = '', attempts = 0, updated_at = ? WHERE id = ?")

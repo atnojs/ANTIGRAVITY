@@ -9,9 +9,8 @@ import { server } from './persist.js?v=20261220u';
    (lib/canonical-image-model.php) más el motor Flow, que se ejecuta en el PC.
    Los modelos de Flow van primero: es el motor preferente del estudio. */
 export const MODELS = [
-  { id: 'flow-nano-banana-3', group: 'FLOW · GOOGLE', label: 'NANO BANANA 3', provider: 'flow', model: 'Nano Banana 3', note: 'Nano Banana 3 en tu PC con Google Flow: la generación más nueva de Google, sin clave ni coste por imagen.' },
+  { id: 'flow-nano-banana-3', group: 'FLOW · GOOGLE', label: 'NANO BANANA 3', provider: 'flow', model: 'Nano Banana 3', note: 'Nano Banana 3 en tu PC con Google Flow: comprueba la cuota de tu cuenta antes de generar.' },
   { id: 'flow-nano-banana-2', group: 'FLOW · GOOGLE', label: 'NANO BANANA 2', provider: 'flow', model: 'Nano Banana 2', note: 'Nano Banana 2 en tu PC con Google Flow.' },
-  { id: 'flow-nano-banana-pro', group: 'FLOW · GOOGLE', label: 'NANO BANANA PRO', provider: 'flow', model: 'Nano Banana Pro', note: 'Nano Banana Pro con Flow: más detalle, tarda algo más.' },
   { id: 'flow-nano-banana-2-lite', group: 'FLOW · GOOGLE', label: 'NANO BANANA 2 LITE', provider: 'flow', model: 'Nano Banana 2 Lite', note: 'Nano Banana 2 Lite con Flow: el más rápido.' },
   { id: 'openai-image-2-6-flare', label: 'Flare', provider: 'openai', model: 'gpt-image-2.6-flare', quality: 'max', note: 'OpenAI Flare · calidad máxima.' },
   { id: 'openai-image-2-6-sunburst', label: 'Sunburst', provider: 'openai', model: 'gpt-image-2.6-sunburst', quality: 'max', note: 'OpenAI Sunburst · calidad máxima.' },

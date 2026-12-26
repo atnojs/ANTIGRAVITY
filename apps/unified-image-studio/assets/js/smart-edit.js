@@ -1,10 +1,10 @@
 import {state, LIMITS, on, getLayer, mutate, markDirty, addResource, makeImageLayer, selectLayer, imageFor} from './core.20261205.js?v=1';
 import {renderer, paintStroke} from './render.js?v=20261225layers';
 import {server, scheduleSave} from './persist.js?v=20261220u';
-import {modelById, generate} from './ai.js?v=20261222nb3';
-import {createFlowImage, statusFlowJobs, fetchFlowBlob} from './flow.js?v=20261222nb3';
+import {modelById, generate} from './ai.js?v=20261226queue1';
+import {createFlowImage, statusFlowJobs} from './flow.js?v=20261222nb3';
 import {canvasToBlob} from './exporter.js?v=20261225layers';
-import {$, showLoading, hideLoading, toast, layerLabel, renderLayers, renderAssets, setEmptyState} from './ui.js?v=20261226layers4';
+import {$, showLoading, hideLoading, toast, layerLabel, renderLayers, renderAssets, setEmptyState} from './ui.js?v=20261226queue1';
 
 function surface(w,h) {
   const c=document.createElement('canvas');
@@ -319,24 +319,55 @@ async function request(config,task,source,mask,running) {
     const [job]=await createFlowImage({...options,ratio,mode:config.maskLayer?'mask-part':'edit',count:1});
     if(!job?.id) throw Error('Flow no confirmó el trabajo.');
     if(!config.maskLayer)bindTarget(job.id,config.target);
+    if(!running())return;
     let current=job,failures=0;
-    const deadline=Date.now()+35*60*1000;
+    const prefix=$('editProgress').textContent;
+    const progress=text=>{if(running())$('loadingSecondary').textContent=prefix+' · '+text;};
+    const started=Date.now();
+    let deadline=Date.now()+35*60*1000;
     while(current.status!=='done') {
-      if(['unknown','failed','cancelled'].includes(current.status)) throw Error(current.error || 'Revisa el estado en Biblioteca.');
-      if(Date.now()>deadline) throw Error('Consulta el resultado pendiente en Biblioteca.');
+      if(['unknown','failed','cancelled'].includes(current.status)){
+        const message=/wait_for_selector|Timeout 15000ms/.test(current.error||'')
+          ? 'El agente no pudo abrir el editor de Google Flow. Revisa el agente del PC.'
+          : current.error || 'Revisa el estado en Biblioteca.';
+        throw Error(prefix+' · '+message+' Se conservan las máscaras.');
+      }
+      const seconds=Math.floor((Date.now()-started)/1000);
+      progress((failures?'Reconectando con la cola':current.status==='queued'?'En cola · esperando al PC':'Procesando en Flow')+' · '+seconds+' s');
+      if(Date.now()>deadline){
+        if(!running() || !await config.reconnect(job.id,prefix) || !running())return;
+        deadline=Date.now()+35*60*1000;
+      }
       await pause(3000);
       if(!running()) return;
       try {
         const jobs=await statusFlowJobs([job.id]);
-        current=jobs.find(j=>j.id===job.id);
-        if(!current) throw Error('No se encuentra el trabajo en la cola.');
+        const found=jobs.find(j=>j.id===job.id);
+        if(!found)throw Error('No se encuentra el trabajo en la cola.');
+        current=found;
         failures=0;
       } catch(e) {
-        current=job;
-        if(++failures>=4) throw Error('No se pudo consultar Flow. Revisa Biblioteca antes de repetir.');
+        if(++failures>=4){
+          if(!running())return;
+          const again=await config.reconnect(job.id,prefix);
+          if(!again || !running())return;
+          failures=0;
+        }
       }
     }
-    return createImageBitmap(await fetchFlowBlob(current));
+    while(running()){
+      progress('Descargando el resultado');
+      try{
+        if(!current.url)throw Error('No hay archivo disponible.');
+        const response=await fetch(current.url,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(60000)});
+        if(!response.ok)throw Error('Descarga interrumpida.');
+        return await createImageBitmap(await response.blob());
+      }
+      catch(e){
+        if(!running() || !await config.reconnect(job.id,prefix))return;
+      }
+    }
+    return;
   }
   if(mask && modelById(config.model).provider==='openai') {
     const c=surface(box.w,box.h),ctx=c.getContext('2d');
@@ -599,7 +630,7 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
   dlg.onclose=()=>{preview=null; $('editCompare').width=1;};
   $('editDismiss').onclick=()=>{
     if(busy) {
-      run++;busy=false;
+      run++;busy=false;hideLoading();
       $('editProgress').textContent='Se detuvieron los siguientes envíos. El que ya salió puede terminar y consumir cuota.';
       finish();
     } else dlg.close();
@@ -766,6 +797,7 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
   $('codexEdit').onclick=e=>prepare(false,false,e.currentTarget);
   $('codexAll').onclick=e=>prepare(false,true,e.currentTarget);
   $('codexGenerate').onclick=e=>{
+    if(busy)return;
     if(state.ui.refs.length || (state.ui.useCanvasRef && state.doc?.layers.length) || $('seriesLines').value.trim())
       return toast('Generar con Codex admite una imagen a partir de texto, sin referencias ni series.','warn');
     const text=$('promptInput').value.trim();
@@ -851,6 +883,29 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
       const ok=await review(before,tasks,mode,label,total,!!ref);
       if(!ok || !running() || stamp!==doc.updatedAt || layer!==getLayer()){finish();return;}
       busy=true;ui();
+      function loading(){
+        showLoading($('editProgress').textContent,'Preparando solicitud…');
+        const stop=$('stopFlow');
+        stop.textContent='Detener siguientes envíos';
+        stop.hidden=false;
+        stop.onclick=()=>$('editDismiss').click();
+      }
+      config.reconnect=(jobId,prefix)=>new Promise(resolve=>{
+        hideLoading();
+        $('editProgress').textContent=prefix+' · No se ha podido confirmar el resultado. Consulta el mismo trabajo sin volver a generarlo. '+jobId;
+        const retry=$('editSend');
+        retry.textContent='Recuperar resultado';retry.hidden=false;
+        const stop=$('editDismiss');
+        function finishRetry(again){
+          stop.removeEventListener('click',cancel);
+          retry.hidden=true;retry.onclick=null;
+          if(again){$('editProgress').textContent=prefix;loading();}
+          resolve(again);
+        }
+        function cancel(){finishRetry(false);}
+        stop.addEventListener('click',cancel);
+        retry.onclick=()=>finishRetry(true);
+      });
       preview={before,doc,layer,mode,label,cut,stamp,index:0,results:[]};
       $('editVariants').replaceChildren();$('editApply').disabled=true;
       $('editDismiss').textContent='Detener siguientes envíos';
@@ -864,6 +919,7 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
           $('editProgress').textContent=model.label+' · Variante '+(v+1)+' de '+variants+' · '+(mode==='mask'?'Máscara '+task.number:'Procesando imagen');
           const mask=mode==='mask'?raster(task.zone,before):null;
           if(task.clear){erase(after,mask);continue;}
+          loading();
           const image=await request(config,task,before,mask,running);
           if(!running()){image?.close?.();return;}
           const {x,y,w,h}=task.box;
@@ -879,24 +935,33 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
           after.getContext('2d').drawImage(patch,x,y);
         }
         if(config.maskLayer){
+          hideLoading();
           await approvePatch(output,before,tasks);
           after.getContext('2d').clearRect(0,0,after.width,after.height);
           after.getContext('2d').drawImage(before,0,0);
           after.getContext('2d').drawImage(output,0,0);
         }
+        if(!cut)showLoading('Preparando capa transparente','Codificando PNG…');
         const blob=await canvasToBlob(cut?after:output,'image/png');
         if(!running()) return;
         if(config.flow && config.maskLayer){
           // Las respuestas del proveedor son recortes. Solo esta unión es una capa.
           $('editProgress').textContent='Guardando la capa transparente en Biblioteca…';
+          showLoading('Guardando en Biblioteca…','Capa transparente');
           try{
             const jobId=crypto.randomUUID().replaceAll('-','').slice(0,16);
             bindTarget(jobId,target);
-            await server.call('flow.mask.save',{
+            const payload={
               id:jobId,
               image:output.toDataURL('image/png'),mode:'mask',ratio:ratioFor(doc.width,doc.height),
               prompt:tasks.map(t=>'Máscara '+t.number+': '+t.zone.prompt).join(' · ')
-            },{timeout:60000});
+            };
+            try{await server.call('flow.mask.save',payload,{timeout:60000});}
+            catch(e){
+              if(!running())return;
+              showLoading('Comprobando el guardado…','Mismo identificador, sin generar de nuevo');
+              await server.call('flow.mask.save',payload,{timeout:60000});
+            }
           }catch(e){libraryWarning=' No se pudo confirmar el guardado en Biblioteca. Puedes añadir la capa al proyecto.';}
           if(!running())return;
         }
@@ -920,6 +985,7 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
       else toast(e.message,'warn');
     }finally{
       if(id===run) {
+        if(preview)hideLoading();
         finish();
         if(!list.every(isClear) && config.flow && dlg.open) void refreshLibrary();
       }

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Electrolize&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/css/base.css?v=13" />
+<link rel="stylesheet" href="assets/css/base.css?v=20261226queue1" />
 <link rel="stylesheet" href="assets/css/studio.css?v=15" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1117'/%3E%3Cpath d='M8 22l6-12 4 8 2-4 4 8' stroke='%232ee8ff' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="stylesheet" href="assets/css/guided.css?v=20261220aur" />
@@ -23,7 +23,7 @@
   } catch {}
 </script>
 <script defer src="assets/js/aurora.js?v=20261220a"></script>
-<link rel="stylesheet" href="assets/css/smart-edit.css?v=20261226layers4" />
+<link rel="stylesheet" href="assets/css/smart-edit.css?v=20261226queue1" />
 <style>#codexAll[hidden],#stopCodex[hidden]{display:none!important}</style>\n</head>
 <body>
 <div id="aurora-bg" hidden aria-hidden="true"><div class="aurora"></div><div class="stars"></div></div>
@@ -302,7 +302,6 @@
                 <div class="model-toggle-group">
                   <button type="button" class="model-toggle is-active" data-model="flow-nano-banana-3" aria-pressed="true">NANO BANANA 3</button>
                   <button type="button" class="model-toggle" data-model="flow-nano-banana-2" aria-pressed="false">NANO BANANA 2</button>
-                  <button type="button" class="model-toggle" data-model="flow-nano-banana-pro" aria-pressed="false">NANO BANANA PRO</button>
                   <button type="button" class="model-toggle" data-model="flow-nano-banana-2-lite" aria-pressed="false">NANO BANANA 2 LITE</button>
                 </div>
               </div>
@@ -1108,12 +1107,16 @@
 </div>
 
 <!-- ── Overlays ── -->
-<div class="loading-overlay hidden" id="loadingOverlay" role="status" aria-live="polite" aria-busy="true">
+<dialog class="loading-overlay hidden" id="loadingOverlay" role="status" aria-live="polite" aria-busy="true">
   <div class="spinner-triple"><div class="ring ring-1"></div><div class="ring ring-2"></div><div class="ring ring-3"></div></div>
-  <p class="loading-text" id="loadingText">IA generando imagen…</p>
-  <p class="secondary-status" id="loadingSecondary">Enviando la solicitud al proveedor.</p>
+  <p class="loading-text" id="loadingText">IA generando lo solicitado...</p>
+  <div class="progress-panel">
+    <div class="progress-bar-track" role="progressbar" aria-label="Progreso" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar-fill"></div></div>
+    <p class="secondary-status" id="loadingSecondary">Enviando la solicitud al proveedor.</p>
+  </div>
+  <button type="button" id="stopFlow" class="btn btn-ghost" hidden>Detener siguientes envíos</button>
   <button type="button" id="stopCodex" class="btn btn-ghost" hidden>Cancelar</button>
-</div>
+</dialog>
 
 <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
@@ -1124,7 +1127,7 @@
 <input type="file" id="projectInput" accept=".json,application/json" hidden />
 
 <script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
-<script type="module" src="assets/js/app.20261205b.js?v=20261226layers4"></script>
+<script type="module" src="assets/js/app.20261205b.js?v=20261226queue1"></script>
 <script src="lightbox-zoom.20261026.js" defer></script>
 <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
 <dialog id="flowStudio" aria-label="Flow Studio">
