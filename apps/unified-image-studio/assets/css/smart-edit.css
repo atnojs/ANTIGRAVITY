@@ -27,3 +27,14 @@
 #cutZone {border-color:#28ccde;color:#b9faff;margin:8px 0}
 #editCompare {background:repeating-conic-gradient(#bbc4ce 0 25%,#edf1f4 0 50%) 0 0/18px 18px}
 #editReview .btn-row button {white-space:normal;height:auto;min-height:36px}
+
+#objectReview {width:min(660px,94vw);max-height:94dvh;overflow:auto;margin:auto;padding:18px;border:1px solid var(--line-strong);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:var(--shadow-2)}
+#objectReview:not([open]) {display:none}
+#objectReview::backdrop {background:#020a19cf}
+#objectReview h2 {font:700 19px var(--font-ui)}
+#objectReview p {font-size:13px;margin:10px 0;overflow-wrap:anywhere}
+#objectCanvas {display:block;margin:auto;width:auto;height:auto;max-width:100%;max-height:42dvh;min-width:0;touch-action:none;cursor:crosshair;background:#172235;border-radius:5px}
+#objectReview .btn-row,.object-options {display:flex;gap:10px;flex-wrap:wrap}
+.object-options label {flex:1 1 140px;font-size:13px}
+.object-options select,.object-options input {display:block;width:100%;margin-top:6px}
+#objectReview .btn-row {justify-content:flex-end}

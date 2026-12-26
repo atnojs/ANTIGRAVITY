@@ -21,12 +21,12 @@ function copy(source) {
 function zones(layer) {
   const m=layer?.mask || {};
   const list=[...(m.others || [])];
-  list.splice(m.active || 0,0,{strokes:m.strokes || [],inverted:!!m.inverted,prompt:m.prompt || ''});
+  list.splice(m.active || 0,0,{strokes:m.strokes || [],inverted:!!m.inverted,prompt:m.prompt || '',object:!!m.object});
   return list;
 }
 function choose(layer,list,index) {
   const [zone]=list.splice(index,1);
-  layer.mask={...layer.mask,...zone,active:index,others:list,enabled:!!zone.strokes.length};
+  layer.mask={...layer.mask,...zone,object:!!zone.object,active:index,others:list,enabled:!!zone.strokes.length};
 }
 // Solo órdenes explícitas de vaciado. «Cristal transparente» sigue siendo una edición con IA.
 function clearIntent(zone) {
@@ -45,6 +45,11 @@ function erase(canvas,mask) {
 function raster(zone,source) {
   const c=surface(source.width,source.height);
   const ctx=c.getContext('2d');
+  if(zone.effective){
+    const {x,y,mask}=zone.effective;
+    ctx.putImageData(mask,x,y);
+    return c;
+  }
   for(const stroke of zone.strokes) paintStroke(ctx,stroke);
   if(zone.inverted) {
     ctx.globalCompositeOperation='xor';
@@ -53,6 +58,161 @@ function raster(zone,source) {
   }
   return c;
 }
+function reviewObject(zone,number,source,sendCodex){
+  const guide=raster(zone,source), box=bounds(guide,false);
+  if(!box)throw Error('Pinta la máscara '+number+' antes de detectar.');
+  const {x,y,w,h}=box;
+  if(w*h>4200000)throw Error('Acota la máscara '+number+' alrededor del objeto para detectar con precisión.');
+  const dlg=$('objectReview'), view=$('objectCanvas'), ctx=view.getContext('2d');
+  const context=surface(source.width,source.height),cc=context.getContext('2d');
+  for(const l of state.doc.layers){
+    if(l===getLayer())break;
+    if(!l.visible || l.opacity<=0)continue;
+    if(l.type==='image' && !imageFor(l.resourceId))throw Error('Espera a que cargue el contexto.');
+    if(l.mask?.clip && l.mask.enabled && l.mask.strokes?.length){
+      const part=surface(context.width,context.height),pc=part.getContext('2d');
+      renderer.paintLayerOnto(pc,l);
+      pc.globalCompositeOperation=l.mask.inverted?'destination-out':'destination-in';
+      pc.drawImage(renderer.maskCanvasFor(l),0,0);
+      cc.drawImage(part,0,0);
+    }else renderer.paintLayerOnto(cc,l);
+  }
+  cc.drawImage(source,0,0);
+  const alpha=source.getContext('2d').getImageData(x,y,w,h).data;
+  const image=context.getContext('2d').getImageData(x,y,w,h);
+  const limit=guide.getContext('2d').getImageData(x,y,w,h).data;
+  let eligible=0;
+  for(let k=3;k<limit.length;k+=4){
+    limit[k]=Math.round(limit[k]*alpha[k]/255);
+    if(limit[k])eligible++;
+  }
+  if(!eligible)throw Error('La máscara no cubre contenido visible de la capa seleccionada.');
+  const selected=new Uint8Array(w*h), overlay=ctx.createImageData(w,h);
+  const tint=surface(w,h);
+  const accept=$('objectAccept'), info=$('objectInfo'), tool=$('objectTool');
+  view.width=w;view.height=h;
+  view.style.width='min(100%, '+(42*w/h)+'dvh)';
+  $('objectTitle').textContent='Máscara '+number+' · Revisar objeto';
+  $('objectPrompt').textContent=zone.prompt || 'Hacer transparente';
+  let pending=false,worker,timer,drag=null,previous=null;
+  function reset(){
+    selected.fill(0);tool.value='pick';draw();
+  }
+  function failed(){
+    clearTimeout(timer);worker?.terminate();worker=null;pending=false;
+    reset();
+    info.textContent='No se pudo ejecutar MobileSAM. Vuelve a tocar el objeto o cancela. No se ha enviado nada.';
+  }
+  function detect(px,py){
+    pending=true;accept.disabled=true;
+    info.textContent='Detectando en este navegador… La primera vez se descargan 56 MB.';
+    try{
+      worker ||= new Worker(new URL('../sam/segment.mjs',import.meta.url),{type:'module'});
+      worker.onerror=failed;
+      timer=setTimeout(failed,90000);
+      const side=Math.max(w,h)*2,scale=1024/side;
+      const ox=(side-w)/2,oy=(side-h)/2;
+      const ix=u=>Math.min(1023,Math.floor((u+ox+.5)*scale));
+      const iy=v=>Math.min(1023,Math.floor((v+oy+.5)*scale));
+      const tile=surface(1024,1024),tc=tile.getContext('2d');
+      tc.drawImage(context,x-ox,y-oy,side,side,0,0,1024,1024);
+      const rgba=tc.getImageData(0,0,1024,1024).data;
+      worker.onmessage=({data})=>{
+        clearTimeout(timer);
+        if(data?.length!==1024*1024)return failed();
+        pending=false;
+        if(data[iy(py)*1024+ix(px)]){
+          for(let row=0;row<h;row++)for(let col=0;col<w;col++){
+            const i=row*w+col;
+            selected[i]=limit[i*4+3] && data[iy(row)*1024+ix(col)]?1:0;
+          }
+        }
+        draw();
+        if(accept.disabled)info.textContent='No se identificó la parte señalada. Toca otro punto o ajusta la máscara.';
+      };
+      worker.postMessage({rgba,box:[ox*scale,oy*scale,(ox+w)*scale,(oy+h)*scale],point:[ix(px),iy(py)]},[rgba.buffer]);
+    }catch{failed();}
+  }
+
+
+  function draw(){
+    let count=0;
+    for(let i=0;i<selected.length;i++){
+      const k=i*4;
+      overlay.data[k+1]=227;overlay.data[k+2]=255;
+      overlay.data[k+3]=selected[i]?145:0;
+      if(selected[i])count++;
+    }
+    ctx.putImageData(image,0,0);
+    tint.getContext('2d').putImageData(overlay,0,0);
+    ctx.drawImage(tint,0,0);
+    accept.disabled=!count;
+    info.textContent=count?'Solo se editará lo marcado en cian. Revisa el contorno.':
+      'Toca el objeto dentro de la máscara para detectarlo.';
+  }
+  function point(e){
+    const r=view.getBoundingClientRect();
+    const px=Math.floor((e.clientX-r.left)*w/r.width),py=Math.floor((e.clientY-r.top)*h/r.height);
+    if(px<0||py<0||px>=w||py>=h)return;
+    if(tool.value==='pick'){
+      reset();
+      if(!limit[4*(py*w+px)+3])info.textContent='El punto queda fuera de la máscara o de la capa. Elige otro.';
+      else detect(px,py);
+      return;
+    }
+    const radius=Number($('objectBrush').value);
+    const [sx,sy]=previous||[px,py];
+    const steps=Math.max(1,Math.ceil(Math.hypot(px-sx,py-sy)/radius));
+    previous=[px,py];
+    for(let step=1;step<=steps;step++){
+      const cx=Math.round(sx+(px-sx)*step/steps),cy=Math.round(sy+(py-sy)*step/steps);
+      for(let row=Math.max(0,cy-radius);row<=Math.min(h-1,cy+radius);row++)
+        for(let col=Math.max(0,cx-radius);col<=Math.min(w-1,cx+radius);col++){
+          const i=row*w+col;
+          if((row-cy)**2+(col-cx)**2<=radius**2 && limit[i*4+3] && image.data[i*4+3])
+            selected[i]=tool.value==='add'?1:0;
+        }
+    }
+    draw();
+  }
+  view.onpointerdown=e=>{
+    if(pending || (tool.value!=='pick' && accept.disabled))return;
+    previous=null;drag=e.pointerId;view.setPointerCapture(drag);point(e);
+  };
+  view.onpointermove=e=>{if(e.pointerId===drag && tool.value!=='pick')point(e);};
+  view.onlostpointercapture=()=>{drag=null;};
+  $('objectReset').onclick=()=>{if(!pending)reset();};
+  accept.toggleAttribute('data-uis-codex',sendCodex);
+  accept.textContent=sendCodex?'Confirmar y editar con Codex':'Usar silueta';
+  reset();
+  dlg.onkeydown=e=>e.stopPropagation();
+  dlg.showModal();
+  return new Promise(resolve=>{
+    let result=null;
+    $('objectCancel').onclick=()=>finishReview();
+    dlg.oncancel=e=>{e.preventDefault();finishReview();};
+    accept.onclick=()=>{
+      if(accept.disabled)return;
+      for(let i=0;i<selected.length;i++){
+        const k=i*4;
+        overlay.data[k]=overlay.data[k+1]=overlay.data[k+2]=255;
+        overlay.data[k+3]=selected[i]?limit[k+3]:0;
+      }
+      result={x,y,mask:overlay};
+      finishReview();
+    };
+    function finishReview(){
+      clearTimeout(timer);worker?.terminate();
+      dlg.close();
+      view.onpointerdown=view.onpointermove=view.onlostpointercapture=null;
+      accept.onclick=$('objectReset').onclick=dlg.oncancel=null;
+      view.width=view.height=1;
+      resolve(result);
+    };
+  });
+}
+
+
 function bounds(canvas,margin) {
   const {width:w,height:h}=canvas;
   const ctx=canvas.getContext('2d');
@@ -194,6 +354,9 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
     const layer=getLayer(), list=zones(layer), active=layer?.mask?.active||0;
     const usable=layer?.visible && !layer.locked && layer.opacity>0;
     $('maskControls').hidden=!masked();
+    $('objectMode').disabled=!usable || busy;
+    $('objectMode').value=list[active].object?'object':'area';
+    $('objectTip').hidden=!list[active].object;
     $('wholeHint').hidden=masked();
     $('wholeHint').textContent=single() ? (usable ? 'Solo se envía «'+layerLabel(layer)+'». Se mantiene su transparencia y se oculta el original al aceptar.' : 'Selecciona una capa visible y desbloqueada.') : 'Se envían todas las capas visibles. El resultado se añade encima.';
     $('maskStatus').textContent=!usable?'Selecciona una capa visible y desbloqueada.':layerLabel(layer)+' · '+(list[active].strokes.length ? (state.ui.showMask ? (list[active].inverted?'Selección invertida en cian.':'En cian se ve la máscara activa.'):'Vista de máscara oculta.'):'Pulsa Pintar y arrastra sobre la imagen.');
@@ -250,6 +413,10 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
     renderer.requestRender('zones');
     ui();
   }
+  $('objectMode').onchange=()=>changeZones('alcance de máscara',(i,z)=>{
+    z[i].object=$('objectMode').value==='object';
+    return i;
+  });
   $('splitStroke').onclick=()=>changeZones('separar último trazo',(i,z)=>{
     const current=z[i], last=current.strokes.at(-1);
     z[i]={...current,strokes:current.strokes.slice(0,-1)};
@@ -550,6 +717,23 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
       if(relevant.some(l=>l.type==='image' && !imageFor(l.resourceId))) throw Error('Espera a que se carguen todas las imágenes visibles.');
       config.target=target;
       const before=scoped?selectedSource(layer):renderer.compositeToCanvas({includeLayers:true,background:'transparent'});
+      if(mode==='mask'){
+        let reviewedPixels=0;
+        const lastObject=list.findLastIndex(z=>z.object);
+        for(const [i,zone] of list.entries()){
+          if(!zone.object)continue;
+          const number=(allZones?i:active)+1;
+          if(!isClear(zone) && !zone.prompt.trim())throw Error('Escribe la instrucción de la máscara '+number+'.');
+          if(!zone.strokes.length)throw Error('Pinta la máscara '+number+' antes de detectar.');
+          const sendCodex=!!button && i===lastObject;
+          zone.effective=await reviewObject(zone,number,before,sendCodex);
+          if(sendCodex)button=$('objectAccept');
+          if(!zone.effective || !running())return;
+          reviewedPixels+=zone.effective.mask.data.length/4;
+          if(reviewedPixels>16000000)throw Error('Hay demasiados píxeles para revisar a la vez. Edita las máscaras por separado.');
+          if(getLayer()!==layer || stamp!==doc.updatedAt)throw Error('Ha cambiado la capa. Revisa la máscara de nuevo.');
+        }
+      }
       const tasks=list.map((zone,i)=>{
         const number=(allZones?i:active)+1;
         if(!isClear(zone) && !zone.prompt.trim()) throw Error(masked()?'Escribe la instrucción de la máscara '+number+'.':'Describe qué quieres cambiar.');
@@ -562,6 +746,7 @@ export function bindSmartEdit({ratioFor,fitBox,closePanels,refreshLibrary}) {
         const ratio=ratioFor(box.w,box.h);
         box=fitBox(box,ratio);
         const instruction=[masked() && 'Máscara '+number+':',zone.prompt.trim(),
+          zone.effective && 'Edita únicamente el objeto indicado dentro de la silueta confirmada. Conserva su entorno y los demás objetos.',
           masked() && (button || (config.flow?!ref:model.provider!=='openai')) && 'Imagen 2: mapa de la única máscara editable en blanco sobre negro. Edita solo el blanco en la imagen 1, sin reproducir el mapa.',keep && 'Conserva: '+keep+'.',avoid && 'Evita: '+avoid+'.',
           ref && 'Edita la primera imagen. Usa la '+(masked() && !config.flow && model.provider!=='openai'?'tercera':'segunda')+' solo como referencia de '+$('editRefRole').value+'.',
           masked() && config.flow && ref && 'La marca magenta de la primera imagen delimita la única máscara editable. Sustituye la marca por el cambio solicitado. Ajusta el motivo completo dentro de esa silueta, sin dejar magenta ni bordes. Conserva el estilo del entorno.',

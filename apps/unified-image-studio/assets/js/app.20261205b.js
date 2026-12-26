@@ -36,14 +36,14 @@ import {
   statusFlowJobs, retryFlowJob, deleteFlowJob, cancelFlowJob, downloadFlowJob, fetchFlowBlob,
 } from './flow.js?v=20261222nb3';
 
-import { bindSmartEdit, selectedSource, resultOrigin, bindTarget } from './smart-edit.js?v=20261225sel1';
+import { bindSmartEdit, selectedSource, resultOrigin, bindTarget } from './smart-edit.js?v=20261226sam1';
 import { bindStudio } from './studio-bridge.js?v=20261220u';
 
 const stageInner = $('stageInner');
 const canvasWrap = $('canvasWrap');
 
 /** Sello de versión: se muestra en la ayuda y en la consola para saber qué build corre. */
-const BUILD = 'v1.8.4 · Máscaras por capa';
+const BUILD = 'v1.8.5 · Detectar objeto';
 
 let generationBusy = false;
 let pendingResult = null;
