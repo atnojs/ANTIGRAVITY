@@ -5,6 +5,14 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-26 (2) — `apps/dibujo_lineas_copia`: piel Aurora «Estilo Enlaces Varios» con selector
+
+- **Petición:** «ahora con esta app: apps/dibujo_lineas_copia/» → misma piel Aurora que `webs/pagina_privada`, con selector Ver original / Ver aurora y sin efecto 3D.
+- **Cambio:** nuevos `estilo-enlaces.20261226a.css` + `.js` (dos canvas semilla 879 + estrellas, marco 97 %/1590/radio 20, Arial, cabecera con marca; cristal Aurora en subida, vista previa, modelos, tooltip, resultados, historial, carga, visor y compuerta; degradado 115° en botón principal/activo; sin reglas de rotación 3D). `index.html`: `data-estilo`, `#aurora-theme`, base style + script de preferencia en head, `#aurora-bg`, cabecera y `#cambiar-estilo`, `<meta description>`; h3→h2 con igual tamaño (axe). `app.20261205.js → app.20261226a.js` (git mv; mismo contenido): `_openLightbox` con role=dialog/aria-label/alt y dentro de `<main>`, y `width/height` de miniaturas desde `data.aspectRatio` (CLS 0,141→0,002 escritorio y 0,070→0,041 móvil). No se toca proxy, history, canonical ni datos.
+- **Gate:** PASS independiente **96,2** (revisión 1 y, tras renombrar el JS y acortar el rótulo de la comparativa, revisión 2): 73/73 interacción, axe 0 en 7 estados (antes HEAD tenía heading-order/image-alt/region), contraste real 81/81, Lighthouse local 5/5 100/100/100/100 escritorio y 98/100/100/100 móvil; producción `verificar-produccion.cjs` 21/21 y Lighthouse producción 99/100/100/100 en ambos perfiles.
+- **Commit:** `6496a286` (4 rutas de `apps/dibujo_lineas_copia/`), push a main; `origin/main` = HEAD.
+- **Evidencias:** `tools/evidencias/2026-12-26-dibujo-lineas-aurora/` (`AUTOEVALUACION.md`, `VERIFICACION-INDEPENDIENTE.md`, `resultados-interaccion.json`, `axe-local.json`, `contraste-resultados.json`, `comparativa-aurora-*.png`, `30…38-*.png`, `lighthouse-*-estabilidad.txt`, `resultados-produccion.json`).
+
 ## 2026-12-26 (1) — `webs/pagina_privada`: eliminar el efecto 3D de las columnas
 
 - **Petición:** «elimina el efecto 3D».
