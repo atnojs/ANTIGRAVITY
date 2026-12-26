@@ -5,6 +5,14 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-25 (10) — `webs/pagina_privada`: correcciones Aurora (selector, Masonry original, botón oculto, 3D)
+
+- **Petición:** tras la primera publicación el usuario ve tres errores: falta botón para el estilo anterior; se ha cambiado el comportamiento de las columnas (altura según enlaces y la siguiente fila bajo la columna más corta, dinámico); el botón de modo edición no debe verse. Después: «las "carpetas" no tienen el efecto 3D, no se giran al pasar con el ratón».
+- **Cambio:** (1) selector **Ver original / Ver aurora** en cabecera de marca; Aurora por defecto; `localStorage pagina_privada.estilo`; script en `<head>` sin destello; `storage`; bloqueo soportado; `#privada-theme-base` inline para la piel original; (2) eliminada toda la rejilla CSS de la versión inicial: `.columns-container` vuelve a `block` y `.column` a Masonry `absolute`/transform inline (8 columnas fila 1 a 1440, alturas 605/159, fila 2 bajo Sexo/Bancos/Descargas; en original vuelve 169 px); (3) eliminada la regla que hacía visible `#edit-mode-btn` → vuelve a 1px/fixed/0.8 en ambas pieles; (4) efecto 3D en `.column:hover` con translate −9px / rotate −3deg / scale 1.045 / halo, con propiedades individuales para no pisar el transform de Masonry, solo puntero fino, fuera de edición y reduced-motion; (5) `.sr-only` movido al CSS base para ocultar el h1 también en original; (6) assets renombrados a `estilo-enlaces.20261225b.css/.js` porque Hostinger cacheaba por ruta los antiguos (`max-age=604800`, ignoraba `?cb=`).
+- **Gate:** **PASS independiente 96,0 — Revisión 4** de los hashes finales (`privada.html` `AC07B4B3…CDF0B8`, CSS/JS `20261225b` `40C6603B…`/`9652D9FD…`); 77/77 interacción, axe 0, contraste 197/197, Lighthouse local 5/5 100/100/100/90 · 96/100/100/90 (LCP 618–640 / 2434–2440). **Producción 24/24** (`verificar-produccion.cjs`: HTML/CSS/JS coinciden, toggle ida/vuelta, Masonry block/8, 3D, edit 1px, h1 oculto, 1 petición) y Lighthouse producción 100/100/96/90 · 99/100/96/90; solo el 404 preexistente de `/favicon2.ico`.
+- **Commits:** `5c74b35b` (correcciones) y `18a844e2` (assets `20261225b`); push a main, `origin/main` = HEAD.
+- **Evidencias:** `tools/evidencias/2026-12-25-pagina-privada-aurora/` (`AUTOEVALUACION.md`, `VERIFICACION-INDEPENDIENTE.md`, `19-aurora-hover-carpeta-1440.png`, `20b-original-1440.png`, `resultados-*.json`, `produccion-*`).
+
 ## 2026-12-25 (9) — `webs/pagina_privada`: piel Aurora «Estilo Enlaces Varios» (solo Aurora)
 
 - **Petición:** «lo mismo a esta url: webs/pagina_privada/privada solo el estilo aurora»; después: «corrige lo del envío duplicado del fondo, elimina uno de ellos».
