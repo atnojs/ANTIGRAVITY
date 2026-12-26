@@ -17,7 +17,7 @@ import {
   layerLabel, restoredSelection, renderLayers, renderLayerProps, renderRefs, renderVersions, renderProjects, renderAssets,
   renderRecipes, setActiveModel, switchLeftTab, switchRightTab, setToolUI, paintStorageInfo,
   pintarRellenoRango, sincronizarRangos,
-} from './ui.js?v=20261225sel1';
+} from './ui.js?v=20261226layers4';
 import {
   server, saveNow, scheduleSave, listProjects, loadProject, deleteProject, saveVersion,
   listVersions, deleteVersion, storageInfo, clearLocalCache, uploadResource, lastProjectId, idb,
@@ -36,7 +36,7 @@ import {
   statusFlowJobs, retryFlowJob, deleteFlowJob, cancelFlowJob, downloadFlowJob, fetchFlowBlob,
 } from './flow.js?v=20261222nb3';
 
-import { bindSmartEdit, selectedSource, resultOrigin, bindTarget } from './smart-edit.js?v=20261226sam1';
+import { bindSmartEdit, selectedSource, resultOrigin, bindTarget } from './smart-edit.js?v=20261226layers4';
 import { bindStudio } from './studio-bridge.js?v=20261220u';
 
 const stageInner = $('stageInner');
@@ -354,7 +354,7 @@ async function importFiles(files, { asReference = false, asLayer = true } = {}) 
     }
     const fits = fitInside(dims.width, dims.height, state.doc.width, state.doc.height);
     const layer = makeImageLayer({
-      name: original.name.replace(/\.[^.]+$/, ''),
+      name: state.doc.layers.length ? original.name.replace(/\.[^.]+$/, '') : 'Capa fondo',
       resourceId: resource.id,
       x: Math.round((state.doc.width - fits.w) / 2),
       y: Math.round((state.doc.height - fits.h) / 2),

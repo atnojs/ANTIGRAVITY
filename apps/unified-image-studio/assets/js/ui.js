@@ -238,7 +238,7 @@ export function restoredSelection(doc) {
 export function layerLabel(layer) {
   if (!layer) return '';
   const n = panel(state.doc).ids.indexOf(layer.id);
-  return n===0 ? 'Capa fondo' : 'Capa '+n;
+  return n===0 ? 'Capa fondo' : layer.customLabel || 'Capa '+n;
 }
 
 export function renderLayers() {
@@ -278,9 +278,22 @@ export function renderLayers() {
 
     const meta = el('div', { class: 'layer-meta' }, [
       el('div', { class: 'layer-name', text: layerLabel(layer), title: layer.name }),
-      el('div', { class: 'layer-sub', text: (layer.name ? layer.name+' · ' : '')+layerSubtitle(layer) }),
+      el('div', { class: 'layer-sub', text: (layer.name && !layer.customLabel ? layer.name+' · ' : '')+layerSubtitle(layer) }),
     ]);
 
+    if(panel(state.doc).ids.indexOf(layer.id)>0){
+      const rename=el('button',{class:'btn btn-sm btn-ghost',text:'Renombrar',title:'Cambiar nombre de capa'});
+      rename.type='button';
+      Object.assign(rename.style,{height:'18px',fontSize:'11px',padding:'0 3px'});
+      rename.onclick=()=>{
+        const value=window.prompt('Nombre de la capa',layerLabel(layer))?.trim();
+        if(!value || getLayer(layer.id)!==layer)return;
+        if(value.length>64 || value.toLowerCase()==='capa fondo')return toast('Elige otro nombre de hasta 64 caracteres.','warn');
+        mutate('renombrar capa',()=>{layer.customLabel=value;layer.name=value;});
+        renderLayers();
+      };
+      meta.append(rename);
+    }
     const visibleBtn = iconBtn(layer.visible ? '#i-eye' : '#i-eye-off', layer.visible ? 'Ocultar capa' : 'Mostrar capa', () => {
       mutate('visibilidad de capa', () => { const l = getLayer(layer.id); if (l) l.visible = !l.visible; });
       renderLayers();
@@ -289,7 +302,7 @@ export function renderLayers() {
     if (!layer.visible) {
       visibleBtn.classList.add('is-off');
       thumb.style.opacity = '.35';
-      meta.lastElementChild.textContent = 'Oculta · Pulsa el ojo para mostrar';
+      meta.querySelector('.layer-sub').textContent = 'Oculta · Pulsa el ojo para mostrar';
     }
 
     const lockBtn = iconBtn(layer.locked ? '#i-lock' : '#i-unlock', layer.locked ? 'Desbloquear capa' : 'Bloquear capa', () => {
@@ -533,6 +546,7 @@ export function renderRecipes(recipes = state.ui.recipes) {
 export function setActiveModel(modelId) {
   state.ui.model = modelId;
   $('editModel').value = modelId;
+  $('editModel').dispatchEvent(new Event('uis-model'));
   $('editModelNote').textContent = modelById(modelId).note;
   // Solo el selector de imagen: vídeo y filtros usan la misma clase visual.
   $$('#modelSelector .model-toggle').forEach((button) => {

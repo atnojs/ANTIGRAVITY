@@ -23,7 +23,7 @@
   } catch {}
 </script>
 <script defer src="assets/js/aurora.js?v=20261220a"></script>
-<link rel="stylesheet" href="assets/css/smart-edit.css?v=20261226sam1" />
+<link rel="stylesheet" href="assets/css/smart-edit.css?v=20261226layers4" />
 <style>#codexAll[hidden],#stopCodex[hidden]{display:none!important}</style>\n</head>
 <body>
 <div id="aurora-bg" hidden aria-hidden="true"><div class="aurora"></div><div class="stars"></div></div>
@@ -390,8 +390,9 @@
         <section class="tabpane" data-pane="edit" hidden>
           <div class="group">
             <h3 class="group-title">Editar con IA</h3>
-            <label for="editModel">Modelo · compartido con Generar</label>
-            <select id="editModel"></select>
+            <div class="group-title">Flow · modelos para editar</div>
+            <label for="editModel">Todos los modelos</label>
+            <select aria-label="Todos los modelos de edición" id="editModel"></select>
             <div class="field">
               <label for="editResolution">Resolución de salida</label>
               <select id="editResolution"></select>
@@ -399,21 +400,10 @@
             <p class="field-note" id="editModelNote"></p>
           </div>
           <div class="group">
-            <label for="editScope" class="group-title">1 · ¿Qué quieres cambiar?</label>
-            <select id="editScope">
-              <option value="mask">Máscaras de la capa seleccionada</option>
-              <option value="layer">Solo la capa seleccionada</option>
-              <option value="all">Todo el lienzo visible</option>
-            </select>
+            <input id="editScope" type="hidden" value="mask">
             <div id="maskControls">
               <label for="zoneFallback">Instrucción general opcional · solo para máscaras sin texto</label>
               <textarea id="zoneFallback" rows="2"></textarea>
-              <label for="objectMode">Alcance de la máscara activa</label>
-              <select id="objectMode">
-                <option value="area">Área completa · 100 % de lo pintado</option>
-                <option value="object">Detectar objeto</option>
-              </select>
-              <p class="field-note" id="objectTip" hidden>Deja margen alrededor del objeto. Antes del envío podrás revisar su silueta. MobileSAM funciona en tu navegador. La primera vez descarga 56 MB.</p>
               <div id="zoneList" role="group" aria-label="Máscaras de la capa"></div>
               <div class="btn-row">
                 <button class="btn btn-ghost btn-sm" id="zoneAdd">+ Añadir máscara</button>
@@ -441,15 +431,12 @@
               <button class="btn btn-ghost btn-sm" id="toggleMaskBtn" aria-pressed="true">Ocultar máscara</button>
             </div>
             </div>
-            <p class="field-note" id="wholeHint" hidden>Se enviará la composición visible sin máscara. Revisa el resultado antes de añadirlo.</p>
+
             <div class="field">
-              <label id="zonePromptLabel" for="inpaintPrompt">2 · Describe el cambio</label>
+              <label id="zonePromptLabel" for="inpaintPrompt">Describe el cambio</label>
               <textarea id="inpaintPrompt" rows="3" placeholder="Ej. Sustituye la taza por un jarrón azul. Conserva la luz y las sombras."></textarea>
             </div>
-            <div class="field"><label for="keepPrompt">Qué conservar</label>
-              <input type="text" id="keepPrompt" placeholder="Rostro, postura, iluminación…" /></div>
-            <div class="field"><label for="avoidPrompt">Qué evitar</label>
-              <input type="text" id="avoidPrompt" placeholder="Logos, texto, reflejos…" /></div>
+
             <div class="btn-row">
               <img hidden id="editRefPreview" alt="Referencia para la edición" />
               <button id="editRefPick" class="btn btn-ghost btn-sm">+ Imagen de referencia</button>
@@ -464,7 +451,17 @@
             <div class="field"><label for="editCount">Variantes</label>
             <select id="editCount"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
             <p class="field-note" id="editCost" role="status"></p>
-            <button class="btn btn-primary btn-block" id="inpaintBtn">3 · Preparar edición</button>
+              <div class="segmented" role="group" aria-label="Alcance de la máscara activa">
+                <button type="button" class="seg" id="areaChoice">Área completa</button>
+                <button type="button" class="seg" id="objectChoice">Detectar objeto</button>
+              </div>
+              <p class="field-note" id="areaNote">Se usa el 100 % de lo pintado. Sin trazos, señala y confirma el objeto antes del envío.</p>
+              <select id="objectMode" hidden aria-label="Modo de máscara">
+                <option value="area">Área completa · 100 % de lo pintado</option>
+                <option value="object">Detectar objeto</option>
+              </select>
+              <p class="field-note" id="objectTip" hidden>Deja margen alrededor del objeto. Antes del envío podrás revisar su silueta. MobileSAM funciona en tu navegador. La primera vez descarga 56 MB.</p>
+            <button class="btn btn-primary btn-block" id="inpaintBtn">Editar con Flow</button>
             <button type="button" class="btn btn-ghost btn-block" id="editAllZones" hidden>Preparar todas las máscaras</button>
             <button type="button" class="btn btn-primary btn-block" data-uis-codex id="codexEdit">Editar con Codex</button>
             <button type="button" class="btn btn-ghost btn-block" data-uis-codex id="codexAll" hidden>Editar todas con Codex</button>
@@ -1127,7 +1124,7 @@
 <input type="file" id="projectInput" accept=".json,application/json" hidden />
 
 <script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
-<script type="module" src="assets/js/app.20261205b.js?v=20261226sam1"></script>
+<script type="module" src="assets/js/app.20261205b.js?v=20261226layers4"></script>
 <script src="lightbox-zoom.20261026.js" defer></script>
 <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
 <dialog id="flowStudio" aria-label="Flow Studio">
