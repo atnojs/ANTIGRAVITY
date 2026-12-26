@@ -5,6 +5,14 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-26 (1) — `webs/pagina_privada`: eliminar el efecto 3D de las columnas
+
+- **Petición:** «elimina el efecto 3D».
+- **Cambio:** borrado todo el bloque `@media (hover:hover) and (pointer:fine)…` que aplicaba al `.column:hover` `translate:0 -9px; rotate:-3deg; scale:1.045; z-index:5` y halo; queda el `.column:hover` de borde/halo anterior. Verificado que en hover `rotate/scale/translate` = `none` y la geometría no cambia. Para que la retirada no quedara en la caché de Hostinger del CSS anterior, el CSS se renombró `estilo-enlaces.20261225b.css → estilo-enlaces.20261226a.css` (mismo SHA `9380EE87…`; `git mv` 100 %) y se actualizó el href de `privada.html` (SHA `5D996B9D…`). El JS sigue `estilo-enlaces.20261225b.js` (sin cambios).
+- **Gate:** PASS independiente **96,1** (revisión 5, retirada del 3D; revisión 6, HTML final tras rename del CSS): 74/74 interacción, axe 0, contraste 197/197, Lighthouse local 5/5 100/100/100/90 · 96–97/100/100/90 (LCP 619–651 / 2434–2441). Producción final: `verificar-produccion.cjs` **24/24**, sin 3D en hover; Lighthouse producción 99/100/96/90 escritorio · 98/100/96/90 móvil (el 96/90 es el favicon/SEO preexistentes).
+- **Commits:** `f76946a6` (quitar 3D) y `0bf704c7` (CSS 20261226a); push a main, `origin/main` = HEAD.
+- **Evidencias:** `tools/evidencias/2026-12-25-pagina-privada-aurora/` (`19-aurora-hover-sin-3d-1440.png`, `resultados-produccion.json`, `AUTOEVALUACION.md`, `VERIFICACION-INDEPENDIENTE.md`).
+
 ## 2026-12-25 (10) — `webs/pagina_privada`: correcciones Aurora (selector, Masonry original, botón oculto, 3D)
 
 - **Petición:** tras la primera publicación el usuario ve tres errores: falta botón para el estilo anterior; se ha cambiado el comportamiento de las columnas (altura según enlaces y la siguiente fila bajo la columna más corta, dinámico); el botón de modo edición no debe verse. Después: «las "carpetas" no tienen el efecto 3D, no se giran al pasar con el ratón».
