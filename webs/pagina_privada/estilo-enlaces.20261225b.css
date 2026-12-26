@@ -278,21 +278,6 @@ html[data-estilo="aurora"] .column:hover {
     border-color: #22d3ee;
     box-shadow: 0 0 0 1px #2ee8ff, 0 0 15px #00eaffaa, inset 0 0 12px #8efaff44;
 }
-/* Efecto 3D de la skill: elevar 9 px, girar −3° y escalar 1.045 con halo.
-   Se usan las propiedades individuales translate/rotate/scale para NO pisar
-   el transform inline con el que Masonry coloca cada columna. Solo con
-   puntero fino, fuera de modo edición y sin reducción de movimiento. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    html[data-estilo="aurora"] body:not(.edit-mode) .column:hover {
-        translate: 0 -9px;
-        rotate: -3deg;
-        scale: 1.045;
-        z-index: 5;
-        border-color: #2ee8ff;
-        box-shadow: var(--aurora-halo);
-    }
-}
-
 /* ---------- Títulos de grupo ---------- */
 html[data-estilo="aurora"] .column h2 {
     margin-bottom: 13px;
