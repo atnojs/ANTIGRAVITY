@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-estilo="aurora">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Imágenes Lineales</title>
+  <meta name="description" content="Convierte imágenes en dibujos lineales para colorear con IA. Elige el modelo, sube tus fotos y descarga los resultados; guarda tu historial." />
 
   <!-- Fuente del estilo hoola -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,13 +12,60 @@
   <link href="https://fonts.googleapis.com/css2?family=Electrolize&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="app.20261028.css?v=20261028" />
+  <link rel="stylesheet" href="estilo-enlaces.20261226a.css" id="aurora-theme" media="all">
+  <style id="dibujo-theme-base">
+    #cambiar-estilo[hidden], #aurora-bg[hidden], html[data-estilo="original"] #aurora-bg { display: none !important; }
+    .brand-mark { display: none; }
+    .header-acciones { display: flex; justify-content: center; }
+    #cambiar-estilo {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 6px 14px; border: 1px solid var(--border-strong, #00d0d0);
+      border-radius: 999px; background: transparent; color: var(--acc, #00d0d0);
+      font: inherit; font-size: 12px; font-weight: 600; line-height: 1.15; cursor: pointer;
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease, color .18s ease;
+    }
+    #cambiar-estilo:hover { background: rgba(0, 208, 208, .12); border-color: var(--acc, #00d0d0); box-shadow: 0 0 14px rgba(0, 208, 208, .3); }
+    #cambiar-estilo:focus-visible { outline: 3px solid var(--acc, #00d0d0); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { #cambiar-estilo { transition: none; } }
+  </style>
+  <script>
+  (function () {
+      /* Decide la hoja antes del primer pintado: Aurora en la primera visita. */
+      try {
+          if (localStorage.getItem('dibujo_lineas_copia.estilo') === 'original') {
+              document.getElementById('aurora-theme').media = 'not all';
+              document.documentElement.dataset.estilo = 'original';
+          } else {
+              document.documentElement.dataset.estilo = 'aurora';
+          }
+      } catch (error) {
+          document.documentElement.dataset.estilo = 'aurora';
+      }
+  })();
+  </script>
   <link rel="icon" href="https://www.atnojs.es/imagenes/favicon_negro1.ico" type="image/x-icon">
 </head>
 <body>
+  <div id="aurora-bg" aria-hidden="true"><div class="aurora"></div><div class="stars"></div></div>
   <div class="main-layout">
   <main class="container main-col">
-    <h1>Imágenes a Lineales</h1>
-<p class="subtitle">Sube una o varias imágenes. Pasa el cursor sobre una para eliminarla. Al terminar, cambia de modelo y vuelve a pulsar "Iniciar Procesamiento" para comparar resultados.</p>
+    <header class="app-header">
+      <div class="header-brandline">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M4 20h4l10.5-10.5a2.12 2.12 0 0 0-3-3L5 17v3z"/>
+            <path d="M13.5 6.5l3 3"/>
+          </svg>
+        </span>
+        <div class="brand-copy">
+          <h1 class="app-title">Imágenes a Lineales</h1>
+          <p class="subtitle app-subtitle">Sube una o varias imágenes. Pasa el cursor sobre una para eliminarla. Al terminar, cambia de modelo y vuelve a pulsar "Iniciar Procesamiento" para comparar resultados.</p>
+        </div>
+      </div>
+      <div class="header-acciones">
+        <button type="button" id="cambiar-estilo" class="theme-toggle" hidden>Ver original</button>
+      </div>
+    </header>
 
     <div class="upload-area">
       <input type="file" id="image-input" accept="image/*" hidden multiple />
@@ -29,7 +77,7 @@
 
     <!-- Vista previa de imágenes subidas -->
     <div id="preview-section" class="preview-section hidden">
-      <h3 style="margin-bottom:1rem;color:var(--text)">Imágenes seleccionadas:</h3>
+      <h2 style="margin-bottom:1rem;color:var(--text);font-size:1.17em;font-weight:bold">Imágenes seleccionadas:</h2>
       <div id="preview-grid" class="preview-grid"></div>
     </div>
 
@@ -127,12 +175,13 @@
 
   <script>(function(){var o=document.getElementById('loading-overlay');if(o){o.className='loading-overlay hidden';o.style.display='none';}})();</script>
   <script src="history-manager.js?v=8"></script>
-    <script src="app.20261205.js?v=20261210"></script>
+    <script src="app.20261226a.js?v=20261226"></script>
   <!-- Bloqueo de modelos avanzados: IMAGE 2 LOW y MEDIUM libres, el resto pide contraseña -->
   <script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
 <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
 
 <!-- Zoom con la rueda del raton en el visor de imagen grande -->
 <script src="lightbox-zoom.20261026.js?v=20261026" defer></script>
+<script src="estilo-enlaces.20261226a.js" defer></script>
 </body>
 </html>

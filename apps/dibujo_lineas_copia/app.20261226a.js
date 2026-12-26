@@ -567,9 +567,13 @@ function addFileToQueue(file) {
         grid.innerHTML = items.map(item => {
             const url = item.imageUrl || (item.data && item.data.url) || '';
             const createdAt = item.createdAt || '';
+            // Reserva la altura de la miniatura con su proporción guardada para evitar
+            // saltos de maquetación mientras carga (la imagen real sigue mandando).
+            const ar = String((item.data && item.data.aspectRatio) || '').match(/^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/);
+            const dims = ar ? ` width="100" height="${Math.round(100 * Number(ar[2]) / Number(ar[1]))}"` : '';
 
             return `<div class="history-item-wrap">
-                <img src="${url}" alt="Historial" loading="lazy" onclick="window._openLightbox('${url}')">
+                <img${dims} src="${url}" alt="Historial" loading="lazy" onclick="window._openLightbox('${url}')">
                 <button class="btn-square btn-delete" onclick="event.stopPropagation();window._deleteHistoryItem('${item.id}')" aria-label="Eliminar">✕</button>
                 <button class="btn-square btn-download" onclick="event.stopPropagation();window._downloadHistoryItem('${url}', '${item.id}')" aria-label="Descargar" title="Descargar">💾</button>
                 <span class="history-date">${new Date(createdAt).toLocaleString()}</span>
@@ -602,12 +606,15 @@ function addFileToQueue(file) {
         if (!lb) {
             lb = document.createElement('div');
             lb.id = 'antigravity-lightbox';
+            lb.setAttribute('role', 'dialog');
+            lb.setAttribute('aria-label', 'Vista ampliada del historial');
             lb.style.cssText = 'position:fixed;inset:0;z-index:100;background:rgba(0,0,0,0.9);display:flex;align-items:center;justify-content:center;cursor:zoom-out';
             lb.onclick = function () { lb.style.display = 'none'; };
             const img = document.createElement('img');
+            img.alt = 'Vista ampliada del historial';
             img.style.cssText = 'max-width:90vw;max-height:90vh;object-fit:contain;border-radius:12px';
             lb.appendChild(img);
-            document.body.appendChild(lb);
+            (document.querySelector('main') || document.body).appendChild(lb);
         }
         lb.querySelector('img').src = url;
         lb.style.display = 'flex';
