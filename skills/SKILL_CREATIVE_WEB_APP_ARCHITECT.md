@@ -10,6 +10,12 @@ description: "Skill de diseño e ingeniería frontend creativa que selecciona au
 
 # CREATIVE WEB & APP ARCHITECT — Diseño de Alto Impacto + Orquestación MCP
 
+## Consultas de dependencias con Context7
+
+En Codex comprueba primero `codex mcp get context7`. PRINCIPAL usa el servidor local 4.9.20 por stdio. Evita duplicarlo con la plantilla de ejemplo. Cuando haya dudas de API o compatibilidad, identifica la versión efectiva en el lockfile o la URL del script, usa `resolve-library-id` y luego `query-docs` con el identificador correcto y la versión si existe. Envía solo biblioteca, versión y una pregunta genérica. El servidor consulta un servicio externo. Excluye código privado, claves, rutas y datos de clientes.
+
+Anota la fuente y versión que sustentan el cambio. Ante falta de cobertura, cuota o discrepancia, consulta la documentación oficial. Prueba en navegador el comportamiento y la consola. Omite la consulta en cambios sin dependencia relevante. Para referencias visuales aplica la medición de Design DNA en `SKILL_RECREAR_DESDE_REFERENCIA.md`.
+
 
 
 ## Objetivo
@@ -115,7 +121,7 @@ Antes de iniciar el diseño, identificar el tipo de proyecto y activar **únicam
 
       "command": "npx",
 
-      "args": ["-y", "@upstash/context7-mcp@latest"]
+      "args": ["-y", "@upstash/context7-mcp@4.9.20"]
 
     },
 

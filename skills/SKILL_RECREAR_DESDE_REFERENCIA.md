@@ -27,6 +27,26 @@ quiere parecerse a una referencia concreta.
 - **No se versionan las capturas de referencia** si son de terceros: viven en `tools/`
   (protegida) y se borran al terminar; en la entrega se describe qué se copió y qué no.
 
+## Medición de color con Design DNA
+
+En PRINCIPAL, tras guardar la referencia y al verificar la implementación, usa los medidores locales de zanwei/design-dna (593e39b, Sharp 0.35.6). Para una URL, captura primero con Playwright. Compara el mismo viewport, estado y recorte. Usa una carpeta privada distinta por encargo fuera de Git. En PowerShell 7, con las rutas de referencia, captura y carpeta en las tres variables correspondientes:
+
+```powershell
+$dna = "$env:LOCALAPPDATA\AntigravityTools\dna-593e39b"
+$medida = Join-Path $carpeta 'medida.json'
+$datos = node "$dna\measure-colors.mjs" $referencia
+if ($LASTEXITCODE -ne 0) { throw 'No se pudo medir la referencia' }
+$datos | ConvertFrom-Json -ErrorAction Stop | Out-Null
+$datos | Set-Content -LiteralPath $medida -Encoding utf8
+# Tras implementar y capturar
+$resultado = node "$dna\verify.mjs" $captura $medida
+if ($LASTEXITCODE -ne 0 -or !$resultado) { throw 'Comparación no disponible' }
+$resultado
+if (($resultado -join "`n") -notmatch '(?m)^PASS\b') { Write-Warning 'Revisar desviaciones de paleta' }
+```
+
+Junto a medida.json guarda perfil.json con viewport, tipografía, espaciado, radios, efectos y una lista de colores con valor observado, token de marca y motivo del cambio. Identifica estimaciones y contrasta con CSS si está disponible. Conserva solo perfiles reutilizables autorizados. Revisa diferencias de color y cobertura, justificando adaptaciones a hoola. Un resultado favorable no valida composición, accesibilidad ni interacción. Si falta el medidor, documenta el límite y aplica la comparación visual habitual.
+
 ## Flujo
 
 1. **Guardar la referencia** en `tools/` con nombre descriptivo (`ref_<nombre>.png`) y medir

@@ -4379,3 +4379,13 @@ las cabeceras.
 - **Resultado:** 8 facturas (590 €), 6 PDF (236, 237, 239, 240, 241, 242); libro `Emitidas` filas 119-126; `K13` NOVIEMBRE **2.220**, `K15` **14.264**, `K18` **14.264**; desglose MIRA 1.966 / CLASES 4.213 / TALLERES 7.710 / VARIOS 375. Diff vs backup del 14.12: 32 celdas nuevas, 0 borradas/cambiadas; las 205-234 intactas. Copia en `D:\Descargas\Facturas Noviembre 2026\` (38 xlsx + 19 pdf + resumen).
 - **Verificación:** verificador independiente en cuatro rondas: REWORK 91,4 (235 duplicada por la de diciembre) → **PASS 94,7** con D1-D3 cerrados. Evidencias en `tools/evidencias/2026-12-14-facturas-noviembre-2026-pendientes/` (`RENUMERACION.md`, `DECISIONES_PENDIENTES_2026-12-14.md`, `VERIFICACION.md`, hashes, diff).
 - **Pendiente del dueño (fuera de este lote):** la factura 235 de diciembre (300 €, Asociación Dastimaal) sigue sin registrar en `Facturación 2026.xlsx` (`K14` DICIEMBRE = 0).
+
+### [2026-12-27] Evaluación de cinco repositorios y SkillSpector
+- Informe local en tools/evidencias/2026-12-27-short/dossier.md y fuentes.md. Antecedente de Context7 comprobable buscando GSAP en esta bitácora. Sin instalaciones ni despliegue.
+- Autoevaluación documental A1–A10 10/9,5/9,5/10/9,5/9,5/10/10/10/10. Seis fichas, fuentes y copias verificadas por SHA-256 FD7378D1 y 56E0D944. Sin mediciones prácticas. PASS independiente 97,7.
+
+### [2026-12-27] Integraciones en PRINCIPAL
+- Context7 4.9.20 stdio en Codex, Design DNA 593e39b con Sharp 0.35.6 y SkillSpector 2.14.0 en LOCALAPPDATA/AntigravityTools. Punteros Codex y tools/revisar-habilidad.ps1 locales. Procedimientos en las tres fichas canónicas de arquitectura creativa, recreación y estandarización.
+- Evidencia local tools/evidencias/2026-12-27-integraciones. Context7 resolvió GSAP y matchMedia. El comparador devuelve 0 incluso con FAIL, leer el texto. SkillSpector puede indicar SAFE con alerta HIGH, revisar issues y cobertura. Casos normal y riesgo devolvieron 0 y 2 con el filtro.
+- Error de instalación inicial de Sharp por directorio sin definir. Se aislaron los archivos recién creados y se verificó que desaparecieron del perfil raíz. Usar siempre --prefix explícito y detenerse ante errores.
+- Autoevaluación A1–A10 10/9,5/9,5/10/9,5/9,5/10/10/10/10. PASS independiente 96,7. No se modificaron aplicaciones.

@@ -5,6 +5,18 @@ description: "Activa este skill cuando el usuario solicite explícitamente crear
 
 # Estandarizador de Skills para Antigravity y Claude Code
 
+## Antes de importar o actualizar una habilidad externa
+
+Mantén la candidata fuera de las carpetas activas. Verifica origen, versión y licencia. Sin ejecutar su contenido, revisa la carpeta completa con NVIDIA SkillSpector 2.14.0 desde PowerShell 7 en PRINCIPAL:
+
+```powershell
+pwsh -NoProfile -File tools/revisar-habilidad.ps1 -Carpeta $candidata
+```
+
+El informe queda en el perfil local, fuera del repositorio. El análisis estático sin LLM puede consultar OSV con nombres y versiones de paquetes. Para material confidencial exige un entorno sin salida y datos locales, o deja la incorporación pendiente. No incluyas secretos.
+
+Detén la incorporación ante error, análisis incompleto, exclusiones o alertas, incluso si el resumen indica SAFE. Revisa manualmente cada archivo, permiso, descarga, destino de red y dependencia, incluidas las indirectas. Un resultado limpio solo habilita la revisión humana. Documenta versión, hallazgos y decisión. Repite al cambiar el contenido. Este procedimiento no certifica paquetes npm, Python ni servidores MCP.
+
 ## Objetivo
 
 Crear nuevos skills reutilizables con una estructura limpia, consistente y preparada para ser usada dentro de proyectos con Claude Code o Antigravity.
