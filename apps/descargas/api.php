@@ -82,7 +82,7 @@ const ESPERAS_REINTENTO = [30, 120, 300]; // segundos entre reintentos
 const CLEANUP_EVERY_S  = 300;
 
 const APP_NAME     = 'descargas';
-const APP_VERSION  = '1.3.0';
+const APP_VERSION  = '1.4.0';
 
 function respond(int $status, array $payload): never {
     http_response_code($status);
@@ -383,6 +383,7 @@ function jobsForClient(array $jobs): array {
  * todavia no ha dado el titulo real (TikTok/Instagram tardan hasta el final).
  *  - TikTok:    "TikTok · @usuario"
  *  - Instagram: "Instagram · @usuario · Reel XXXX" (lo que se pueda sacar del enlace)
+ *  - Facebook:  "Facebook · Reel XXXX" o "Facebook · Video XXXX"
  * Devuelve '' en YouTube: ahi el titulo real llega enseguida.
  */
 function etiquetaDesdeEnlace(string $url, string $fuente): string {
@@ -405,6 +406,19 @@ function etiquetaDesdeEnlace(string $url, string $fuente): string {
             $etiquetas[] = ($tipos[strtolower($m[1])] ?? 'Video') . ' ' . $m[2];
         }
         return implode(' · ', $etiquetas);
+    }
+    if ($fuente === 'facebook') {
+        $consulta = (string)($partes['query'] ?? '');
+        if (preg_match('~/(?:reel|reels)/([A-Za-z0-9_-]+)~', $ruta, $m)) {
+            return 'Facebook · Reel ' . $m[1];
+        }
+        if (preg_match('~/(?:videos?)/([A-Za-z0-9_-]+)~', $ruta, $m)) {
+            return 'Facebook · Video ' . $m[1];
+        }
+        if (preg_match('~(?:^|&)v=([A-Za-z0-9_-]+)~', $consulta, $m)) {
+            return 'Facebook · Video ' . $m[1];
+        }
+        return 'Facebook';
     }
     return '';
 }
@@ -1874,9 +1888,11 @@ if ($action === 'add') {
         $fuente = 'instagram';
     } elseif (preg_match('/(^|\.)tiktok\.com$|(^|\.)tiktokv\.com$/', $hostEnlace)) {
         $fuente = 'tiktok';
+    } elseif (preg_match('/(^|\.)facebook\.com$|(^|\.)fb\.com$|(^|\.)fb\.watch$|(^|\.)fb\.me$/', $hostEnlace)) {
+        $fuente = 'facebook';
     } else {
         $pedida = strtolower((string)($body['fuente'] ?? 'youtube'));
-        $fuente = in_array($pedida, ['youtube', 'instagram', 'tiktok'], true) ? $pedida : 'youtube';
+        $fuente = in_array($pedida, ['youtube', 'instagram', 'tiktok', 'facebook'], true) ? $pedida : 'youtube';
     }
 
     $mode = strtolower((string)($body['mode'] ?? 'video'));

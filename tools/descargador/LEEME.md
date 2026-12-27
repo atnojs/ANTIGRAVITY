@@ -66,18 +66,24 @@ Claves:
 | `cookies_file` | (Opcional) `cookies.txt` para cualquier web (YouTube 403, edad…). |
 | `instagram_cookies` | (Opcional) `cookies.txt` solo para Instagram. Si no está, se usan las del navegador. |
 | `instagram_browser` | (Opcional) navegador del que leer las cookies de Instagram: `chrome` por defecto; `false` para desactivarlo. |
+| `facebook_cookies` | (Opcional) `cookies.txt` solo para Facebook. |
+| `facebook_browser` | (Opcional) navegador del que leer las cookies de Facebook (`firefox`, `chrome`, etc.). |
 
-### Instagram y TikTok
+### Instagram, TikTok y Facebook
 
-Los enlaces de **Instagram** (`/reel/`, `/p/`, `/tv/`) y **TikTok** (`/@usuario/video/…`)
-funcionan con el mismo worker: se les pide el mejor fichero único (`-f b`) porque esas webs
-ya entregan un MP4 con audio dentro.
+Los enlaces de **Instagram** (`/reel/`, `/p/`, `/tv/`), **TikTok** (`/@usuario/video/…`) y
+**Facebook** (`/reel/…`, `/watch?v=…`, `/videos/…` o `fb.watch/…`) funcionan con el mismo
+worker: se les pide el mejor fichero único (`-f b`) porque esas webs ya entregan un MP4 con
+audio dentro.
 
 - **TikTok** no necesita nada más.
 - **Instagram** a veces pide sesión (`login required`) o limita por peticiones. Por defecto el
   worker lee las cookies de **Chrome**: basta con tener la sesión abierta en Instagram en ese
   navegador. Si prefieres un fichero, exporta un `cookies.txt` y pon su ruta en
   `instagram_cookies`.
+- **Facebook**: los vídeos y reels públicos suelen bajar sin configurar nada. Si aparece el
+  muro de inicio de sesión o `Cannot parse data`, exporta las cookies de Facebook y pon su
+  ruta en `facebook_cookies`; los pasos están en `tools/descargador/facebook-LEEME.md`.
 - Para ver qué orden exacta se lanzaría, sin descargar nada:
   `node worker.mjs --args <url> [--modo audio] [--calidad 1080] [--formato mp4]`.
 

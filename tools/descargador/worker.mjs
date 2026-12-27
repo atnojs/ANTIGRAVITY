@@ -34,7 +34,7 @@ import { fileURLToPath } from 'node:url';
 // ---------------------------------------------------------------------
 // Constantes generales
 // ---------------------------------------------------------------------
-const VERSION_WORKER = '1.3';
+const VERSION_WORKER = '1.4';
 const NOMBRE_WORKER = 'pc-antonio';
 const VERSION_YTDLP_POR_DEFECTO = '2026.08.19';
 
@@ -697,9 +697,11 @@ function cargarConfig() {
     puertoLocal: Number(datos.puerto_local) > 0 ? Number(datos.puerto_local) : 8125,
     ytdlpVersion: typeof datos.ytdlp_version === 'string' ? datos.ytdlp_version : null,
     // Cookies (opcionales). `cookies_file` vale para cualquier web; Instagram
-    // casi siempre exige sesion, asi que tiene sus propias claves:
+    // y Facebook pueden exigir sesion, asi que tienen sus propias claves:
     //   instagram_cookies : ruta a un cookies.txt exportado del navegador
     //   instagram_browser : navegador del que leer las cookies (chrome por defecto)
+    //   facebook_cookies  : ruta a un cookies.txt exportado del navegador
+    //   facebook_browser  : navegador del que leer las cookies (solo si se indica)
     cookiesFile: datos.cookies_file ? String(datos.cookies_file) : null,
     instagramCookies: datos.instagram_cookies ? String(datos.instagram_cookies) : null,
     // OJO: por defecto NO se leen cookies del navegador. En Chrome/Edge modernos
@@ -707,6 +709,8 @@ function cargarConfig() {
   // database») y el error es fatal incluso para posts publicos. Solo se usa si
   // Antonio lo pone a proposito en la configuracion.
   instagramBrowser: datos.instagram_browser ? String(datos.instagram_browser) : null,
+    facebookCookies: datos.facebook_cookies ? String(datos.facebook_cookies) : null,
+    facebookBrowser: datos.facebook_browser ? String(datos.facebook_browser) : null,
   };
 
   if (!fs.existsSync(cfg.ytdlp)) {
@@ -1026,6 +1030,7 @@ function mensajeUtil(texto, url = '') {
   try { host = new URL(url).hostname.toLowerCase(); } catch (e) { /* sin url */ }
   const esInstagram = /(^|\.)instagram\.com$/.test(host) || host === 'instagr.am';
   const esTikTok = /(^|\.)tiktok\.com$/.test(host) || /(^|\.)tiktokv\.com$/.test(host);
+  const esFacebook = /(^|\.)facebook\.com$/.test(host) || /(^|\.)fb\.com$/.test(host) || /(^|\.)fb\.watch$/.test(host) || /(^|\.)fb\.me$/.test(host);
 
   // Instagram: sin sesion no sirve casi nada y ademas limita por peticiones.
   if (esInstagram && /login required|only available for registered users|follow this account|log ?in to|please log ?in|rate-?limit|Please wait a few minutes|not available|empty media response|require.*login/i.test(t)) {
@@ -1034,11 +1039,22 @@ function mensajeUtil(texto, url = '') {
     }
     return 'Instagram no da este contenido sin sesion (o te ha limitado por muchas peticiones seguidas). Para que funcione: exporta tus cookies de Instagram con la extension Cookie-Editor (boton Export, formato Netscape), guarda el fichero en el PC y pon su ruta en "instagram_cookies" dentro de .private/descargas-worker.json; despues reinicia el worker. Tienes los pasos en tools/descargador/instagram-LEEME.md. Leer las cookies del navegador automaticamente no funciona con Chrome/Edge modernos: usa Firefox con "instagram_browser": "firefox".';
   }
+  // Facebook: muchos videos publicos bajan sin sesion, pero otros responden
+  // con el muro de login o con "Cannot parse data" y necesitan cookies.
+  if (esFacebook && /login required|sign in|cookies|iniciar sesi[oó]n|please log ?in|you must log ?in|cannot parse data|login wall|checkpoint|consent/i.test(t)) {
+    return 'Facebook no dio este video sin una sesion iniciada (o el enlace no es publico). Los videos publicos suelen bajar sin configurar nada. Si pide sesion, exporta tus cookies de Facebook con Cookie-Editor (Export, formato Netscape), guarda el archivo en el PC y pon su ruta en "facebook_cookies" dentro de .private/descargas-worker.json; despues reinicia el worker. Tienes los pasos en tools/descargador/facebook-LEEME.md.';
+  }
+  if (esFacebook && /unavailable|not available|no longer available|removed|borrado|private|no esta disponible/i.test(t)) {
+    return 'Ese video de Facebook no esta disponible publicamente: puede ser privado, estar borrado o pedir sesion. Si es de una cuenta con la que has iniciado sesion, configura "facebook_cookies" como se explica en tools/descargador/facebook-LEEME.md.';
+  }
   // TikTok: el video puede haberse borrado o estar restringido por pais.
   if (esTikTok && /unavailable|not available|item doesn.?t exist|status code 10204/i.test(t)) {
     return 'Ese video de TikTok ya no esta disponible (borrado, privado o restringido por pais).';
   }
   if (/HTTP Error 403/i.test(t)) {
+    if (esFacebook) {
+      return 'Facebook rechazo la descarga desde este PC (error 403). Si el video no es publico o Facebook pide sesion, exporta tus cookies de Facebook con Cookie-Editor a un cookies.txt y pon su ruta en "facebook_cookies" dentro de .private/descargas-worker.json; despues reinicia el worker. Tienes los pasos en tools/descargador/facebook-LEEME.md.';
+    }
     return 'YouTube ha bloqueado la descarga desde este PC (error 403). Casi siempre es temporal y pasa tras muchas peticiones seguidas: espera unos minutos y reintentalo. Si sigue igual, YouTube esta pidiendo una sesion: exporta las cookies del navegador a un cookies.txt y pon su ruta en "cookies_file" de la configuracion del worker.';
   }
   if (/Sign in to confirm you.?re not a bot/i.test(t)) {
@@ -1065,17 +1081,44 @@ function mensajeUtil(texto, url = '') {
   return 'La descarga fallo. Abajo tienes el detalle de yt-dlp: casi siempre el enlace no es valido o el video ya no esta.';
 }
 
+/** Añade a los argumentos las cookies que correspondan al dominio del enlace. */
+function agregarCookies(args, host) {
+  if (config.cookiesFile && fs.existsSync(config.cookiesFile)) {
+    args.push('--cookies', config.cookiesFile);
+    return;
+  }
+  if (/(^|\.)instagram\.com$/.test(host) || host === 'instagr.am') {
+    if (config.instagramCookies && fs.existsSync(config.instagramCookies)) {
+      args.push('--cookies', config.instagramCookies);
+    } else if (config.instagramBrowser) {
+      // Lee las cookies del navegador del PC (hay que tener la sesion abierta
+      // en Instagram en ese navegador). No falla si el navegador esta cerrado.
+      args.push('--cookies-from-browser', config.instagramBrowser);
+    }
+    return;
+  }
+  const esFacebook = /(^|\.)facebook\.com$/.test(host) || /(^|\.)fb\.com$/.test(host) || /(^|\.)fb\.watch$/.test(host) || /(^|\.)fb\.me$/.test(host);
+  if (esFacebook) {
+    if (config.facebookCookies && fs.existsSync(config.facebookCookies)) {
+      args.push('--cookies', config.facebookCookies);
+    } else if (config.facebookBrowser) {
+      args.push('--cookies-from-browser', config.facebookBrowser);
+    }
+  }
+}
+
 function construirArgumentos(job, dirJob) {
   const args = ['--newline', '--no-warnings', '--progress', '--no-color'];
 
-  // Red social del enlace: Instagram y TikTok solo sirven un fichero ya montado
+  // Red social del enlace: Instagram, TikTok y Facebook solo sirven un fichero ya montado
   // (mp4 con audio dentro), asi que no se les puede pedir "bestvideo+bestaudio"
   // ni forzar codecs: se baja el mejor fichero unico y punto.
   let host = '';
   try { host = new URL(job.url).hostname.toLowerCase(); } catch (e) { /* url rara */ }
   const esInstagram = /(^|\.)instagram\.com$/.test(host) || host === 'instagr.am';
   const esTikTok = /(^|\.)tiktok\.com$/.test(host) || /(^|\.)tiktokv\.com$/.test(host);
-  const redSocial = esInstagram || esTikTok;
+  const esFacebook = /(^|\.)facebook\.com$/.test(host) || /(^|\.)fb\.com$/.test(host) || /(^|\.)fb\.watch$/.test(host) || /(^|\.)fb\.me$/.test(host);
+  const redSocial = esInstagram || esTikTok || esFacebook;
 
   // Carpeta de destino y plantilla de nombre
   args.push('-P', dirJob);
@@ -1115,19 +1158,9 @@ function construirArgumentos(job, dirJob) {
 
   // Cookies opcionales. YouTube responde 403 o pide "confirma que no eres un
   // robot" cuando no le consta una sesion; con un cookies.txt exportado del
-  // navegador se resuelve. Instagram va mas alla: sin sesion devuelve
-  // "login required" casi siempre, asi que tiene sus propias claves.
-  if (config.cookiesFile && fs.existsSync(config.cookiesFile)) {
-    args.push('--cookies', config.cookiesFile);
-  } else if (esInstagram) {
-    if (config.instagramCookies && fs.existsSync(config.instagramCookies)) {
-      args.push('--cookies', config.instagramCookies);
-    } else if (config.instagramBrowser) {
-      // Lee las cookies del navegador del PC (hay que tener la sesion abierta
-      // en Instagram en ese navegador). No falla si el navegador esta cerrado.
-      args.push('--cookies-from-browser', config.instagramBrowser);
-    }
-  }
+  // navegador se resuelve. Instagram y Facebook pueden pedir ademas su propia
+  // sesion, con claves de cookies independientes.
+  agregarCookies(args, host);
 
   args.push('--ffmpeg-location', config.ffmpegDir);
   // OJO: `--force-overwrites` incluye `--no-continue`. Solo se pone en el PRIMER
@@ -1851,7 +1884,11 @@ async function sondearEnlace(sonda) {
   const url = String((sonda && sonda.url) || '').trim();
   if (!id || !/^https?:\/\//i.test(url)) return;
   logInfo(`Sonda de enlace ${id}: ${url}`);
-  const args = ['-J', '--no-warnings', '--no-color', '--no-playlist', url];
+  let host = '';
+  try { host = new URL(url).hostname.toLowerCase(); } catch (e) { /* url rara */ }
+  const args = ['-J', '--no-warnings', '--no-color', '--no-playlist'];
+  agregarCookies(args, host);
+  args.push(url);
   const enviar = async (ok, info, error) => {
     await peticion({ action: 'sonda_result', id, ok, info: info || {}, error: error || '' }, { etiqueta: 'sonda_result' });
   };
@@ -1861,7 +1898,9 @@ async function sondearEnlace(sonda) {
     if (!json) {
       // Enlaces de lista pura ("/playlist?list=...") no salen con --no-playlist:
       // se reintenta en modo lista plana y se devuelve el primer elemento.
-      const argsLista = ['-J', '--flat-playlist', '--no-warnings', '--no-color', '--playlist-items', '1', url];
+      const argsLista = ['-J', '--flat-playlist', '--no-warnings', '--no-color', '--playlist-items', '1'];
+      agregarCookies(argsLista, host);
+      argsLista.push(url);
       salida = await ejecutarCapturando(config.ytdlp, argsLista, { timeoutMs: 60_000 });
       json = salida.codigo === 0 ? extraerJson(salida.texto) : null;
       if (!json) throw new Error(recortar(salida.texto || 'yt-dlp no pudo leer el enlace', 300));
