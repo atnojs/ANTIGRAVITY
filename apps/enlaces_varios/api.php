@@ -579,6 +579,99 @@ if ($action === 'logout') {
     ev_json(200, ['success' => true, 'canEdit' => false]);
 }
 
+// 3-bis. Marcar o quitar UN favorito, sin guardar el resto de la biblioteca.
+// Acción pública de un clic: no pide contraseña ni concede permiso de edición.
+// Solo cambia el campo favorite de un vídeo existente (y lo saca de la
+// carpeta Favoritos si deja de serlo); el resto de escrituras sigue protegido.
+if ($action === 'favorite') {
+    $body = ev_read_json_body();
+    $videoId = ev_clean_id($body['id'] ?? '');
+    if ($videoId === '' || !array_key_exists('favorite', $body) || !is_bool($body['favorite'])) {
+        ev_json(400, ['success' => false, 'error' => 'Faltan el vídeo o el valor de favorito.']);
+    }
+    $wanted = $body['favorite'];
+
+    $dataDir = ev_data_dir();
+    $lock = fopen($dataDir . '/library.lock', 'c+');
+    if ($lock === false || !flock($lock, LOCK_EX)) {
+        if ($lock !== false) {
+            fclose($lock);
+        }
+        ev_json(500, ['success' => false, 'error' => 'No se pudo bloquear la biblioteca para guardar el favorito.']);
+    }
+
+    $state = ev_load_state_unlocked();
+    $currentFile = ev_library_file();
+    $previousRaw = is_file($currentFile) ? @file_get_contents($currentFile) : null;
+    $previousUpdatedAt = (int) ($state['updatedAt'] ?? 0);
+
+    $targetIndex = -1;
+    foreach (($state['videos'] ?? []) as $index => $item) {
+        if (is_array($item) && (string) ($item['id'] ?? '') === $videoId) {
+            $targetIndex = $index;
+            break;
+        }
+    }
+    if ($targetIndex < 0) {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+        ev_json(404, ['success' => false, 'error' => 'Ese vídeo ya no está en la biblioteca.']);
+    }
+
+    $video = $state['videos'][$targetIndex];
+    $changed = ((bool) ($video['favorite'] ?? false)) !== $wanted;
+    if ($wanted === false && (string) ($video['category'] ?? '') === 'favoritos') {
+        foreach (($state['categories'] ?? []) as $cat) {
+            if (!is_array($cat) || (string) ($cat['id'] ?? '') === 'favoritos') {
+                continue;
+            }
+            $nextCat = (string) ($cat['id'] ?? '');
+            if ($nextCat !== '' && $nextCat !== (string) ($video['category'] ?? '')) {
+                $video['category'] = $nextCat;
+                $changed = true;
+            }
+            break;
+        }
+    }
+
+    $newUpdatedAt = $previousUpdatedAt;
+    if ($changed) {
+        $video['favorite'] = $wanted;
+        $state['videos'][$targetIndex] = $video;
+        $nowMs = (int) round(microtime(true) * 1000);
+        $newUpdatedAt = $nowMs > $previousUpdatedAt ? $nowMs : ($previousUpdatedAt + 1);
+        $state['updatedAt'] = $newUpdatedAt;
+        $state['ultimaActualizacion'] = date('Y-m-d H:i:s');
+        $json = json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($json === false) {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+            ev_json(500, ['success' => false, 'error' => 'No se pudo serializar la biblioteca.']);
+        }
+        if (is_string($previousRaw) && $previousRaw !== '') {
+            ev_write_atomic(ev_backup_file(), $previousRaw);
+            ev_rotate_backup($previousRaw);
+        }
+        if (!ev_write_atomic($currentFile, $json)) {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+            ev_json(500, ['success' => false, 'error' => 'No se pudo escribir el archivo en el servidor.']);
+        }
+    }
+    flock($lock, LOCK_UN);
+    fclose($lock);
+
+    ev_json(200, [
+        'success' => true,
+        'updatedAt' => $newUpdatedAt,
+        'video' => [
+            'id' => $videoId,
+            'favorite' => (bool) ($video['favorite'] ?? false),
+            'category' => (string) ($video['category'] ?? ''),
+        ],
+    ]);
+}
+
 // A partir de aquí todas las acciones modifican el servidor: exigen sesión de edición.
 if (!au_sesion_ok('edicion')) {
     ev_json(401, [

@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>Mis vídeos guardados · atnojs</title>
+<meta name="description" content="Biblioteca personal de enlaces y vídeos guardados: carpetas, búsqueda por palabra clave y favoritos." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Electrolize&display=swap" rel="stylesheet">
@@ -348,6 +349,10 @@
   }
   .card-drag:hover{border-color:var(--stroke-cyan); color:var(--cyan-neon); background:rgba(34,211,238,.12)}
   .card-actions{display:flex; gap:8px; align-items:center; margin-top:2px}
+  .card-title-row{display:flex; align-items:flex-start; gap:8px; min-width:0}
+  .card-title-row .phrase{flex:1; min-width:0}
+  .fav-inline{flex:0 0 34px; width:34px; height:34px; min-height:34px; padding:0; border-radius:10px}
+  .icon-btn[data-act="fav"].on svg{fill:currentColor}
 
   .empty{
     padding:52px 24px; text-align:center; border-radius:var(--radius);
@@ -358,7 +363,7 @@
     background:linear-gradient(140deg, rgba(34,211,238,.2), rgba(167,139,250,.22));
     border:1px solid var(--stroke-cyan); box-shadow:0 0 28px rgba(34,211,238,.3);
   }
-  .empty h3{margin:0 0 8px; font-size:1.25rem}
+  .empty h2{margin:0 0 8px; font-size:1.25rem}
   .empty p{margin:0 auto 20px; max-width:460px; color:var(--muted); line-height:1.55; font-size:.9rem}
 
   .toast{
@@ -944,6 +949,7 @@
   var editingFolderId = null, pickedFolderColor = "#22d3ee", deletingFolderId = null;
   var pendingAuthAction = null, conflictServerPayload = null;
   var genThumbCache = Object.create(null);
+  var favoritePending = Object.create(null);
 
   /* ---------- Utilidades ---------- */
   function $(id){ return document.getElementById(id); }
@@ -1495,13 +1501,13 @@
       grid.innerHTML="";
       empty.hidden=false;
       if(serverMeta.loading){
-        empty.innerHTML='<div class="e-ico">'+icon("clock",32)+'</div><h3>Cargando biblioteca…</h3><p>Obteniendo carpetas y vídeos del servidor.</p>';
+        empty.innerHTML='<div class="e-ico">'+icon("clock",32)+'</div><h2>Cargando biblioteca…</h2><p>Obteniendo carpetas y vídeos del servidor.</p>';
       }else if(!state.videos.length){
-        empty.innerHTML='<div class="e-ico">'+icon("play",34)+'</div><h3>Tu biblioteca está vacía</h3>'+
+        empty.innerHTML='<div class="e-ico">'+icon("play",34)+'</div><h2>Tu biblioteca está vacía</h2>'+
           '<p>Activa el modo edición arriba a la derecha y guarda tu primer vídeo con su palabra clave.</p>'+
           '<button class="btn primary" type="button" id="empty-add">Guardar mi primer vídeo</button>';
       }else{
-        empty.innerHTML='<div class="e-ico">'+icon("clock",32)+'</div><h3>Nada por aquí</h3>'+
+        empty.innerHTML='<div class="e-ico">'+icon("clock",32)+'</div><h2>Nada por aquí</h2>'+
           '<p>Ningún vídeo coincide con esa búsqueda o filtro. Prueba con otra palabra: el buscador entiende parecidos.</p>'+
           '<button class="btn" type="button" id="empty-clear">Limpiar búsqueda y filtros</button>';
       }
@@ -1532,6 +1538,7 @@
     var catColor=safeColor(cat.color);
     var href=safeUrl(v.url);
     var thumb=(v.thumbKind!=="generada" && v.thumb) ? safeThumbSrc(v.thumb) : "";
+    var favBusy = !!favoritePending[v.id];
     if(!thumb) thumb=generatedThumb(label,cat);
     return '<article class="card" data-category="'+esc(v.category)+'" data-id="'+esc(v.id)+'"'+(allowDrag?' draggable="true"':'')+' style="--fc:'+catColor+'">'+
       '<div class="thumb">'+
@@ -1541,7 +1548,11 @@
         '<a class="play" href="'+esc(href)+'" target="_blank" rel="noopener" draggable="false" aria-label="Abrir vídeo: '+esc(label)+'">'+icon("play",22)+'</a>'+
       '</div>'+
       '<div class="card-body">'+
-        '<h3 class="phrase">'+esc(label)+'</h3>'+
+        '<div class="card-title-row">'+
+          '<h2 class="phrase">'+esc(label)+'</h2>'+
+          (serverMeta.canEdit ? '' :
+            '<button type="button" class="icon-btn fav-inline'+(v.favorite?" on":"")+'" data-act="fav" aria-pressed="'+(v.favorite?"true":"false")+'" aria-label="'+(v.favorite?"Quitar de favoritos: ":"Añadir a favoritos: ")+esc(label)+'" title="'+(v.favorite?"Quitar de favoritos":"Añadir a favoritos")+'"'+(favBusy?' disabled aria-busy="true"':'')+'>'+icon("star",17)+'</button>')+
+        '</div>'+
         (v.notes && !norm(v.notes).includes(norm(v.phrase))?'<p class="vtitle">'+esc(v.notes)+'</p>':"")+
         (score?'<span class="match-note">Coincide con tu búsqueda</span>':"")+
         (serverMeta.canEdit
@@ -1550,7 +1561,7 @@
               (allowDrag?'<button type="button" class="drag-handle card-drag" data-drag-video="'+esc(v.id)+'" aria-label="Arrastrar para reordenar '+esc(label)+'" title="Arrastrar para reordenar o mover a carpeta">'+icon("grip",13)+' Mover</button>':'')+
             '</div>'+
             '<div class="card-actions">'+
-              '<button type="button" class="icon-btn'+(v.favorite?" on":"")+'" data-act="fav" aria-label="'+(v.favorite?"Quitar de favoritos":"Marcar favorito")+'" title="Favorito">'+icon("star",17)+'</button>'+
+              '<button type="button" class="icon-btn'+(v.favorite?" on":"")+'" data-act="fav" aria-pressed="'+(v.favorite?"true":"false")+'" aria-label="'+(v.favorite?"Quitar de favoritos":"Marcar favorito")+'" title="Favorito"'+(favBusy?' disabled aria-busy="true"':'')+'>'+icon("star",17)+'</button>'+
               '<button type="button" class="icon-btn'+(v.seen?" seen-on":"")+'" data-act="seen" aria-label="'+(v.seen?"Marcar como pendiente":"Marcar como visto")+'" title="Visto / pendiente">'+icon("eye",17)+'</button>'+
               '<button type="button" class="icon-btn" data-act="edit" aria-label="Editar vídeo" title="Editar">'+icon("pencil",16)+'</button>'+
               '<button type="button" class="icon-btn" data-act="del" aria-label="Eliminar vídeo" title="Eliminar">'+icon("trash",16)+'</button>'+
@@ -1770,7 +1781,7 @@
       card.addEventListener("mouseleave",function(){ card.style.transform=""; });
 
       Array.prototype.forEach.call(card.querySelectorAll("[data-act]"),function(btn){
-        btn.addEventListener("click",function(){ cardAction(id,btn.dataset.act); });
+        btn.addEventListener("click",function(){ cardAction(id,btn.dataset.act,btn); });
       });
 
       if(!allowDrag) return;
@@ -1910,19 +1921,54 @@
     });
   }
 
-  function cardAction(id,act){
+  function setFavoriteButtons(id, busy){
+    Array.prototype.forEach.call($("grid").querySelectorAll('.card[data-id="'+CSS.escape(id)+'"] [data-act="fav"]'),function(btn){
+      btn.disabled = busy;
+      if(busy) btn.setAttribute("aria-busy","true");
+      else btn.removeAttribute("aria-busy");
+    });
+  }
+
+  function toggleFavorite(id, sourceBtn){
+    var v=state.videos.filter(function(x){return x.id===id;})[0];
+    if(!v || favoritePending[id]) return;
+    if(!serverMeta.connected){
+      toast("No hay conexión con el servidor.");
+      return;
+    }
+    var wanted = !v.favorite;
+    favoritePending[id] = true;
+    if(sourceBtn){
+      sourceBtn.disabled = true;
+      sourceBtn.setAttribute("aria-busy","true");
+    }
+    apiFetch("favorite", {
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({ id:id, favorite:wanted })
+    }).then(function(res){
+      serverMeta.updatedAt = Number(res.updatedAt) || serverMeta.updatedAt;
+      if(res.video){
+        v.favorite = res.video.favorite === true;
+        if(res.video.category) v.category = String(res.video.category);
+      }else{
+        v.favorite = wanted;
+      }
+      delete favoritePending[id];
+      render();
+      toast(v.favorite ? "Añadido a favoritos." : "Quitado de favoritos.");
+    }).catch(function(err){
+      delete favoritePending[id];
+      setFavoriteButtons(id, false);
+      toast("No se pudo guardar el favorito: " + (err.message || "error del servidor"));
+    });
+  }
+
+  function cardAction(id,act,sourceBtn){
     var v=state.videos.filter(function(x){return x.id===id;})[0];
     if(!v) return;
     if(act==="fav"){
-      requireEdit(function(){
-        v.favorite=!v.favorite;
-        if(!v.favorite && v.category==="favoritos"){
-          var other=state.categories.filter(function(c){return c.id!=="favoritos";})[0];
-          if(other) v.category=other.id;
-        }
-        render();
-        saveToServer().catch(function(){});
-      });
+      toggleFavorite(id, sourceBtn);
     }else if(act==="seen"){
       requireEdit(function(){
         v.seen=!v.seen;
