@@ -1,3 +1,10 @@
+## 2026-12-27 — Enlaces varios: favorito público de un clic, sin contraseña
+
+- **Decisión:** en `apps/enlaces_varios`, la estrella de favorito está visible en lectura y un clic guarda o quita el favorito vía `api.php?action=favorite` sin login, sin modal y sin modo edición. `favorite` es pública y solo toca `favorite` de un vídeo existente (y su carpeta si sale de Favoritos); `save`, `cover` y `upload_thumb` siguen exigiendo sesión de edición.
+- **Por qué:** petición expresa de Antonio: «quiero clicar y que el enlace ya esté en favoritos, sin editar, sin poner contraseñas, o sea clicar y listo». La alternativa con desbloqueo por contraseña se descartó.
+- **Consecuencia:** cualquier visitante con el enlace puede marcar o desmarcar favoritos (escrituras y backups); el resto de la biblioteca sigue protegida. No añadir rate limit ni login a `favorite` sin nueva petición expresa.
+- **Verificación:** PASS independiente 98,0; 71/71 propias, 45/45 API + 115/115 Chrome; producción 29/29 (favorito real marcado y restaurado) y Lighthouse producción 100/100/100/100. Commit `dd12e9ea`. Evidencias en `tools/evidencias/2026-12-27-enlaces-varios-favoritos/`.
+
 ## 2026-12-21 — TrickVault: cabecera y guía centradas de 560 px; CTA «Genera imagen» protagonista
 
 - **Decisión:** tras el PASS 95,6 de la piel Aurora, se reduce muchísimo la huella de la cabecera y la guía: `max-width:560px` y centradas, 48/46 px de alto en escritorio, iconos 30 px, título 14 px y guía 13,5 px. El CTA «Genera imagen» se agranda (195,6×48 px, 15 px, borde 2 px, halo exterior de doble capa y foco visible; 178,5×46 y 14 px en móvil). En 390/360 los campos conservan el ancho útil y reducen altura. La revisión vive en `estilo-enlaces.20261221a.css`, enlazado desde `index.html`; la ruta anterior se conserva como fallback de caché. Se añade pastilla oscura a «Actualizado…» porque el nuevo flujo lo dejaba sobre una zona más clara.

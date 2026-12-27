@@ -5,6 +5,14 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-27 — `apps/enlaces_varios`: favorito de un clic en lectura, sin contraseña
+
+- **Petición:** «edita esta app: apps/enlaces_varios/ quiero poder añadir enlaces a favoritos sin entrar en el modo de edición»; aclarado después: «quiero clicar y que el enlace ya esté en favoritos… sin poner contraseñas». La versión intermedia con desbloqueo por contraseña se descartó.
+- **Cambio:** `apps/enlaces_varios/index.html` y `api.php` (copia aislada verificada): estrella visible en cada tarjeta en lectura; un clic hace POST `favorite` y guarda al instante sin modal, sin login y sin activar `.editing`. `favorite` es pública y solo cambia `favorite` de un vídeo existente (400/404; bloqueo; backup; al quitar de la carpeta Favoritos lo reubica en otra); `save`, `cover` y `upload_thumb` siguen en 401 sin sesión de edición. Se añaden `meta description` y h2 en tarjetas/estados vacíos para accesibilidad/SEO (100/100). No se tocó `v2.html` ni los datos.
+- **Gate:** PASS independiente **98,0**: 71/71 comprobaciones propias, 45/45 API + 115/115 Chrome del verificador; M1 (rendimiento móvil Lighthouse preexistente, causa aurora/JS inline) aceptada como menor. Producción: `verificar-produccion.cjs` 29/29 (favorito real marcado y restaurado, solo ese vídeo cambió), Lighthouse producción 100/100/100/100 en escritorio y móvil. Lighthouse CLI directo a producción recibió 403 del hosting; se usó Chrome DevTools MCP.
+- **Commit:** `dd12e9ea` (solo `apps/enlaces_varios/index.html` y `api.php`), push a main; `origin/main` = HEAD; producción sirve el `index.html` con SHA-256 `C75432D8…E01E46C0`.
+- **Evidencias:** `tools/evidencias/2026-12-27-enlaces-varios-favoritos/` (`FICHA.md`, `AUTOEVALUACION.md`, `VERIFICACION-INDEPENDIENTE.md`, `resultados-copia.json`, `resultados-produccion.json`, capturas y Lighthouse).
+
 ## 2026-12-26 (2) — `apps/dibujo_lineas_copia`: piel Aurora «Estilo Enlaces Varios» con selector
 
 - **Petición:** «ahora con esta app: apps/dibujo_lineas_copia/» → misma piel Aurora que `webs/pagina_privada`, con selector Ver original / Ver aurora y sin efecto 3D.
