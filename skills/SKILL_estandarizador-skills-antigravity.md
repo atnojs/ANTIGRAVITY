@@ -7,6 +7,8 @@ description: "Activa este skill cuando el usuario solicite explícitamente crear
 
 ## Antes de importar o actualizar una habilidad externa
 
+Para todos los agentes en PRINCIPAL la entrada común es `node tools/flujo-agentes.mjs revisar "ruta-de-la-candidata"`. Consulta `skills/SKILL_FLUJO_ANTIGRAVITY.md`. El comando PowerShell de abajo es otra vía al mismo escáner.
+
 Mantén la candidata fuera de las carpetas activas. Verifica origen, versión y licencia. Sin ejecutar su contenido, revisa la carpeta completa con NVIDIA SkillSpector 2.14.0 desde PowerShell 7 en PRINCIPAL:
 
 ```powershell

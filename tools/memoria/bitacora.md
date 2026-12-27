@@ -4389,3 +4389,10 @@ las cabeceras.
 - Evidencia local tools/evidencias/2026-12-27-integraciones. Context7 resolvió GSAP y matchMedia. El comparador devuelve 0 incluso con FAIL, leer el texto. SkillSpector puede indicar SAFE con alerta HIGH, revisar issues y cobertura. Casos normal y riesgo devolvieron 0 y 2 con el filtro.
 - Error de instalación inicial de Sharp por directorio sin definir. Se aislaron los archivos recién creados y se verificó que desaparecieron del perfil raíz. Usar siempre --prefix explícito y detenerse ante errores.
 - Autoevaluación A1–A10 10/9,5/9,5/10/9,5/9,5/10/10/10/10. PASS independiente 96,7. No se modificaron aplicaciones.
+
+### [2026-12-27] Procedimiento común para agentes de PRINCIPAL
+- Entrada skills/SKILL_FLUJO_ANTIGRAVITY.md. Lanzador local no versionado tools/flujo-agentes.mjs (SHA-256 41624661). Comprobar con node tools/flujo-agentes.mjs estado. Entorno del usuario, permisos de ejecución y conexión para consultas externas necesarios.
+- Context7 4.9.20 comprobado por configuración en Codex, Claude, Antigravity, Hermes y DSH escritorio/web/headless. DSH escritorio usa el paquete local mcp-toolkit, los otros dos perfiles usan su parche. Evitar el registro duplicado. Hermes tiene su propio puntero. Respaldos privados en LOCALAPPDATA/AntigravityTools/respaldo-multimodelo-20261227.
+- Corrección de la entrada anterior. El verificador de Design DNA devuelve 2 en diferencias, JSON por stdout y resumen en stderr. La tubería que se usó al principio ocultó el código real. Se controla ahora desde Node.
+- Evidencias locales tools/evidencias/2026-12-27-integraciones (perfiles.txt, dsh-plugin.txt y prueba-*.txt). Diez casos de terminal, incluido bloqueo de riesgo y no sobrescritura. Comprobados conectores y registros, no conversaciones de modelos. El CLI de DSH no incluye el host de escritorio y el perfil web avisa sobre dos ajustes previos de interfaz. Verificado el cliente MCP de los tres perfiles por separado.
+- A1–A10 10/9,5/9,5/10/9,5/9,5/10/10/10/10. PASS independiente 97,8.

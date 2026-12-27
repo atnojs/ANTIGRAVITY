@@ -39,11 +39,12 @@ if ($LASTEXITCODE -ne 0) { throw 'No se pudo medir la referencia' }
 $datos | ConvertFrom-Json -ErrorAction Stop | Out-Null
 $datos | Set-Content -LiteralPath $medida -Encoding utf8
 # Tras implementar y capturar
-$resultado = node "$dna\verify.mjs" $captura $medida
-if ($LASTEXITCODE -ne 0 -or !$resultado) { throw 'Comparación no disponible' }
-$resultado
-if (($resultado -join "`n") -notmatch '(?m)^PASS\b') { Write-Warning 'Revisar desviaciones de paleta' }
+node tools/flujo-agentes.mjs comparar $captura $medida
+if ($LASTEXITCODE -eq 2) { Write-Warning 'Revisar desviaciones de paleta' }
+elseif ($LASTEXITCODE -ne 0) { throw 'Comparación no disponible' }
 ```
+
+Sin PowerShell usa también `node tools/flujo-agentes.mjs medir referencia.png medida.json`. Si falta el lanzador, el verificador original escribe JSON en stdout (campo booleano `pass`) y el resumen en stderr. Comprueba el JSON y el código de salida del proceso directamente, sin canalizarlo a otro programa.
 
 Junto a medida.json guarda perfil.json con viewport, tipografía, espaciado, radios, efectos y una lista de colores con valor observado, token de marca y motivo del cambio. Identifica estimaciones y contrasta con CSS si está disponible. Conserva solo perfiles reutilizables autorizados. Revisa diferencias de color y cobertura, justificando adaptaciones a hoola. Un resultado favorable no valida composición, accesibilidad ni interacción. Si falta el medidor, documenta el límite y aplica la comparación visual habitual.
 
