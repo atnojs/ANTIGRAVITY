@@ -3,6 +3,14 @@
 Foto fechada de qué está publicado. **Sirve para cazar el clásico "arreglado en local y
 sin desplegar"**, no para certificar que cada app funciona.
 
+## [2026-12-27] Descargas — Facebook y worker 1.4
+
+- **Publicado:** `main` = `origin/main` = `2bcc28c2` (`feat(descargas): añadir descarga desde Facebook`); 6 archivos: `apps/descargas/index.html`, `api.php`, `app.20261227a.js`, `tools/descargador/worker.mjs`, `LEEME.md` y `facebook-LEEME.md`.
+- **Servido:** `https://atnojs.es/apps/descargas/index.html` (consulta con `?cb=` nuevo) sirve `app.20261227a.js` y `data-fuente="facebook"`; el JS servido tiene SHA-256 `770FA17E…E8306` idéntico al local; `api.php?action=health` = **1.4.0**; worker real **1.4** con `yt-dlp 2026.08.19` y heartbeat. El CSS sigue siendo `app.20261121d.css`.
+- **Comprobado:** gate independiente **96,6**; 23/23 flujo real, 6/6 audio, 15/15 API y 10/10 argumentos del worker en copia; MP4/MP3 reales; backup previo en `D:\Copias\ANTIGRAVITY\2026-12-27-descargas-facebook\descargas-original-1.3.0-20261227.zip`; `git log origin/main..HEAD` vacío.
+- **Límite:** la contraseña de acceso local devuelve 403 en producción; la UI autenticada de producción no se pudo recorrer con esa credencial, pero HTML/JS/API y heartbeat del worker se comprobaron en la URL real. La copia local sí se recorrió entera.
+- **Extra:** instalado el bundle local de DSH `@local/image-wheel-zoom` (zoom con rueda para capturas); ver `decisiones.md` 2026-12-27.
+
 ## [2026-12-21] TrickVault — cabecera compacta centrada y CTA protagonista
 
 - **Publicado:** `main` = `origin/main` = `87a6f832` (app; commits `f29dc090` + `87a6f832` sobre `452cb220`).

@@ -5,6 +5,15 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2026-12-27 (2) — `apps/descargas`: Facebook, publicación 1.4.0 y zoom de capturas en DSH
+
+- **Petición:** añadir Facebook a Descargas; tras verificar en copia aislada, Antonio aprobó el traslado («sí») y pidió que las capturas se puedan ampliar con la rueda del ratón y guardarlo en memoria.
+- **Cambio publicado:** copia aislada con app 1.4.0, JS nuevo `app.20261227a.js`, `api.php` con detección de `facebook.com`/`fb.com`/`fb.watch`/`fb.me`, worker 1.4 con Facebook como red social de fichero único y cookies opcionales `facebook_cookies`/`facebook_browser`, y guía `facebook-LEEME.md`. Se conserva el JS antiguo para caché; CSS sin cambios.
+- **Gate:** PASS independiente **96,6** (autor 96,5; 0 defectos del encargo). Flujo real en Chrome 159 con PHP 8.3.37 y worker aislado: 23/23; MP3 6/6; API 15/15 del verificador; argumentos de worker 10/10; axe 0; Lighthouse escritorio 100/100/100/60 y móvil 94–95/100/100/60 (SEO 60 por `noindex` deliberado). MP4 5.388.007 B y MP3 1.051.300 B descargados y decodificados con ffmpeg. Evidencias: `tools/evidencias/2026-12-27-descargas-facebook/`.
+- **Publicación:** aprobación expresa; respaldo previo verificado en `D:\Copias\ANTIGRAVITY\2026-12-27-descargas-facebook\descargas-original-1.3.0-20261227.zip`; seis archivos copiados; commit aislado **`2bcc28c2`** (`feat(descargas): añadir descarga desde Facebook`), push a `main`; `HEAD = origin/main`; producción sirve `index.html` con `app.20261227a.js` y `data-fuente="facebook"`, JS con SHA-256 idéntico al local, `api.php?action=health` = **1.4.0** y worker real **1.4** con heartbeat. El worker real se reinició dejando que su supervisor (`iniciar-worker.vbs`) lo relanzara. No se pudo autenticar la UI de producción con la contraseña local (403); el flujo autenticado se verificó en la copia local.
+- **Zoom de capturas:** el `ImageLightbox` de DSH no tenía zoom. Se creó e instaló el bundle local `@local/image-wheel-zoom` en `E:\herramientas\dsh-bundles\image-wheel-zoom` (perfil `desktop`): rueda 1×–8× anclada al cursor, arrastre, doble clic a 100 %; la vista previa lateral de imágenes de DSH recibe la rueda normal como zoom. Prueba en Chrome con la misma estructura del visor: 9/9 PASS (`tools/evidencias/2026-12-27-capturas-zoom/resultados-plugin.json`). La verificación visual en la ventana real de DSH quedó pendiente de permiso CUA (la solicitud expiró); la instalación quedó `application: applied` y el bundle activo.
+- **Memoria:** regla activa añadida a `MEMORIA.md` y `decisiones.md`; receta de PHP local con límites de subida en `recetas.md`; errores de fixture en `errores.md`.
+
 ## 2026-12-27 — `apps/enlaces_varios`: favorito de un clic en lectura, sin contraseña
 
 - **Petición:** «edita esta app: apps/enlaces_varios/ quiero poder añadir enlaces a favoritos sin entrar en el modo de edición»; aclarado después: «quiero clicar y que el enlace ya esté en favoritos… sin poner contraseñas». La versión intermedia con desbloqueo por contraseña se descartó.

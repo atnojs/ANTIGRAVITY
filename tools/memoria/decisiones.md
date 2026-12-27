@@ -1,3 +1,11 @@
+## 2026-12-27 — Capturas ampliables con la rueda del ratón (apps y visor de DSH)
+
+- **Decisión:** toda captura o imagen que se enseñe a Antonio debe poder abrirse en un visor que permita ampliar y reducir con la rueda del ratón (1×–8×, anclado al cursor), arrastrar para moverse y volver al 100 % con doble clic o reduciendo al mínimo. No se entregan capturas que solo se vean a un tamaño fijo sin posibilidad de ampliarlas.
+- **Por qué:** petición expresa de Antonio (2026-12-27): «cuando entro a ver las capturas se ven a medias porque no se pueden ampliar. quiero poder aumentar sus tamaños con el scroll del ratón. añádelo a tu memoria».
+- **Implementación:** en apps/webs se mantiene el visor canónico con `lightbox-zoom.js` (rueda, arrastre, pellizco, reset). En el visor de imágenes de DSH (`ImageLightbox` de `dsh-client-ui-primitives`, sin zoom) se instaló el plugin local `@local/image-wheel-zoom`; también convierte la rueda normal en zoom en la vista previa lateral de imágenes. Fuente y README: `E:\herramientas\dsh-bundles\image-wheel-zoom`. El plugin está enlazado en el perfil `desktop` y activo en `list_bundles`.
+- **Verificación:** prueba propia en Chrome real sobre la misma estructura del visor: 9/9 PASS (rueda, límites, arrastre, doble clic, reenvío a la vista lateral y limpieza); `plugin_manager install_bundle` devolvió `application: applied`. La comprobación visual en la ventana abierta de DSH quedó pendiente porque el permiso de control CUA no se concedió; si no se ve al instante, recargar la ventana (Ctrl+R).
+- **Consecuencia:** antes de entregar capturas, comprobar que el visor aplicable tiene zoom con rueda. Si una app no lo tiene, añadirlo antes de presentar la captura; si se entregan en el chat, usar el plugin de DSH o un visor HTML equivalente.
+
 ## 2026-12-27 — Enlaces varios: favorito público de un clic, sin contraseña
 
 - **Decisión:** en `apps/enlaces_varios`, la estrella de favorito está visible en lectura y un clic guarda o quita el favorito vía `api.php?action=favorite` sin login, sin modal y sin modo edición. `favorite` es pública y solo toca `favorite` de un vídeo existente (y su carpeta si sale de Favoritos); `save`, `cover` y `upload_thumb` siguen exigiendo sesión de edición.

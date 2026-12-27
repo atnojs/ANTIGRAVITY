@@ -3,6 +3,34 @@
 Comandos que **funcionan aquí** (probados). Si uno deja de funcionar, se anota en
 `errores.md` y se actualiza esta lista.
 
+## Probar Descargas en copia aislada con PHP, worker y subidas grandes
+
+El worker envía trozos de 16 MiB (`chunk_mb`), así que el PHP embebido de la copia
+debe arrancar con límites de subida holgados; por defecto trae 2 MiB y responde 400
+en `upload_chunk`:
+
+```powershell
+$env:PW_ACCESS='contraseña-de-prueba'
+& 'E:\herramientas\php-8.3.37\php.exe' -d upload_max_filesize=64M -d post_max_size=80M `
+  -S 127.0.0.1:8141 -t 'E:\ruta\fixture-root'
+```
+
+Comprobar `api.php?action=health` (versión y `limits.upload_max_filesize`) y arrancar
+un worker aparte con `DESCARGAS_WORKER_CONFIG` apuntando a la copia y puerto local
+distinto de 8125. El worker real se reinicia dejando que `iniciar-worker.vbs` lo
+relance (10 s): no matar el supervisor. Evidencia:
+`tools/evidencias/2026-12-27-descargas-facebook/`.
+
+## DSH: ampliar capturas con la rueda del ratón
+
+Plugin local `@local/image-wheel-zoom`: fuente en
+`E:\herramientas\dsh-bundles\image-wheel-zoom`, instalado y activo en el perfil
+`desktop` (enlace en `E:\dsh\profiles\desktop\node_modules\@local`). Probarlo en
+Chrome con `node tools\evidencias\2026-12-27-capturas-zoom\probar-plugin.cjs`.
+Si se cambia el cliente, `plugin_manager`/HMR lo recarga; si la ventana abierta no
+lo aplica, recargar con Ctrl+R. La copia de seguridad de las capturas entregadas
+sigue en `D:\Descargas`.
+
 ## Reiniciar el worker de Flow Studio y límite de tiempo por imagen
 
 El worker instalado vive **fuera del repo**, en `E:\herramientas\google-flow\flow_studio_worker.py`

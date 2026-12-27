@@ -1,3 +1,18 @@
+## 2026-12-27 (2) — El fixture local de Descargas devolvía 400 al subir un fichero
+
+- **Síntoma:** al pulsar «Traer a la web», el worker de la copia aislada recibía `HTTP 400` en `upload_chunk` y no terminaba la subida; la descarga por API daba 404 y el historial no se actualizaba.
+- **Causa:** el servidor PHP embebido de pruebas arrancaba con los valores por defecto de `upload_max_filesize` (2 MB) y `post_max_size` (8 MB), pero el worker enviaba un trozo de 16 MiB. En producción el límite es 2048 MB. La API respondía 400 porque PHP descartaba el fichero antes de llegar al handler.
+- **Solución:** reiniciar el servidor local de la copia con `-d upload_max_filesize=64M -d post_max_size=80M` (o valores equivalentes superiores al trozo). No cambiar el chunk del worker para pruebas de producción. Tras reiniciar, la subida, la descarga por API y el SHA-256 coincidente pasaron.
+- **Regla:** en copias aisladas de Descargas, comprobar `api.php?action=health` y el límite de subida antes de probar transferencias grandes; no interpretar un 400 del servidor de pruebas como fallo de la app.
+- **Verificación:** `tools/evidencias/2026-12-27-descargas-facebook/resultados-candidato.json` (23/23) y `EVIDENCIA.md`.
+
+## 2026-12-27 (1) — La prueba de audio falló al escribir `.info.json` por una ruta larga
+
+- **Síntoma:** un reel de Facebook con un título largo descargaba el audio, pero el worker fallaba antes de convertir con `ERROR: Cannot write video metadata to JSON file ...`.
+- **Causa:** el fixture de pruebas está en una ruta profunda de Windows y la plantilla de yt-dlp añadía un título largo + `.info.json`, superando `MAX_PATH`. No era un fallo del código ni de Facebook; la carpeta real de producción (`D:\Descargas Y, I y T`) es corta.
+- **Solución:** para la prueba aislada de audio se usó el vídeo público de título corto; el MP3 se generó y decodificó correctamente. No se cambió el nombre de la carpeta real.
+- **Regla:** los fixtures de Descargas con títulos largos deben usar una carpeta corta o un enlace de título corto; no confundir el límite de ruta del banco con un fallo de yt-dlp.
+
 ## 2026-12-19 (1) — Favoritos de TrickVault no se podía ordenar arrastrando
 
 - **Síntoma:** en modo edición, arrastrar una tarjeta dentro de «Favoritos» no cambiaba el orden; en las demás carpetas sí. En Favoritos tampoco aparecía la pista de arrastre.

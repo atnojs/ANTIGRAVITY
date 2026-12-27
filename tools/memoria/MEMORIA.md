@@ -1,5 +1,7 @@
 # MEMORIA del proyecto Antigravity
 
+> **Regla activa (2026-12-27):** toda captura o imagen que se enseñe al usuario debe poder abrirse en un visor que se amplíe con la **rueda del ratón** (1×–8× anclado al cursor), se arrastre para moverse y vuelva al 100 % con doble clic o al reducir al mínimo. En apps/webs se usa `lightbox-zoom.js`; en el visor de capturas de DSH está el plugin local `@local/image-wheel-zoom` (`E:\herramientas\dsh-bundles\image-wheel-zoom`, perfil `desktop`). No entregar capturas solo como miniaturas estáticas sin zoom.
+
 Memoria operativa del agente. Existe porque **entre sesiones no recuerdo nada**: lo que
 no esté aquí escrito, no existe para la siguiente sesión (ni para la misma en otro PC).
 
