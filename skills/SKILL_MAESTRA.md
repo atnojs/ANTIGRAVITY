@@ -1,11 +1,13 @@
 ---
 name: maestra-produccion-antigravity
-description: Protocolo central para crear, editar y validar archivos, aplicaciones y webs de Antigravity con calidad de producción. Usar siempre que se genere o modifique un archivo, una interfaz o un proyecto completo.
+description: Protocolo central para crear, editar y validar archivos, aplicaciones y webs de Antigravity con calidad de producción. Usar siempre que se genere o modifique un archivo, una interfaz o un proyecto completo. Toda edición de app o web existente se realiza en copia según SKILL_EDICION_EN_COPIA.md.
 ---
 
 # Skill maestra de producción Antigravity
 
-Entregar resultados completos, funcionales, seguros y visualmente cuidados desde la primera versión. Aplicar esta skill de forma autosuficiente: no depender de otras skills para crear o editar archivos, apps o webs.
+Antes de editar una app o web existente aplica `skills/SKILL_EDICION_EN_COPIA.md`. Trabaja solo en la copia aislada y presenta su URL. Las comprobaciones de producción y la actualización del original requieren aprobación expresa de Antonio y respaldo previo. La edición directa solo procede por petición expresa suya y mantiene el respaldo.
+
+Entregar resultados completos, funcionales, seguros y visualmente cuidados desde la primera versión. Aplicar esta ficha junto con las reglas de edición en copia, calidad y publicación.
 
 ## Gate obligatorio `autocalidad-90`
 
@@ -566,7 +568,7 @@ El procedimiento exacto de commit aislado, push y comprobación del despliegue e
 2. Añadir a Git únicamente los archivos del encargo.
 3. Crear un commit descriptivo.
 4. Sincronizar de forma segura con la rama de despliegue, preservando cambios ajenos.
-5. Hacer push. El push es obligatorio porque activa el despliegue de Hostinger.
+5. Hacer push solo para la publicación autorizada. El despliegue de Hostinger exige comprobar antes el alcance. Una copia local pendiente de aprobación queda exenta de esta fase de publicación.
 6. Esperar la publicación y confirmar que no se está viendo una caché antigua.
 7. Abrir la URL real en Chrome y recorrer el flujo visible con `verificacion-playwright` (Playwright CLI): clics, navegación, formularios, API, loader, resultado, historial, recarga, errores y responsive.
 8. Revisar consola y red cuando algo falle.

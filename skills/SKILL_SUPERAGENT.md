@@ -5,6 +5,8 @@ description: "Actívala cuando llegue trabajo por GitHub (issue, comentario o PR
 
 # Superagente en el flujo de Antigravity
 
+En ediciones de apps o webs aplica `skills/SKILL_EDICION_EN_COPIA.md`. El checkout aislado del ticket puede alojar la copia si también aísla datos y servicios. El PR sigue en borrador, sin merge. La validación técnica no sustituye la aprobación expresa de Antonio para actualizar el original. Si el alcance impide facilitar la vista previa, informa del bloqueo.
+
 ## Qué es
 
 `dsh-superagent` (`github.com/deepseek-ai/dsh-superagent-prototype`, MIT) es el prototipo con el

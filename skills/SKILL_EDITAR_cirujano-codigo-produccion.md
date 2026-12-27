@@ -5,6 +5,8 @@ description: "Activa este skill para aplicar correcciones de errores, añadir ca
 
 # Cirujano de Código y UX de Producción
 
+**Antes de escribir**, aplica `skills/SKILL_EDICION_EN_COPIA.md`. En cualquier app o web existente, `target_file` apunta a la copia aislada durante el desarrollo y las correcciones. Facilita la URL de pruebas. Para modificar el original exige aprobación expresa de Antonio de esa versión y respaldo previo, salvo su instrucción expresa de editar directamente, que mantiene el respaldo.
+
 ## Objetivo
 
 Aplicar correcciones, mejoras o refactorizaciones sobre archivos existentes de forma no destructiva, preservando el código funcional y modificando solo los bloques necesarios.
@@ -163,7 +165,9 @@ Si la edición afecta estructura HTML, estilos CSS o lógica de interacción, ej
 
 > Para ediciones menores (fix de bug puntual, cambio de texto), esta auditoría es opcional.
 
-### Paso 8: Sincronización con GitHub (OBLIGATORIO)
+### Paso 8: Sincronización con GitHub para una publicación autorizada
+
+Si la copia se prueba en local, presenta su URL y espera la decisión de Antonio. Si se publica una vista previa, limita este paso a la copia aislada. Para actualizar el original aplica primero el control de aprobación y respaldo.
 
 Aplica la skill **`publicar-git`** (`skills/SKILL_GIT_PUBLICAR.md`): commit aislado por rutas
 explícitas, push a `main` y verificación del despliegue. Nunca `git add .`, `git add -A`,

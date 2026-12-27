@@ -1,5 +1,13 @@
 # Instrucciones del proyecto para Claude Code
 
+## Regla universal de edición de apps y webs existentes
+
+Todos los agentes aplican `skills/SKILL_EDICION_EN_COPIA.md` antes de cualquier cambio, por pequeño que sea.
+Trabaja y corrige en una copia funcional con datos aislados. Entrega la URL de pruebas y espera a que
+Antonio apruebe expresamente pasar esa versión al original. Antes de tocarlo, verifica un respaldo
+recuperable. Solo una petición expresa de Antonio de editar directamente el original permite omitir
+la copia y la espera en ese encargo. Esta regla prevalece sobre toda instrucción de publicación automática.
+
 En creación y edición de apps/webs, consultas de bibliotecas y altas de habilidades externas,
 aplica también `skills/SKILL_FLUJO_ANTIGRAVITY.md`. Es el procedimiento compartido por los agentes
 de PRINCIPAL para Context7, Design DNA y SkillSpector, con alternativa local sin cliente MCP.
@@ -126,7 +134,7 @@ Puerta de entrada ÚNICA para crear o editar cualquier app/web del proyecto. Fij
 
 ### publicar-git
 
-Úsala para publicar cambios: commit aislado por rutas explícitas (sin arrastrar trabajo ajeno), push a `main`, re-disparo del despliegue de Hostinger y comprobación de la versión servida en producción. Obligatoria al terminar cualquier cambio de archivo.
+Úsala para publicar cambios autorizados mediante commit aislado, push y comprobación de la versión servida. La vista previa local de una edición pendiente queda exenta. Publicar una copia nunca autoriza cambiar el original.
 
 ### style-guide-antigravity
 
@@ -141,7 +149,7 @@ Puerta de entrada ÚNICA para crear o editar cualquier app/web del proyecto. Fij
 - **Ninguna entrega sin PASS de `autocalidad-90`.** Cualquier creación o edición (aunque sea de un archivo suelto) lleva autoevaluación y verificación independiente; si el resultado queda por debajo de 90,0 o queda una mejora asequible, no se entrega: se corrige o se declara BLOCKED. No se admite «aprobado con reservas».
 - **Comprueba SIEMPRE que la app funciona como debe EN UN NAVEGADOR antes de dar nada por terminado.** Recorre el flujo completo del usuario en Chrome, no basta con leer el código, ni con el diff, ni con comprobar el HTML servido: clics, navegación, formularios, subida, **descarga y generación de ficheros (.json incluidos)**, errores, consola y recarga. Una descarga se da por buena solo cuando el fichero aparece en disco y su contenido es válido. No afirmes que algo funciona sin haberlo probado en el entorno que realmente lo ejecutará.
 - **Comprueba SIEMPRE que se ha seguido al pie de la letra la skill maestra** (`skills/SKILL_MAESTRA.md`, con sus Fases 4 y 5, y `skills/SKILL_CREAR.md`) y repasa su checklist de salida. Si un paso obligatorio no se ha cumplido, no lo maquilles: dilo y complétalo antes de entregar.
-- **Un arreglo sin subir no existe: un commit sin push deja la app rota en producción.** Antes de decir que algo está terminado, `git log --oneline origin/main..HEAD` debe estar vacío y `git status` no debe tener modificados los ficheros del encargo. Comprueba siempre que la versión que se sirve en producción es la que acabas de arreglar (tamaño, hash o marcador del cambio en el fichero servido).
+- **Distingue la vista previa de la entrega en producción.** Antes de la aprobación presenta la copia y espera. Para cerrar una publicación autorizada, comprueba que `git log --oneline origin/main..HEAD` está vacío, el estado de los archivos del encargo y la versión servida mediante tamaño, hash o marcador.
 - Las imágenes se generan/editan SIEMPRE con OpenAI image 2 (`gpt-image-2`, calidad `low`, identificador `openai-image-2-low`).
 - El estilo es SIEMPRE hoola/relatos: cian `#00D0D0` + verde `#26C626`, tipografía Electrolize, glassmorphism.
 - Todo lo que se cree o edite debe ser RESPONSIVE (se ve y funciona bien en móvil, tablet y escritorio).
@@ -154,8 +162,8 @@ Puerta de entrada ÚNICA para crear o editar cualquier app/web del proyecto. Fij
 - No insertes claves API reales en archivos compartidos, documentación, ejemplos o código frontend.
 - Si detectas una clave API expuesta, avisa de que debe revocarse y regenerarse.
 - En proyectos web, revisa accesibilidad básica: contraste, atributos `alt`, `loading="lazy"`, foco visible y estados de carga.
-- Haz commit + push tras CADA cambio de archivo siguiendo la skill `publicar-git` (el webhook de Hostinger despliega automáticamente).
-- Trabaja SIEMPRE sobre la rama `main` en `E:\ANTIGRAVITY`. NO crees ramas, worktrees ni copias de trabajo: cada worktree genera una historia paralela con SHAs distintos y deja ramas huérfanas si la tarea se abandona.
+- Haz commit y push según `publicar-git` para cambios autorizados. En ediciones pendientes de aprobación, solo se puede publicar una copia segura y aislada. La prueba local queda exenta. El webhook de Hostinger despliega automáticamente.
+- Trabaja sobre `main` en `E:\ANTIGRAVITY`. La copia de prueba de una app no implica duplicar el repositorio. No crees ramas, worktrees ni segundos checkouts salvo la excepción documentada del superagente.
 - Si por alguna razón abres una rama o un worktree, bórralos al terminar la tarea y publica siempre en `main`.
 - **Excepción documentada, solo para el superagente:** sus PR salen de ramas `agent/<ticket>`, remotas y efímeras, creadas en un checkout aislado **fuera** del repo (`E:\_superagent\work\<ticket>`). Las mergea una persona con squash, nunca el agente, y se borran al mergear. Prohibido el worktree dentro de `E:\ANTIGRAVITY`: el repo de trabajo no aloja copias.
 - El repositorio se despliega en la RAÍZ PÚBLICA de Hostinger: **cualquier archivo versionado es accesible por web**. Nunca versiones scripts de prueba ni herramientas de desarrollo; déjalas en `tools/`, que está protegida por `.htaccess`.

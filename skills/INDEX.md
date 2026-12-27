@@ -1,5 +1,9 @@
 # Índice de skills — ANTIGRAVITY
 
+**Antes de editar cualquier app o web existente**, carga [edición en copia](SKILL_EDICION_EN_COPIA.md).
+Exige copia aislada, URL de pruebas, aprobación expresa de Antonio y respaldo antes de actualizar el original.
+Prevalece sobre la publicación automática. Solo Antonio puede indicar edición directa para ese encargo.
+
 **Común a todos los agentes.** Para crear o editar apps/webs, resolver dudas de API o revisar
 habilidades de terceros, carga [flujo-antigravity](SKILL_FLUJO_ANTIGRAVITY.md). Incluye Context7,
 Design DNA y SkillSpector desde la terminal de PRINCIPAL.

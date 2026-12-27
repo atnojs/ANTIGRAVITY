@@ -5,6 +5,8 @@ description: "Meta-skill que orquesta la creación completa de apps/webs premium
 
 # CREAR — Orquestador de Apps Premium
 
+Si el encargo afecta a una app o web existente, incluso mediante dependencias compartidas, aplica primero `skills/SKILL_EDICION_EN_COPIA.md`. Trabaja sobre la copia aislada hasta la aprobación expresa de Antonio. El despliegue automático no autoriza cambiar el original.
+
 ## Objetivo
 
 Actuar como Director de Producto que coordina las skills especializadas para garantizar un resultado **Premium** en cada app creada.

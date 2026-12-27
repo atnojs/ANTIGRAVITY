@@ -1,5 +1,10 @@
 # AGENTS.md — instrucciones para agentes en este repositorio
 
+**Toda edición de una app o web existente se hace en copia aislada.** Aplica
+`skills/SKILL_EDICION_EN_COPIA.md` antes de escribir. Enseña la URL de pruebas y espera
+aprobación expresa de Antonio para actualizar el original. Respalda antes de modificarlo.
+Esto prevalece sobre el push automático. Solo Antonio puede pedir edición directa para ese encargo.
+
 Para crear o editar apps y webs, consultar APIs o incorporar habilidades externas, aplica
 `skills/SKILL_FLUJO_ANTIGRAVITY.md` junto a las reglas de abajo. Incluye la vía de terminal
 para Context7, Design DNA y SkillSpector cuando el agente carezca de integración directa.
