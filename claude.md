@@ -1,5 +1,9 @@
 # Instrucciones del proyecto para Claude Code
 
+En creación y edición de apps/webs, consultas de bibliotecas y altas de habilidades externas,
+aplica también `skills/SKILL_FLUJO_ANTIGRAVITY.md`. Es el procedimiento compartido por los agentes
+de PRINCIPAL para Context7, Design DNA y SkillSpector, con alternativa local sin cliente MCP.
+
 ## Reglas fijas del usuario (2026-10-25)
 
 1. **Buscar siempre en el PC de red.** Si el usuario pide buscar algo «en el PC» (o

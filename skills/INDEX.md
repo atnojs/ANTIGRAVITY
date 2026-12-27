@@ -1,5 +1,9 @@
 # Índice de skills — ANTIGRAVITY
 
+**Común a todos los agentes.** Para crear o editar apps/webs, resolver dudas de API o revisar
+habilidades de terceros, carga [flujo-antigravity](SKILL_FLUJO_ANTIGRAVITY.md). Incluye Context7,
+Design DNA y SkillSpector desde la terminal de PRINCIPAL.
+
 **Para qué sirve:** cargar la puerta + la ficha que toca en vez de leer los 28 ficheros (≈290 KB, ≈75k tokens) antes de cada tarea.
 
 **Qué es y qué no es:** este índice está generado desde el `frontmatter` y la estructura de cada `SKILL_*.md` (2026-11-09). Dice **cuál abrir**; no sustituye su contenido. Cuando una skill entra en juego, se lee entera.

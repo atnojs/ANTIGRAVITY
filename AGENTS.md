@@ -1,5 +1,9 @@
 # AGENTS.md — instrucciones para agentes en este repositorio
 
+Para crear o editar apps y webs, consultar APIs o incorporar habilidades externas, aplica
+`skills/SKILL_FLUJO_ANTIGRAVITY.md` junto a las reglas de abajo. Incluye la vía de terminal
+para Context7, Design DNA y SkillSpector cuando el agente carezca de integración directa.
+
 Lo leen los agentes que buscan `AGENTS.md`: Codex, DeepSeek Harness y **los workers del
 superagente**. Las reglas canónicas son las de `claude.md`; esto es el índice de entrada, no una
 copia. Si algo aquí y en `claude.md` discrepa, manda `claude.md` y se corrige este fichero.
