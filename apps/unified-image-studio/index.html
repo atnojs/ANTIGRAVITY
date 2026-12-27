@@ -1127,7 +1127,7 @@
 <input type="file" id="projectInput" accept=".json,application/json" hidden />
 
 <script src="../_shared/model-gate.pw.20261128.js?v=20261129"></script>
-<script type="module" src="assets/js/app.20261205b.js?v=20261226queue1"></script>
+<script type="module" src="assets/js/app.20261205b.js?v=click27"></script>
 <script src="lightbox-zoom.20261026.js" defer></script>
 <script src="/apps/_shared/password-eye.js?v=20261025b" defer></script>
 <dialog id="flowStudio" aria-label="Flow Studio">
@@ -1143,10 +1143,10 @@
   <p id="objectInfo" role="status"></p>
   <div class="object-options">
 
-    <label>Herramienta<select id="objectTool"><option value="pick">Señalar objeto</option><option value="add">Añadir al borde</option><option value="remove">Quitar del borde</option></select></label>
+    <label>Herramienta<select id="objectTool"><option value="pick">Señalar objeto</option><option value="add">Pintar selección</option><option value="remove">Quitar del borde</option></select></label>
     <label>Radio del pincel<input id="objectBrush" type="range" min="1" max="32" value="4"></label>
   </div>
-  <p class="field-note">Toca la parte que quieres editar. MobileSAM usa ese punto y la máscara, sin interpretar el texto. Se muestra la capa elegida sobre las inferiores visibles. Solo podrás editar píxeles de la capa elegida dentro de la máscara.</p>
+  <p class="field-note">Toca la parte que quieres editar. MobileSAM usa ese punto y la máscara, sin interpretar el texto. Ves todas las capas visibles. Al detectar, el amarillo indica dónde puedes tocar y el cian lo seleccionado. Solo podrás editar píxeles de la capa elegida dentro de la máscara.</p>
   <div class="btn-row">
     <button class="btn btn-ghost" id="objectCancel">Cancelar</button>
     <button class="btn btn-ghost" id="objectReset">Restablecer</button>

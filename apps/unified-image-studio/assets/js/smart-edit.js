@@ -109,7 +109,7 @@ function reviewObject(zone,number,source,sendCodex,result=null){
   }
   function failed(){
     clearTimeout(timer);worker?.terminate();worker=null;pending=false;
-    reset();
+    draw();
     info.textContent='No se pudo ejecutar MobileSAM. Vuelve a tocar el objeto o cancela. No se ha enviado nada.';
   }
   function detect(px,py){
@@ -134,13 +134,15 @@ function reviewObject(zone,number,source,sendCodex,result=null){
         if(data?.length!==1024*1024)return failed();
         pending=false;
         if(data[iy(py)*1024+ix(px)]){
+          selected.fill(0);
           for(let row=top;row<bottom;row++)for(let col=left;col<right;col++){
             const i=row*w+col;
             selected[i]=limit[i*4+3] && data[iy(row)*1024+ix(col)]?1:0;
           }
         }
         draw();
-        if(accept.disabled && !selected.includes(1))info.textContent='No se identificó la parte señalada. Toca otro punto o ajusta la máscara.';
+        if(!data[iy(py)*1024+ix(px)] && selected.includes(1))info.textContent='No se identificó el nuevo punto. Se conserva la selección en cian.';
+        else if(accept.disabled && !selected.includes(1))info.textContent='No se identificó la parte señalada. Toca otro punto o ajusta la máscara.';
       };
       worker.postMessage({rgba,box:[(ox+left)*scale,(oy+top)*scale,(ox+right)*scale,(oy+bottom)*scale],point:[ix(px),iy(py)]},[rgba.buffer]);
     }catch{failed();}
@@ -151,8 +153,11 @@ function reviewObject(zone,number,source,sendCodex,result=null){
     let count=0;
     for(let i=0;i<selected.length;i++){
       const k=i*4;
-      overlay.data[k+1]=227;overlay.data[k+2]=255;
-      overlay.data[k+3]=selected[i]?145:0;
+      const allowed=limit[k+3]>0;
+      overlay.data[k]=selected[i]?0:allowed?255:8;
+      overlay.data[k+1]=selected[i]?227:allowed?196:16;
+      overlay.data[k+2]=selected[i]?255:allowed?24:35;
+      overlay.data[k+3]=selected[i]?145:result?0:allowed?78:172;
       if(selected[i])count++;
     }
     ctx.putImageData(image,0,0);
@@ -169,16 +174,21 @@ function reviewObject(zone,number,source,sendCodex,result=null){
       return;
     }
     info.textContent=count?'Solo se editará lo marcado en cian. Revisa el contorno.':
-      zone.guided?'Toca el detalle que quieres editar. Para objetos grandes, cancela y pinta una máscara.':'Toca el objeto dentro de la máscara para detectarlo.';
+      zone.guided?'Toca el detalle que quieres editar. Para objetos grandes, cancela y pinta una máscara.':'Toca el objeto en amarillo o usa Pintar selección para marcarlo a mano.';
   }
   function point(e){
     const r=view.getBoundingClientRect();
     const px=Math.floor((e.clientX-r.left)*w/r.width),py=Math.floor((e.clientY-r.top)*h/r.height);
     if(px<0||py<0||px>=w||py>=h)return;
     if(tool.value==='pick'){
-      reset();
-      if(!limit[4*(py*w+px)+3])info.textContent='El punto queda fuera de la máscara o de la capa. Elige otro.';
-      else detect(px,py);
+      const k=4*(py*w+px)+3;
+      if(!limit[k]){
+        info.textContent=!alpha[k]
+          ?'Aquí la capa elegida es transparente. Toca el amarillo o cancela y elige la capa que contiene el objeto.'
+          :'Aquí no hay máscara. Toca el amarillo o cancela y pinta también el interior del objeto.';
+        return;
+      }
+      detect(px,py);
       return;
     }
     const radius=Number($('objectBrush').value);
@@ -197,7 +207,7 @@ function reviewObject(zone,number,source,sendCodex,result=null){
     draw();
   }
   view.onpointerdown=e=>{
-    if(pending || (!result && tool.value!=='pick' && accept.disabled && !selected.includes(1)))return;
+    if(pending || (!result && tool.value==='remove' && accept.disabled && !selected.includes(1)))return;
     previous=null;drag=e.pointerId;view.setPointerCapture(drag);point(e);
   };
   view.onpointermove=e=>{if(e.pointerId===drag && tool.value!=='pick')point(e);};
