@@ -5,6 +5,10 @@ description: "Úsala siempre que haya que publicar cambios en git: commit aislad
 
 # Publicar en git — commit aislado, push a `main` y despliegue en Hostinger
 
+## Control previo obligatorio para apps y webs existentes
+
+Aplica `skills/SKILL_EDICION_EN_COPIA.md` antes de preparar archivos, hacer push, fusionar o activar un despliegue. Esta regla prevalece sobre todas las obligaciones de publicación de esta ficha. Comprueba la versión autorizada, el respaldo y **todos** los cambios salientes, incluidas rutas compartidas y commits anteriores. Si no consta aprobación expresa de Antonio para actualizar el original, solo se permite publicar la copia aislada segura. La vista previa local queda exenta de commit y push. La única excepción es su petición expresa de edición directa para el encargo, con respaldo previo.
+
 ## Qué resuelve
 
 Deja un cambio **publicado y comprobado**: commit que contiene solo los archivos del encargo,
@@ -16,11 +20,10 @@ ver `tools/memoria/recetas.md`), ni resolver merges conflictivos con trabajo aje
 
 ## Reglas que no se negocian
 
-1. **Siempre `main`** en `E:\ANTIGRAVITY`. Nada de ramas, worktrees ni copias de trabajo.
+1. **Siempre `main`** en `E:\ANTIGRAVITY` salvo el flujo específico del superagente. La copia funcional de una app es independiente de un segundo checkout del repositorio, que sigue prohibido.
 2. **Commit por ruta explícita.** Prohibido `git commit -a`, `git commit -am`, `git add .` y
    `git add -A`: escenifican todo el repo y publican trabajo ajeno o a medias.
-3. **El push es obligatorio.** Hostinger despliega al recibir el push en `main`; sin push el
-   cambio no está entregado, aunque el commit exista.
+3. **El push es obligatorio para la entrega autorizada en producción.** Hostinger despliega al recibirlo en `main`. La vista previa local queda exenta.
 4. **No arrastres trabajo ajeno.** El índice (`.git/index`) es del repositorio, no de tu sesión:
    otro agente puede tener cosas preparadas. Commitea con *pathspec* y revisa lo que entra.
 5. **Nada de secretos ni scripts de prueba.** El repo se despliega en la raíz pública de

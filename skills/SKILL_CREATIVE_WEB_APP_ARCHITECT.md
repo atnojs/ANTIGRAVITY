@@ -30,13 +30,15 @@ Actuar como Director Creativo y Arquitecto Frontend capaz de diseñar interfaces
 
 ## ⛔ Regla de Oro 0 — Se copia, no se edita la referencia
 
+Si Antonio quiere modificar una app o web existente, manda `skills/SKILL_EDICION_EN_COPIA.md`. Presenta la URL de la copia aislada y espera autorización expresa para pasar esa versión al original, con respaldo previo. Las reglas siguientes se refieren a un producto distinto usado como referencia.
+
 **La app o web que sirve de referencia NUNCA se modifica.** El encargo es una **COPIA** con el estilo nuevo; la original se queda exactamente como estaba, byte a byte.
 
 1. **Antes de tocar nada**, identifica la ruta exacta de la referencia (`apps/<original>` o URL) y comprueba que su árbol está limpio: `git status --porcelain -- <ruta>` vacío. Anota su commit.
 2. **Crea la copia en una carpeta nueva** (`apps/<original>_<sufijo>`) con un nombre aprobado por el usuario. Prohibido usar la carpeta original como banco de pruebas, renombrar sus archivos, moverlos o borrarlos.
 3. **Trabaja solo dentro de la copia**: HTML propio, CSS/JS nuevos versionados por fecha (`app.20261213a.css`, `app.20261213a.js`) y, si comparte backend con la original, documenta qué endpoints usa y por qué.
 4. **Al terminar, la referencia debe seguir intacta**: `git diff --stat -- apps/<original>` vacío, sin archivos nuevos ni borrados, y la URL de producción sirviendo la versión de siempre. Compruébalo con un `git show`/`diff` real, no de memoria.
-5. **Si descubres que has modificado la referencia**, restáurala desde git antes de continuar, publica la restauración y deja constancia en la memoria. Nunca lo maquilles.
+5. Si detectas cambios accidentales, detente, distingue los propios de los ajenos y revierte únicamente los propios sin sobrescribir trabajo ni datos recientes. Comprueba el resultado e informa de la incidencia.
 6. La copia es la que se rediseña, se verifica y se enseña. La original solo se lee.
 
 

@@ -4396,3 +4396,8 @@ las cabeceras.
 - Corrección de la entrada anterior. El verificador de Design DNA devuelve 2 en diferencias, JSON por stdout y resumen en stderr. La tubería que se usó al principio ocultó el código real. Se controla ahora desde Node.
 - Evidencias locales tools/evidencias/2026-12-27-integraciones (perfiles.txt, dsh-plugin.txt y prueba-*.txt). Diez casos de terminal, incluido bloqueo de riesgo y no sobrescritura. Comprobados conectores y registros, no conversaciones de modelos. El CLI de DSH no incluye el host de escritorio y el perfil web avisa sobre dos ajustes previos de interfaz. Verificado el cliente MCP de los tres perfiles por separado.
 - A1–A10 10/9,5/9,5/10/9,5/9,5/10/10/10/10. PASS independiente 97,8.
+
+### [2026-12-27] Edición en copia para todas las apps y webs existentes
+- Norma en skills/SKILL_EDICION_EN_COPIA.md. Prevalece sobre el despliegue automático. Antes de reanudar, identificar la copia, versión y estado de aprobación del encargo.
+- Verificadas las diez referencias, los accesos de agentes y la coincidencia del diff parcial con el ensayo. Ninguna aplicación editada. Control documental, sin bloqueo técnico de Git.
+- Autoevaluación A1–A10 10/10/9,5/10/9,5/10/10/10/10/10. PASS independiente 98,1 sobre 795FF4D3.

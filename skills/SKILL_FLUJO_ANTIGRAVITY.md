@@ -5,6 +5,8 @@ description: Al crear o editar apps y webs en ANTIGRAVITY, resolver consultas de
 
 # Herramientas comunes de desarrollo
 
+Para cualquier edición de app o web existente, aplica primero `skills/SKILL_EDICION_EN_COPIA.md`. Usa las herramientas sobre la copia aislada. Espera la aprobación expresa de Antonio para trasladar la versión probada al original y verifica antes el respaldo. Solo su petición expresa de edición directa permite omitir la copia y la espera.
+
 Activa solo el paso que corresponda al encargo. Lee antes las reglas de AGENTS.md, claude.md, skills/INDEX.md y tools/memoria/MEMORIA.md. Este procedimiento complementa las fichas de creación, edición, calidad y publicación.
 
 ## Alcance y comprobación
