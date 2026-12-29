@@ -1,0 +1,38 @@
+@media screen{
+.bar{flex-wrap:wrap;padding-block:10px}
+[data-ag-selector]{margin-left:auto}
+html[data-ag-tema]{
+ --ink:var(--ag-ink);--muted:var(--ag-muted);--cyan:var(--ag-accent);
+ --line:var(--ag-line);--radius:var(--ag-radio);--glass:var(--ag-panel);
+ --font:"Segoe UI",system-ui,sans-serif;
+}
+[data-ag-tema] body{isolation:isolate;background:var(--ag-bg) fixed}
+[data-ag-tema] body::before,[data-ag-tema] body::after{display:none}
+[data-ag-tema] :is(.block,.stats li,.rc,.toolbar,.top,.search input,.empty){
+ background:var(--ag-panel);border-color:var(--ag-line);box-shadow:var(--ag-shadow)
+}
+[data-ag-tema] .btn{background:var(--ag-action);color:white;min-height:44px}
+[data-ag-tema] .terminal{--cyan:#67efff;--green:#73e098;--muted:#b3cae2;--ink:white}
+:is([data-ag-tema="bruma"],[data-ag-tema="nacar"]){
+ --amber:#754302;--green:#005338;--violet:#4c3084;color-scheme:light;
+}
+:is([data-ag-tema="bruma"],[data-ag-tema="nacar"]) :is(td,th,.notice,.note,code,.rc li,.avisos,.kbd-hint,.range,.copy,.term-cap,footer,footer .ver,.search .clear,.notice strong,.avisos b){
+ color:var(--ink)
+}
+[data-ag-tema] .search input::placeholder{color:var(--muted)}
+:is([data-ag-tema="bruma"],[data-ag-tema="nacar"]) th{background:#ffffff26}
+[data-ag-tema="nacar"] .stats li{background:linear-gradient(130deg,#d9e3ff,#ffcbe9,#fff5ce,#9ef4e2,#b4c6ff)}
+[data-ag-tema="bruma"] .top{background:#273a4e;--ink:white;--muted:#daeaf2;--cyan:#b8f6ff;--green:#aff6d6;--ag-panel:#273a4e;color:white}
+[data-ag-tema="orbita"] .terminal{box-shadow:0 0 24px #00deff30,inset 0 0 18px #00deff22;border-color:#32b5c8}
+[data-ag-tema="orbita"] .hero{position:relative}
+[data-ag-tema="orbita"] .hero:before{content:"";position:absolute;z-index:-1;right:4%;top:9%;width:26%;aspect-ratio:1;border:8px solid #5aeaff;border-right:22px solid #165475;border-radius:50%;box-shadow:0 0 22px cyan,inset 0 0 27px #03ccff;transform:rotate(-25deg) scaleX(.8)}
+@media(max-width:850px){[data-ag-tema="orbita"] .hero:before{display:none}}
+}
+@media screen{
+ [data-ag-tema] .legend{color:var(--ink)}
+ [data-ag-tema="aurora"] .ag-cielo{opacity:.55}
+ [data-ag-tema="aurora"] :is(.legend,.hero){background:#03132c70;border-radius:16px;padding-inline:16px}
+ [data-ag-tema="aurora"] :is(.term-cap,.kbd-hint){color:#e0eafe}
+ [data-ag-tema="bruma"] :is(.hero,.legend,footer){--muted:#102237}
+ [data-ag-tema] .hero h1{line-height:1.22}
+}

@@ -1,0 +1,48 @@
+{
+  "temas": [
+    {
+      "id": "original",
+      "nombre": "Original",
+      "detalle": "Diseño propio"
+    },
+    {
+      "id": "aurora",
+      "nombre": "Aurora",
+      "detalle": "Luces polares"
+    },
+    {
+      "id": "orbita",
+      "nombre": "Órbita",
+      "detalle": "Metal y neón"
+    },
+    {
+      "id": "bruma",
+      "nombre": "Bruma",
+      "detalle": "Relieve suave"
+    },
+    {
+      "id": "nacar",
+      "nombre": "Nácar",
+      "detalle": "Cristal iridiscente"
+    }
+  ],
+  "apps": [
+    {
+      "id": "centro",
+      "nombre": "Centro de Estilos",
+      "ruta": "/apps/centro-estilos/"
+    },
+    {
+      "id": "comandos",
+      "nombre": "Comandos de Windows",
+      "ruta": "/webs/comandos-windows/"
+    },
+    {
+      "id": "flow",
+      "nombre": "Flow Studio",
+      "ruta": "/apps/flow_studio_hoola_v2/",
+      "legacy": "flow_studio_hoola_v2.estilo",
+      "inicial": "aurora"
+    }
+  ]
+}

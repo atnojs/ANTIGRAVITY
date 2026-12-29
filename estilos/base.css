@@ -1,0 +1,25 @@
+@import "aurora.css";
+@import "orbita.css";
+@import "bruma.css";
+@import "nacar.css";
+@media screen {
+[data-ag-tema] .ag-panel,[data-ag-tema] .ag-tarjeta {
+  background:var(--ag-panel);color:var(--ag-ink);border:1px solid var(--ag-line);
+  border-radius:var(--ag-radio);box-shadow:var(--ag-shadow);
+}
+[data-ag-tema] .ag-accion {background:var(--ag-action);color:white;border-color:transparent}
+[data-ag-tema] .ag-campo {background:var(--ag-panel);color:var(--ag-ink);border:1px solid var(--ag-line)}
+[data-ag-tema] :focus-visible{outline:3px solid var(--ag-accent);outline-offset:3px}
+[data-ag-selector] {display:inline-flex;align-items:center;gap:8px;font:14px system-ui}
+[data-ag-selector] select{font:inherit;min-height:44px;max-width:100%;border-radius:12px;padding:0 10px;color:inherit;background:var(--ag-panel,#10234c);border:1px solid var(--ag-line,#7a99be)}
+[data-ag-selector] option{color:#152136;background:#fff}
+.ag-cielo {position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+.ag-cielo canvas{position:absolute;width:110%;height:110%;inset:-5%}
+@media(prefers-reduced-motion:no-preference){
+ .ag-cielo canvas{animation:ag-brillo 13s ease-in-out infinite alternate}
+ .ag-cielo canvas+canvas{animation-duration:18s;animation-direction:alternate-reverse}
+ @keyframes ag-brillo{to{transform:translate(3%,2%);opacity:.74}}
+}
+}
+@media print{[data-ag-selector],.ag-cielo{display:none!important}}
+[data-ag-selector] a{color:inherit;text-decoration:underline;text-underline-offset:3px}

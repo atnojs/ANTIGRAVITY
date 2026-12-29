@@ -1,12 +1,6 @@
-/* ============================================================
-   FLOW STUDIO · V2 — SELECTOR DE ESTILOS (2026-12-29)
-   Tres pieles: «original» (Hoola), «aurora» (Estilo Enlaces Varios)
-   y «orbita» (Órbita). Sustituye al botón Ver original / Ver aurora.
-   - Recuerda la preferencia con la misma clave de siempre.
-   - Respeta un valor previo y, si falta o no es válido, abre en Aurora.
-   - El desplegable solo ofrece los otros dos estilos.
-   - No toca datos, formularios, filtros ni lógica de la app.
-   ============================================================ */
+/* Flow Studio V2. El menú nativo conserva las tres pieles propias y
+   habilita Bruma, Nácar y la preferencia global con el catálogo compartido.
+   La clave histórica queda como respaldo si no hay elección en el Centro. */
 (() => {
     'use strict';
 
@@ -16,6 +10,8 @@
         aurora: { label: 'Aurora', rotulo: 'Aurora' },
         orbita: { label: 'Órbita', rotulo: 'Órbita' },
     };
+    Object.assign(THEMES,{bruma:{label:'Bruma',rotulo:'Bruma'},nacar:{label:'Nácar',rotulo:'Nácar'}});
+    let shared=null;
     const DEFAULT = 'aurora';
 
     const root = document.documentElement;
@@ -87,7 +83,7 @@
     let isOpen = false;
     let current = normalize(root.dataset.estilo || stored());
 
-    const visibleOptions = () => options.filter((option) => !option.hidden);
+    const visibleOptions = () => [...options.filter((option) => !option.hidden),document.getElementById('irCentro')];
 
     function setOpen(open, focusOption) {
         isOpen = open;
@@ -113,7 +109,11 @@
         // cumplir label-content-name-mismatch; el resto anuncia la acción.
         button.setAttribute('aria-label', 'Estilo ' + meta.label + ' · cambiar estilo');
         options.forEach((option) => {
-            option.hidden = option.dataset.estiloOpcion === next;
+            const id=option.dataset.estiloOpcion;
+            const config=shared?.config('flow');
+            option.hidden=id==='auto'?(!config||config.choice==='auto'||config.options.length===1||!config.options.some(t=>t.id===config.global)):
+              id===next||!(config?config.options.some(t=>t.id===id):['original','aurora','orbita'].includes(id));
+            if(id==='auto'&&config)option.querySelector('small').textContent=config.options.find(t=>t.id===config.global)?.nombre||'Original';
         });
         if (isOpen) setOpen(false, false);
         if (persist) {
@@ -121,6 +121,13 @@
         }
     }
 
+    import('/estilos/selector.js').then(async ({listo,sistema})=>{
+        if(!await listo)return;
+        shared=sistema;
+        const sync=()=>applyTheme(sistema.config('flow').current,false);
+        window.addEventListener('ag-estilo',sync);
+        sync();
+    }).catch(()=>{ /* Sin catálogo se conserva el selector nativo. */ });
     paintAurora();
     applyTheme(current, false);
     button.hidden = false;
@@ -137,7 +144,8 @@
 
     options.forEach((option) => {
         option.addEventListener('click', () => {
-            applyTheme(option.dataset.estiloOpcion, true);
+            if(shared)shared.elegir('flow',option.dataset.estiloOpcion);
+            else applyTheme(option.dataset.estiloOpcion, true);
             button.focus();
         });
     });
@@ -174,7 +182,7 @@
 
     // Si otra pestaña cambia la preferencia, esta se mantiene en sintonía.
     window.addEventListener('storage', (event) => {
-        if (event.key !== KEY) return;
+        if (shared||event.key !== KEY) return;
         applyTheme(event.newValue, false);
     });
 })();
