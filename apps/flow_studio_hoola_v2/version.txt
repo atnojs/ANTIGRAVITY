@@ -1,3 +1,13 @@
+20261229a-flow-studio-v2 2026-12-29
+Tercera piel «Órbita» (consola espacial: aro metálico cian, cristal negro y
+módulos de telemetría) y nuevo selector de estilos. El botón Ver original /
+Ver aurora pasa a ser un desplegable que muestra el estilo activo y ofrece los
+otros dos (Original, Aurora y Órbita). Aurora sigue siendo el estilo por
+defecto y la preferencia se guarda en la misma clave de siempre.
+Nuevos estilo-orbita.20261229a.css y temas.20261229a.js; index.html añade la
+hoja, la escena del aro, el emblema de marca y el desplegable accesible.
+No cambia lógica, datos, rutas, modelos ni identificadores de la app.
+
 20261220c-flow-studio-v2 2026-12-20
 Leyenda visible al pasar el ratón o enfocar con teclado cada botón de la barra
 de acciones de las tarjetas (editar, escalar, descargar, repetir, copiar,
