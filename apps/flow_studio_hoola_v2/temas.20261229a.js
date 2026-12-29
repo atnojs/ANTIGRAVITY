@@ -121,7 +121,7 @@
         }
     }
 
-    import('/estilos/selector.js').then(async ({listo,sistema})=>{
+    import('/apps/centro-estilos/biblioteca/selector.js').then(async ({listo,sistema})=>{
         if(!await listo)return;
         shared=sistema;
         const sync=()=>applyTheme(sistema.config('flow').current,false);

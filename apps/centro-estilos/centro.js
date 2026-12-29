@@ -1,5 +1,5 @@
-import {sistema,listo} from '/estilos/selector.js';
-import {pintarAurora} from '/estilos/cielo.js';
+import {sistema,listo} from '/apps/centro-estilos/biblioteca/selector.js';
+import {pintarAurora} from '/apps/centro-estilos/biblioteca/cielo.js';
 const $=id=>document.getElementById(id);
 const catalog=await listo;
 
