@@ -1,3 +1,10 @@
+## 2026-12-29 — Flow Studio v2: Órbita como tercera piel sin tocar Aurora ni Original
+
+- **Decisión:** el selector de estilos es compartido, pero en las pieles preexistentes (Aurora y Original) conserva el aspecto, tamaño y tipografía del botón que sustituye (Aurora 32px/11px Arial 700, 116,70px; ≤600 28px/10px, 97,03px; Original 32,5px/11px Instrument Sans 400, 108,23px; menú a 12px; en Aurora el rótulo «Aurora / 01» sigue oculto). El mínimo de texto ≥0,875rem y los objetivos táctiles de 44px de la skill `estilo-orbita` se aplican solo a la piel nueva Órbita. El rótulo del estilo activo se actualiza allí donde ya era visible (Original y el interior del botón desplegable).
+- **Por qué:** instrucción expresa de Antonio («DEJA EL ESTILO AURORA COMO ESTABA»); el encargo era añadir un estilo, no rediseñar los existentes. Antonio eligió Aurora como estilo por defecto.
+- **Cómo se comprueba:** cajas y estilos calculados de `#cambiar-estilo` en `antes-root` frente a la candidata; regresión visual congelada (`tools/evidencias/2026-12-29-flow-studio-orbita/regresion-aurora-original.json`: Aurora 393 con 0 píxeles cambiados fuera del botón); `verificar-orbita.cjs` incluye las comprobaciones del botón compacto; `verificar-produccion.cjs` 23/23.
+- **Lección:** no aplicar los mínimos de una skill de estilo nuevo a controles compartidos con pieles existentes; encapsular las reglas bajo el `data-estilo` nuevo o replicar los tokens del tema anterior. Una vista previa local editada repetidamente necesita `no-store` o nombres nuevos para que no se vea una versión cacheada.
+
 ## 2026-12-27 — Capturas ampliables con la rueda del ratón (apps y visor de DSH)
 
 - **Decisión:** toda captura o imagen que se enseñe a Antonio debe poder abrirse en un visor que permita ampliar y reducir con la rueda del ratón (1×–8×, anclado al cursor), arrastrar para moverse y volver al 100 % con doble clic o reduciendo al mínimo. No se entregan capturas que solo se vean a un tamaño fijo sin posibilidad de ampliarlas.
