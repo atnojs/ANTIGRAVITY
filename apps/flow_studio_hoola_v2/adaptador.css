@@ -54,3 +54,39 @@ html[data-estilo=bruma] body .topbar{background:#273a4e!important}
 html[data-estilo=bruma] body .topbar :is(.brand-word,.brand-word i,.bar-link){color:#f3fbff!important}
 html[data-estilo=bruma] body .topbar .bar-link{background:#273a4e!important}
 html[data-estilo=bruma] body .topbar .bar-link span{color:white!important}
+/* Resultados de Flow: superficies opacas independientes de la foto. */
+html[data-estilo=bruma] #grid {
+ --resultado-fondo:#e0edf3; --resultado-borde:#afcbd8; --resultado-foco:#176076;
+ --resultado-texto:#122d40; --resultado-meta:#31546a;
+}
+html[data-estilo=nacar] #grid {
+ --resultado-fondo:#f5f4fc; --resultado-borde:#d6d3ec; --resultado-foco:#5746b0;
+ --resultado-texto:#262342; --resultado-meta:#524d73;
+}
+html:is([data-estilo=bruma],[data-estilo=nacar]) body #grid {
+ & .card {
+   background:var(--resultado-fondo)!important;
+   border-color:var(--resultado-borde);
+   box-shadow:0 4px 12px #24364e1a,inset 0 1px #fff;
+ }
+ & .card:is(:hover,:focus-within){border-color:var(--resultado-foco);box-shadow:0 7px 18px #24364e29}
+ & .card.is-error{border-color:#ad3450}
+ & .card .card-body{background:transparent!important;padding:4px 6px 6px}
+ & .card .card-prompt{
+   color:var(--resultado-texto)!important;
+   font:500 16px/1.45 "Instrument Sans","Segoe UI",sans-serif;
+   letter-spacing:normal;overflow-wrap:anywhere;margin:9px 0 7px;
+ }
+ & .card :is(.card-meta,.card-meta span,.card-narration){
+   color:var(--resultado-meta)!important;font:500 13px/1.45 "Instrument Sans","Segoe UI",sans-serif;
+   opacity:1;letter-spacing:normal;
+ }
+ & .card .card-meta{gap:4px 12px;margin:0}
+ & .card::before,& .card .card-actions button{
+   color:var(--resultado-texto)!important;background:var(--resultado-fondo)!important;
+   border:1px solid var(--resultado-borde)!important;box-shadow:0 1px 5px #12203336!important;
+ }
+ & .card::before{font:650 12px/1.25 "Segoe UI",sans-serif}
+ & .card .card-actions button:is(:hover,:focus-visible){background:var(--resultado-foco)!important;color:white!important}
+ & .card :is(.card-wait,.card-error){background:var(--resultado-fondo)!important;color:var(--resultado-texto)!important}
+}
