@@ -287,7 +287,7 @@ async function simular(target,id){
           doc.getElementById('grid').append(tarjeta);
         }
       }
-      if(target==='promptbox'){
+      if(target==='promptbox'||target==='prompt'){
         // La biblioteca real se crea en React. El visor no accede al almacenamiento personal.
         const mock=doc.getElementById('root');
         mock.innerHTML='<div class="flex h-screen w-screen overflow-hidden"><div class="bg-white h-screen border-r p-6"><strong>PromptBox</strong><p class="mt-8">Todos los prompts</p><p class="mt-4">Favoritos</p><p class="mt-4">Papelera</p></div><main class="flex-1 p-6"><h2 class="text-xl font-bold">Biblioteca de prompts</h2><p class="my-4">Vista de ejemplo</p><div class="grid grid-cols-2 gap-5"></div></main></div>';

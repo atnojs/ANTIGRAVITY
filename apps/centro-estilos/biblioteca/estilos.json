@@ -341,6 +341,11 @@
       "id": "unified-app",
       "nombre": "Unified Studio",
       "ruta": "/apps/unified-app/"
+    },
+    {
+      "id": "prompt",
+      "nombre": "PromptBox · Biblioteca de prompts",
+      "ruta": "/apps/prompt/"
     }
   ]
 }
