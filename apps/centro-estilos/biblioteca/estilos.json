@@ -331,6 +331,11 @@
       "id": "anadir-enlaces",
       "nombre": "Añadir enlaces",
       "ruta": "/apps/anadir_enlaces/"
+    },
+    {
+      "id": "enlaces-varios",
+      "nombre": "Mis vídeos guardados",
+      "ruta": "/apps/enlaces_varios/"
     }
   ]
 }

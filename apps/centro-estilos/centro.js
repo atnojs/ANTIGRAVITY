@@ -273,6 +273,17 @@ async function simular(target,id){
           mock.querySelector('.games-grid').append(card);
         }
       }
+      if(target==='enlaces-varios'){
+        doc.getElementById('folder-list').innerHTML='<button class="folder active">Paisajes</button><button class="folder">Campo</button>';
+        doc.getElementById('platform-chips').innerHTML='<button class="chip active">Todos</button><button class="chip">Otros</button>';
+        for(const titulo of ['Nubes de verano','Paseo por el valle']){
+          const tarjeta=doc.createElement('article');
+          tarjeta.className='card';
+          tarjeta.innerHTML='<div class="thumb" style="aspect-ratio:16/9;background:linear-gradient(145deg,#193954,#105977,#19223f);display:grid;place-items:center;color:white">▷</div><div class="card-body"></div>';
+          tarjeta.lastChild.textContent=titulo;
+          doc.getElementById('grid').append(tarjeta);
+        }
+      }
       if(target==='promptbox'){
         // La biblioteca real se crea en React. El visor no accede al almacenamiento personal.
         const mock=doc.getElementById('root');
