@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html data-ag-cielo-propio data-ag-app="mando" lang="es">
 
 <head>
   <meta charset="UTF-8" />
@@ -142,9 +142,14 @@ body.edit-mode .space:hover .space__card{transform:none}
         document.getElementById('aurora-theme').media='not all';
     } catch {}
   </script>
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/base.css">
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/estudio-imagen.css">
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/mando.css">
+  <script type="module" src="/apps/centro-estilos/biblioteca/selector.js"></script>
 </head>
 
 <body>
+  <div class="barra-estilos"><span data-ag-selector></span></div>
   <div id="aurora-bg" hidden aria-hidden="true"><div class="aurora" aria-hidden="true"></div>
 <script>
 // Cintas de luz en capas. Se dibujan una vez y se animan con CSS.
@@ -701,6 +706,7 @@ body.edit-mode .space:hover .space__card{transform:none}
         window.dispatchEvent(new Event('resize'));
       }
       apply(theme.media !== 'not all');
+      window.addEventListener('ag-estilo', ({detail}) => apply(detail.current === 'aurora'));
       button.addEventListener('click', () => {
         const aurora = background.hidden;
         apply(aurora);

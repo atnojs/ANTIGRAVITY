@@ -190,6 +190,21 @@ async function simular(target,id){
         if(codigos)doc.body.append(mock);
         else doc.getElementById('tiles-grid').replaceWith(mock);
       }
+      if(['mando','mando-hoola'].includes(target)){
+        for(const node of doc.querySelectorAll('.reveal')){
+          node.style.opacity='1';
+          node.style.transform='none';
+          node.style.filter='none';
+        }
+        const grid=doc.querySelector('.spaces-grid');
+        for(const nombre of ['Trabajo','Lectura','Diseño']){
+          const tarjeta=doc.createElement('article');
+          tarjeta.className='space__card';
+          tarjeta.style.padding='28px';
+          tarjeta.textContent=nombre;
+          grid.append(tarjeta);
+        }
+      }
       if(target==='galletas'){
         const grid=doc.getElementById('cookies-grid');
         for(const [titulo,color] of [['Felinos veloces','#e49235'],['Vida marina','#1aafd3'],['Bosques del mundo','#4abd8c']]){
@@ -253,7 +268,7 @@ async function simular(target,id){
         }
       }
       doc.querySelectorAll('script,link[href^="https"]').forEach(el=>el.remove());
-      if(['descargas','conversor'].includes(target)){
+      if(['descargas','conversor','mando'].includes(target)){
         doc.documentElement.dataset.estilo=id==='aurora'?'aurora':'original';
         doc.getElementById('aurora-theme').media=id==='aurora'?'all':'not all';
         doc.getElementById('aurora-bg').hidden=id!=='aurora';
@@ -281,7 +296,7 @@ async function simular(target,id){
   doc.head.append(Object.assign(document.createElement('style'),{textContent:'html{overflow:auto} body{pointer-events:none} *{animation:none!important}'}));
   marco.onload=()=>{
     if(serie===peticion&&id==='aurora'){
-      if(flow||['descargas','conversor'].includes(target)){pintarAurora(marco.contentDocument.querySelector('#aurora-bg .aurora'));return}
+      if(flow||['descargas','conversor','mando'].includes(target)){pintarAurora(marco.contentDocument.querySelector('#aurora-bg .aurora'));return}
       const sky=document.createElement('div');sky.className='ag-cielo';
       marco.contentDocument.body.prepend(sky);pintarAurora(sky);
     }

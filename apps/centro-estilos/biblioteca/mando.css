@@ -1,0 +1,22 @@
+.barra-estilos{position:relative;z-index:5}
+html:has([data-ag-selector] select) #compare,html[data-ag-app=mando] #compare{display:none!important}
+html[data-ag-tema]{--ink:var(--ag-ink);--ink-soft:var(--ag-ink);--muted-2:var(--ag-muted);--accent:var(--ag-accent);--data:var(--ag-accent);--line:var(--ag-line)}
+html[data-ag-tema]:not([data-ag-tema=aurora]) :is(.topbar,.tile-card,.space__card,.dock,.modal,.filter,.pill-edit,.count-tag,.space__plaque,.space__body,.tile__icon,.tile__go,.space__chevron,.empty,.form select){
+ background:var(--ag-panel);border-color:var(--ag-line);box-shadow:var(--ag-shadow);color:var(--ag-ink);text-shadow:none
+}
+html[data-ag-tema] :is(.hero,.hero h1,.hero p,.eyebrow,.section,.tile__title,.tile__desc,.tile__domain,.space__title,.space__meta,.space__foot,.topnav a,.clock,.brand,.empty,.count-tag,.filter,.filter input,.dock,.section h2){
+ color:var(--ag-ink);text-shadow:none;-webkit-text-fill-color:currentColor
+}
+html[data-ag-tema] :is(.tile-card,.space__card,.modal,.empty){border-radius:var(--ag-radio)}
+html[data-ag-tema] :is(.space__card,.tile-card):hover{outline:2px solid var(--ag-accent);outline-offset:2px}
+html[data-ag-tema] .filter input{background:transparent!important;box-shadow:none!important}
+html[data-ag-tema] .filter input::placeholder{color:var(--ag-muted)}
+html[data-ag-tema] .ambient-grid{opacity:.12}
+html[data-ag-app] .topbar{position:sticky;top:0}
+html[data-ag-tema] :is(.hero__line--outline,.hero__line,.hero__dot){color:var(--ag-ink);-webkit-text-stroke:0;-webkit-text-fill-color:currentColor}
+html[data-ag-tema]:not([data-ag-tema=aurora]) :is(.hero__summary,.section__head,.space__body,.space__empty,.space__body-head,.topbar__inner){
+ background:transparent!important;color:var(--ag-ink);border-color:var(--ag-line)
+}
+html[data-ag-tema] .filter #filter-input{margin:0;box-shadow:none!important;border:none!important;background:none!important}
+html[data-ag-tema] .section__head .filter{padding-inline:12px}
+html[data-ag-tema] .filter button{color:var(--ag-ink)}

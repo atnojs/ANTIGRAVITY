@@ -287,6 +287,18 @@
       "id": "galeria-prompts",
       "nombre": "Galería de Prompts",
       "ruta": "/apps/generar_imagene_personalizadas/"
+    },
+    {
+      "id": "mando",
+      "nombre": "Centro de Mando",
+      "ruta": "/apps/centro-mando/",
+      "inicial": "aurora",
+      "legacy": "centro-mando.estilo"
+    },
+    {
+      "id": "mando-hoola",
+      "nombre": "Centro de Mando Hoola",
+      "ruta": "/apps/centro-mando-hoola/"
     }
   ]
 }
