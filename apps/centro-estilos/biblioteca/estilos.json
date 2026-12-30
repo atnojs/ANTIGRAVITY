@@ -198,6 +198,26 @@
       "id": "ilusion",
       "nombre": "Illusion Diffusion",
       "ruta": "/apps/imagenes_ia/illusion_diffusion/"
+    },
+    {
+      "id": "banco",
+      "nombre": "Banco de Imágenes AI Pro",
+      "ruta": "/apps/banco_de_imagenes/"
+    },
+    {
+      "id": "aura-edit",
+      "nombre": "Aura Edit",
+      "ruta": "/apps/aura-edit/"
+    },
+    {
+      "id": "ficha",
+      "nombre": "Ficha de Producto",
+      "ruta": "/apps/ficha_producto/"
+    },
+    {
+      "id": "publicidad",
+      "nombre": "Publicidad de Producto",
+      "ruta": "/apps/publicidad_producto/"
     }
   ]
 }

@@ -143,9 +143,13 @@ async function simular(target,id){
         for(const attr of node.getAttributeNames())if(attr.startsWith('on'))node.removeAttribute(attr);
       }
       doc.querySelectorAll('base').forEach(el=>el.remove());
-      if(['ajustes','decorar','ilusion'].includes(target)){
+      if(['ajustes','decorar','ilusion','banco','aura-edit','ficha','publicidad'].includes(target)){
         const mock=doc.getElementById('root');
         const [titulo,acciones]={
+          banco:['Banco de Imágenes AI Pro',['Gastronomía','Salud y bienestar','Tecnología','Comercio']],
+          'aura-edit':['Aura Edit',['Subir imagen','Estilos','Editar','Galería']],
+          ficha:['Ficha de Producto',['Nombre del producto','Precio','Descripción','Subir imagen']],
+          publicidad:['Publicidad de Producto',['Subir producto','Descripción','Formato','Campañas']],
           ajustes:['Editor de Imágenes',['Subir imagen','Eliminar objeto','Cambiar fondo','Ajuste automático']],
           decorar:['Decorador de espacios',['Salón','Cocina','Baño','Patio']],
           ilusion:['Illusion Diffusion',['Subir silueta','Subir contenido','Vista previa','Ajustes']]
@@ -154,7 +158,7 @@ async function simular(target,id){
         mock.querySelector('h1').textContent=titulo;
         for(const accion of acciones){
           const boton=doc.createElement('button');
-          boton.className='room-button';
+          boton.className=['banco','aura-edit','ficha','publicidad'].includes(target)?'glass-panel':'room-button';
           boton.style.cssText='padding:38px 8px;min-width:0;border-radius:16px;font:600 16px system-ui;overflow-wrap:anywhere';
           boton.textContent=accion;
           mock.querySelector('.room-selector-container').append(boton);

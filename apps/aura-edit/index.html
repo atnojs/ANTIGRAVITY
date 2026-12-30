@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html data-ag-app="aura-edit" lang="es">
 
 <head>
     <meta charset="UTF-8">
@@ -33,9 +33,14 @@
     </script>
     <script src="https://unpkg.com/@babel/standalone@7.26.0/babel.min.js"></script>
     <script src="history-manager.js?v=1"></script>
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/base.css">
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/estudio-imagen.css">
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/estudio-producto.css">
+  <script type="module" src="/apps/centro-estilos/biblioteca/selector.js"></script>
 </head>
 
 <body>
+  <div class="barra-estilos"><span data-ag-selector></span></div>
     <div id="root"></div>
     <div id="model-tooltip" class="model-tooltip" role="tooltip" aria-hidden="true"></div>
     <script type="text/babel" data-type="module" data-presets="react" src="app.js?v=8"></script>
