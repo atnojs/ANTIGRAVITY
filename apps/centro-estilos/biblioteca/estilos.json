@@ -316,6 +316,11 @@
       "id": "fotos-antonio",
       "nombre": "Director de Arte",
       "ruta": "/apps/fotos_antonio/"
+    },
+    {
+      "id": "pasatiempos",
+      "nombre": "Pasatiempos",
+      "ruta": "/apps/pasatiempos/"
     }
   ]
 }

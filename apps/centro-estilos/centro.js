@@ -259,9 +259,10 @@ async function simular(target,id){
           mock.querySelector('.grid').append(tarjeta);
         }
       }
-      if(target==='pliego'){
+      if(target==='pliego'||target==='pasatiempos'){
         const mock=doc.getElementById('root');
         mock.innerHTML='<div class="app-shell"><header class="topbar"><div class="topbar-inner"><b>Pliego</b><span>Inicio · Juegos · Mi biblioteca</span></div></header><main class="main-wrap"><div class="home-header"><h1 class="home-title">Pasatiempos listos para jugar o imprimir</h1></div><div class="games-grid"></div></main></div>';
+        mock.querySelector('.topbar-inner b').textContent=app.nombre;
         for(const [name,details] of [['Sudoku','Niveles fácil, intermedio y experto'],['Sopa de letras','Palabras propias'],['Unir puntos','Editor de dibujos'],['Tablero matemático',''],['Jeroglíficos',''],['Laberinto','']]){
           const card=doc.createElement('article');
           card.className='game-card';
