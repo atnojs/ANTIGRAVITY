@@ -277,6 +277,16 @@
       "ruta": "/apps/descargas/",
       "inicial": "aurora",
       "legacy": "descargas.estilo"
+    },
+    {
+      "id": "galeria-codigos",
+      "nombre": "Códigos de Imagen",
+      "ruta": "/apps/codigos_imagen/"
+    },
+    {
+      "id": "galeria-prompts",
+      "nombre": "Galería de Prompts",
+      "ruta": "/apps/generar_imagene_personalizadas/"
     }
   ]
 }

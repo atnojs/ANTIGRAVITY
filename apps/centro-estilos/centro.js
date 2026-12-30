@@ -174,6 +174,22 @@ async function simular(target,id){
         mock.querySelector('p').textContent=viaje?'Viaje en el Tiempo':'Introduce un enlace de vídeo';
         mock.querySelector('button').textContent=viaje?'Iniciar sesión con Google':'Analizar';
       }
+      if(['galeria-codigos','galeria-prompts'].includes(target)){
+        const codigos=target==='galeria-codigos';
+        const mock=doc.createElement('main');
+        mock.id='compact-app';
+        mock.innerHTML='<header class="compact-header"><h1 class="compact-title">Galería de prompts</h1></header><section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;padding:24px"></section>';
+        for(const [titulo,tono] of [['Producto',205],['Paisaje',160],['Ilustración',260]]){
+          const tarjeta=doc.createElement('article');
+          tarjeta.className=codigos?'prompt-card':'tile-card';
+          tarjeta.innerHTML='<div style="height:130px;border-radius:12px"></div><h3 style="padding:12px;text-align:center"></h3>';
+          tarjeta.firstElementChild.style.background='linear-gradient(145deg,hsl('+tono+' 70% 80%),hsl('+tono+' 55% 30%))';
+          tarjeta.querySelector('h3').textContent=titulo;
+          mock.querySelector('section').append(tarjeta);
+        }
+        if(codigos)doc.body.append(mock);
+        else doc.getElementById('tiles-grid').replaceWith(mock);
+      }
       if(target==='galletas'){
         const grid=doc.getElementById('cookies-grid');
         for(const [titulo,color] of [['Felinos veloces','#e49235'],['Vida marina','#1aafd3'],['Bosques del mundo','#4abd8c']]){

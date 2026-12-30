@@ -1,0 +1,21 @@
+html[data-ag-app=galeria-codigos] body>.barra-estilos:not(#compact-app){display:flex!important;color:inherit}
+html[data-ag-app=galeria-codigos] body>.ag-cielo:not(#compact-app){display:block!important}
+html[data-ag-app=galeria-codigos] body>.barra-estilos select{background:#12243a;color:white}
+html[data-ag-tema] :is(:where(#compact-app) .compact-header,.model-folder,.prompt-card,.toolbar-button,.modal-card,.tile-card,.category-btn,.topbar,.modal-content,.btn-neon,.generated-history,.history-item,.btn-edit-toggle,.btn-clear-history,textarea,select){
+ background:var(--ag-panel)!important;border-color:var(--ag-line)!important;box-shadow:var(--ag-shadow)!important;color:var(--ag-ink)!important;text-shadow:none!important
+}
+html[data-ag-tema] :is(.compact-title,.folder-name,.prompt-title,.tile-title,.category-title,.brand,.history-header,.empty-state,.history-empty,.prompt-card h3,.prompt-card p){
+ color:var(--ag-ink)!important;-webkit-text-fill-color:currentColor;text-shadow:none!important
+}
+html[data-ag-tema] :is(.category-btn.active,.btn-save,.copy-btn,.toolbar-button.primary){background:var(--ag-action)!important;color:white!important}
+html[data-ag-tema] .category-btn.active .category-title{color:white!important}
+html[data-ag-tema] :is(.tile-card,.prompt-card,.model-folder){border-radius:var(--ag-radio)}
+html[data-ag-tema] .tile-title{background:var(--ag-panel)}
+html[data-ag-tema] body::before{display:none}
+html[data-ag-tema] #compact-app .copy-button{background:var(--ag-action);color:white;box-shadow:var(--ag-shadow);border-color:transparent;text-shadow:none}
+html[data-ag-tema][data-ag-app=galeria-codigos] body>.barra-estilos select{background:var(--ag-panel);color:var(--ag-ink)}
+html[data-ag-tema] .barra-estilos a{color:var(--ag-ink)}
+html[data-ag-tema] body .category-btn.active{background:var(--ag-action)!important;color:white!important}
+html[data-ag-tema] body .category-btn:not(.active) .category-title{color:var(--ag-ink)!important}
+html[data-ag-tema] .category-btn.active span{color:white!important;background:transparent!important}
+html[data-ag-tema] #compact-app .compact-title{background:none!important}
