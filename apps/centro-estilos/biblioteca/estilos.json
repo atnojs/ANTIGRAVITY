@@ -263,6 +263,20 @@
       "id": "lumina",
       "nombre": "LuminaDownloader",
       "ruta": "/apps/rrss/"
+    },
+    {
+      "id": "conversor",
+      "nombre": "Conversor multimedia",
+      "ruta": "/apps/conversor_multimedia/",
+      "inicial": "aurora",
+      "legacy": "conversor_multimedia.estilo"
+    },
+    {
+      "id": "descargas",
+      "nombre": "Descargas",
+      "ruta": "/apps/descargas/",
+      "inicial": "aurora",
+      "legacy": "descargas.estilo"
     }
   ]
 }

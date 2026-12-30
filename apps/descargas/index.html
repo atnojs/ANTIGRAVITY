@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html data-ag-cielo-propio data-ag-app="descargas" lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,6 +53,17 @@
         }
     })();
     </script>
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/base.css">
+  <script>
+    window.addEventListener('ag-estilo', ({detail}) => {
+      const aurora = detail.current === 'aurora';
+      document.documentElement.dataset.estilo = aurora ? 'aurora' : 'original';
+      document.getElementById('aurora-theme').media = aurora ? 'all' : 'not all';
+      document.getElementById('aurora-bg').hidden = !aurora;
+    });
+  </script>
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/medios.css">
+  <script type="module" src="/apps/centro-estilos/biblioteca/selector.js"></script>
 </head>
 <body>
 
@@ -63,6 +74,7 @@
 <!-- ══ LOGIN ══════════════════════════════════════════════════════════ -->
 <div id="auth-modal" class="modal-overlay auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title" aria-describedby="auth-desc" hidden>
   <div class="modal-content auth-modal-content">
+    <div class="barra-estilos"><span data-ag-selector></span></div>
     <div class="auth-header">
       <span class="auth-icon" aria-hidden="true">⬇</span>
       <h2 id="auth-title">Acceso a Descargas</h2>
@@ -97,7 +109,8 @@
     </div>
     <p id="worker-estado" class="worker-estado" role="status" aria-live="polite" hidden></p>
     <div class="header-acciones">
-      <button type="button" id="cambiar-estilo" class="theme-toggle" hidden>Ver original</button>
+      <div class="barra-estilos"><span data-ag-selector></span></div>
+    <button type="button" id="cambiar-estilo" class="theme-toggle" hidden>Ver original</button>
       <button type="button" id="logout-btn" class="link-btn header-salir">Salir</button>
     </div>
   </header>

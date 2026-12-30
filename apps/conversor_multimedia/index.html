@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html data-ag-cielo-propio data-ag-app="conversor" lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -293,6 +293,17 @@ body{max-width:1250px;margin:0 auto;padding:16px;background:transparent}
     }
 })();
 </script>
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/base.css">
+  <script>
+    window.addEventListener('ag-estilo', ({detail}) => {
+      const aurora = detail.current === 'aurora';
+      document.documentElement.dataset.estilo = aurora ? 'aurora' : 'original';
+      document.getElementById('aurora-theme').media = aurora ? 'all' : 'not all';
+      document.getElementById('aurora-bg').hidden = !aurora;
+    });
+  </script>
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/medios.css">
+  <script type="module" src="/apps/centro-estilos/biblioteca/selector.js"></script>
 </head>
 <body>
 
@@ -315,6 +326,7 @@ body{max-width:1250px;margin:0 auto;padding:16px;background:transparent}
     </div>
   </div>
   <div class="header-acciones">
+    <div class="barra-estilos"><span data-ag-selector></span></div>
     <button type="button" id="cambiar-estilo" class="theme-toggle" hidden>Ver original</button>
   </div>
 </header>
