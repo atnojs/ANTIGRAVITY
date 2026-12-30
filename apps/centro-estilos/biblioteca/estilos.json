@@ -321,6 +321,11 @@
       "id": "pasatiempos",
       "nombre": "Pasatiempos",
       "ruta": "/apps/pasatiempos/"
+    },
+    {
+      "id": "hermes-academy",
+      "nombre": "Academia de Agentes IA",
+      "ruta": "/apps/hermes_academy/"
     }
   ]
 }
