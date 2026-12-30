@@ -205,11 +205,6 @@
       "ruta": "/apps/banco_de_imagenes/"
     },
     {
-      "id": "aura-edit",
-      "nombre": "Aura Edit",
-      "ruta": "/apps/aura-edit/"
-    },
-    {
       "id": "ficha",
       "nombre": "Ficha de Producto",
       "ruta": "/apps/ficha_producto/"
