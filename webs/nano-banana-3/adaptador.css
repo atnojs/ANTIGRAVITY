@@ -1,0 +1,26 @@
+@media screen{
+[data-ag-selector]{display:inline-flex;flex-wrap:wrap}
+[data-ag-selector] select{background:#15253c;color:white}
+html[data-ag-tema] body{isolation:isolate;background:var(--ag-bg) fixed;color:var(--ag-ink)}
+html[data-ag-tema] [data-ag-selector] select{background:var(--ag-panel);color:var(--ag-ink)}
+html[data-ag-tema] :is(.stat-card,.code-card,.page-card,.side-card,.card,.deck .d,.fix,.note-box,details.method,.table-wrap){
+ background:var(--ag-panel);color:var(--ag-ink);box-shadow:var(--ag-shadow);border:1px solid var(--ag-line);border-radius:var(--ag-radio)
+}
+html[data-ag-tema=nacar] :is(.stat-card,.deck .d){background:linear-gradient(125deg,#dce5ff,#ffe5f5,#fff6d8,#bbf8ef,#c9d6ff)}
+html[data-ag-tema=aurora] .ag-cielo{opacity:.42}
+html[data-ag-tema=orbita] :is(.stat-card,.deck .d){box-shadow:inset 0 -2px 6px #00eaff42,0 4px 16px #0006}
+.hero [data-ag-selector]{display:flex;justify-content:flex-end;margin-bottom:16px}
+html[data-ag-tema]{--txt:var(--ag-ink);--muted:var(--ag-muted);--dim:var(--ag-muted);--cyan:var(--ag-accent);--line:var(--ag-line);--line2:var(--ag-line);--radius:var(--ag-radio)}
+html[data-ag-tema] .toc{background:var(--ag-panel)}
+html[data-ag-tema] .toc a:hover{background:var(--ag-action);color:white}
+html:is([data-ag-tema=bruma],[data-ag-tema=nacar]) :is(h1,h2,h3,h4,b,strong,li,ol,td,th,p,span,summary,small,em,.pill,.tbadge,.says,div){color:var(--ag-ink);text-shadow:none}
+html:is([data-ag-tema=bruma],[data-ag-tema=nacar]) :is(.matrix th,table.plain th,.matrix tr.grp th,.matrix .rowhead,.pill,.says,.tbadge,.chips span,.chip){background:#e8edf7;color:#152835}
+html:is([data-ag-tema=bruma],[data-ag-tema=nacar]) :is(a,h1 .grad){background:none;color:var(--ag-accent);-webkit-text-fill-color:currentColor}
+html:is([data-ag-tema=bruma],[data-ag-tema=nacar]) .toc a:hover{color:white;background:var(--ag-action)}
+.cards,.deck{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+}
+@media screen{
+ .table-wrap,.toc ul{max-width:100%;contain:paint;overflow-x:auto}
+ .wrap{min-width:0;overflow-wrap:anywhere}
+ html:is([data-ag-tema=bruma],[data-ag-tema=nacar]) body :is(.matrix thead th .app,.matrix tbody th.rowhead .opt,.deck .app,.card h3,.card b,table.plain tbody th,.lede,.vurl,.sub){color:var(--ag-ink)}
+}

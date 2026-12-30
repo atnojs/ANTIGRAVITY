@@ -43,6 +43,16 @@
       "ruta": "/apps/flow_studio_hoola_v2/",
       "legacy": "flow_studio_hoola_v2.estilo",
       "inicial": "aurora"
+    },
+    {
+      "id": "codigos",
+      "nombre": "Códigos Secretos IA",
+      "ruta": "/apps/codigos_secretos_ia/"
+    },
+    {
+      "id": "nano",
+      "nombre": "Nano Banana 3",
+      "ruta": "/webs/nano-banana-3/"
     }
   ]
 }

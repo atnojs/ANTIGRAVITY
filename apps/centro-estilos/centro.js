@@ -120,8 +120,9 @@ async function simular(target,id){
   const centro=target==='centro', flow=target==='flow';
   marco.dataset.plantilla=target;
   ajustar();
-  const ruta=centro?'/apps/centro-estilos/':flow?'/apps/flow_studio_hoola_v2/':'/webs/comandos-windows/';
-  $('rotulo').textContent='SIMULACIÓN · '+(centro?'CENTRO DE ESTILOS':flow?'FLOW STUDIO':'COMANDOS DE WINDOWS');
+  const app=catalog.apps.find(a=>a.id===(target==='global'?'comandos':target));
+  const ruta=app.ruta;
+  $('rotulo').textContent='SIMULACIÓN · '+app.nombre.toLocaleUpperCase('es');
   let doc;
   if(centro){
     doc=document.cloneNode(true);
@@ -138,6 +139,18 @@ async function simular(target,id){
       const html=await plantilla;
       if(serie!==peticion)return;
       doc=new DOMParser().parseFromString(html,'text/html');
+      if(target==='codigos'){
+        const source=Array.from(doc.scripts).find(s=>s.textContent.includes('const pages = '));
+        const pages=JSON.parse(source.textContent.split('const pages = ')[1].split(';\nconst families')[0]);
+        for(const page of pages.filter(p=>p.entries.length).slice(0,6)){
+          const item=doc.createElement('article');
+          item.className='code-card';
+          for(const [cls,text] of [['source',page.family],['code-name',page.entries[0].code],['code-desc',page.entries[0].description]]){
+            const line=doc.createElement('p');line.className=cls;line.textContent=text;item.append(line);
+          }
+          doc.getElementById('catalog').append(item);
+        }
+      }
       doc.querySelectorAll('script,link[href^="https"]').forEach(el=>el.remove());
       if(flow){
         doc.documentElement.dataset.estilo=id;
