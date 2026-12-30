@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html data-ag-app="image-studio" lang="es" class="dark">
 
 <head>
     <meta charset="UTF-8">
@@ -70,9 +70,15 @@
                 '</div>';
         };
     </script>
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/base.css">
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/estudio-imagen.css">
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/estudio-producto.css">
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/editores-premium.css">
+  <script type="module" src="/apps/centro-estilos/biblioteca/selector.js"></script>
 </head>
 
 <body>
+  <div class="barra-estilos"><span data-ag-selector></span></div>
     <!-- Preloader: visible mientras Babel compila JSX y React monta -->
     <div id="preloader" style="
         position:fixed;inset:0;z-index:9999;display:flex;

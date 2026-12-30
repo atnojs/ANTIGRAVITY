@@ -213,6 +213,16 @@
       "id": "publicidad",
       "nombre": "Publicidad de Producto",
       "ruta": "/apps/publicidad_producto/"
+    },
+    {
+      "id": "disena",
+      "nombre": "Diseña como un Pro",
+      "ruta": "/apps/editar_generar/"
+    },
+    {
+      "id": "image-studio",
+      "nombre": "Image Studio Pro",
+      "ruta": "/apps/editar_generar_1/"
     }
   ]
 }
