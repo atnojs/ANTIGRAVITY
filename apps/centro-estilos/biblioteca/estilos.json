@@ -183,6 +183,21 @@
       "id": "combinar",
       "nombre": "Combinar Imágenes",
       "ruta": "/apps/imagenes_ia/combinar_imagenes/"
+    },
+    {
+      "id": "ajustes",
+      "nombre": "Ajustar Imágenes",
+      "ruta": "/apps/imagenes_ia/ajustes_imagen/"
+    },
+    {
+      "id": "decorar",
+      "nombre": "Decorar Habitación",
+      "ruta": "/apps/decorar_habitacion/"
+    },
+    {
+      "id": "ilusion",
+      "nombre": "Illusion Diffusion",
+      "ruta": "/apps/imagenes_ia/illusion_diffusion/"
     }
   ]
 }

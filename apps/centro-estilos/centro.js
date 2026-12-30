@@ -143,6 +143,23 @@ async function simular(target,id){
         for(const attr of node.getAttributeNames())if(attr.startsWith('on'))node.removeAttribute(attr);
       }
       doc.querySelectorAll('base').forEach(el=>el.remove());
+      if(['ajustes','decorar','ilusion'].includes(target)){
+        const mock=doc.getElementById('root');
+        const [titulo,acciones]={
+          ajustes:['Editor de Imágenes',['Subir imagen','Eliminar objeto','Cambiar fondo','Ajuste automático']],
+          decorar:['Decorador de espacios',['Salón','Cocina','Baño','Patio']],
+          ilusion:['Illusion Diffusion',['Subir silueta','Subir contenido','Vista previa','Ajustes']]
+        }[target];
+        mock.innerHTML='<main style="padding:5%;text-align:center"><h1 class="app-title"></h1><div class="room-selector-container" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:32px auto;padding:16px;max-width:760px"></div></main>';
+        mock.querySelector('h1').textContent=titulo;
+        for(const accion of acciones){
+          const boton=doc.createElement('button');
+          boton.className='room-button';
+          boton.style.cssText='padding:38px 8px;min-width:0;border-radius:16px;font:600 16px system-ui;overflow-wrap:anywhere';
+          boton.textContent=accion;
+          mock.querySelector('.room-selector-container').append(boton);
+        }
+      }
       if(target==='galletas'){
         const grid=doc.getElementById('cookies-grid');
         for(const [titulo,color] of [['Felinos veloces','#e49235'],['Vida marina','#1aafd3'],['Bosques del mundo','#4abd8c']]){
