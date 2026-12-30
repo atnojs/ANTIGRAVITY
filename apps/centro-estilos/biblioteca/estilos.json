@@ -223,6 +223,21 @@
       "id": "image-studio",
       "nombre": "Image Studio Pro",
       "ruta": "/apps/editar_generar_1/"
+    },
+    {
+      "id": "flow-clasico",
+      "nombre": "Flow Studio Clásico",
+      "ruta": "/apps/flow_studio/"
+    },
+    {
+      "id": "flow-hoola",
+      "nombre": "Flow Studio Hoola",
+      "ruta": "/apps/flow_studio_hoola/"
+    },
+    {
+      "id": "flow-nb3",
+      "nombre": "Flow Studio NB3",
+      "ruta": "/apps/flow_studio_hoola_nb3/"
     }
   ]
 }
