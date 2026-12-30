@@ -168,6 +168,21 @@
       "id": "estudio",
       "nombre": "Estudio de Imágenes IA",
       "ruta": "/apps/estudio_imagenes/"
+    },
+    {
+      "id": "vestir",
+      "nombre": "Vestir Modelo",
+      "ruta": "/apps/vestir_modelo/"
+    },
+    {
+      "id": "galletas",
+      "nombre": "Galletas de Infografías",
+      "ruta": "/apps/galletas_infografias/"
+    },
+    {
+      "id": "combinar",
+      "nombre": "Combinar Imágenes",
+      "ruta": "/apps/imagenes_ia/combinar_imagenes/"
     }
   ]
 }

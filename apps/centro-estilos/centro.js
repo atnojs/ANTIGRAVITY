@@ -143,6 +143,21 @@ async function simular(target,id){
         for(const attr of node.getAttributeNames())if(attr.startsWith('on'))node.removeAttribute(attr);
       }
       doc.querySelectorAll('base').forEach(el=>el.remove());
+      if(target==='galletas'){
+        const grid=doc.getElementById('cookies-grid');
+        for(const [titulo,color] of [['Felinos veloces','#e49235'],['Vida marina','#1aafd3'],['Bosques del mundo','#4abd8c']]){
+          const tarjeta=doc.createElement('article');
+          tarjeta.className='cookie-card';
+          tarjeta.innerHTML='<div class="cookie-preview" style="display:flex;align-items:end;gap:6%;padding:10%;background:#102336"></div><div class="cookie-info"><h3 class="cookie-title"></h3><p class="cookie-desc">Infografía de ejemplo</p></div>';
+          tarjeta.querySelector('h3').textContent=titulo;
+          for(const alto of [45,80,54,93,66]){
+            const barra=doc.createElement('span');
+            barra.style.cssText='flex:1;border-radius:4px;height:'+alto+'%;background:'+color;
+            tarjeta.firstElementChild.append(barra);
+          }
+          grid.append(tarjeta);
+        }
+      }
       if(target==='imagenes-ia'){
         const mock=doc.getElementById('root');
         mock.innerHTML='<main style="padding:5%;text-align:center"><h1 class="splash-title">Edita como un Pro</h1><p class="app-subtitle">Estilos Visuales de Imágenes</p><div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px;margin-top:40px"></div></main>';
