@@ -253,6 +253,16 @@
       "id": "aurastudio",
       "nombre": "AuraStudio",
       "ruta": "/apps/generar_ai_studio/"
+    },
+    {
+      "id": "viaje",
+      "nombre": "Viaje en el Tiempo",
+      "ruta": "/apps/viaje_tiempo/"
+    },
+    {
+      "id": "lumina",
+      "nombre": "LuminaDownloader",
+      "ruta": "/apps/rrss/"
     }
   ]
 }

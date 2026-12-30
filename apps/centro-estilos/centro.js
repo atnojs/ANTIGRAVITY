@@ -166,6 +166,14 @@ async function simular(target,id){
           mock.querySelector('.room-selector-container').append(boton);
         }
       }
+      if(['lumina','viaje'].includes(target)){
+        const mock=doc.getElementById('root');
+        mock.innerHTML='<main style="padding:10% 5%;max-width:760px;margin:auto;text-align:center"><h1></h1><p style="margin:22px auto"></p><button class="glass-panel" style="padding:16px 32px;border-radius:20px"></button></main>';
+        const viaje=target==='viaje';
+        mock.querySelector('h1').textContent=viaje?'Chronos Booth':'LuminaDownloader';
+        mock.querySelector('p').textContent=viaje?'Viaje en el Tiempo':'Introduce un enlace de vídeo';
+        mock.querySelector('button').textContent=viaje?'Iniciar sesión con Google':'Analizar';
+      }
       if(target==='galletas'){
         const grid=doc.getElementById('cookies-grid');
         for(const [titulo,color] of [['Felinos veloces','#e49235'],['Vida marina','#1aafd3'],['Bosques del mundo','#4abd8c']]){
