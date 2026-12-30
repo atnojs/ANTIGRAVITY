@@ -273,6 +273,9 @@ async function simular(target,id){
           mock.querySelector('.games-grid').append(card);
         }
       }
+      if(target==='unified-app'){
+        doc.getElementById('root').innerHTML='<div class="fixed inset-0 flex items-center justify-center p-4"><div class="glass w-full max-w-md p-10 rounded-3xl text-center"><h2 class="text-4xl font-black">BIENVENIDO</h2><p class="mb-8">Identidad creativa requerida</p><form class="space-y-4"><input disabled class="w-full p-4 rounded-2xl" placeholder="Email Corporativo / Personal"><input disabled class="w-full p-4 rounded-2xl" placeholder="Contraseña"><button disabled class="btn-3d w-full p-4 rounded-2xl">Entrar al estudio</button></form></div></div>';
+      }
       if(target==='enlaces-varios'){
         doc.getElementById('folder-list').innerHTML='<button class="folder active">Paisajes</button><button class="folder">Campo</button>';
         doc.getElementById('platform-chips').innerHTML='<button class="chip active">Todos</button><button class="chip">Otros</button>';

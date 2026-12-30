@@ -336,6 +336,11 @@
       "id": "enlaces-varios",
       "nombre": "Mis vídeos guardados",
       "ruta": "/apps/enlaces_varios/"
+    },
+    {
+      "id": "unified-app",
+      "nombre": "Unified Studio",
+      "ruta": "/apps/unified-app/"
     }
   ]
 }
