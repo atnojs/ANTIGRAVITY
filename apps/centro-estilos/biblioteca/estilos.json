@@ -68,6 +68,11 @@
       "id": "pliego",
       "nombre": "Pliego",
       "ruta": "/apps/pliego/"
+    },
+    {
+      "id": "imagenes-ia",
+      "nombre": "Imágenes IA",
+      "ruta": "/apps/imagenes_ia/"
     }
   ]
 }

@@ -1,0 +1,27 @@
+.barra-estilos{position:fixed;inset:0 0 auto;z-index:60;display:flex;align-items:center;justify-content:flex-end;padding:4px 3%;height:56px;background:#082333;color:white;font:600 14px system-ui}
+.barra-estilos select{background:#102e41;color:white}
+body{padding-top:56px}
+#root .fixed:has(>.glass-modal){top:56px;overflow:auto;align-items:safe center}
+#root .min-h-screen{min-height:calc(100dvh - 56px)}
+html[data-ag-tema] body{isolation:isolate;background:var(--ag-bg) fixed;color:var(--ag-ink)}
+html[data-ag-tema] :is(.barra-estilos,.glass,.glass-modal,.barra-estilos select){
+ background:var(--ag-panel);color:var(--ag-ink);border:1px solid var(--ag-line);box-shadow:var(--ag-shadow)
+}
+html[data-ag-tema] #root :is(.splash-title,.app-subtitle,h2,.glass,.glass-modal,.glass p,.glass-modal p,.text-gray-500,.text-gray-400,.text-gray-300){
+ color:var(--ag-ink)!important;text-shadow:none;-webkit-text-fill-color:currentColor
+}
+html[data-ag-tema] #root .splash-title{background:none}
+html[data-ag-tema] #root :is(input[type=email],input[type=password],input[type=text]){
+ background:var(--ag-panel)!important;color:var(--ag-ink)!important;border:1px solid var(--ag-muted)
+}
+html[data-ag-tema] #root input::placeholder{color:var(--ag-muted);opacity:1}
+html[data-ag-tema] #root button[type=submit]{background:var(--ag-action);color:white;box-shadow:var(--ag-shadow)}
+html[data-ag-tema] #root :is(.glass-modal p button,.glass-modal .text-cyan-400,.glass-hover svg){color:var(--ag-accent)!important}
+html[data-ag-tema] #root .text-red-400{background:#ffe5e5;color:#80132a}
+html[data-ag-tema] #root .glass-hover:hover{border-color:var(--ag-accent);transform:translateY(-3px)}
+html[data-ag-tema] #root .grid button{min-width:0;overflow-wrap:anywhere}
+html[data-ag-tema] #root .glass-hover>.absolute{opacity:.08;pointer-events:none}
+html[data-ag-tema] #root .glass-hover h2{font-size:clamp(18px,1.4vw,24px)}
+html[data-ag-tema] #root .text-xs .text-cyan-400{color:var(--ag-ink)!important}
+@media(min-width:1024px){html[data-ag-tema] #root .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){#root .glass-modal{padding:20px}#root .splash-title{margin-top:42px;font-size:2rem}}

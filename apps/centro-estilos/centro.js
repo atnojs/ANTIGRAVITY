@@ -143,6 +143,17 @@ async function simular(target,id){
         for(const attr of node.getAttributeNames())if(attr.startsWith('on'))node.removeAttribute(attr);
       }
       doc.querySelectorAll('base').forEach(el=>el.remove());
+      if(target==='imagenes-ia'){
+        const mock=doc.getElementById('root');
+        mock.innerHTML='<main style="padding:5%;text-align:center"><h1 class="splash-title">Edita como un Pro</h1><p class="app-subtitle">Estilos Visuales de Imágenes</p><div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px;margin-top:40px"></div></main>';
+        for(const titulo of ['Ajustar Imágenes','Combinar Imágenes','Illusion Diffusion','Decorar Habitación','Color','Dibujo Líneas']){
+          const tarjeta=doc.createElement('button');
+          tarjeta.className='glass glass-hover';
+          tarjeta.style.cssText='padding:48px 12px;font-size:18px;border-radius:20px';
+          tarjeta.textContent=titulo;
+          mock.querySelector('.grid').append(tarjeta);
+        }
+      }
       if(target==='pliego'){
         const mock=doc.getElementById('root');
         mock.innerHTML='<div class="app-shell"><header class="topbar"><div class="topbar-inner"><b>Pliego</b><span>Inicio · Juegos · Mi biblioteca</span></div></header><main class="main-wrap"><div class="home-header"><h1 class="home-title">Pasatiempos listos para jugar o imprimir</h1></div><div class="games-grid"></div></main></div>';
