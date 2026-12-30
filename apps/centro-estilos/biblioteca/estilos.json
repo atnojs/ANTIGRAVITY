@@ -238,6 +238,21 @@
       "id": "flow-nb3",
       "nombre": "Flow Studio NB3",
       "ruta": "/apps/flow_studio_hoola_nb3/"
+    },
+    {
+      "id": "clonador",
+      "nombre": "Clonado Pro",
+      "ruta": "/apps/clonador/"
+    },
+    {
+      "id": "protocolo",
+      "nombre": "Protocolo Gemini",
+      "ruta": "/apps/protocolo_gemini_web/"
+    },
+    {
+      "id": "aurastudio",
+      "nombre": "AuraStudio",
+      "ruta": "/apps/generar_ai_studio/"
     }
   ]
 }
