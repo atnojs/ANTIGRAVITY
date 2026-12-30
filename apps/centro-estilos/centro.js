@@ -296,7 +296,7 @@ async function simular(target,id){
         }
       }
       doc.querySelectorAll('script,link[href^="https"]').forEach(el=>el.remove());
-      if(['descargas','conversor','mando'].includes(target)){
+      if(['descargas','conversor','mando','unified'].includes(target)){
         doc.documentElement.dataset.estilo=id==='aurora'?'aurora':'original';
         doc.getElementById('aurora-theme').media=id==='aurora'?'all':'not all';
         doc.getElementById('aurora-bg').hidden=id!=='aurora';
@@ -324,7 +324,7 @@ async function simular(target,id){
   doc.head.append(Object.assign(document.createElement('style'),{textContent:'html{overflow:auto} body{pointer-events:none} *{animation:none!important}'}));
   marco.onload=()=>{
     if(serie===peticion&&id==='aurora'){
-      if(flow||['descargas','conversor','mando'].includes(target)){pintarAurora(marco.contentDocument.querySelector('#aurora-bg .aurora'));return}
+      if(flow||['descargas','conversor','mando','unified'].includes(target)){pintarAurora(marco.contentDocument.querySelector('#aurora-bg .aurora'));return}
       const sky=document.createElement('div');sky.className='ag-cielo';
       marco.contentDocument.body.prepend(sky);pintarAurora(sky);
     }

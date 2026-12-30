@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html data-ag-cielo-propio data-ag-app="unified" lang="es">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -22,9 +22,13 @@
     }
   } catch {}
 </script>
-<script defer src="assets/js/aurora.js?v=20261220a"></script>
+<script defer src="assets/js/aurora.js?v=uis25"></script>
 <link rel="stylesheet" href="assets/css/smart-edit.css?v=20261226queue1" />
-<style>#codexAll[hidden],#stopCodex[hidden]{display:none!important}</style>\n</head>
+<style>#codexAll[hidden],#stopCodex[hidden]{display:none!important}</style>
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/base.css">
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/unified.css">
+  <script type="module" src="/apps/centro-estilos/biblioteca/selector.js"></script>
+</head>
 <body>
 <div id="aurora-bg" hidden aria-hidden="true"><div class="aurora"></div><div class="stars"></div></div>
 <a class="skip-link" href="#stage">Saltar al lienzo</a>
@@ -260,6 +264,7 @@
     <aside class="panel panel-left" id="leftPanel" aria-label="Herramientas de trabajo">
       <div class="panel-head">
         <h2 id="panelTitle">Generación</h2>
+        <span data-ag-selector></span>
         <button class="icon-btn panel-collapse" id="leftCollapse" aria-label="Plegar panel" title="Plegar panel">
           <svg class="ico"><use href="#i-chevron-left"/></svg>
         </button>

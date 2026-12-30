@@ -8,7 +8,7 @@
 (() => {
     'use strict';
 
-    const KEY = 'uis.estilo';
+
     const root = document.documentElement;
     const button = document.getElementById('cambiar-estilo');
     const css = document.getElementById('aurora-theme');
@@ -71,24 +71,11 @@
         root.dataset.estilo = aurora ? 'aurora' : 'original';
         button.querySelector('span').textContent = aurora ? 'Ver original' : 'Ver aurora';
         button.title = aurora ? 'Ver original' : 'Ver aurora';
-        button.hidden = false;
+        button.hidden = true;
         if (aurora) paintAurora();
     }
 
 
-    // La cabecera decide el estado inicial antes de pintar (evita el parpadeo).
-    let initial = root.dataset.estilo !== 'original';
-    apply(initial);
-
-    button.addEventListener('click', () => {
-        const aurora = bg.hidden; // oculto = ahora mismo se ve el original
-        apply(aurora);
-        try { localStorage.setItem(KEY, aurora ? 'aurora' : 'original'); } catch { /* almacenamiento bloqueado: vale para esta sesión */ }
-    });
-
-    // Si otra pestaña cambia la preferencia, esta se mantiene en sintonía.
-    window.addEventListener('storage', (event) => {
-        if (event.key !== KEY) return;
-        apply(event.newValue !== 'original');
-    });
+    apply(root.dataset.agTema ? root.dataset.agTema === 'aurora' : root.dataset.estilo !== 'original');
+    window.addEventListener('ag-estilo', ({detail}) => apply(detail.current === 'aurora'));
 })();

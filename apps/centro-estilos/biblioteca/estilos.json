@@ -299,6 +299,18 @@
       "id": "mando-hoola",
       "nombre": "Centro de Mando Hoola",
       "ruta": "/apps/centro-mando-hoola/"
+    },
+    {
+      "id": "unified",
+      "nombre": "Unified Image Studio",
+      "ruta": "/apps/unified-image-studio/",
+      "legacy": "uis.estilo",
+      "inicial": "aurora"
+    },
+    {
+      "id": "unified-hoola",
+      "nombre": "Unified Image Studio Hoola",
+      "ruta": "/apps/unified-image-studio-hoola/"
     }
   ]
 }
