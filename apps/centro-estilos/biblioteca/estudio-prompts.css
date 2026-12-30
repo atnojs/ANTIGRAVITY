@@ -1,0 +1,35 @@
+html[data-ag-tema]{
+ --text-dim:var(--ag-muted);--border-soft:var(--ag-line);--card-bg:#8297b323;
+ --control-bg:#8395b124;--card-hover:#789ab234;--radius:var(--ag-radio);
+ --contenedor:#8297b327;--shadow-light:transparent
+}
+html[data-ag-tema] :is(.step-card,.prompt-card,.media-card,.glass-panel,.history-panel,.history-col,.section-card,.control-card,.model-card,.history-card){
+ background:var(--ag-panel);border:1px solid var(--ag-line);border-radius:var(--ag-radio);box-shadow:var(--ag-shadow);color:var(--ag-ink)
+}
+html[data-ag-tema] :is(.step-kicker,.eyebrow,.section-title,.section-hint,.field-heading,.card-heading,.app-title,.upload-slot,.slot-header,.hint,.dropzone-cta,.empty-copy,.mode-card,.status-chip,.desktop-badge,.step-number,.control-label,.step-title,.section-heading,.btn-icon-only){
+ color:var(--ag-ink);text-shadow:none
+}
+html[data-ag-tema] :is(.app-header,.header-top,.page-shell,.app-shell){background:transparent}
+html[data-ag-tema] :is(.btn,.btn-swap,.mode-card,.upload-slot,.dropzone,.style-upload-zone,.upload-zone,.aspect-ratio-button,.resolution-button,.btn-json-view,.code-area,textarea,select,.field input,.toggle-btn){
+ background:var(--ag-panel);color:var(--ag-ink);border:1px solid var(--ag-line);box-shadow:var(--ag-shadow);text-shadow:none
+}
+html[data-ag-tema] :is(.btn-primary,.btn-action-neon,.btn-generate,.mode-card.active,.aspect-ratio-button.active,.resolution-button.active,.toggle-btn.active,.step-number){
+ background:var(--ag-action);color:white;border-color:transparent;text-shadow:none
+}
+html[data-ag-tema] :is(.mode-card,.aspect-ratio-button,.resolution-button,.toggle-btn).active :is(span,strong,small,b,svg){color:white}
+html[data-ag-tema] textarea::placeholder{color:var(--ag-muted);opacity:1}
+html[data-ag-tema] :is(.main-col,.main-layout,.history-col,.upload-slot,.step-card,.prompt-card){min-width:0}
+html[data-ag-tema] :is(.mode-card,.aspect-ratio-button,.btn,.dropzone,.style-upload-zone):hover:not(:disabled){outline:1px solid var(--ag-accent);outline-offset:2px}
+html[data-ag-tema] .history-col:empty{display:none}
+html[data-ag-tema] .step-card.locked{opacity:.83}
+html[data-ag-tema] select option{background:white;color:#142635}
+html[data-ag-tema] :is(.field-block,.mini-chip,.status-chip,.slot-badge,.flow-status,.result-placeholder,.reference-preview,.empty-state,.status-message){
+ background:var(--ag-panel);color:var(--ag-ink);box-shadow:var(--ag-shadow)
+}
+html[data-ag-tema] .slot-badge{background:var(--ag-action);color:white}
+html[data-ag-tema] .upload-slot{background:transparent;box-shadow:none;border:0}
+html[data-ag-tema] #flow-status{color:var(--ag-ink);background:var(--ag-panel);margin-block:8px}
+html[data-ag-tema] #flow-status span:not(.flow-status-dot){color:inherit}
+html[data-ag-tema] :is(.step-card,.prompt-card,.glass-panel) :is(.btn-primary,.btn-action-neon):disabled{background:var(--ag-action);color:white;opacity:.72}
+html[data-ag-tema] #service-chip{background:var(--ag-panel);color:var(--ag-ink)}
+html[data-ag-tema] [data-ag-selector] select{appearance:auto}

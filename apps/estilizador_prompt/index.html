@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html data-ag-app="estilizador" lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -19,8 +19,13 @@
     .force-illustration{display:flex;align-items:center;gap:.5rem;margin:.35rem 0 .1rem;font-size:.72rem;color:var(--muted);cursor:pointer}
     .force-illustration input{accent-color:var(--acc);width:14px;height:14px}
   </style>
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/base.css">
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/estudio-imagen.css">
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/estudio-prompts.css">
+  <script type="module" src="/apps/centro-estilos/biblioteca/selector.js"></script>
 </head>
 <body>
+  <div class="barra-estilos"><span data-ag-selector></span></div>
   <a class="skip-link" href="#workspace">Saltar a la herramienta</a>
 
   <div class="app-shell">

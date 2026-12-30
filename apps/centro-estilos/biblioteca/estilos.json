@@ -103,6 +103,31 @@
       "id": "angulos",
       "nombre": "Ángulos de Cámara",
       "ruta": "/apps/angulos_de_camara/"
+    },
+    {
+      "id": "json",
+      "nombre": "Imagen a JSON",
+      "ruta": "/apps/json/"
+    },
+    {
+      "id": "estilizador",
+      "nombre": "Estilizador de Prompts",
+      "ruta": "/apps/estilizador_prompt/"
+    },
+    {
+      "id": "replica",
+      "nombre": "Réplica Infográfica",
+      "ruta": "/apps/infografia-referencia/"
+    },
+    {
+      "id": "fusion",
+      "nombre": "Fusión Triple IA",
+      "ruta": "/apps/fusion_triple/"
+    },
+    {
+      "id": "fusion-pro",
+      "nombre": "Fusión Triple PRO",
+      "ruta": "/apps/fusion_triple_pro/"
     }
   ]
 }
