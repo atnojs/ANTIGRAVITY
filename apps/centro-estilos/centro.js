@@ -1,4 +1,4 @@
-import {sistema,listo} from '/apps/centro-estilos/biblioteca/selector.js';
+import {sistema,listo,vistaRapida} from '/apps/centro-estilos/biblioteca/selector.js?v=26';
 import {pintarAurora} from '/apps/centro-estilos/biblioteca/cielo.js';
 const $=id=>document.getElementById(id);
 const catalog=await listo;
@@ -27,23 +27,49 @@ function iniciar({apps,temas}){
     const name=document.createElement('b'),sub=document.createElement('span');
     name.textContent=t.nombre;sub.textContent=t.detalle;
     btn.append(art(t.id),name,sub);
-    btn.onclick=()=>mostrar(t.id);
+    let anterior;
+    btn.onpointerenter=e=>{
+      if(e.pointerType==='mouse'){anterior=preview;mostrar(t.id)}
+    };
+    btn.onpointerleave=()=>{if(anterior){mostrar(anterior);anterior=null}};
+    btn.onclick=()=>{anterior=null;mostrar(t.id)};
     $('galeria').append(btn);
   }
   for(const app of apps){
-    destino.add(new Option(app.nombre,app.id));
+    const carpeta=app.ruta.replace(/^[/]apps[/]|[/]$/g,'');
+    const esApp=app.ruta.startsWith('/apps/');
+    destino.add(new Option(esApp?carpeta+' · '+app.nombre:app.nombre,app.id));
     const row=document.createElement('article');
     row.className='ag-panel';
     const head=document.createElement('div');
     head.className='fila';
     const title=document.createElement('strong');
-    title.textContent=app.nombre;
+    title.textContent=esApp?carpeta:app.nombre;
+    if(esApp){
+      const sub=document.createElement('small');
+      sub.textContent=app.nombre;
+      title.append(sub);
+    }
     const link=document.createElement('a');
     link.href=app.ruta;link.textContent='Abrir ↗';link.target='_blank';link.rel='noopener';
     link.setAttribute('aria-label','Abrir '+app.nombre+' en otra pestaña');
     const select=document.createElement('select');
     select.setAttribute('aria-label','Estilo de '+app.nombre);
     select.onchange=()=>sistema.elegir(app.id,select.value);
+    function probar(id){
+      const visor=marco.parentElement;
+      if(!id){
+        visor.classList.remove('flotante','derecha');
+        delete visor.dataset.titulo;
+        simular(destino.value,preview);
+        return;
+      }
+      visor.classList.add('flotante');
+      visor.classList.toggle('derecha',row.getBoundingClientRect().left<innerWidth/2);
+      visor.dataset.titulo=title.firstChild.textContent+' · '+temas.find(t=>t.id===id).nombre;
+      simular(app.id,id);
+    }
+    vistaRapida(select,id=>probar(id==='auto'?select.options[0].textContent.split(' · ').map(n=>temas.find(t=>t.nombre===n)?.id).pop():id));
     const view=document.createElement('button');
     view.textContent='Ver simulación';
     view.className='ver';
@@ -61,6 +87,8 @@ function iniciar({apps,temas}){
       input.type='checkbox';input.value=t.id;
       input.setAttribute('aria-label','Ofrecer '+t.nombre+' en '+app.nombre);
       input.onchange=()=>sistema.permitir(app.id,t.id,input.checked);
+      label.onpointerenter=e=>{if(e.pointerType==='mouse'&&innerWidth>=900)probar(t.id)};
+      label.onpointerleave=()=>{if(marco.parentElement.classList.contains('flotante'))probar(null)};
       label.append(input,t.nombre);checks.append(label);
     }
     row.append(head,checks);$('lista').append(row);
@@ -126,7 +154,7 @@ async function simular(target,id){
   let doc;
   if(centro){
     doc=document.cloneNode(true);
-    doc.querySelectorAll('iframe,.estudio .vista,.ag-cielo,script').forEach(el=>el.remove());
+    doc.querySelectorAll('.ag-lista-rapida,iframe,.estudio .vista,.ag-cielo,script').forEach(el=>el.remove());
     doc.querySelector('.estudio').style.display='block';
     doc.querySelector('#galeria').style.gridTemplateColumns='repeat(5,1fr)';
     doc.querySelectorAll('canvas').forEach((el,i)=>el.replaceWith(Object.assign(new Image(),{src:document.querySelectorAll('#galeria canvas')[i].toDataURL(),style:'position:absolute;width:100%;height:100%'})));
@@ -273,17 +301,17 @@ async function simular(target,id){
         doc.getElementById('aurora-theme').media=id==='aurora'?'all':'not all';
         doc.getElementById('aurora-bg').hidden=id!=='aurora';
         if(target==='descargas')doc.getElementById('app-main').hidden=false;
-        doc.querySelectorAll('[data-ag-selector]').forEach(node=>node.textContent=$('nombre').textContent);
+        doc.querySelectorAll('[data-ag-selector]').forEach(node=>node.textContent=catalog.temas.find(t=>t.id===id).nombre);
       }
       if(flow){
         doc.documentElement.dataset.estilo=id;
         doc.getElementById('aurora-theme').media=id==='aurora'?'all':'not all';
         for(const t of ['aurora','orbita'])doc.getElementById(t+'-bg').hidden=id!==t;
         doc.getElementById('cambiar-estilo').hidden=false;
-        doc.getElementById('estiloActual').textContent=$('nombre').textContent;
-        doc.getElementById('estiloActualRotulo').textContent=$('nombre').textContent+' / 01';
+        doc.getElementById('estiloActual').textContent=catalog.temas.find(t=>t.id===id).nombre;
+        doc.getElementById('estiloActualRotulo').textContent=catalog.temas.find(t=>t.id===id).nombre+' / 01';
         doc.querySelectorAll('.reveal').forEach(el=>{el.style.opacity=1;el.style.transform='none'});
-      }else doc.querySelector('[data-ag-selector]').textContent=$('nombre').textContent;
+      }else doc.querySelector('[data-ag-selector]').textContent=catalog.temas.find(t=>t.id===id).nombre;
     }catch{
       plantillas.delete(ruta);
       if(serie===peticion)marco.srcdoc='<p>Simulación no disponible. Vuelve a seleccionar el estilo para reintentar.</p>';

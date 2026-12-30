@@ -41,7 +41,7 @@ input{width:18px;height:18px;accent-color:#5146da}footer{font-size:14px;padding:
 #galeria{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .tema{min-height:0}.tema span{font-size:12px}
 .vista{border:1px solid #dfe1ea;border-radius:20px;overflow:hidden;background:white;min-width:0}
-.visor{height:clamp(420px,36vw,610px);overflow:hidden;background:#dce1ed;position:relative}
+.espacio,.visor{height:clamp(420px,36vw,610px);overflow:hidden;background:#dce1ed;position:relative}
 #muestra{border:none;display:block;transform-origin:top left;position:absolute;inset:0}
 .copy{display:grid;grid-template-columns:1fr auto;align-items:center;padding:18px 24px;column-gap:18px}
 .copy small,.copy h2,.copy #detalle{grid-column:1}
@@ -61,6 +61,13 @@ input{width:18px;height:18px;accent-color:#5146da}footer{font-size:14px;padding:
 html[data-ag-tema=aurora] .ag-cielo{opacity:.4}
 #galeria .tema:focus-visible{outline:3px dashed currentColor;outline-offset:5px}
 @media(max-width:1199px){#lista{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:1000px){.estudio{grid-template-columns:225px 1fr;gap:16px}.tema span{display:none}.tema{padding:5px}.tema b{font-size:14px;margin:6px}.copy{display:block;padding:15px}#aplicar{margin-top:10px}#lista{grid-template-columns:repeat(2,minmax(0,1fr))}.visor{height:340px}}
+@media(max-width:1000px){.estudio{grid-template-columns:225px 1fr;gap:16px}.tema span{display:none}.tema{padding:5px}.tema b{font-size:14px;margin:6px}.copy{display:block;padding:15px}#aplicar{margin-top:10px}#lista{grid-template-columns:repeat(2,minmax(0,1fr))}.espacio,.visor{height:340px}}
 @media(max-width:700px){.estudio{grid-template-columns:1fr}.intro{margin:20px 0}.marca{font-size:17px}.bar a{font-size:12px}#galeria{gap:12px}.art{aspect-ratio:2.6}.visor{height:370px}.bar{min-height:60px}}
 @media(max-width:510px){#lista{grid-template-columns:1fr}.fila strong{min-height:auto}.checks label{min-height:44px}}
+.fila strong{overflow-wrap:anywhere;min-height:4em}
+.fila strong small{display:block;font:400 14px/1.35 system-ui;margin-top:4px}
+#destino{max-width:min(100%,32vw)}
+.visor.flotante{position:fixed;inset:14vh auto auto 2vw;width:43vw;height:66vh;z-index:9000;pointer-events:none;border-radius:18px;background:#fff;box-shadow:0 16px 55px #09173260;outline:2px solid #fff}
+.visor.flotante.derecha{left:auto;right:2vw}
+.visor.flotante:after{content:attr(data-titulo);position:absolute;bottom:0;left:0;right:0;background:#132238;color:white;font:600 15px system-ui;padding:10px 15px}
+@media(max-width:899px){#destino{max-width:85vw}}

@@ -37,8 +37,7 @@ function config(id) {
   const current=choice==='auto'?(valid(global)?global:options[0].id):choice;
   return {options,current,choice,global};
 }
-function refresh(){
-  const {options,choice,current}=config(app);
+function pintar(current){
   if(current==='original') delete root.dataset.agTema;
   else root.dataset.agTema=current;
   if(current==='aurora'&&!sky&&!root.hasAttribute('data-ag-cielo-propio')){
@@ -48,6 +47,11 @@ function refresh(){
     document.body.prepend(sky);
     pintarAurora(sky);
   } else if(current!=='aurora'&&sky){sky.remove();sky=null}
+}
+function refresh(){
+  cerrarVista?.();
+  const {options,choice,current}=config(app);
+  pintar(current);
   for(const host of document.querySelectorAll('[data-ag-selector]')){
     const focus=host.contains(document.activeElement);
     const input=select('Estilo de esta aplicación',[
@@ -61,6 +65,12 @@ function refresh(){
     link.textContent='Estilos ↗';
     link.setAttribute('aria-label','Abrir el Centro de Estilos en otra pestaña');
     host.replaceChildren(input,link);
+    vistaRapida(input,id=>{
+      const actual=config(app);
+      const current=id==='auto'?(actual.options.find(t=>t.id===actual.global)||actual.options[0]).id:id||actual.current;
+      pintar(current);
+      window.dispatchEvent(new CustomEvent('ag-estilo',{detail:{current,temporary,preview:!!id}}));
+    });
     if(temporary)host.append(' Solo en memoria');
     if(focus) input.focus({preventScroll:true});
   }
@@ -106,3 +116,54 @@ export const listo=fetch(new URL('estilos.json',import.meta.url)).then(r=>{
   for(const el of document.querySelectorAll('[data-ag-selector],[data-ag-estado]'))el.textContent='Catálogo no disponible. Recarga la página.';
   return null;
 });
+
+// El control nativo sigue disponible para teclado y pantallas táctiles.
+let cerrarVista;
+export function vistaRapida(input,probar){
+  input.addEventListener('pointerenter',e=>{
+    if(e.pointerType!=='mouse'||innerWidth<900)return;
+    cerrarVista?.();
+    const menu=document.createElement('div');
+    menu.className='ag-lista-rapida';
+    menu.style.cssText='position:fixed;z-index:2147483647;display:grid;gap:3px;padding:6px;border-radius:14px;background:#172539;box-shadow:0 10px 28px #05112850;max-height:45vh;overflow:auto';
+    let timer,activo=false;
+    function cerrar(){
+      clearTimeout(timer);
+      menu.remove();
+      window.removeEventListener('scroll',cerrar);
+      window.removeEventListener('resize',cerrar);
+      window.removeEventListener('keydown',tecla);
+      input.removeEventListener('pointerleave',salir);
+      input.removeEventListener('pointerdown',cerrar);
+      cerrarVista=null;
+      if(activo)probar(null);
+    }
+    function tecla(ev){if(ev.key==='Escape')cerrar()}
+    function salir(){timer=setTimeout(cerrar,170)}
+    cerrarVista=cerrar;
+    for(const o of input.options){
+      const b=document.createElement('button');
+      b.type='button';b.tabIndex=-1;b.textContent=o.textContent;
+      b.style.cssText='font:500 14px system-ui;text-align:left;padding:9px 14px;color:white;background:#253952;border:0;border-radius:9px;cursor:pointer;min-width:155px';
+      b.onpointerenter=()=>{b.style.background='#345ac2';activo=true;probar(o.value)};
+      b.onpointerleave=()=>{b.style.background='#253952'};
+      b.onclick=()=>{
+        cerrar();
+        input.value=o.value;
+        input.dispatchEvent(new Event('change',{bubbles:true}));
+      };
+      menu.append(b);
+    }
+    document.body.append(menu);
+    const r=input.getBoundingClientRect();
+    menu.style.left=Math.max(4,Math.min(r.left,innerWidth-menu.offsetWidth-8))+'px';
+    menu.style.top=(r.bottom+menu.offsetHeight<innerHeight?r.bottom:r.top-menu.offsetHeight)+'px';
+    input.addEventListener('pointerleave',salir);
+    input.addEventListener('pointerdown',cerrar);
+    menu.onpointerenter=()=>clearTimeout(timer);
+    menu.onpointerleave=salir;
+    window.addEventListener('scroll',cerrar);
+    window.addEventListener('resize',cerrar);
+    window.addEventListener('keydown',tecla);
+  });
+}
