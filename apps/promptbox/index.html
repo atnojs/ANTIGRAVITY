@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html data-ag-app="promptbox" lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -42,9 +42,25 @@
     </script>
     <script type="module" crossorigin src="./assets/index-DuMly9ow.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-MsJFLKdL.css">
-  </head>
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/base.css"><link rel="stylesheet" href="/apps/promptbox/adaptador.css"><script type="module" src="/apps/centro-estilos/biblioteca/selector.js"></script></head>
   <body>
-    <div id="root"></div>
-  </body>
+    <div class="barra-estilos"><span data-ag-selector></span></div><div id="root"></div>
+  <script type="module">
+    // Usa el control de la aplicación para liberar espacio en pantallas estrechas.
+    const compact=matchMedia('(max-width:640px)');
+    function compactar(){
+      if(compact.matches) document.querySelector('#root [title="Contraer barra lateral"]')?.click();
+    }
+    const mount=document.getElementById('root');
+    const onMount=new MutationObserver(()=>{
+      if(mount.querySelector('[title="Contraer barra lateral"],[title="Expandir barra lateral"]')){
+        onMount.disconnect();
+        compactar();
+      }
+    });
+    if(mount.querySelector('[title="Contraer barra lateral"]'))compactar();
+    else onMount.observe(mount,{childList:true,subtree:true});
+    compact.addEventListener('change',compactar);
+    </script></body>
 </html>
 

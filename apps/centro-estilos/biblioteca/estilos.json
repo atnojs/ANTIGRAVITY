@@ -53,6 +53,21 @@
       "id": "nano",
       "nombre": "Nano Banana 3",
       "ruta": "/webs/nano-banana-3/"
+    },
+    {
+      "id": "promptbox",
+      "nombre": "PromptBox",
+      "ruta": "/apps/promptbox/"
+    },
+    {
+      "id": "infografix",
+      "nombre": "Infografix",
+      "ruta": "/apps/infografia_editor/"
+    },
+    {
+      "id": "pliego",
+      "nombre": "Pliego",
+      "ruta": "/apps/pliego/"
     }
   ]
 }

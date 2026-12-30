@@ -1,0 +1,46 @@
+@media print{.barra-estilos,.ag-cielo{display:none!important}}
+@media screen{
+ .barra-estilos{display:flex;flex:none;gap:12px;align-items:center;justify-content:flex-end;min-height:54px;padding:4px 3%;font:600 14px/1.3 system-ui}
+ .barra-estilos select{background:#15253c;color:white}
+ html[data-ag-tema] .barra-estilos{color:var(--ag-ink)}
+ html[data-ag-tema] .barra-estilos select{background:var(--ag-panel);color:var(--ag-ink)}
+ html[data-ag-tema] body{isolation:isolate;background:var(--ag-bg) fixed;color:var(--ag-ink)}
+ html[data-ag-tema=aurora] .ag-cielo{opacity:.42}
+ @media(max-width:540px){.barra-estilos>span:first-child{display:none}}
+
+ .topbar{height:auto;min-height:64px;gap:12px;padding:10px 18px;flex-wrap:wrap}
+ .topbar-actions{flex-wrap:wrap;gap:10px;max-width:100%}
+ .app-layout{min-height:0}
+ .canvas-area{min-width:0}
+ .canvas-viewport{justify-content:safe center}
+ .infographic-container{flex-shrink:0;transform-origin:top left}
+ .canvas-toolbar{flex-shrink:0;gap:8px}
+ html[data-ag-tema] :is(.sidebar,.topbar,.canvas-toolbar,.barra-estilos){
+   --text-primary:var(--ag-ink);--text-secondary:var(--ag-muted);--accent:var(--ag-accent);
+   --panel-border:var(--ag-line);background:var(--ag-panel);color:var(--ag-ink)
+ }
+ html[data-ag-tema] .canvas-area{background:transparent}
+ html[data-ag-tema] :is(.sidebar,.topbar,.canvas-toolbar) :is(input,textarea,select,.btn-icon,.btn-secondary,.tpl-card,.element-editor){
+   background:var(--ag-panel);color:var(--ag-ink);border:1px solid var(--ag-line)
+ }
+ html[data-ag-tema] :is(.sidebar,.topbar) :is(.btn-primary,.btn-accent,.tpl-card.active){background:var(--ag-action);color:white;box-shadow:var(--ag-shadow)}
+ html[data-ag-tema] .tpl-card.active *{color:white}
+ html[data-ag-tema] :is(.hint-pill,.logo-subtitle,.tpl-info p){color:var(--ag-muted)}
+ html[data-ag-tema] .logo-title{background:none;color:var(--ag-ink);-webkit-text-fill-color:currentColor}
+ html[data-ag-tema] .tpl-card{border-radius:var(--ag-radio)}
+ html[data-ag-tema=nacar] .tpl-card:not(.active){background:linear-gradient(120deg,#d9eaff,#ffe1f6,#d4f5f0)}
+ html[data-ag-tema=bruma] .tpl-card{box-shadow:var(--ag-shadow)}
+ html[data-ag-tema=orbita] .tpl-card.active{box-shadow:inset 0 -2px 6px #00eaff80}
+ @media(max-width:1100px){
+  body{height:auto;overflow:auto}
+  .app-layout{height:auto;overflow:visible;display:flex;flex-direction:column}
+  .sidebar{width:100%;height:auto;overflow:visible;padding:16px}
+  .template-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+  .canvas-area{flex:none;height:80dvh;order:-1}
+  .canvas-viewport{padding:12px}
+  .control-group{max-width:100%;flex-wrap:wrap}
+  .topbar-actions select{max-width:100%}
+  .canvas-toolbar{height:auto;min-height:52px;padding:8px}
+  .zoom-controls{flex-shrink:0}
+ }
+}

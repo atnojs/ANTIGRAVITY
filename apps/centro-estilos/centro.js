@@ -139,6 +139,34 @@ async function simular(target,id){
       const html=await plantilla;
       if(serie!==peticion)return;
       doc=new DOMParser().parseFromString(html,'text/html');
+      for(const node of doc.querySelectorAll('*')){
+        for(const attr of node.getAttributeNames())if(attr.startsWith('on'))node.removeAttribute(attr);
+      }
+      doc.querySelectorAll('base').forEach(el=>el.remove());
+      if(target==='pliego'){
+        const mock=doc.getElementById('root');
+        mock.innerHTML='<div class="app-shell"><header class="topbar"><div class="topbar-inner"><b>Pliego</b><span>Inicio · Juegos · Mi biblioteca</span></div></header><main class="main-wrap"><div class="home-header"><h1 class="home-title">Pasatiempos listos para jugar o imprimir</h1></div><div class="games-grid"></div></main></div>';
+        for(const [name,details] of [['Sudoku','Niveles fácil, intermedio y experto'],['Sopa de letras','Palabras propias'],['Unir puntos','Editor de dibujos'],['Tablero matemático',''],['Jeroglíficos',''],['Laberinto','']]){
+          const card=doc.createElement('article');
+          card.className='game-card';
+          card.innerHTML='<h2 class="game-card-title"></h2><p class="game-card-desc"></p><span class="btn btn--primary"></span>';
+          card.firstChild.textContent=name;
+          card.children[1].textContent=details;
+          card.lastChild.textContent='Abrir '+name;
+          mock.querySelector('.games-grid').append(card);
+        }
+      }
+      if(target==='promptbox'){
+        // La biblioteca real se crea en React. El visor no accede al almacenamiento personal.
+        const mock=doc.getElementById('root');
+        mock.innerHTML='<div class="flex h-screen w-screen overflow-hidden"><div class="bg-white h-screen border-r p-6"><strong>PromptBox</strong><p class="mt-8">Todos los prompts</p><p class="mt-4">Favoritos</p><p class="mt-4">Papelera</p></div><main class="flex-1 p-6"><h2 class="text-xl font-bold">Biblioteca de prompts</h2><p class="my-4">Vista de ejemplo</p><div class="grid grid-cols-2 gap-5"></div></main></div>';
+        for(const title of ['Fotografía de producto','Guion para vídeo','Diseño de interiores','Redacción creativa']){
+          const item=doc.createElement('article');
+          item.className='bg-white rounded-xl shadow-sm p-6';
+          item.textContent=title;
+          mock.querySelector('.grid').append(item);
+        }
+      }
       if(target==='codigos'){
         const source=Array.from(doc.scripts).find(s=>s.textContent.includes('const pages = '));
         const pages=JSON.parse(source.textContent.split('const pages = ')[1].split(';\nconst families')[0]);
