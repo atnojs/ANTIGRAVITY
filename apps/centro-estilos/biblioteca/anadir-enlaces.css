@@ -1,0 +1,11 @@
+.barra-estilos{display:flex;justify-content:flex-end;padding:6px 2vw 12px}
+.barra-estilos a{color:inherit;white-space:nowrap}
+html[data-ag-tema]{--text:var(--ag-ink);--muted:var(--ag-muted);--muted2:var(--ag-muted);--cyan:var(--ag-accent);--cyan-neon:var(--ag-accent);--stroke:var(--ag-line);--stroke-cyan:var(--ag-accent)}
+[data-ag-tema] :is(.aurora,.stars){display:none}
+[data-ag-tema] body{background:var(--ag-bg) fixed}
+[data-ag-tema] :is(.vault-frame,.glass.card,.item,dialog.auth-dialog,.ghost,.chip){background:var(--ag-panel);border-color:var(--ag-line);box-shadow:var(--ag-shadow);color:var(--ag-ink)}
+[data-ag-tema] :is(h1,h2,label,.hint,.count,.brand p,.author,.auth-head p){color:var(--ag-ink);text-shadow:none;-webkit-text-fill-color:currentColor}
+[data-ag-tema] :is(#links,#authPass,.title-input){background:var(--ag-panel);color:var(--ag-ink);border:1px solid var(--ag-muted)}
+[data-ag-tema] :is(textarea,input)::placeholder{color:var(--ag-muted);opacity:1}
+[data-ag-tema] :is(button.primary,button.save){background:var(--ag-action);color:white;box-shadow:var(--ag-shadow)}
+html:is([data-ag-tema="bruma"],[data-ag-tema="nacar"]) .auth-error{color:#8e1936}

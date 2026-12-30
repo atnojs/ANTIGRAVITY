@@ -326,6 +326,11 @@
       "id": "hermes-academy",
       "nombre": "Academia de Agentes IA",
       "ruta": "/apps/hermes_academy/"
+    },
+    {
+      "id": "anadir-enlaces",
+      "nombre": "Añadir enlaces",
+      "ruta": "/apps/anadir_enlaces/"
     }
   ]
 }
