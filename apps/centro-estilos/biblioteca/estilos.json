@@ -311,6 +311,11 @@
       "id": "unified-hoola",
       "nombre": "Unified Image Studio Hoola",
       "ruta": "/apps/unified-image-studio-hoola/"
+    },
+    {
+      "id": "fotos-antonio",
+      "nombre": "Director de Arte",
+      "ruta": "/apps/fotos_antonio/"
     }
   ]
 }
