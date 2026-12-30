@@ -1,4 +1,4 @@
-import {sistema,listo,vistaRapida} from '/apps/centro-estilos/biblioteca/selector.js?v=26';
+import {sistema,listo,vistaRapida} from '/apps/centro-estilos/biblioteca/selector.js?v=34';
 import {pintarAurora} from '/apps/centro-estilos/biblioteca/cielo.js';
 const $=id=>document.getElementById(id);
 const catalog=await listo;

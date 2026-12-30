@@ -97,10 +97,16 @@ export const listo=fetch(new URL('estilos.json',import.meta.url)).then(r=>{
   return r.json();
 }).then(data=>{
   if(!Array.isArray(data.temas)||data.temas[0]?.id!=='original'||!Array.isArray(data.apps)||
-     !data.apps.some(a=>a.id===app)||!data.apps.every(a=>/^\/(?!\/)[a-z0-9_/-]+$/i.test(a.ruta))||
+     !data.apps.every(a=>/^\/(?!\/)[a-z0-9_/-]+$/i.test(a.ruta))||
      ![...data.temas,...data.apps].every(x=>/^[a-z0-9_-]+$/.test(x.id)&&typeof x.nombre==='string')){
     throw Error('Catálogo inválido');
   }
+  // Los selectores antiguos pueden seguir leyendo apps aunque desconozcan estas rutas.
+  const rutasEspeciales=new Set(['/apps/Flow Studio Antigravity/','/apps/Flow Studio Chatgpt/','/apps/Flow studio Deepseek/']);
+  const extras=data.appsEspeciales||[];
+  if(!Array.isArray(extras)||!extras.every(a=>rutasEspeciales.has(a.ruta)&&/^[a-z0-9_-]+$/.test(a.id)&&typeof a.nombre==='string'))throw Error('Ruta inválida');
+  data.apps.push(...extras);
+  if(!data.apps.some(a=>a.id===app))throw Error('Aplicación desconocida');
   catalog=data;
   // Antes Original no tenía casilla. Respetar listas ya restringidas al migrar.
   if(data.apps.some(a=>a.id==='flow')&&read('off.flow.original')===null){

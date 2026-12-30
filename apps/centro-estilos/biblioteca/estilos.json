@@ -347,5 +347,22 @@
       "nombre": "PromptBox · Biblioteca de prompts",
       "ruta": "/apps/prompt/"
     }
+  ],
+  "appsEspeciales": [
+    {
+      "id": "flow-atelier",
+      "nombre": "Flow Atelier",
+      "ruta": "/apps/Flow Studio Antigravity/"
+    },
+    {
+      "id": "flow-chatgpt",
+      "nombre": "Flow Studio NB3 · ChatGPT",
+      "ruta": "/apps/Flow Studio Chatgpt/"
+    },
+    {
+      "id": "flow-lumen",
+      "nombre": "Flow Studio Lumen",
+      "ruta": "/apps/Flow studio Deepseek/"
+    }
   ]
 }
