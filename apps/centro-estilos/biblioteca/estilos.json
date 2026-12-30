@@ -153,6 +153,21 @@
       "id": "prompt-estudio",
       "nombre": "Prompt Studio Premium",
       "ruta": "/apps/prompt_estudio/"
+    },
+    {
+      "id": "generador",
+      "nombre": "Generador de Imágenes IA",
+      "ruta": "/apps/generador_ia/"
+    },
+    {
+      "id": "generador-flux",
+      "nombre": "Generador IA Flux",
+      "ruta": "/apps/generador_ia_flux/"
+    },
+    {
+      "id": "estudio",
+      "nombre": "Estudio de Imágenes IA",
+      "ruta": "/apps/estudio_imagenes/"
     }
   ]
 }
