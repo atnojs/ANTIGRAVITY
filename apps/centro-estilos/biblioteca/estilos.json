@@ -73,6 +73,16 @@
       "id": "imagenes-ia",
       "nombre": "Imágenes IA",
       "ruta": "/apps/imagenes_ia/"
+    },
+    {
+      "id": "color",
+      "nombre": "Crea Paletas",
+      "ruta": "/apps/color/"
+    },
+    {
+      "id": "lineales",
+      "nombre": "Imágenes a Lineales",
+      "ruta": "/apps/dibujo_lineas/"
     }
   ]
 }
