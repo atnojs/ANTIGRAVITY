@@ -1,6 +1,6 @@
 <!-- Ángulos de Cámara — Estilo Hoola (IA + Historial servidor) -->
 <!DOCTYPE html>
-<html lang="es">
+<html data-ag-app="angulos" lang="es">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
@@ -21,10 +21,15 @@
        ignora la query string, así que al cambiar el CSS hay que RENOMBRAR el
        fichero con una fecha nueva (ver SKILL_MAESTRA, caché de estáticos). -->
   <link rel="stylesheet" href="app.20261006.css">
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/base.css">
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/estudio-imagen.css">
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/edicion-fotografica.css">
+  <script type="module" src="/apps/centro-estilos/biblioteca/selector.js"></script>
 </head>
 <body>
 
   <div class="container">
+  <div class="barra-estilos"><span data-ag-selector></span></div>
     <header>
       <h1>Generador de Ángulos de Cámara</h1>
       <p>Arrastra una imagen y obtén 5 perspectivas de cámara diferentes al instante con IA.</p>

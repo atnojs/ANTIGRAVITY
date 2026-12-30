@@ -83,6 +83,26 @@
       "id": "lineales",
       "nombre": "Imágenes a Lineales",
       "ruta": "/apps/dibujo_lineas/"
+    },
+    {
+      "id": "memes",
+      "nombre": "Creador de Memes IA",
+      "ruta": "/apps/creador_memes/"
+    },
+    {
+      "id": "outfit",
+      "nombre": "Cambio de Outfit",
+      "ruta": "/apps/outfit/"
+    },
+    {
+      "id": "escenario",
+      "nombre": "Composición Escenario",
+      "ruta": "/apps/escenario_modelo/"
+    },
+    {
+      "id": "angulos",
+      "nombre": "Ángulos de Cámara",
+      "ruta": "/apps/angulos_de_camara/"
     }
   ]
 }
