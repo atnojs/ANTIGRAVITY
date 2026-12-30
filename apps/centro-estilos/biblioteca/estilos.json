@@ -128,6 +128,31 @@
       "id": "fusion-pro",
       "nombre": "Fusión Triple PRO",
       "ruta": "/apps/fusion_triple_pro/"
+    },
+    {
+      "id": "analista",
+      "nombre": "Analista de URL",
+      "ruta": "/apps/analista-url/"
+    },
+    {
+      "id": "inmobiliario",
+      "nombre": "Asistente Inmobiliario",
+      "ruta": "/apps/asistente_inmoviliario/"
+    },
+    {
+      "id": "neonshot",
+      "nombre": "NeonShot",
+      "ruta": "/apps/neonshot/"
+    },
+    {
+      "id": "copilot",
+      "nombre": "Prompt Copilot Premium",
+      "ruta": "/apps/prompt_copilot_premium/"
+    },
+    {
+      "id": "prompt-estudio",
+      "nombre": "Prompt Studio Premium",
+      "ruta": "/apps/prompt_estudio/"
     }
   ]
 }
