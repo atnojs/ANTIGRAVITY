@@ -1,0 +1,15 @@
+.barra-estilos{display:flex;align-items:center;justify-content:flex-end;height:56px;padding:0 3%;z-index:210;position:relative;color:white}
+.barra-estilos a{color:inherit}
+html[data-ag-tema] .barra-estilos{color:var(--ag-ink)}
+html[data-ag-tema] body:has(#root>.fixed form input){background:var(--ag-bg);isolation:isolate}
+html[data-ag-tema] #root>.fixed .glass:has(form input){background:var(--ag-panel);box-shadow:var(--ag-shadow);color:var(--ag-ink)}
+html[data-ag-tema] #root>.fixed .glass:has(form input) form svg{color:white}
+#root>.fixed:has(form input){top:56px;overflow:auto;align-items:safe center}
+html[data-ag-tema] #root>.fixed:has(form input){background:transparent;backdrop-filter:none}
+html[data-ag-tema] #root>.fixed .glass:has(form input) :is(h2,p,span,svg,button:not([type=submit])){color:var(--ag-ink);text-shadow:none}
+html[data-ag-tema] #root form input{background:#152535;color:white}
+html[data-ag-tema] #root form input::placeholder{color:#d6e5f3;opacity:1}
+html[data-ag-tema] #root form button[type=submit]{background:var(--ag-action);color:white}
+@media(max-width:540px){#root>.fixed .glass:has(form input){padding:20px}#root>.fixed .glass h2{font-size:26px}}
+html[data-ag-tema] #root>.fixed .glass form svg{color:white!important}
+html[data-ag-tema] #root>.fixed .glass:has(form input) button:has(img){background:var(--ag-panel);box-shadow:var(--ag-shadow)}

@@ -1,0 +1,8 @@
+.barra-estilos{display:flex;justify-content:flex-end;padding:6px 3%;color:white}
+.barra-estilos a{color:inherit}
+html[data-ag-tema]{--text:var(--ag-ink);--acc:var(--ag-accent);--acc2:var(--ag-accent);--muted:var(--ag-muted)}
+[data-ag-tema] body{isolation:isolate;background:var(--ag-bg) fixed!important;color:var(--ag-ink)}
+[data-ag-tema] :is(.topbar,.panel,.tile-card,.modal-content,.search-wrapper){background:var(--ag-panel);border-color:var(--ag-line);box-shadow:var(--ag-shadow);color:var(--ag-ink)}
+[data-ag-tema] :is(.barra-estilos,.brand,.panel-title,.tile-title,.tile-desc,.search-wrapper input,.search-wrapper button,.panel-header){color:var(--ag-ink);text-shadow:none;-webkit-text-fill-color:currentColor}
+[data-ag-tema] .search-wrapper input{background:transparent}
+[data-ag-tema] .search-wrapper input::placeholder{color:var(--ag-muted);opacity:1}

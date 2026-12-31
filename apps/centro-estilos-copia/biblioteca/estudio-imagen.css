@@ -1,0 +1,46 @@
+.barra-estilos{display:flex;width:100%;justify-content:flex-end;align-items:center;padding:6px 3%;color:white;font:600 14px system-ui}
+html[data-ag-tema]{
+ --text:var(--ag-ink);--muted:var(--ag-muted);--faint:var(--ag-muted);
+ --border:var(--ag-line);--border-strong:var(--ag-accent);
+ --acc:var(--ag-accent);--acc2:var(--ag-accent);--neon-cyan:var(--ag-accent);
+ --shadow-color:transparent;--glow:transparent;--glow-strong:transparent;--glow-soft:transparent
+}
+html[data-ag-tema] body{isolation:isolate;background:var(--ag-bg) fixed;color:var(--ag-ink)}
+html[data-ag-tema] .barra-estilos{color:var(--ag-ink)}
+html[data-ag-tema] :is(.app-container,.history-col,.preview-section,.history-item,.history-card,.result-card,.upload-area,#history-section),
+html[data-ag-tema][data-ag-app=lineales] main.container{
+ background:var(--ag-panel);border:1px solid var(--ag-line);border-radius:var(--ag-radio);box-shadow:var(--ag-shadow);color:var(--ag-ink)
+}
+html[data-ag-tema] :is(h1,h2,.app-title,.subtitle,.app-subtitle,.model-selector-label,.model-provider-title,.model-quality-hint,.option-label,.history-empty,footer p){
+ background:none;color:var(--ag-ink);-webkit-text-fill-color:currentColor;text-shadow:none
+}
+html[data-ag-tema] #model-selector{background:transparent;box-shadow:none;border-color:var(--ag-line)}
+html[data-ag-tema] :is(input[type=text],.input-selector button,.text-selector button,.upload-label,.image-upload-label),
+html[data-ag-tema] #model-selector .model-toggle{
+ background:var(--ag-panel)!important;color:var(--ag-ink)!important;border:1px solid var(--ag-line)!important;box-shadow:var(--ag-shadow)!important;text-shadow:none
+}
+html[data-ag-tema] input::placeholder{color:var(--ag-muted);opacity:1}
+html[data-ag-tema] :is(#generate-btn,.input-selector button.active,.text-selector button.active),
+html[data-ag-tema] #model-selector .model-toggle:is(.active,[aria-pressed=true]){
+ background:var(--ag-action)!important;color:white!important;border-color:transparent!important;box-shadow:var(--ag-shadow)!important
+}
+html[data-ag-tema] :is(.upload-label,.image-upload-label,button):hover:not(:disabled){outline:1px solid var(--ag-accent);outline-offset:2px}
+html[data-ag-tema] #generate-btn:disabled{opacity:.72}
+html[data-ag-tema] .upload-label{padding:1rem;text-align:center}
+html[data-ag-tema] .history-col{padding:16px}
+html[data-ag-tema] .model-provider-column{min-width:0}
+@media(max-width:600px){
+ html[data-ag-tema] :is(.main-layout,main.container,.app-container,.history-col){min-width:0;max-width:100%;padding:14px}
+ html[data-ag-tema] h1{font-size:clamp(23px,7vw,32px)}
+}
+html[data-ag-tema] body::before,html[data-ag-tema] body::after{display:none}
+html[data-ag-tema] body{background:var(--ag-bg) fixed!important}
+html[data-ag-tema] .barra-estilos [data-ag-selector] select{background:var(--ag-panel)!important;color:var(--ag-ink)!important}
+html[data-ag-app=lineales][data-ag-tema] main.container{padding:clamp(12px,3vw,34px)}
+html[data-ag-app=lineales] .barra-estilos{margin-bottom:16px}
+html[data-ag-tema] .upload-area{padding:20px}
+html[data-ag-tema] .upload-label{max-width:100%}
+html[data-ag-tema] .upload-label svg{flex-shrink:0}
+html[data-ag-tema] #model-selector .model-toggle-group{flex-wrap:wrap;justify-content:center}
+html[data-ag-tema] .app-header{padding:16px}
+.barra-estilos [data-ag-selector] a{white-space:nowrap}
