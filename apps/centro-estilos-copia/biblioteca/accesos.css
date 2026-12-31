@@ -1,0 +1,9 @@
+.barra-estilos{position:fixed;top:10px;right:12px;z-index:100001;color:var(--ag-ink,#fff)}
+html[data-ag-app=brisa]:not([data-ag-tema]) .barra-estilos a{color:#354a31}
+@media(max-width:640px){.barra-estilos select{min-height:34px;width:98px}.barra-estilos a{display:none}}
+html[data-ag-tema] :is(.login-screen,#root [style*="z-index: 99999"]:has(input[type=email])){background:var(--ag-bg) fixed!important;color:var(--ag-ink);--ink:var(--ag-ink);--olive:var(--ag-accent);--muted:var(--ag-muted)}
+html[data-ag-tema] #root [style*="z-index: 99999"]>div:has(input[type=email]){background:var(--ag-panel)!important;border-color:var(--ag-line)!important;box-shadow:var(--ag-shadow)!important}
+html[data-ag-tema] :is(.login-card,#root [style*="z-index: 99999"]:has(input[type=email])) :is(h1,h2,p,label,.brand,.private-label,.eyebrow,span){color:var(--ag-ink)!important}
+html[data-ag-tema] :is(.login-card,#root [style*="z-index: 99999"]) input{background:var(--ag-panel)!important;color:var(--ag-ink)!important;border-color:var(--ag-muted)!important;--agp-color:var(--ag-ink)}
+html[data-ag-tema] :is(.login-card,#root [style*="z-index: 99999"]) input::placeholder{color:var(--ag-muted)}
+html[data-ag-tema] :is(.login-card .button,#root [style*="z-index: 99999"] button[type=submit]){background:var(--ag-action)!important;color:white!important;box-shadow:var(--ag-shadow)!important}

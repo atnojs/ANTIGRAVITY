@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es" data-ag-app="piloto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>App Piloto · Centro de Estilos (Copia)</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../biblioteca/base.css">
+  <script type="module" src="../biblioteca/selector.js?v=20261231"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--ag-bg, #f4f6fb) fixed;
+      color: var(--ag-ink, #171925);
+      font-size: 16px;
+      line-height: 1.55;
+      font-family: var(--ag-font, "Segoe UI", system-ui, sans-serif);
+      isolation: isolate;
+    }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    .piloto-wrap { width: min(1040px, 92%); margin: 0 auto; padding: 28px 0 48px; }
+    .piloto-head { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+    .piloto-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 20px; }
+    .ag-panel, .ag-tarjeta { padding: 20px; }
+    .ag-campo { width: 100%; min-height: 44px; padding: 10px 14px; border-radius: var(--ag-radio, 12px); font: inherit; }
+    .ag-accion { min-height: 44px; padding: 10px 20px; border-radius: var(--ag-radio, 12px); font: 600 15px/1 inherit; cursor: pointer; }
+    .piloto-muted { color: var(--ag-muted, #52596d); margin: 6px 0 0; }
+    .piloto-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+    .piloto-form input { flex: 1 1 240px; }
+  </style>
+</head>
+<body>
+  <div class="piloto-wrap">
+    <header class="piloto-head">
+      <div>
+        <h1>App Piloto de Estilos</h1>
+        <p class="piloto-muted">Comprueba en vivo los temas originales y los estilos clonados desde el Centro.</p>
+      </div>
+      <span data-ag-selector></span>
+    </header>
+    <main>
+      <section class="ag-panel" aria-label="Panel de prueba">
+        <h2>Prueba interactiva de contraste y tokens</h2>
+        <p class="piloto-muted">Escribe un filtro y alterna temas sin perder el estado del formulario.</p>
+        <div class="piloto-form">
+          <label for="piloto-filtro" class="sr-only">Filtro de prueba</label>
+          <input id="piloto-filtro" class="ag-campo" type="search" placeholder="Escribe algo para probar estado al cambiar de estilo…">
+          <button type="button" id="piloto-btn" class="ag-accion">Acción principal</button>
+        </div>
+      </section>
+      <section class="piloto-grid" aria-label="Tarjetas de ejemplo">
+        <article class="ag-tarjeta"><h3>Superficie y borde</h3><p class="piloto-muted">Evalúa radio, sombra, desenfoque y legibilidad de texto secundario.</p></article>
+        <article class="ag-tarjeta"><h3>Tipografía y acento</h3><p class="piloto-muted">Muestra el efecto sobre encabezados, enlaces y controles de formulario.</p></article>
+        <article class="ag-tarjeta"><h3>Respuesta táctil</h3><p class="piloto-muted">Comprueba foco visible, hover y adaptación en móvil.</p></article>
+      </section>
+    </main>
+  </div>
+  <script>
+    document.getElementById('piloto-btn').addEventListener('click', () => {
+      const val = document.getElementById('piloto-filtro').value.trim();
+      document.getElementById('piloto-btn').textContent = val ? 'Filtrado: ' + val : 'Acción comprobada ✓';
+    });
+  </script>
+</body>
+</html>

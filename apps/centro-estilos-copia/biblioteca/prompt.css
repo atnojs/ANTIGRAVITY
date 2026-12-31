@@ -1,0 +1,8 @@
+@media screen {
+ #root main .grid.grid-cols-1,#root main .grid.grid-cols-1>div{opacity:1!important;transform:none!important}
+ #root main .grid.grid-cols-1{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}
+ #root main .grid.grid-cols-1>div{min-width:0}
+}
+html[data-ag-tema] #root main .grid :is([class*="bg-[#F8FAFC]"],[class*="bg-[#EEF2FF]"]){background:#eff4fc!important}
+html[data-ag-tema] #root main .grid .font-mono{color:#152b45!important;text-shadow:none}
+html[data-ag-tema] #root main .grid button[class*="bg-white/90"]{background:#152b45!important;color:#fff!important}
