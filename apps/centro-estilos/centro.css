@@ -88,4 +88,3 @@ html[data-ag-tema=aurora] .ag-cielo{opacity:.4}
 .visor.flotante.derecha{left:auto;right:2vw}
 .visor.flotante:after{content:attr(data-titulo);position:absolute;bottom:0;left:0;right:0;background:#132238;color:white;font:600 15px system-ui;padding:10px 15px}
 @media(max-width:899px){#destino{max-width:85vw}}
-

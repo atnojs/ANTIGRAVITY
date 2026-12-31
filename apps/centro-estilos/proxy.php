@@ -639,4 +639,3 @@ ce_respond(400, ['success' => false, 'error' => 'Acción no reconocida.', 'valid
 if (PHP_SAPI !== 'cli') {
     ce_dispatch_proxy();
 }
-

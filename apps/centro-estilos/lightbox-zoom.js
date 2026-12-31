@@ -582,4 +582,3 @@
     get scale() { return scale; }
   };
 })();
-

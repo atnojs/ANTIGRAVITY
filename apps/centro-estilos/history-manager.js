@@ -246,4 +246,3 @@ if (typeof module !== 'undefined' && module.exports) {
         return getLegacy().clear();
     };
 })();
-

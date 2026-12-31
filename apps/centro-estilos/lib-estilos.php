@@ -637,4 +637,3 @@ function ce_build_skill_markdown(array $theme): string
         . "- Importar `{$id}.css` en `apps/centro-estilos/biblioteca/base.css` y registrar `{$id}` en `biblioteca/estilos.json`.\n"
         . "- Probar a 360, 390, 768 y 1440 px, foco visible, contraste WCAG AA y alternancia con Original.\n";
 }
-

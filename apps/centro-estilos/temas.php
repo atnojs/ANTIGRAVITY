@@ -179,4 +179,3 @@ if ($action === 'delete') {
 flock($lock, LOCK_UN);
 fclose($lock);
 ce_respond(400, ['success' => false, 'error' => 'Acción no válida.', 'validActions' => ['list', 'css', 'save', 'delete']]);
-

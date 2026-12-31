@@ -1729,4 +1729,3 @@ window.addEventListener('ag-eliminar-tema-custom', async ev => {
 });
 
 await syncAuthState();
-
