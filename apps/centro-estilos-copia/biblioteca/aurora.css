@@ -1,7 +1,0 @@
-[data-ag-tema="aurora"]{
- --ag-bg:radial-gradient(ellipse at 68% 60%,#132765,#030e29 76%);
- --ag-panel:#061938db;--ag-ink:#f3faff;--ag-muted:#c5d9fa;--ag-accent:#71f6ff;
- --ag-action:linear-gradient(115deg,#036684,#364fda 58%,#8826c9);
- --ag-line:#bbdaf487;--ag-radio:13px;--ag-shadow:0 10px 24px #0206224a;
-}
-[data-ag-tema="aurora"] :is(.ag-panel,.ag-tarjeta){backdrop-filter:blur(11px)}
