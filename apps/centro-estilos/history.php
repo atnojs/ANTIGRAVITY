@@ -236,3 +236,4 @@ if ($action === 'clear') {
 flock($lock, LOCK_UN);
 fclose($lock);
 respond(400, ['success' => false, 'error' => 'Acción no válida.', 'validActions' => ['list', 'save', 'delete', 'clear']]);
+

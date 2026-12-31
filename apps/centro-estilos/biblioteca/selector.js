@@ -374,3 +374,4 @@ export function vistaRapida(input, probar) {
     window.addEventListener('keydown', tecla);
   });
 }
+

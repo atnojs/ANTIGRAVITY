@@ -610,3 +610,4 @@ async function simular(target, id, draft = null) {
 }
 
 if (catalog) iniciar(catalog);
+

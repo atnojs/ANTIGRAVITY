@@ -79,3 +79,4 @@ if (!au_comprobar($tipo, $password)) {
 
 au_marcar($tipo);
 au_json(200, ['success' => true, 'tipo' => $tipo]);
+
