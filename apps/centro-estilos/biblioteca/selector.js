@@ -5,7 +5,7 @@ const app = root.dataset.agApp;
 if(app!=='flow'){
   const skin=document.createElement('link');
   skin.rel='stylesheet';
-  skin.href=new URL('orbita.css?v=40',import.meta.url).href;
+  skin.href=new URL('orbita.css?v=43',import.meta.url).href;
   document.head.append(skin);
 }
 const prefix = 'ag.estilos.v1.';
@@ -60,10 +60,12 @@ function refresh(){
   pintar(current);
   for(const host of document.querySelectorAll('[data-ag-selector]')){
     const focus=host.contains(document.activeElement);
+    const global=options.find(t=>t.id===config('global').current);
+    const showGlobal=global&&global.id!=='original';
     const input=select('Estilo de esta aplicación',[
-      ['Global · '+(options.find(t=>t.id===config('global').current)||catalog.temas[0]).nombre,'auto'],
+      ...(showGlobal?[['Global · '+global.nombre,'auto']]:[]),
       ...options.map(t=>[t.nombre,t.id])
-    ],choice,id=>save('theme.'+app,id));
+    ],choice==='auto'&&!showGlobal?current:choice,id=>save('theme.'+app,id));
     const link=document.createElement('a');
     link.href='/apps/centro-estilos/';
     link.target='_blank';
@@ -139,13 +141,15 @@ export function vistaRapida(input,probar){
     cerrarVista?.();
     const menu=document.createElement('div');
     menu.className='ag-lista-rapida';
-    menu.style.cssText='position:fixed;z-index:2147483647;display:grid;gap:3px;padding:6px;border-radius:14px;background:#172539;box-shadow:0 10px 28px #05112850;max-height:45vh;overflow:auto';
+    menu.style.cssText='position:fixed;z-index:2147483647;display:grid;gap:0;padding:6px;border-radius:14px;background:#172539;box-shadow:0 10px 28px #05112850;max-height:45vh;overflow:auto';
     let timer,activo=false;
+    const ancho=innerWidth,alto=innerHeight;
+    function redimensionar(){if(innerWidth!==ancho||innerHeight!==alto)cerrar()}
     function cerrar(){
       clearTimeout(timer);
       menu.remove();
       window.removeEventListener('scroll',cerrar);
-      window.removeEventListener('resize',cerrar);
+      window.removeEventListener('resize',redimensionar);
       window.removeEventListener('keydown',tecla);
       input.removeEventListener('pointerleave',salir);
       input.removeEventListener('mousedown',mantener);
@@ -167,10 +171,18 @@ export function vistaRapida(input,probar){
         input.value=o.value;
         input.dispatchEvent(new Event('change',{bubbles:true}));
       };
+      for(const prop of ['transition','transform','animation'])b.style.setProperty(prop,'none','important');
+      b.style.setProperty('height','39px','important');
+      b.style.setProperty('margin','0','important');
       menu.append(b);
     }
+    menu.style.setProperty('transition','none','important');
+    menu.style.setProperty('transform','none','important');
+    if(menu.showPopover){menu.popover='manual';menu.style.margin='0';menu.style.inset='auto'}
     document.body.append(menu);
+    menu.showPopover?.();
     const r=input.getBoundingClientRect();
+    menu.style.width=menu.offsetWidth+'px';menu.style.boxSizing='border-box';
     menu.style.left=Math.max(4,Math.min(r.left,innerWidth-menu.offsetWidth-8))+'px';
     menu.style.top=Math.max(2,r.bottom+menu.offsetHeight<innerHeight?r.bottom:r.top-menu.offsetHeight)+'px';
     input.addEventListener('pointerleave',salir);
@@ -178,7 +190,7 @@ export function vistaRapida(input,probar){
     menu.onpointerenter=()=>clearTimeout(timer);
     menu.onpointerleave=salir;
     window.addEventListener('scroll',cerrar);
-    window.addEventListener('resize',cerrar);
+    window.addEventListener('resize',redimensionar);
     window.addEventListener('keydown',tecla);
   });
 }

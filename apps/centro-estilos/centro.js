@@ -1,4 +1,4 @@
-import {sistema,listo,vistaRapida} from '/apps/centro-estilos/biblioteca/selector.js?v=40';
+import {sistema,listo,vistaRapida} from '/apps/centro-estilos/biblioteca/selector.js?v=43';
 import {pintarAurora} from '/apps/centro-estilos/biblioteca/cielo.js';
 const $=id=>document.getElementById(id);
 const catalog=await listo;
@@ -20,6 +20,7 @@ function iniciar({apps,temas}){
     if(id==='aurora')pintarAurora(box);
     return box;
   }
+  let anterior;
   for(const t of temas){
     const btn=document.createElement('button');
     btn.className='tema';
@@ -27,14 +28,14 @@ function iniciar({apps,temas}){
     const name=document.createElement('b'),sub=document.createElement('span');
     name.textContent=t.nombre;sub.textContent=t.detalle;
     btn.append(art(t.id),name,sub);
-    let anterior;
     btn.onpointerenter=e=>{
-      if(e.pointerType==='mouse'){anterior=preview;sistema.previsualizar(t.id);mostrar(t.id)}
+      if(e.pointerType==='mouse'){anterior??=preview;mostrar(t.id)}
     };
-    btn.onpointerleave=()=>{sistema.previsualizar(null);if(anterior){mostrar(anterior);anterior=null}};
+
     btn.onclick=()=>{anterior=null;mostrar(t.id)};
     $('galeria').append(btn);
   }
+  $('galeria').onpointerleave=()=>{if(anterior){mostrar(anterior);anterior=null}};
   for(const app of apps){
     const carpeta=app.ruta.replace(/^[/]apps[/]|[/]$/g,'');
     const esApp=app.ruta.startsWith('/apps/');
@@ -88,7 +89,7 @@ function iniciar({apps,temas}){
       input.setAttribute('aria-label','Ofrecer '+t.nombre+' en '+app.nombre);
       input.onchange=()=>sistema.permitir(app.id,t.id,input.checked);
       label.onpointerenter=e=>{if(e.pointerType==='mouse')probar(t.id)};
-      label.onpointerleave=()=>{if(marco.parentElement.classList.contains('flotante'))probar(null)};
+      checks.onpointerleave=()=>{if(marco.parentElement.classList.contains('flotante'))probar(null)};
       label.append(input,t.nombre);checks.append(label);
     }
     row.append(head,checks);$('lista').append(row);
@@ -116,7 +117,7 @@ function iniciar({apps,temas}){
       const {options,choice,global,current}=sistema.config(a.id);
       const effective=options.find(t=>t.id===global)||temas[0];
       select.replaceChildren(new Option('Global · '+effective.nombre,'auto'),...options.map(t=>new Option(t.nombre,t.id)));
-      if(a.id==='flow'&&(options.length===1||!options.some(t=>t.id===global))){
+      if(effective.id==='original'||(a.id==='flow'&&(options.length===1||!options.some(t=>t.id===global)))){
         select.options[0].remove();
         select.value=current;
       }else select.value=choice;
@@ -250,7 +251,7 @@ async function simular(target,id){
       }
       if(target==='imagenes-ia'){
         const mock=doc.getElementById('root');
-        mock.innerHTML='<main style="padding:5%;text-align:center"><h1 class="splash-title">Edita como un Pro</h1><p class="app-subtitle">Estilos Visuales de Imágenes</p><div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px;margin-top:40px"></div></main>';
+        mock.innerHTML='<main style="padding:5%;text-align:center"><h1 class="splash-title">Edita como un Pro</h1><p class="app-subtitle">Estilos Visuales de Imágenes</p><div class="grid" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px;margin-top:40px"></div></main>';
         for(const titulo of ['Ajustar Imágenes','Combinar Imágenes','Illusion Diffusion','Decorar Habitación','Color','Dibujo Líneas']){
           const tarjeta=doc.createElement('button');
           tarjeta.className='glass glass-hover';
@@ -359,7 +360,7 @@ async function simular(target,id){
     }
   };
   doc.body.setAttribute('inert','');
-  if(id==='orbita'&&!flow)doc.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:'/apps/centro-estilos/biblioteca/orbita.css?v=40'}));
+  if(id==='orbita'&&!flow)doc.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:'/apps/centro-estilos/biblioteca/orbita.css?v=43'}));
   marco.srcdoc='<!doctype html>'+doc.documentElement.outerHTML;
 }
 if(catalog) iniciar(catalog);

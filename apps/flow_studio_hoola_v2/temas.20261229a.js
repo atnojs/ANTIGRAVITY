@@ -122,7 +122,7 @@
         options.forEach((option) => {
             const id=option.dataset.estiloOpcion;
             const config=shared?.config('flow');
-            option.hidden=id==='auto'?(!config||config.choice==='auto'||config.options.length===1||!config.options.some(t=>t.id===config.global)):
+            option.hidden=id==='auto'?(!config||config.choice==='auto'||config.global==='original'||config.options.length===1||!config.options.some(t=>t.id===config.global)):
               id===next||!(config?config.options.some(t=>t.id===id):['original','aurora','orbita'].includes(id));
             if(id==='auto'&&config)option.querySelector('small').textContent=config.options.find(t=>t.id===config.global)?.nombre||'Original';
         });
@@ -150,6 +150,7 @@
         if(e.pointerType==='mouse')closeTimer=setTimeout(()=>setOpen(false,false),180);
     });
     menu.addEventListener('pointerenter',()=>clearTimeout(closeTimer));
+    menu.addEventListener('pointerleave',restore);
     button.addEventListener('click', e=>{
         setOpen(e.pointerType==='mouse'||!isOpen,false);
     });
@@ -167,7 +168,7 @@
             preview=true;
             applyTheme(id==='auto'?shared.config('flow').global:id,false,true);
         });
-        option.addEventListener('pointerleave',restore);
+
         option.addEventListener('click', () => {
             if(shared)shared.elegir('flow',option.dataset.estiloOpcion);
             else applyTheme(option.dataset.estiloOpcion, true);
