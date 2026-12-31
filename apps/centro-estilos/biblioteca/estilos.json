@@ -346,6 +346,11 @@
       "id": "prompt",
       "nombre": "PromptBox · Biblioteca de prompts",
       "ruta": "/apps/prompt/"
+    },
+    {
+      "id": "out",
+      "nombre": "Cambio de Outfit · Out",
+      "ruta": "/apps/out/"
     }
   ],
   "appsEspeciales": [
