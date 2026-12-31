@@ -150,7 +150,7 @@ async function simular(target,id){
   marco.dataset.plantilla=target;
   ajustar();
   const app=catalog.apps.find(a=>a.id===(target==='global'?'comandos':target));
-  const ruta=app.ruta;
+  const ruta=target==='folio'?app.ruta+'folio.html':app.ruta;
   $('rotulo').textContent='SIMULACIÓN · '+app.nombre.toLocaleUpperCase('es');
   let doc;
   if(centro){

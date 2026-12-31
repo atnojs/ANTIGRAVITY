@@ -383,6 +383,11 @@
       "id": "generar-imagenes",
       "nombre": "Generar Imágenes",
       "ruta": "/apps/generar_imagenes/"
+    },
+    {
+      "id": "folio",
+      "nombre": "Folio",
+      "ruta": "/apps/infografia/"
     }
   ],
   "appsEspeciales": [

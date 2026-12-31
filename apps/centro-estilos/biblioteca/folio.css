@@ -1,0 +1,17 @@
+.barra-estilos{position:absolute;top:75px;left:20px;z-index:3;color:white}
+.barra-estilos select{width:97px}
+@media(max-width:700px){.barra-estilos{top:7px;left:auto;right:16px}}
+html[data-ag-tema]{--ink:var(--ag-ink);--ink-soft:var(--ag-muted);--line:var(--ag-line);--shadow:var(--ag-shadow)}
+html[data-ag-tema] body{background:var(--ag-bg) fixed}
+html[data-ag-tema] :is(.card,.smart-banner,.style-card,.output-option,.google-search-button,textarea,input:not([type=checkbox]),select){background:var(--ag-panel);border-color:var(--ag-line);color:var(--ag-ink);box-shadow:var(--ag-shadow)}
+html[data-ag-tema] :is(.breadcrumb,.save-state,.smart-banner,.card,.intro,.app-footer) :is(p,label,small,strong,span,h2,h3){color:var(--ag-ink)}
+html[data-ag-tema] :is(.generate-button,.save-key-button,.nav-item.active){background:var(--ag-action);color:white}
+html[data-ag-tema] :is(.breadcrumb,.save-state,.text-button,.outline-button){color:var(--ag-muted)}
+html[data-ag-tema] :is(h1,.intro-block p,.intro-block strong,.intro-note,.form-block legend,.sample-button,.reference-empty,.reference-empty strong,.reference-empty small,.format-option,.format-note,.reference-steps,.smart-banner button){color:var(--ag-ink)}
+html[data-ag-tema] :is(.format-option,.reference-dropzone,.editor-modal,.model-modal,.project-card,.library-filter,.result-aside,.selected-style,.folder-tab,.library-style-card){background:var(--ag-panel);border-color:var(--ag-line);color:var(--ag-ink)}
+html[data-ag-tema] :is(.step-number,.avatar,.reference-steps b,.reference-state,.drop-icon,.format-option.active,.folder-tab.active,.library-filter.active){background:var(--ag-action);color:white}
+html[data-ag-tema] .card :is(.step-number,.reference-state,.drop-icon,.format-option.active span){color:white}
+html[data-ag-tema] .card :is(input,textarea)::placeholder{color:var(--ag-muted)}
+html[data-ag-tema] .card option{background:white;color:#162338}
+html[data-ag-tema] .format-option.active{border-color:var(--ag-accent)}
+html[data-ag-tema] .card .format-option:not(.active) *{color:var(--ag-ink)}
