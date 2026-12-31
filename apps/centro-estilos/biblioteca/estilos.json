@@ -388,6 +388,11 @@
       "id": "folio",
       "nombre": "Folio",
       "ruta": "/apps/infografia/"
+    },
+    {
+      "id": "editor-local",
+      "nombre": "Editor de Imágenes Local",
+      "ruta": "/apps/imagenes_ia/ajustes_imagen/editor_local/"
     }
   ],
   "appsEspeciales": [

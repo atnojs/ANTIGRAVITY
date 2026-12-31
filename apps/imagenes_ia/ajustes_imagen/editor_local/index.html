@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html data-ag-app="editor-local" lang="es">
 
 <head>
     <meta charset="UTF-8">
@@ -46,9 +46,13 @@ lucide.createIcons({
             }
         });
     </script>
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/base.css">
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/editor-local.css">
+  <script type="module" src="/apps/centro-estilos/biblioteca/selector.js?v=43"></script>
 </head>
 
 <body class="glass-body text-slate-200 h-screen w-screen overflow-hidden select-none">
+  <div class="barra-estilos"><span data-ag-selector></span></div>
     <div id="root" class="h-full w-full"></div>
 
     <script src="app-compiled.js?v=16"></script>

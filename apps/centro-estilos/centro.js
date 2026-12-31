@@ -288,6 +288,9 @@ async function simular(target,id){
       if(target==='nueva-pestana'){
         doc.getElementById('tiles-grid').innerHTML='<div class="panel"><div class="panel-header">Herramientas</div></div><div class="tile-card">Biblioteca</div>';
       }
+      if(target==='editor-local'){
+        doc.getElementById('root').innerHTML='<div class="fixed" style="min-height:100vh;display:grid;place-items:center"><div class="glass-modal" style="padding:32px;text-align:center;border-radius:20px"><h2>Bienvenido</h2><p>Inicia sesión para continuar</p><form><input type="email" placeholder="Email" disabled><button type="submit" disabled>Entrar</button></form></div></div>';
+      }
       if(target==='brisa'){
         doc.getElementById('app').innerHTML='<main class="login-screen"><div class="login-card"><div class="brand">brisa ✳</div><h1>Tu día empieza<br>con un poco de calma.</h1><p>Entra en tu espacio personal.</p><button class="button" disabled>Entrar en mi agenda</button></div></main>';
       }
