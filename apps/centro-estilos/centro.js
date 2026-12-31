@@ -1,4 +1,4 @@
-import {sistema,listo,vistaRapida} from '/apps/centro-estilos/biblioteca/selector.js?v=34';
+import {sistema,listo,vistaRapida} from '/apps/centro-estilos/biblioteca/selector.js?v=35';
 import {pintarAurora} from '/apps/centro-estilos/biblioteca/cielo.js';
 const $=id=>document.getElementById(id);
 const catalog=await listo;
@@ -272,6 +272,9 @@ async function simular(target,id){
           card.lastChild.textContent='Abrir '+name;
           mock.querySelector('.games-grid').append(card);
         }
+      }
+      if(target==='nueva-pestana'){
+        doc.getElementById('tiles-grid').innerHTML='<div class="panel"><div class="panel-header">Herramientas</div></div><div class="tile-card">Biblioteca</div>';
       }
       if(target==='unified-app'){
         doc.getElementById('root').innerHTML='<div class="fixed inset-0 flex items-center justify-center p-4"><div class="glass w-full max-w-md p-10 rounded-3xl text-center"><h2 class="text-4xl font-black">BIENVENIDO</h2><p class="mb-8">Identidad creativa requerida</p><form class="space-y-4"><input disabled class="w-full p-4 rounded-2xl" placeholder="Email Corporativo / Personal"><input disabled class="w-full p-4 rounded-2xl" placeholder="Contraseña"><button disabled class="btn-3d w-full p-4 rounded-2xl">Entrar al estudio</button></form></div></div>';

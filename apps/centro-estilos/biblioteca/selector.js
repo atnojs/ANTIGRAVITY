@@ -102,7 +102,7 @@ export const listo=fetch(new URL('estilos.json',import.meta.url)).then(r=>{
     throw Error('Catálogo inválido');
   }
   // Los selectores antiguos pueden seguir leyendo apps aunque desconozcan estas rutas.
-  const rutasEspeciales=new Set(['/apps/Flow Studio Antigravity/','/apps/Flow Studio Chatgpt/','/apps/Flow studio Deepseek/']);
+  const rutasEspeciales=new Set(['/apps/Flow Studio Antigravity/','/apps/Flow Studio Chatgpt/','/apps/Flow studio Deepseek/','/apps/nueva_pestaña/']);
   const extras=data.appsEspeciales||[];
   if(!Array.isArray(extras)||!extras.every(a=>rutasEspeciales.has(a.ruta)&&/^[a-z0-9_-]+$/.test(a.id)&&typeof a.nombre==='string'))throw Error('Ruta inválida');
   data.apps.push(...extras);
