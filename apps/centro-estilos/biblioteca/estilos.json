@@ -368,6 +368,11 @@
       "id": "boveda",
       "nombre": "Bóveda Privada",
       "ruta": "/apps/boveda_privada/"
+    },
+    {
+      "id": "prompts-predeterminados",
+      "nombre": "Galería de Prompts",
+      "ruta": "/apps/prompts_predeterminados/"
     }
   ],
   "appsEspeciales": [
