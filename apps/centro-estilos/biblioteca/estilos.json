@@ -373,6 +373,16 @@
       "id": "prompts-predeterminados",
       "nombre": "Galería de Prompts",
       "ruta": "/apps/prompts_predeterminados/"
+    },
+    {
+      "id": "brisa",
+      "nombre": "Brisa",
+      "ruta": "/apps/brisa/"
+    },
+    {
+      "id": "generar-imagenes",
+      "nombre": "Generar Imágenes",
+      "ruta": "/apps/generar_imagenes/"
     }
   ],
   "appsEspeciales": [

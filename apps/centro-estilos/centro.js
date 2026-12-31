@@ -288,6 +288,12 @@ async function simular(target,id){
       if(target==='nueva-pestana'){
         doc.getElementById('tiles-grid').innerHTML='<div class="panel"><div class="panel-header">Herramientas</div></div><div class="tile-card">Biblioteca</div>';
       }
+      if(target==='brisa'){
+        doc.getElementById('app').innerHTML='<main class="login-screen"><div class="login-card"><div class="brand">brisa ✳</div><h1>Tu día empieza<br>con un poco de calma.</h1><p>Entra en tu espacio personal.</p><button class="button" disabled>Entrar en mi agenda</button></div></main>';
+      }
+      if(target==='generar-imagenes'){
+        doc.getElementById('root').innerHTML='<div style="z-index: 99999;min-height:100vh;display:grid;place-items:center"><div style="padding:32px;border-radius:24px;text-align:center"><h2>Bienvenido de nuevo</h2><p>Accede para continuar creando</p><form><input type="email" placeholder="Tu correo electrónico" disabled><button type="submit" disabled>Iniciar Sesión</button></form></div></div>';
+      }
       if(target==='unified-app'){
         doc.getElementById('root').innerHTML='<div class="fixed inset-0 flex items-center justify-center p-4"><div class="glass w-full max-w-md p-10 rounded-3xl text-center"><h2 class="text-4xl font-black">BIENVENIDO</h2><p class="mb-8">Identidad creativa requerida</p><form class="space-y-4"><input disabled class="w-full p-4 rounded-2xl" placeholder="Email Corporativo / Personal"><input disabled class="w-full p-4 rounded-2xl" placeholder="Contraseña"><button disabled class="btn-3d w-full p-4 rounded-2xl">Entrar al estudio</button></form></div></div>';
       }

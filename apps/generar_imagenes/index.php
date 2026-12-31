@@ -6,7 +6,7 @@ header("X-Content-Security-Policy: default-src * 'unsafe-inline' 'unsafe-eval' d
 ?>
 <!-- index.html -->
 <!DOCTYPE html>
-<html lang="es">
+<html data-ag-app="generar-imagenes" lang="es">
 
 <head>
   <meta charset="UTF-8" />
@@ -34,9 +34,14 @@ header("X-Content-Security-Policy: default-src * 'unsafe-inline' 'unsafe-eval' d
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/base.css">
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/estudio-imagen.css">
+  <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/accesos.css">
+  <script type="module" src="/apps/centro-estilos/biblioteca/selector.js?v=43"></script>
 </head>
 
 <body>
+  <div class="barra-estilos"><span data-ag-selector></span></div>
   <div id="root"></div>
   <script type="text/babel" data-presets="env,react" src="app.js?v=6"></script>
   <noscript>Activa JavaScript para usar esta aplicación.</noscript>
