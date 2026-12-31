@@ -1,0 +1,13 @@
+[data-ag-tema] body::before,[data-ag-tema] body::after{display:none}
+[data-ag-tema] :is(.platform-card,.lesson-card,.lesson-detail-section,.progress-panel,.search-result-item,.glossary-item,.lesson-tip,.level-toggle,.back-btn,.glossary-toggle,.search-bar input,.glossary-search){
+ background:var(--ag-panel);border-color:var(--ag-line);border-radius:var(--ag-radio);color:var(--ag-ink);box-shadow:var(--ag-shadow)
+}
+[data-ag-tema] :is(.platform-card-name,.lesson-card-title,.splash-title,.lesson-detail-title,.platform-header-title,.lesson-card-desc,.platform-card-desc,.splash-subtitle,.progress-info,.lesson-detail-section p,.level-toggle:not(.active)){
+ color:var(--ag-ink);-webkit-text-fill-color:currentColor;text-shadow:none
+}
+[data-ag-tema] :is(.level-toggle.active,.complete-btn,.platform-card-badge,.progress-inner){background:var(--ag-action);color:white}
+[data-ag-tema] :is(.lesson-code,pre,.glossary-cmd){background:#0b1c2f;color:#eef8ff}
+[data-ag-tema] .lesson-code code{color:inherit}
+[data-ag-tema] .platform-card:hover,[data-ag-tema] .lesson-card:hover{outline:2px solid var(--ag-accent);background:var(--ag-panel)}
+.container .barra-estilos{margin-bottom:16px}
+@media(max-width:540px){.container .barra-estilos{justify-content:center}.container .level-toggles{flex-wrap:wrap}}

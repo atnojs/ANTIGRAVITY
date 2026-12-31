@@ -1,0 +1,1731 @@
+/**
+ * Módulo del clonador de estilos (captura/URL + Design DNA + DeepSeek + editor + exportador + historial).
+ * Aislado en apps/centro-estilos-copia/.
+ */
+import { sistema, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=20261231';
+
+const $ = id => document.getElementById(id);
+const RESERVED_IDS = new Set(['original', 'aurora', 'orbita', 'bruma', 'nacar', 'global', 'auto', 'default']);
+const ID_REGEX = /^[a-z][a-z0-9-]{1,27}$/;
+
+const SVG_ALLOWED_TAGS = new Set([
+  'svg', 'defs', 'lineargradient', 'radialgradient', 'stop',
+  'g', 'path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon',
+]);
+const SVG_ALLOWED_ATTRS = new Set([
+  'xmlns', 'viewbox', 'width', 'height', 'fill', 'stroke', 'stroke-width',
+  'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'opacity', 'fill-opacity',
+  'stroke-opacity', 'd', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'x1', 'y1',
+  'x2', 'y2', 'points', 'transform', 'id', 'offset', 'stop-color',
+  'stop-opacity', 'gradientunits', 'gradienttransform', 'preserveaspectratio',
+  'aria-hidden', 'focusable',
+]);
+const ALLOWED_PANEL_PROPS = new Set(['backdrop-filter', '-webkit-backdrop-filter', 'background', 'border', 'border-color', 'box-shadow', 'outline']);
+const ALLOWED_HOVER_PROPS = new Set(['background', 'border', 'box-shadow', 'backdrop-filter', '-webkit-backdrop-filter', 'transition', 'transform']);
+const ALLOWED_ACTION_PROPS = new Set(['background', 'color', 'border', 'box-shadow', 'text-shadow', 'border-radius']);
+const ALLOWED_THUMB_PROPS = new Set(['background', 'background-image', 'box-shadow', 'border', 'border-radius', 'transform', 'opacity', 'width', 'height', 'top', 'left', 'right', 'bottom', 'aspect-ratio']);
+
+const TOKEN_DEFAULTS = {
+  '--ag-bg': '#0c1324',
+  '--ag-panel': '#141f38',
+  '--ag-ink': '#f1f5f9',
+  '--ag-muted': '#cbd5e1',
+  '--ag-accent': '#38bdf8',
+  '--ag-action': '#0369a1',
+  '--ag-action-ink': '#ffffff',
+  '--ag-line': '#2a3c5e',
+  '--ag-radio': '16px',
+  '--ag-shadow': '0 14px 32px rgba(0, 0, 0, 0.42)',
+};
+
+const TOKEN_DEFS = [
+  ['--ag-bg', 'Fondo de página', 'color'],
+  ['--ag-panel', 'Paneles y tarjetas', 'color'],
+  ['--ag-ink', 'Texto principal', 'color'],
+  ['--ag-muted', 'Texto secundario', 'color'],
+  ['--ag-accent', 'Color acento y foco', 'color'],
+  ['--ag-action', 'Fondo botón principal', 'color'],
+  ['--ag-action-ink', 'Texto botón principal', 'color'],
+  ['--ag-line', 'Borde de líneas', 'color'],
+  ['--ag-radio', 'Radio de esquinas', 'text'],
+  ['--ag-shadow', 'Sombra / relieve CSS', 'text'],
+];
+
+const ROLE_LABELS = {
+  background: 'Fondo',
+  text: 'Texto',
+  accent: 'Acento',
+  unassigned: 'Muestra',
+};
+
+const state = {
+  authenticated: false,
+  authConfigured: false,
+  authModeLabel: 'Desconocido',
+  imageDataUrl: '',
+  imageFileName: '',
+  imageIsJpeg: false,
+  canvasMetrics: null,
+  urlData: null,
+  inspectedRawUrl: '',
+  theme: null,
+  compiledCss: '',
+  snippetsText: '',
+  modalPrevFocus: null,
+  confirmResolve: null,
+  extracting: false,
+  inspectingUrl: false,
+  savingLive: false,
+};
+
+const historyMgr = typeof window.HistoryManager === 'function'
+  ? new window.HistoryManager('centro_estilos_extractor', 'history.php')
+  : null;
+
+/* ---------------- Matemáticas Design DNA (dna-593e39b: color-math.mjs + measure-colors.mjs) ---------------- */
+
+function srgbToLab([r, g, b]) {
+  const f = v => {
+    v /= 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const [R, G, B] = [f(r), f(g), f(b)];
+  let x = (R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047;
+  let y = R * 0.2126 + G * 0.7152 + B * 0.0722;
+  let z = (R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883;
+  const t = v => (v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116);
+  [x, y, z] = [t(x), t(y), t(z)];
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+
+function deltaE(a, b) {
+  const [L1, A1, B1] = srgbToLab(a);
+  const [L2, A2, B2] = srgbToLab(b);
+  return Math.hypot(L1 - L2, A1 - A2, B1 - B2);
+}
+
+function rgbToHex([r, g, b]) {
+  return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+}
+
+function parseHexColor(s) {
+  const m = String(s || '').trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})(?:[0-9a-f]{2})?$/i);
+  if (!m) return null;
+  let h = m[1];
+  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+
+function extractFirstRgb(cssColor) {
+  const str = String(cssColor || '').trim();
+  const hexMatch = str.match(/#[0-9a-f]{3}(?:[0-9a-f]{3})?/i);
+  if (hexMatch) return parseHexColor(hexMatch[0]);
+  const rgbMatch = str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
+  if (rgbMatch) {
+    return [Number(rgbMatch[1]), Number(rgbMatch[2]), Number(rgbMatch[3])];
+  }
+  return null;
+}
+
+function hsv([r, g, b]) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const d = max - min;
+  const s = max === 0 ? 0 : d / max;
+  const l = (max + min) / 2;
+  let h = 0;
+  if (d !== 0) {
+    if (max === r) h = 60 * (((g - b) / d) % 6);
+    else if (max === g) h = 60 * ((b - r) / d + 2);
+    else h = 60 * ((r - g) / d + 4);
+  }
+  return [(h + 360) % 360, s, l];
+}
+
+function relativeLuminance([r, g, b]) {
+  const f = c => {
+    const v = Math.max(0, Math.min(255, c)) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+function contrastRatio(c1, c2) {
+  if (!c1 || !c2) return null;
+  const l1 = relativeLuminance(c1);
+  const l2 = relativeLuminance(c2);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+function mix32(value) {
+  let x = (value + 0x9e3779b9) >>> 0;
+  x = Math.imul(x ^ (x >>> 16), 0x21f0aaad);
+  x = Math.imul(x ^ (x >>> 15), 0x735a2d97);
+  return (x ^ (x >>> 15)) >>> 0;
+}
+
+function sampleIndex(sample, totalPixels, sampleCount) {
+  const start = Math.floor((sample * totalPixels) / sampleCount);
+  const end = Math.floor(((sample + 1) * totalPixels) / sampleCount);
+  return start + (mix32(sample) % Math.max(1, end - start));
+}
+
+function kmeansDesignDna(pixels, k = 8, iters = 24) {
+  const sorted = [...pixels].sort((a, b) => (a[0] * 3 + a[1] * 6 + a[2]) - (b[0] * 3 + b[1] * 6 + b[2]));
+  const centers = [[...sorted[0]]];
+  const nearest = new Array(pixels.length).fill(Infinity);
+  while (centers.length < k) {
+    const last = centers[centers.length - 1];
+    let far = 0, fd = -1;
+    for (let p = 0; p < pixels.length; p++) {
+      const dx = pixels[p][0] - last[0];
+      const dy = pixels[p][1] - last[1];
+      const dz = pixels[p][2] - last[2];
+      const d = dx * dx + dy * dy + dz * dz;
+      if (d < nearest[p]) nearest[p] = d;
+      if (nearest[p] > fd) { fd = nearest[p]; far = p; }
+    }
+    if (fd <= 0) break;
+    centers.push([...pixels[far]]);
+  }
+  k = centers.length;
+  const assign = new Array(pixels.length).fill(0);
+  for (let it = 0; it < iters; it++) {
+    let moved = false;
+    for (let p = 0; p < pixels.length; p++) {
+      let best = 0, bd = Infinity;
+      for (let c = 0; c < k; c++) {
+        const dx = pixels[p][0] - centers[c][0];
+        const dy = pixels[p][1] - centers[c][1];
+        const dz = pixels[p][2] - centers[c][2];
+        const d = dx * dx + dy * dy + dz * dz;
+        if (d < bd) { bd = d; best = c; }
+      }
+      if (assign[p] !== best) { assign[p] = best; moved = true; }
+    }
+    const sums = Array.from({ length: k }, () => [0, 0, 0, 0]);
+    for (let p = 0; p < pixels.length; p++) {
+      const s = sums[assign[p]];
+      s[0] += pixels[p][0];
+      s[1] += pixels[p][1];
+      s[2] += pixels[p][2];
+      s[3]++;
+    }
+    for (let c = 0; c < k; c++) {
+      if (sums[c][3] > 0) {
+        centers[c] = [sums[c][0] / sums[c][3], sums[c][1] / sums[c][3], sums[c][2] / sums[c][3]];
+      }
+    }
+    if (!moved) break;
+  }
+  const counts = new Array(k).fill(0);
+  for (const a of assign) counts[a]++;
+  return centers
+    .map((center, i) => ({ center, share: counts[i] / pixels.length }))
+    .filter(c => c.share > 0)
+    .sort((a, b) => b.share - a.share);
+}
+
+function mergeSimilarClusters(clusters, maxDE = 2.5) {
+  const merged = [];
+  for (const c of clusters) {
+    const near = merged.find(m => deltaE(m.center, c.center) <= maxDE);
+    if (near) {
+      const total = near.share + c.share;
+      near.center = near.center.map((v, i) => (v * near.share + c.center[i] * c.share) / total);
+      near.share = total;
+    } else {
+      merged.push({ center: [...c.center], share: c.share });
+    }
+  }
+  return merged.sort((a, b) => b.share - a.share);
+}
+
+function assignDesignDnaRoles(clusters) {
+  const entries = clusters.map(({ center, share }) => {
+    const [h, s, l] = hsv(center);
+    return { center, share, h, s, l, role: 'unassigned' };
+  });
+  const taken = new Set();
+  entries[0].role = 'background';
+  taken.add(0);
+  const bgL = entries[0].l;
+
+  let textIdx = -1, bestC = 0;
+  entries.forEach((e, i) => {
+    if (taken.has(i)) return;
+    const c = Math.abs(e.l - bgL);
+    if (e.share >= 0.005 && c > bestC) { bestC = c; textIdx = i; }
+  });
+  if (textIdx >= 0 && bestC > 0.25) {
+    entries[textIdx].role = 'text';
+    taken.add(textIdx);
+  }
+
+  const accents = entries
+    .map((e, i) => ({ e, i }))
+    .filter(({ e, i }) => !taken.has(i) && e.s >= 0.25 && e.share >= 0.002 && e.l >= 0.08 && e.l <= 0.92)
+    .map(({ e, i }) => ({
+      e,
+      i,
+      score: e.s * deltaE(e.center, entries[0].center) * Math.sqrt(Math.min(e.share, 0.02) / 0.02),
+    }))
+    .sort((a, b) => b.score - a.score);
+  if (accents.length > 0) {
+    entries[accents[0].i].role = 'accent';
+    taken.add(accents[0].i);
+  }
+  return entries;
+}
+
+function deriveSuggestedTokens(rolesPalette) {
+  const bgEntry = rolesPalette.find(p => p.role === 'background') || rolesPalette[0];
+  const isDark = bgEntry.l < 0.45;
+  const bgRgb = bgEntry.center;
+  const panelEntry = rolesPalette.find((p, i) => i > 0 && p.role === 'unassigned' && Math.abs(p.l - bgEntry.l) < 0.28);
+  const panelRgb = panelEntry
+    ? panelEntry.center
+    : bgRgb.map(v => Math.max(0, Math.min(255, isDark ? v + 14 : v - 10)));
+
+  const textEntry = rolesPalette.find(p => p.role === 'text');
+  let inkRgb = textEntry ? textEntry.center : (isDark ? [241, 245, 249] : [18, 24, 38]);
+  if ((contrastRatio(inkRgb, panelRgb) || 0) < 4.5) {
+    inkRgb = isDark ? [241, 245, 249] : [15, 23, 42];
+  }
+  const mutedRgb = inkRgb.map((v, i) => Math.round(v * 0.68 + panelRgb[i] * 0.32));
+
+  const accentEntry = rolesPalette.find(p => p.role === 'accent');
+  const accentRgb = accentEntry ? accentEntry.center : (isDark ? [56, 189, 248] : [73, 65, 207]);
+  const actionRgb = accentRgb;
+  const whiteDist = contrastRatio([255, 255, 255], actionRgb) || 0;
+  const darkDist = contrastRatio([12, 20, 34], actionRgb) || 0;
+  const actionInkHex = whiteDist >= darkDist ? '#ffffff' : '#0c1422';
+  const lineRgb = panelRgb.map((v, i) => Math.round(v * 0.72 + inkRgb[i] * 0.28));
+
+  return {
+    scheme: isDark ? 'dark' : 'light',
+    tokens: {
+      '--ag-bg': rgbToHex(bgRgb),
+      '--ag-panel': rgbToHex(panelRgb),
+      '--ag-ink': rgbToHex(inkRgb),
+      '--ag-muted': rgbToHex(mutedRgb),
+      '--ag-accent': rgbToHex(accentRgb),
+      '--ag-action': rgbToHex(actionRgb),
+      '--ag-action-ink': actionInkHex,
+      '--ag-line': rgbToHex(lineRgb),
+      '--ag-radio': '16px',
+      '--ag-shadow': isDark ? '0 14px 32px rgba(0, 0, 0, 0.45)' : '0 10px 26px rgba(15, 23, 42, 0.12)',
+    },
+  };
+}
+
+function measureImageDesignDna(imgEl, isJpeg = false) {
+  const natW = imgEl.naturalWidth || 1;
+  const natH = imgEl.naturalHeight || 1;
+  const scale = Math.min(1, 1440 / Math.max(natW, natH));
+  const w = Math.max(1, Math.round(natW * scale));
+  const h = Math.max(1, Math.round(natH * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  // Equivalente exacto a sharp.flatten({ background: '#ffffff' })
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(imgEl, 0, 0, w, h);
+
+  const imgData = ctx.getImageData(0, 0, w, h).data;
+  const totalPixels = w * h;
+  const sampleCount = Math.min(totalPixels, 160000);
+  const pixels = new Array(sampleCount);
+  for (let s = 0; s < sampleCount; s++) {
+    const idx = sampleIndex(s, totalPixels, sampleCount) * 4;
+    pixels[s] = [imgData[idx], imgData[idx + 1], imgData[idx + 2]];
+  }
+
+  const maxDE = isJpeg ? 5 : 2.5;
+  const clusters = mergeSimilarClusters(kmeansDesignDna(pixels, 8, 24), maxDE);
+  const rolesPalette = assignDesignDnaRoles(clusters);
+  const derived = deriveSuggestedTokens(rolesPalette);
+
+  return {
+    method: 'design-dna-593e39b-canvas',
+    k: 8,
+    sourceWidth: natW,
+    sourceHeight: natH,
+    sampledWidth: w,
+    sampledHeight: h,
+    sampledPixels: sampleCount,
+    mergeMaxDeltaE: maxDE,
+    scheme: derived.scheme,
+    palette: rolesPalette.map(p => ({
+      hex: rgbToHex(p.center),
+      coverage: Number(p.share.toFixed(4)),
+      role: p.role,
+    })),
+    suggestedTokens: derived.tokens,
+  };
+}
+
+function computeTokenDeltaE(measuredPalette, tokens) {
+  if (!Array.isArray(measuredPalette) || !measuredPalette.length) return null;
+  const keys = ['--ag-bg', '--ag-panel', '--ag-ink', '--ag-accent', '--ag-action'];
+  const distances = [];
+  for (const key of keys) {
+    const rgb = extractFirstRgb(tokens?.[key]);
+    if (!rgb) continue;
+    let best = Infinity;
+    for (const p of measuredPalette) {
+      const refRgb = parseHexColor(p.hex);
+      if (!refRgb) continue;
+      const d = deltaE(rgb, refRgb);
+      if (d < best) best = d;
+    }
+    if (Number.isFinite(best)) distances.push(best);
+  }
+  if (!distances.length) return null;
+  const mean = distances.reduce((a, b) => a + b, 0) / distances.length;
+  const max = Math.max(...distances);
+  return { mean: Number(mean.toFixed(1)), max: Number(max.toFixed(1)) };
+}
+
+/* ---------------- Sanitización SVG y compilación CSS en cliente ---------------- */
+
+function sanitizeSvgClient(svgRaw) {
+  const svg = String(svgRaw || '').trim();
+  if (!svg || svg.length > 16384 || !svg.toLowerCase().includes('<svg')) return '';
+  if (svg.includes('\0') || svg.includes('\\')) return '';
+  try {
+    const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+    const root = doc.documentElement;
+    if (doc.querySelector('parsererror') || !root || root.tagName.toLowerCase() !== 'svg') {
+      return '';
+    }
+
+    const sanitizeAttrs = (el, isRoot) => {
+      for (const attr of [...el.attributes]) {
+        const name = attr.name.toLowerCase();
+        const val = attr.value.trim();
+        if (!SVG_ALLOWED_ATTRS.has(name)) {
+          el.removeAttribute(attr.name);
+          continue;
+        }
+        if (isRoot && name === 'xmlns' && val === 'http://www.w3.org/2000/svg') {
+          continue;
+        }
+        const compact = val.replace(/\s+/g, '').toLowerCase();
+        if (
+          compact.includes('javascript:') ||
+          compact.includes('vbscript:') ||
+          compact.includes('data:') ||
+          compact.includes('http:') ||
+          compact.includes('https:') ||
+          compact.includes('//') ||
+          compact.includes('\\')
+        ) {
+          el.removeAttribute(attr.name);
+          continue;
+        }
+        const urls = [...compact.matchAll(/url\(([^)]*)\)/gi)];
+        let badUrl = false;
+        for (const m of urls) {
+          const ref = (m[1] || '').replace(/^["']|["']$/g, '');
+          if (!/^#[a-z_][a-z0-9_-]*$/i.test(ref)) {
+            badUrl = true;
+            break;
+          }
+        }
+        if (badUrl) el.removeAttribute(attr.name);
+      }
+    };
+
+    const walk = node => {
+      for (const child of [...node.childNodes]) {
+        if (child.nodeType === 8 || child.nodeType === 7) {
+          child.remove();
+          continue;
+        }
+        if (child.nodeType === 1) {
+          const tag = child.tagName.toLowerCase();
+          if (!SVG_ALLOWED_TAGS.has(tag)) {
+            child.remove();
+            continue;
+          }
+          sanitizeAttrs(child, false);
+          walk(child);
+        }
+      }
+    };
+
+    sanitizeAttrs(root, true);
+    walk(root);
+    return new XMLSerializer().serializeToString(root);
+  } catch {
+    return '';
+  }
+}
+
+function normalizeThemeId(rawId, fallback = 'tema-clonado') {
+  let clean = String(rawId || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28);
+  if (!clean || !/^[a-z]/.test(clean)) clean = 't-' + clean;
+  clean = clean.slice(0, 28).replace(/-+$/g, '');
+  if (!ID_REGEX.test(clean)) clean = fallback;
+  if (RESERVED_IDS.has(clean)) clean = (clean + '-clon').slice(0, 28);
+  return clean;
+}
+
+function sanitizeTokenCssValue(val, fallback = '') {
+  const raw = String(val || '').trim();
+  const safe = sanitizeCssText(raw);
+  if (!safe || /[;{}]/.test(safe) || /data:/i.test(safe)) return fallback;
+  return safe;
+}
+
+function sanitizeCssDeclarations(raw, allowedProps) {
+  const src = String(raw || '').trim();
+  if (!src || src.includes('{') || src.includes('}') || src.includes('<') || src.includes('\\')) return '';
+  const out = [];
+  for (const part of src.split(';')) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    const colonIdx = trimmed.indexOf(':');
+    if (colonIdx <= 0) continue;
+    const prop = trimmed.slice(0, colonIdx).trim().toLowerCase();
+    const val = trimmed.slice(colonIdx + 1).trim();
+    if (!allowedProps.has(prop)) continue;
+    const safeVal = sanitizeTokenCssValue(val, '');
+    if (safeVal) out.push(`${prop}: ${safeVal}`);
+  }
+  return out.join('; ');
+}
+
+function getSanitizedTheme(rawTheme) {
+  const tRaw = rawTheme?.tokens || {};
+  const eRaw = rawTheme?.extras || {};
+  const tokens = {};
+  for (const [key] of TOKEN_DEFS) {
+    tokens[key] = sanitizeTokenCssValue(tRaw[key], TOKEN_DEFAULTS[key]);
+  }
+  const gfont = String(eRaw.googleFontUrl || '').trim();
+  return {
+    id: normalizeThemeId(rawTheme?.id || rawTheme?.nombre || 'tema-clonado'),
+    nombre: String(rawTheme?.nombre || rawTheme?.id || 'Tema clonado').trim().slice(0, 48),
+    detalle: String(rawTheme?.detalle || 'Estilo personalizado').trim().slice(0, 64),
+    descripcion: String(rawTheme?.descripcion || '').trim().slice(0, 220),
+    esquema: rawTheme?.esquema === 'light' ? 'light' : 'dark',
+    tokens,
+    extras: {
+      fontFamily: sanitizeTokenCssValue(eRaw.fontFamily, '"Segoe UI", system-ui, sans-serif'),
+      googleFontUrl: isValidGoogleFontUrl(gfont) ? gfont : '',
+      panelCss: sanitizeCssDeclarations(eRaw.panelCss, ALLOWED_PANEL_PROPS),
+      cardCss: sanitizeCssDeclarations(eRaw.cardCss, ALLOWED_HOVER_PROPS),
+      hoverCss: sanitizeCssDeclarations(eRaw.hoverCss, ALLOWED_HOVER_PROPS),
+      actionCss: sanitizeCssDeclarations(eRaw.actionCss, ALLOWED_ACTION_PROPS),
+      bgDecorSvg: sanitizeSvgClient(eRaw.bgDecorSvg || ''),
+      thumbBaseCss: sanitizeCssDeclarations(eRaw.thumbBaseCss, ALLOWED_THUMB_PROPS),
+      thumbBeforeCss: sanitizeCssDeclarations(eRaw.thumbBeforeCss, ALLOWED_THUMB_PROPS),
+      thumbAfterCss: sanitizeCssDeclarations(eRaw.thumbAfterCss, ALLOWED_THUMB_PROPS),
+      notasAdaptacion: String(eRaw.notasAdaptacion || '').trim().slice(0, 600),
+    },
+    ...(rawTheme?.origen ? { origen: rawTheme.origen } : {}),
+    ...(rawTheme?.dnaPalette ? { dnaPalette: rawTheme.dnaPalette } : {}),
+    ...(rawTheme?.skillMarkdown ? { skillMarkdown: rawTheme.skillMarkdown } : {}),
+  };
+}
+
+function compileThemeCssClient(theme) {
+  const safeTheme = getSanitizedTheme(theme);
+  const id = safeTheme.id;
+  const t = safeTheme.tokens;
+  const e = safeTheme.extras;
+  const sel = `[data-ag-tema="${id}"]`;
+  const lines = [];
+
+  let bgVal = t['--ag-bg'];
+  if (e.bgDecorSvg) {
+    bgVal = `url("data:image/svg+xml,${encodeURIComponent(e.bgDecorSvg)}") center / cover no-repeat fixed, ${bgVal}`;
+  }
+
+  const vars = [
+    `--ag-bg: ${bgVal}`,
+    `--ag-panel: ${t['--ag-panel']}`,
+    `--ag-ink: ${t['--ag-ink']}`,
+    `--ag-muted: ${t['--ag-muted']}`,
+    `--ag-accent: ${t['--ag-accent']}`,
+    `--ag-action: ${t['--ag-action']}`,
+    `--ag-action-ink: ${t['--ag-action-ink']}`,
+    `--ag-line: ${t['--ag-line']}`,
+    `--ag-radio: ${t['--ag-radio']}`,
+    `--ag-shadow: ${t['--ag-shadow']}`,
+    `--ag-font: ${e.fontFamily}`,
+  ];
+  lines.push(`${sel} {\n  ${vars.join(';\n  ')};\n}`);
+
+  if (e.panelCss) lines.push(`${sel} .ag-panel, ${sel} .ag-tarjeta {\n  ${e.panelCss}\n}`);
+  if (e.cardCss) lines.push(`${sel} .ag-tarjeta {\n  ${e.cardCss}\n}`);
+  if (e.hoverCss) lines.push(`${sel} .ag-tarjeta:hover, ${sel} .ag-panel:has(> .ag-accion):hover {\n  ${e.hoverCss}\n}`);
+  if (e.actionCss) lines.push(`${sel} .ag-accion {\n  ${e.actionCss}\n}`);
+
+  const thumbBase = e.thumbBaseCss || `background: linear-gradient(135deg, ${t['--ag-bg']}, ${t['--ag-action']})`;
+  lines.push(`.art.${id} {\n  ${thumbBase};\n}`);
+  if (e.thumbBeforeCss) lines.push(`.art.${id}:before {\n  ${e.thumbBeforeCss}\n}`);
+  if (e.thumbAfterCss) lines.push(`.art.${id}:after {\n  ${e.thumbAfterCss}\n}`);
+
+  return lines.join('\n\n') + '\n';
+}
+
+function buildSkillMarkdownClient(theme) {
+  const id = normalizeThemeId(theme.id);
+  const t = theme.tokens || {};
+  const e = theme.extras || {};
+  const lines = [
+    `# Estilo ${theme.nombre || id} (\`${id}\`)`,
+    '',
+    `- **Identificador:** \`${id}\``,
+    `- **Subtítulo:** ${theme.detalle || ''}`,
+    `- **Esquema:** ${theme.esquema === 'light' ? 'Claro' : 'Oscuro'}`,
+    `- **Descripción:** ${theme.descripcion || ''}`,
+    theme.origen?.url ? `- **Origen URL:** ${theme.origen.url}` : '',
+    '',
+    '## Tokens `--ag-*`',
+    '',
+    '| Variable | Valor |',
+    '| --- | --- |',
+    ...Object.entries(t).map(([k, v]) => `| \`${k}\` | \`${String(v)}\` |`),
+    '',
+    '## Extras e integración',
+    '',
+    `- **Tipografía:** \`${e.fontFamily || '"Segoe UI", system-ui, sans-serif'}\``,
+    e.googleFontUrl ? `- **Google Fonts:** \`${e.googleFontUrl}\`` : '',
+    e.notasAdaptacion ? `- **Notas de adaptación:** ${e.notasAdaptacion}` : '',
+    '',
+    '```json',
+    JSON.stringify({ id, nombre: theme.nombre, detalle: theme.detalle }, null, 2),
+    '```',
+  ].filter(Boolean);
+  return lines.join('\n') + '\n';
+}
+
+function buildIntegrationSnippets(theme, cssText) {
+  const id = normalizeThemeId(theme.id);
+  const entryJson = JSON.stringify({ id, nombre: theme.nombre, detalle: theme.detalle });
+  return [
+    `/* 1) Añadir en apps/centro-estilos/biblioteca/${id}.css */`,
+    cssText.trim(),
+    '',
+    `/* 2) Importar en apps/centro-estilos/biblioteca/base.css */`,
+    `@import "${id}.css";`,
+    '',
+    `/* 3) Registrar en apps/centro-estilos/biblioteca/estilos.json -> "temas" */`,
+    entryJson,
+    '',
+    `/* 4) Descripción en apps/centro-estilos/centro.js -> baseInfo */`,
+    `${id}: ${JSON.stringify(theme.descripcion || theme.detalle || '')},`,
+  ].join('\n');
+}
+
+/* ---------------- Utilidades UI y Red ---------------- */
+
+function updateBodyModalLock() {
+  const anyOpen = ($('ce-loading-overlay') && !$('ce-loading-overlay').hidden)
+    || ($('ce-auth-modal') && !$('ce-auth-modal').hidden)
+    || ($('ce-lightbox') && !$('ce-lightbox').hidden)
+    || (document.getElementById('ce-confirm-modal') && !document.getElementById('ce-confirm-modal').hidden);
+  document.body.classList.toggle('ce-modal-open', Boolean(anyOpen));
+}
+
+function setLoading(visible, statusText = 'Analizando referencia visual con Design DNA y DeepSeek...') {
+  const ov = $('ce-loading-overlay');
+  $('ce-loading-sub').textContent = statusText;
+  ov.hidden = !visible;
+  updateBodyModalLock();
+}
+
+function showAlert(el, msg, type = 'error') {
+  el.className = `ce-alert ce-alert-${type}`;
+  el.textContent = msg;
+  el.hidden = !msg;
+}
+
+async function fetchJson(url, opts = {}) {
+  const res = await fetch(url, { cache: 'no-store', credentials: 'same-origin', ...opts });
+  const text = await res.text();
+  let json = null;
+  try { json = JSON.parse(text); } catch {}
+  return { ok: res.ok, status: res.status, json, text };
+}
+
+function renderPaletteSwatches(metrics) {
+  const box = $('ce-canvas-palette');
+  const wrap = $('ce-swatches');
+  wrap.replaceChildren();
+  if (!metrics || !Array.isArray(metrics.palette) || !metrics.palette.length) {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  for (const item of metrics.palette) {
+    const pill = document.createElement('span');
+    pill.className = 'ce-swatch';
+    const dot = document.createElement('span');
+    dot.className = 'ce-swatch-dot';
+    dot.style.backgroundColor = item.hex;
+    const hexEl = document.createElement('span');
+    hexEl.textContent = `${item.hex} · ${(item.coverage * 100).toFixed(1).replace('.', ',')}%`;
+    const roleEl = document.createElement('span');
+    roleEl.className = 'ce-swatch-role';
+    roleEl.textContent = ROLE_LABELS[item.role] || 'Muestra';
+    pill.append(dot, hexEl, roleEl);
+    wrap.append(pill);
+  }
+}
+
+/* ---------------- Gestión de sesión centralizada y confirmación accesible ---------------- */
+
+async function syncAuthState(restoreFocus = false) {
+  const [{ json: authJson }, { json: healthJson }] = await Promise.all([
+    fetchJson('auth.php'),
+    fetchJson('proxy.php?action=health'),
+  ]);
+
+  const badge = $('ce-engine-badge');
+  if (healthJson?.success) {
+    state.authConfigured = Boolean(healthJson.configured?.auth_edicion);
+    if (healthJson.active_backend === 'deepseek_direct') {
+      badge.className = 'engine-badge is-ready';
+      badge.textContent = `Motor: DeepSeek (${healthJson.model}) + Design DNA`;
+    } else if (healthJson.active_backend === 'openrouter') {
+      badge.className = 'engine-badge is-ready';
+      badge.textContent = `Motor: OpenRouter (${healthJson.model}) + Design DNA`;
+    } else {
+      badge.className = 'engine-badge is-warn';
+      badge.textContent = 'Design DNA activo · DeepSeek sin clave en servidor';
+    }
+  } else {
+    badge.className = 'engine-badge is-warn';
+    badge.textContent = 'Estado del motor no disponible';
+  }
+
+  state.authenticated = Boolean(authJson?.success && authJson?.sesion?.edicion);
+  if (authJson?.configurado) {
+    state.authConfigured = Boolean(authJson.configurado.edicion);
+  }
+
+  const statusPill = $('ce-auth-status');
+  const authBtn = $('ce-auth-btn');
+  const lockedBanner = $('ce-locked-banner');
+  const workspace = $('ce-workspace');
+
+  if (state.authenticated) {
+    statusPill.textContent = 'Sesión activa';
+    statusPill.classList.add('is-ok');
+    authBtn.textContent = 'Cerrar sesión';
+    lockedBanner.hidden = true;
+    workspace.hidden = false;
+    if (restoreFocus) restoreModalFocus();
+    await loadHistorySafely();
+  } else {
+    statusPill.textContent = 'Edición bloqueada';
+    statusPill.classList.remove('is-ok');
+    authBtn.textContent = 'Desbloquear';
+    lockedBanner.hidden = false;
+    workspace.hidden = true;
+    renderHistory([]);
+    if (restoreFocus) restoreModalFocus();
+  }
+}
+
+function openAuthModal(message = '') {
+  const modal = $('ce-auth-modal');
+  state.modalPrevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  $('ce-auth-password').value = '';
+  $('ce-auth-password').type = 'password';
+  $('ce-auth-eye').textContent = 'Ver';
+  if (!state.authConfigured) {
+    showAlert($('ce-auth-error'), 'No hay contraseña de edición (PW_EDIT / PW_EDIT_SHA256) configurada en el servidor.', 'warn');
+  } else {
+    showAlert($('ce-auth-error'), message, 'error');
+  }
+  modal.hidden = false;
+  updateBodyModalLock();
+  $('ce-auth-password').focus();
+}
+
+function restoreModalFocus() {
+  const prev = state.modalPrevFocus;
+  state.modalPrevFocus = null;
+  if (prev && prev.isConnected && prev.offsetParent !== null && !prev.closest('[hidden]')) {
+    prev.focus();
+  } else if (state.authenticated) {
+    $('ce-pick-img-btn')?.focus();
+  } else {
+    $('ce-auth-btn')?.focus();
+  }
+}
+
+function closeAuthModal(restore = true) {
+  const modal = $('ce-auth-modal');
+  if (modal.hidden) return;
+  modal.hidden = true;
+  updateBodyModalLock();
+  if (restore) restoreModalFocus();
+}
+
+function ensureConfirmModal() {
+  let modal = document.getElementById('ce-confirm-modal');
+  if (modal) return modal;
+  modal = document.createElement('div');
+  modal.id = 'ce-confirm-modal';
+  modal.className = 'ce-modal-backdrop';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-labelledby', 'ce-confirm-title');
+  modal.hidden = true;
+
+  const card = document.createElement('div');
+  card.className = 'ce-modal-card ag-panel';
+  const head = document.createElement('div');
+  head.className = 'ce-modal-head';
+  const title = document.createElement('h2');
+  title.id = 'ce-confirm-title';
+  title.textContent = 'Confirmar acción';
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'btn-icono';
+  closeBtn.setAttribute('aria-label', 'Cancelar');
+  closeBtn.textContent = '✕';
+  head.append(title, closeBtn);
+
+  const msg = document.createElement('p');
+  msg.id = 'ce-confirm-msg';
+  msg.className = 'ce-ayuda';
+
+  const actions = document.createElement('div');
+  actions.className = 'ce-modal-actions';
+  const cancelBtn = document.createElement('button');
+  cancelBtn.type = 'button';
+  cancelBtn.id = 'ce-confirm-cancel';
+  cancelBtn.className = 'btn-secundario';
+  cancelBtn.textContent = 'Cancelar';
+  const okBtn = document.createElement('button');
+  okBtn.type = 'button';
+  okBtn.id = 'ce-confirm-ok';
+  okBtn.className = 'btn-peligro';
+  okBtn.textContent = 'Confirmar';
+  actions.append(cancelBtn, okBtn);
+
+  card.append(head, msg, actions);
+  modal.append(card);
+  document.body.append(modal);
+
+  const finish = ans => {
+    modal.hidden = true;
+    updateBodyModalLock();
+    const res = state.confirmResolve;
+    state.confirmResolve = null;
+    state.modalPrevFocus?.focus();
+    state.modalPrevFocus = null;
+    if (res) res(ans);
+  };
+  closeBtn.onclick = () => finish(false);
+  cancelBtn.onclick = () => finish(false);
+  okBtn.onclick = () => finish(true);
+  modal.onclick = e => { if (e.target === modal) finish(false); };
+  return modal;
+}
+
+function askConfirm(titleText, bodyText, okLabel = 'Eliminar') {
+  const modal = ensureConfirmModal();
+  state.modalPrevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  document.getElementById('ce-confirm-title').textContent = titleText;
+  document.getElementById('ce-confirm-msg').textContent = bodyText;
+  document.getElementById('ce-confirm-ok').textContent = okLabel;
+  modal.hidden = false;
+  updateBodyModalLock();
+  document.getElementById('ce-confirm-cancel').focus();
+  return new Promise(resolve => { state.confirmResolve = resolve; });
+}
+
+/* ---------------- Lightbox de captura ---------------- */
+
+function openLightbox(src, altText = 'Captura ampliada') {
+  if (!src || src === 'data:,') return;
+  const lb = $('ce-lightbox');
+  const img = $('ce-lightbox-img');
+  state.modalPrevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  img.src = src;
+  img.alt = altText;
+  lb.hidden = false;
+  updateBodyModalLock();
+  $('ce-lightbox-close').focus();
+}
+
+function closeLightbox() {
+  const lb = $('ce-lightbox');
+  if (lb.hidden) return;
+  lb.hidden = true;
+  updateBodyModalLock();
+  state.modalPrevFocus?.focus();
+  state.modalPrevFocus = null;
+}
+
+/* ---------------- Manejo de captura y medición Design DNA ---------------- */
+
+function clearImage() {
+  state.imageDataUrl = '';
+  state.imageFileName = '';
+  state.imageIsJpeg = false;
+  state.canvasMetrics = null;
+  $('ce-file-input').value = '';
+  $('ce-preview-img').src = 'data:,';
+  $('ce-drop-preview').hidden = true;
+  $('ce-pick-img-btn').hidden = false;
+  renderPaletteSwatches(null);
+  if (state.theme) refreshWcagAndPreview();
+}
+
+function loadImageFile(file) {
+  showAlert($('ce-form-error'), '');
+  if (!file || !/^image\/(png|jpeg|webp|gif)$/i.test(file.type)) {
+    showAlert($('ce-form-error'), 'Formato no válido. Usa una imagen PNG, JPG, WebP o GIF.');
+    return;
+  }
+  if (file.size > 12 * 1024 * 1024) {
+    showAlert($('ce-form-error'), 'La imagen supera los 12 MB permitidos.');
+    return;
+  }
+  const isJpeg = /jpeg/i.test(file.type) || /\.(jpe?g)$/i.test(file.name || '');
+  const reader = new FileReader();
+  reader.onload = () => {
+    const rawUrl = String(reader.result || '');
+    const img = new Image();
+    img.onload = () => {
+      // Mide Design DNA exacto sobre la resolución original y genera copia reescalada para enviar a DeepSeek si es gigante
+      const dna = measureImageDesignDna(img, isJpeg);
+      const maxEdge = 1600;
+      const sc = Math.min(1, maxEdge / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+      let sendUrl = rawUrl;
+      if (sc < 1 || rawUrl.length > 4_000_000) {
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * sc));
+        c.height = Math.max(1, Math.round(img.naturalHeight * sc));
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        sendUrl = c.toDataURL(isJpeg ? 'image/jpeg' : 'image/png', 0.9);
+      }
+      state.imageDataUrl = sendUrl;
+      state.imageFileName = file.name || 'captura.png';
+      state.imageIsJpeg = isJpeg;
+      state.canvasMetrics = dna;
+
+      $('ce-preview-img').src = sendUrl;
+      $('ce-img-info').textContent = `${state.imageFileName} · ${dna.sourceWidth}×${dna.sourceHeight} px · Design DNA listo`;
+      $('ce-pick-img-btn').hidden = true;
+      $('ce-drop-preview').hidden = false;
+      renderPaletteSwatches(dna);
+      if (state.theme) refreshWcagAndPreview();
+    };
+    img.onerror = () => showAlert($('ce-form-error'), 'No se pudo decodificar la imagen seleccionada.');
+    img.src = rawUrl;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ---------------- Editor en vivo, WCAG, ΔE y Exportación ---------------- */
+
+function renderTokenControls() {
+  const wrap = $('ce-token-fields');
+  wrap.replaceChildren();
+  const tokens = state.theme?.tokens || {};
+
+  for (const [varName, humanLabel, kind] of TOKEN_DEFS) {
+    const item = document.createElement('div');
+    item.className = 'ce-token-item';
+
+    const lbl = document.createElement('div');
+    lbl.className = 'ce-token-label';
+    const sp = document.createElement('span');
+    sp.textContent = humanLabel;
+    const code = document.createElement('code');
+    code.textContent = varName;
+    lbl.append(sp, code);
+
+    const row = document.createElement('div');
+    row.className = 'ce-token-row';
+
+    const val = String(tokens[varName] || '');
+    const textInput = document.createElement('input');
+    textInput.type = 'text';
+    textInput.className = 'ag-campo';
+    textInput.dataset.token = varName;
+    textInput.value = val;
+    textInput.setAttribute('aria-label', `${humanLabel} (${varName})`);
+
+    if (kind === 'color') {
+      const picker = document.createElement('input');
+      picker.type = 'color';
+      picker.className = 'ce-color-picker';
+      picker.setAttribute('aria-label', `Selector de color para ${humanLabel}`);
+      const firstRgb = extractFirstRgb(val);
+      picker.value = firstRgb ? rgbToHex(firstRgb) : '#4941cf';
+
+      picker.oninput = () => {
+        textInput.value = picker.value;
+        state.theme.tokens[varName] = picker.value;
+        delete state.theme.skillMarkdown;
+        refreshWcagAndPreview();
+      };
+      textInput.oninput = () => {
+        state.theme.tokens[varName] = textInput.value.trim();
+        delete state.theme.skillMarkdown;
+        const parsed = extractFirstRgb(textInput.value);
+        if (parsed) picker.value = rgbToHex(parsed);
+        refreshWcagAndPreview();
+      };
+      row.append(picker, textInput);
+    } else {
+      textInput.oninput = () => {
+        state.theme.tokens[varName] = textInput.value.trim();
+        delete state.theme.skillMarkdown;
+        refreshWcagAndPreview();
+      };
+      row.append(textInput);
+    }
+
+    item.append(lbl, row);
+    wrap.append(item);
+  }
+}
+
+function populateEditor(theme, metaText = '') {
+  state.theme = JSON.parse(JSON.stringify(theme));
+  state.theme.id = normalizeThemeId(state.theme.id || state.theme.nombre || 'estilo-clonado');
+  state.theme.tokens = { ...state.theme.tokens };
+  state.theme.extras = { ...state.theme.extras };
+
+  $('ce-result-title').textContent = `Estilo: ${state.theme.nombre || state.theme.id}`;
+  $('ce-result-meta').textContent = metaText || 'Edita tokens, comprueba el contraste WCAG y la deriva ΔE de Design DNA.';
+
+  $('ce-ed-id').value = state.theme.id;
+  $('ce-ed-nombre').value = state.theme.nombre || '';
+  $('ce-ed-detalle').value = state.theme.detalle || '';
+  $('ce-ed-esquema').value = state.theme.esquema === 'light' ? 'light' : 'dark';
+  $('ce-ed-descripcion').value = state.theme.descripcion || '';
+
+  $('ce-ed-font').value = state.theme.extras.fontFamily || '"Segoe UI", system-ui, sans-serif';
+  $('ce-ed-gfont').value = state.theme.extras.googleFontUrl || '';
+  $('ce-ed-panel-css').value = state.theme.extras.panelCss || '';
+  $('ce-ed-hover-css').value = state.theme.extras.hoverCss || '';
+  $('ce-ed-svg').value = state.theme.extras.bgDecorSvg || '';
+
+  renderTokenControls();
+  showAlert($('ce-save-status'), '');
+  $('ce-result-panel').hidden = false;
+  refreshWcagAndPreview();
+}
+
+function readEditorMetaIntoTheme() {
+  if (!state.theme) return;
+  state.theme.id = normalizeThemeId($('ce-ed-id').value, 'tema-clonado');
+  state.theme.nombre = $('ce-ed-nombre').value.trim() || state.theme.id;
+  state.theme.detalle = $('ce-ed-detalle').value.trim() || 'Estilo personalizado';
+  state.theme.esquema = $('ce-ed-esquema').value === 'light' ? 'light' : 'dark';
+  state.theme.descripcion = $('ce-ed-descripcion').value.trim();
+
+  state.theme.extras.fontFamily = $('ce-ed-font').value.trim() || '"Segoe UI", system-ui, sans-serif';
+  state.theme.extras.googleFontUrl = $('ce-ed-gfont').value.trim();
+  state.theme.extras.panelCss = $('ce-ed-panel-css').value.trim();
+  state.theme.extras.hoverCss = $('ce-ed-hover-css').value.trim();
+  state.theme.extras.bgDecorSvg = $('ce-ed-svg').value.trim();
+}
+
+function refreshWcagAndPreview() {
+  if (!state.theme) return;
+  readEditorMetaIntoTheme();
+  const cleanTheme = getSanitizedTheme(state.theme);
+  const t = cleanTheme.tokens;
+  const e = cleanTheme.extras;
+
+  const stage = $('ce-live-stage');
+  const baseBg = t['--ag-bg'];
+  stage.style.setProperty('--ce-p-bg', e.bgDecorSvg ? `url("data:image/svg+xml,${encodeURIComponent(e.bgDecorSvg)}") center/cover no-repeat, ${baseBg}` : baseBg);
+  stage.style.setProperty('--ce-p-panel', t['--ag-panel']);
+  stage.style.setProperty('--ce-p-ink', t['--ag-ink']);
+  stage.style.setProperty('--ce-p-muted', t['--ag-muted']);
+  stage.style.setProperty('--ce-p-accent', t['--ag-accent']);
+  stage.style.setProperty('--ce-p-action', t['--ag-action']);
+  stage.style.setProperty('--ce-p-action-ink', t['--ag-action-ink']);
+  stage.style.setProperty('--ce-p-line', t['--ag-line']);
+  stage.style.setProperty('--ce-p-radio', t['--ag-radio']);
+  stage.style.setProperty('--ce-p-shadow', t['--ag-shadow']);
+  stage.style.setProperty('--ce-p-font', e.fontFamily);
+
+  $('ce-lp-name').textContent = cleanTheme.nombre;
+  $('ce-lp-desc').textContent = cleanTheme.descripcion || 'Texto principal legible y equilibrado sobre la superficie del panel.';
+
+  // Calcula contraste WCAG 2.1 y deriva Design DNA ΔE en tiempo real
+  const panelRgb = extractFirstRgb(t['--ag-panel']) || extractFirstRgb(t['--ag-bg']);
+  const inkRgb = extractFirstRgb(t['--ag-ink']);
+  const mutedRgb = extractFirstRgb(t['--ag-muted']);
+  const actionRgb = extractFirstRgb(t['--ag-action']);
+  const actionInkRgb = extractFirstRgb(t['--ag-action-ink']);
+
+  const rText = contrastRatio(inkRgb, panelRgb);
+  const rMuted = contrastRatio(mutedRgb, panelRgb);
+  const rBtn = contrastRatio(actionInkRgb, actionRgb);
+  const dnaDrift = computeTokenDeltaE(state.canvasMetrics?.palette || state.theme.dnaPalette, t);
+
+  const wcagOk = (rText === null || rText >= 4.5) && (rMuted === null || rMuted >= 4.5) && (rBtn === null || rBtn >= 4.5);
+  const parts = [];
+  if (rText !== null) parts.push(`Texto ${rText.toFixed(1).replace('.', ',')}:1`);
+  if (rMuted !== null) parts.push(`Secundario ${rMuted.toFixed(1).replace('.', ',')}:1`);
+  if (rBtn !== null) parts.push(`Botón ${rBtn.toFixed(1).replace('.', ',')}:1`);
+  if (dnaDrift) parts.push(`ΔE medio ${String(dnaDrift.mean).replace('.', ',')} (máx ${String(dnaDrift.max).replace('.', ',')})`);
+
+  const badge = $('ce-wcag-badge');
+  badge.classList.toggle('is-warn', !wcagOk);
+  badge.textContent = (wcagOk ? 'WCAG AA correcto · ' : 'Revisar contraste (< 4,5:1) · ') + (parts.join(' · ') || 'Tokens listos');
+
+  const existingFont = document.getElementById('ce-preview-gfont');
+  if (e.googleFontUrl) {
+    const link = existingFont || Object.assign(document.createElement('link'), { id: 'ce-preview-gfont', rel: 'stylesheet' });
+    if (!existingFont) document.head.append(link);
+    if (link.href !== e.googleFontUrl) link.href = e.googleFontUrl;
+  } else if (existingFont) {
+    existingFont.remove();
+  }
+
+  state.compiledCss = compileThemeCssClient(cleanTheme);
+  state.snippetsText = buildIntegrationSnippets(cleanTheme, state.compiledCss);
+  $('ce-code-preview').textContent = state.snippetsText;
+}
+
+function downloadBlob(filename, content, mime = 'text/plain;charset=utf-8') {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ---------------- Historial visual en servidor ---------------- */
+
+function buildThumbnailFromTheme(theme) {
+  const c = document.createElement('canvas');
+  c.width = 360;
+  c.height = 180;
+  const ctx = c.getContext('2d');
+  const bg = extractFirstRgb(theme?.tokens?.['--ag-bg']) || [15, 23, 42];
+  const panel = extractFirstRgb(theme?.tokens?.['--ag-panel']) || [30, 41, 59];
+  const acc = extractFirstRgb(theme?.tokens?.['--ag-accent']) || [56, 189, 248];
+  const act = extractFirstRgb(theme?.tokens?.['--ag-action']) || acc;
+  const ink = extractFirstRgb(theme?.tokens?.['--ag-ink']) || [248, 250, 252];
+
+  ctx.fillStyle = rgbToHex(bg);
+  ctx.fillRect(0, 0, 360, 180);
+  ctx.fillStyle = rgbToHex(panel);
+  ctx.fillRect(28, 26, 304, 128);
+  ctx.fillStyle = rgbToHex(act);
+  ctx.fillRect(224, 108, 86, 26);
+  ctx.fillStyle = rgbToHex(acc);
+  ctx.fillRect(46, 44, 72, 10);
+  ctx.fillStyle = rgbToHex(ink);
+  ctx.fillRect(46, 68, 190, 10);
+  ctx.fillRect(46, 86, 140, 8);
+  return c.toDataURL('image/png');
+}
+
+async function loadHistorySafely() {
+  if (!historyMgr || !state.authenticated) return;
+  try {
+    const items = await historyMgr.load();
+    renderHistory(items);
+  } catch (err) {
+    if (String(err.message || '').includes('401')) {
+      renderHistory([]);
+    } else {
+      showAlert($('ce-form-error'), err.message || 'No se pudo cargar el historial del servidor.', 'warn');
+    }
+  }
+}
+
+function renderHistory(items) {
+  const grid = $('ce-history-grid');
+  const empty = $('ce-history-empty');
+  const clearBtn = $('ce-history-clear-btn');
+  grid.replaceChildren();
+
+  const list = Array.isArray(items) ? items : [];
+  clearBtn.hidden = list.length === 0 || !state.authenticated;
+  empty.hidden = list.length > 0;
+  if (!list.length) return;
+
+  for (const item of list) {
+    const theme = item.data?.theme || item.data;
+    const nombre = theme?.nombre || item.data?.nombre || item.id;
+    const imgSrc = item.imageUrl || item.dataUrl || item.url || '';
+
+    const card = document.createElement('article');
+    card.className = 'ce-hist-card';
+
+    if (imgSrc) {
+      const thumbBtn = document.createElement('button');
+      thumbBtn.type = 'button';
+      thumbBtn.className = 'ce-hist-thumb-btn';
+      thumbBtn.setAttribute('aria-label', `Ampliar captura de ${nombre}`);
+      const img = document.createElement('img');
+      img.src = imgSrc;
+      img.alt = `Referencia visual de ${nombre}`;
+      img.draggable = false;
+      thumbBtn.append(img);
+      thumbBtn.onclick = () => openLightbox(imgSrc, `Referencia de ${nombre}`);
+      card.append(thumbBtn);
+    }
+
+    const info = document.createElement('div');
+    info.className = 'ce-hist-info';
+    const title = document.createElement('strong');
+    title.textContent = nombre;
+    const meta = document.createElement('span');
+    meta.className = 'ce-hist-meta';
+    const dateStr = item.createdAt ? new Date(item.createdAt).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : '';
+    meta.textContent = `${theme?.id || ''} · ${item.model || 'deepseek'} · ${dateStr}`;
+    info.append(title, meta);
+
+    const actions = document.createElement('div');
+    actions.className = 'ce-hist-actions';
+
+    const loadBtn = document.createElement('button');
+    loadBtn.type = 'button';
+    loadBtn.className = 'btn-secundario';
+    loadBtn.textContent = 'Cargar';
+    loadBtn.onclick = () => {
+      if (!theme) return;
+      state.canvasMetrics = item.data?.canvasMetrics || null;
+      renderPaletteSwatches(state.canvasMetrics);
+      populateEditor(theme, `Cargado desde historial (${dateStr || 'servidor'}).`);
+      $('ce-result-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn-peligro-sm';
+    delBtn.textContent = 'Borrar';
+    delBtn.onclick = async () => {
+      const ok = await askConfirm('Eliminar del historial', `¿Eliminar «${nombre}» del historial guardado?`);
+      if (!ok) return;
+      try {
+        await historyMgr.delete(item.id);
+      } catch (err) {
+        showAlert($('ce-form-error'), err.message || 'No se pudo borrar la entrada.');
+      }
+    };
+
+    actions.append(loadBtn, delBtn);
+    card.append(info, actions);
+    grid.append(card);
+  }
+}
+
+if (historyMgr) {
+  historyMgr.onChange(renderHistory);
+}
+
+/* ---------------- Eventos principales ---------------- */
+
+$('ce-auth-btn').addEventListener('click', async () => {
+  if (!state.authenticated) {
+    openAuthModal();
+    return;
+  }
+  await fetchJson('auth.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ tipo: 'edicion', action: 'logout' }),
+  });
+  await syncAuthState();
+});
+
+$('ce-unlock-cta').addEventListener('click', () => openAuthModal());
+$('ce-auth-close').addEventListener('click', closeAuthModal);
+$('ce-auth-cancel').addEventListener('click', closeAuthModal);
+$('ce-auth-modal').addEventListener('click', e => {
+  if (e.target === $('ce-auth-modal')) closeAuthModal();
+});
+
+$('ce-auth-eye').addEventListener('click', () => {
+  const pw = $('ce-auth-password');
+  const show = pw.type === 'password';
+  pw.type = show ? 'text' : 'password';
+  $('ce-auth-eye').textContent = show ? 'Ocultar' : 'Ver';
+});
+
+$('ce-auth-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  showAlert($('ce-auth-error'), '');
+  const password = $('ce-auth-password').value;
+  if (!password) {
+    showAlert($('ce-auth-error'), 'Introduce la contraseña de edición.');
+    return;
+  }
+  const btn = $('ce-auth-submit');
+  btn.disabled = true;
+  try {
+    const res = await fetchJson('auth.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tipo: 'edicion', password }),
+    });
+    if (!res.ok || !res.json?.success) {
+      showAlert($('ce-auth-error'), res.json?.error || 'Contraseña incorrecta o sesión no disponible.');
+      return;
+    }
+    closeAuthModal(false);
+    await syncAuthState(true);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+// Dropzone accesible + pegado Ctrl+V + input archivo
+$('ce-pick-img-btn').addEventListener('click', () => $('ce-file-input').click());
+$('ce-file-input').addEventListener('change', e => {
+  if (e.target.files?.[0]) loadImageFile(e.target.files[0]);
+});
+$('ce-clear-img-btn').addEventListener('click', clearImage);
+$('ce-zoom-img-btn').addEventListener('click', () => openLightbox($('ce-preview-img').src, state.imageFileName || 'Captura subida'));
+
+const dz = $('ce-dropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('is-dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('is-dragover'));
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.classList.remove('is-dragover');
+  if (e.dataTransfer?.files?.[0]) loadImageFile(e.dataTransfer.files[0]);
+});
+
+document.addEventListener('paste', e => {
+  if (!state.authenticated || $('ce-auth-modal').hidden === false) return;
+  const items = [...(e.clipboardData?.items || [])];
+  const imgItem = items.find(it => it.type.startsWith('image/'));
+  if (!imgItem) return;
+  const file = imgItem.getAsFile();
+  if (file) loadImageFile(file);
+});
+
+function activeDialogContainer() {
+  const cm = document.getElementById('ce-confirm-modal');
+  if (cm && !cm.hidden) return cm;
+  if (!$('ce-lightbox').hidden) return $('ce-lightbox');
+  if (!$('ce-auth-modal').hidden) return $('ce-auth-modal');
+  return null;
+}
+
+function getFocusableElements(container) {
+  return [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([tabindex="-1"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+    .filter(el => el.offsetParent !== null || el.getClientRects().length > 0);
+}
+
+$('ce-lightbox-close').addEventListener('click', closeLightbox);
+$('ce-lightbox').addEventListener('click', e => {
+  if (e.target === $('ce-lightbox')) closeLightbox();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Tab') {
+    const dlg = activeDialogContainer();
+    if (!dlg) return;
+    const focusables = getFocusableElements(dlg);
+    if (!focusables.length) { e.preventDefault(); return; }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first || !dlg.contains(document.activeElement)) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (document.activeElement === last || !dlg.contains(document.activeElement)) {
+      e.preventDefault();
+      first.focus();
+    }
+    return;
+  }
+  if (e.key !== 'Escape') return;
+  if (!$('ce-auth-modal').hidden) closeAuthModal();
+  else if (!$('ce-lightbox').hidden) closeLightbox();
+  else {
+    const cm = document.getElementById('ce-confirm-modal');
+    if (cm && !cm.hidden) document.getElementById('ce-confirm-cancel').click();
+  }
+});
+
+// Limpia urlData obsoleta si el usuario modifica o borra la URL
+$('ce-url-input').addEventListener('input', () => {
+  const cur = $('ce-url-input').value.trim();
+  if (state.urlData && cur !== state.inspectedRawUrl && cur !== (state.urlData.finalUrl || '')) {
+    state.urlData = null;
+    state.inspectedRawUrl = '';
+  }
+});
+
+// Inspección de URL pública
+$('ce-inspect-url-btn').addEventListener('click', async () => {
+  if (state.inspectingUrl || state.extracting) return;
+  const url = $('ce-url-input').value.trim();
+  showAlert($('ce-form-error'), '');
+  if (!url) {
+    state.urlData = null;
+    state.inspectedRawUrl = '';
+    showAlert($('ce-form-error'), 'Escribe una URL pública (http:// o https://) para leer su CSS.');
+    return;
+  }
+  state.inspectingUrl = true;
+  const btn = $('ce-inspect-url-btn');
+  btn.disabled = true;
+  const fb = $('ce-url-feedback');
+  fb.textContent = 'Leyendo HTML, variables CSS y tipografías de la URL...';
+  try {
+    const res = await fetchJson('proxy.php?action=inspect_url', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+    });
+    if (res.status === 401) {
+      await syncAuthState();
+      openAuthModal('Tu sesión caducó. Vuelve a entrar para leer URLs.');
+      return;
+    }
+    if (!res.ok || !res.json?.success) {
+      fb.textContent = res.json?.error || 'No se pudo inspeccionar esa URL.';
+      return;
+    }
+    state.urlData = res.json;
+    state.inspectedRawUrl = url;
+    if (res.json.blocked || res.json.jsHeavy) {
+      fb.textContent = res.json.notice || 'Esta URL limita la lectura automática; combina con una captura de pantalla para fidelidad completa.';
+    } else {
+      const varsCount = Object.keys(res.json.cssVars || {}).length;
+      const fontsCount = (res.json.googleFonts || []).length + (res.json.fontFamilies || []).length;
+      const colorsCount = (res.json.topColors || []).length;
+      fb.textContent = `Lectura completada (${res.json.title || res.json.finalUrl}): ${varsCount} variables CSS, ${colorsCount} colores y ${fontsCount} señales tipográficas.`;
+    }
+  } catch {
+    fb.textContent = 'Error de conexión al inspeccionar la URL.';
+  } finally {
+    state.inspectingUrl = false;
+    btn.disabled = false;
+  }
+});
+
+// Plantilla editable directa con Design DNA si hay captura cargada
+$('ce-sample-btn').addEventListener('click', () => {
+  showAlert($('ce-form-error'), '');
+  const desired = $('ce-target-name').value.trim();
+  const baseName = desired || (state.canvasMetrics ? 'Clon Design DNA' : 'Pizarra Editorial');
+  const dna = state.canvasMetrics;
+  const tokens = dna?.suggestedTokens || { ...TOKEN_DEFAULTS };
+
+  populateEditor({
+    id: normalizeThemeId(baseName, 'pizarra-clon'),
+    nombre: baseName,
+    detalle: dna ? 'Medición directa Design DNA' : 'Plantilla oscura equilibrada',
+    descripcion: dna
+      ? `Tema inicial generado con k-means CIE ΔE (${dna.palette.length} clústeres reales).`
+      : 'Superficies oscuras definidas con acento cian de alto contraste.',
+    esquema: dna?.scheme || 'dark',
+    tokens,
+    extras: {
+      fontFamily: '"Space Grotesk", system-ui, sans-serif',
+      googleFontUrl: 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap',
+      panelCss: 'backdrop-filter: blur(8px);',
+      hoverCss: 'transform: translateY(-2px);',
+      bgDecorSvg: '',
+    },
+    dnaPalette: dna?.palette || null,
+  }, dna ? 'Precargado desde tu captura con Design DNA CIE ΔE.' : 'Plantilla editable cargada. Ajusta cualquier token o guarda en vivo.');
+});
+
+// Envío al extractor mixto (Design DNA + DeepSeek Vision API)
+$('ce-extract-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (state.extracting) return;
+  showAlert($('ce-form-error'), '');
+  if (!state.authenticated) {
+    openAuthModal();
+    return;
+  }
+
+  const rawUrl = $('ce-url-input').value.trim();
+  if (!rawUrl) {
+    state.urlData = null;
+    state.inspectedRawUrl = '';
+  }
+  if (!state.imageDataUrl && !rawUrl && !state.urlData) {
+    showAlert($('ce-form-error'), 'Sube o pega una captura de pantalla, o indica una URL pública primero.');
+    return;
+  }
+
+  state.extracting = true;
+  const submitBtn = $('ce-extract-btn');
+  const sampleBtn = $('ce-sample-btn');
+  submitBtn.disabled = true;
+  sampleBtn.disabled = true;
+  setLoading(true, 'Midiendo píxeles Design DNA e inspeccionando referencia...');
+  try {
+    // Si escribió una URL nueva sin pulsar "Leer CSS", la leemos primero automáticamente
+    if (rawUrl && (!state.urlData || (state.inspectedRawUrl !== rawUrl && state.urlData.finalUrl !== rawUrl))) {
+      const urlRes = await fetchJson('proxy.php?action=inspect_url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: rawUrl }),
+      });
+      if (urlRes.status === 401) {
+        setLoading(false);
+        await syncAuthState();
+        openAuthModal('Sesión expirada. Inicia sesión para continuar.');
+        return;
+      }
+      if (!urlRes.ok || !urlRes.json?.success) {
+        setLoading(false);
+        showAlert($('ce-form-error'), urlRes.json?.error || 'La URL indicada no es válida o no se pudo inspeccionar.');
+        return;
+      }
+      state.urlData = urlRes.json;
+      state.inspectedRawUrl = rawUrl;
+      if (urlRes.json.blocked && !state.imageDataUrl) {
+        $('ce-url-feedback').textContent = urlRes.json.notice;
+        setLoading(false);
+        showAlert($('ce-form-error'), urlRes.json.notice || 'La web bloqueó la lectura automática; pega una captura de pantalla.', 'warn');
+        return;
+      }
+    }
+
+    setLoading(true, 'Consultando a DeepSeek para sintetizar tokens y estilos CSS...');
+    const res = await fetchJson('proxy.php?action=extract_style', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        imageData: state.imageDataUrl || undefined,
+        canvasMetrics: state.canvasMetrics || undefined,
+        urlData: state.urlData || undefined,
+        targetName: $('ce-target-name').value.trim(),
+        hints: $('ce-hints-input').value.trim(),
+      }),
+    });
+
+    if (res.status === 401) {
+      await syncAuthState();
+      openAuthModal('Inicia sesión para completar la extracción.');
+      return;
+    }
+    if (!res.ok || !res.json?.success || !res.json?.theme) {
+      showAlert($('ce-form-error'), res.json?.error || 'No se pudo completar la extracción con DeepSeek.');
+      return;
+    }
+
+    const theme = res.json.theme;
+    if (state.canvasMetrics?.palette) theme.dnaPalette = state.canvasMetrics.palette;
+    populateEditor(theme, `Extraído con ${res.json.model || 'DeepSeek'} (${res.json.backend || 'mixto'}).`);
+
+    // Guarda entrada en el historial persistente del servidor avisando si falla
+    if (historyMgr) {
+      try {
+        const thumbUrl = state.imageDataUrl || buildThumbnailFromTheme(theme);
+        await historyMgr.save({
+          id: `ext_${Date.now()}_${theme.id}`,
+          type: 'style',
+          model: res.json.model || 'deepseek-flash',
+          imageData: thumbUrl,
+          data: {
+            nombre: theme.nombre,
+            theme,
+            canvasMetrics: state.canvasMetrics || null,
+          },
+        });
+      } catch (histErr) {
+        showAlert($('ce-form-error'), `El estilo se generó, pero falló el guardado en historial: ${histErr.message || 'error de servidor'}`, 'warn');
+      }
+    }
+  } catch {
+    showAlert($('ce-form-error'), 'Error de red durante la extracción. Tus datos de entrada se mantienen intactos.');
+  } finally {
+    state.extracting = false;
+    submitBtn.disabled = false;
+    sampleBtn.disabled = false;
+    setLoading(false);
+  }
+});
+
+// Enlaces reactivos de edición en vivo
+for (const id of ['ce-ed-id', 'ce-ed-nombre', 'ce-ed-detalle', 'ce-ed-esquema', 'ce-ed-descripcion', 'ce-ed-font', 'ce-ed-gfont', 'ce-ed-panel-css', 'ce-ed-hover-css', 'ce-ed-svg']) {
+  const onEdit = () => {
+    if (state.theme) delete state.theme.skillMarkdown;
+    refreshWcagAndPreview();
+  };
+  $(id).addEventListener('input', onEdit);
+  $(id).addEventListener('change', onEdit);
+}
+
+$('ce-simular-btn').addEventListener('click', () => {
+  if (!state.theme) return;
+  readEditorMetaIntoTheme();
+  const cleanTheme = getSanitizedTheme(state.theme);
+  const css = compileThemeCssClient(cleanTheme);
+  window.__ceSimularBorrador?.(cleanTheme, css);
+});
+
+$('ce-save-live-btn').addEventListener('click', async () => {
+  if (!state.theme || state.savingLive) return;
+  showAlert($('ce-save-status'), '');
+  readEditorMetaIntoTheme();
+  if (!ID_REGEX.test(state.theme.id) || RESERVED_IDS.has(state.theme.id)) {
+    showAlert($('ce-save-status'), 'El ID debe empezar por letra minúscula (2-28 caracteres) y no coincidir con un ID reservado.', 'error');
+    return;
+  }
+
+  state.savingLive = true;
+  const btn = $('ce-save-live-btn');
+  btn.disabled = true;
+  try {
+    const cleanTheme = getSanitizedTheme(state.theme);
+    const res = await fetchJson('temas.php?action=save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tema: cleanTheme }),
+    });
+    if (res.status === 401) {
+      await syncAuthState();
+      openAuthModal('Inicia sesión para guardar estilos en vivo.');
+      return;
+    }
+    if (!res.ok || !res.json?.success) {
+      showAlert($('ce-save-status'), res.json?.error || 'No se pudo guardar el tema en el servidor.', 'error');
+      return;
+    }
+    const saved = res.json.tema || cleanTheme;
+    state.theme = { ...cleanTheme, ...saved };
+    $('ce-ed-id').value = saved.id;
+    await sistema.recargar(true);
+    const savedBtn = document.querySelector(`#galeria button.tema[data-id="${saved.id}"]`);
+    savedBtn?.click();
+    showAlert($('ce-save-status'), `Estilo «${saved.nombre}» guardado en vivo y disponible en el Centro de Estilos y la App Piloto.`, 'ok');
+  } catch {
+    showAlert($('ce-save-status'), 'Error de red al guardar el estilo en el servidor.', 'error');
+  } finally {
+    state.savingLive = false;
+    btn.disabled = false;
+  }
+});
+
+// Exportación de archivos reales al disco (siempre sanitizados)
+$('ce-dl-css').addEventListener('click', () => {
+  if (!state.theme) return;
+  readEditorMetaIntoTheme();
+  const clean = getSanitizedTheme(state.theme);
+  downloadBlob(`${clean.id}.css`, compileThemeCssClient(clean), 'text/css;charset=utf-8');
+});
+
+$('ce-dl-md').addEventListener('click', () => {
+  if (!state.theme) return;
+  readEditorMetaIntoTheme();
+  const clean = getSanitizedTheme(state.theme);
+  const md = state.theme.skillMarkdown || buildSkillMarkdownClient(clean);
+  const slug = clean.id.toUpperCase().replace(/[^A-Z0-9]+/g, '_');
+  downloadBlob(`SKILL_ESTILO_${slug}.md`, md, 'text/markdown;charset=utf-8');
+});
+
+$('ce-dl-json').addEventListener('click', () => {
+  if (!state.theme) return;
+  readEditorMetaIntoTheme();
+  const clean = getSanitizedTheme(state.theme);
+  const css = compileThemeCssClient(clean);
+  const pkg = {
+    schemaVersion: 1,
+    tema: clean,
+    css,
+    skillMarkdown: state.theme.skillMarkdown || buildSkillMarkdownClient(clean),
+    snippets: buildIntegrationSnippets(clean, css),
+    measuredDesignDna: state.canvasMetrics || null,
+  };
+  downloadBlob(`${clean.id}-paquete-centro-estilos.json`, JSON.stringify(pkg, null, 2), 'application/json;charset=utf-8');
+});
+
+$('ce-copy-snippet').addEventListener('click', async () => {
+  if (!state.snippetsText) return;
+  try {
+    await navigator.clipboard.writeText(state.snippetsText);
+    showAlert($('ce-save-status'), 'Snippet de integración copiado al portapapeles.', 'ok');
+  } catch {
+    showAlert($('ce-save-status'), 'No se pudo acceder al portapapeles; puedes copiarlo desde el bloque desplegable inferior.', 'warn');
+  }
+});
+
+// Acciones de limpiar historial y edición/borrado desde la galería principal del Centro
+$('ce-history-clear-btn').addEventListener('click', async () => {
+  if (!historyMgr) return;
+  const ok = await askConfirm('Limpiar historial', '¿Seguro que deseas borrar todas las extracciones guardadas en el servidor?', 'Limpiar todo');
+  if (!ok) return;
+  try {
+    await historyMgr.clear();
+  } catch (err) {
+    showAlert($('ce-form-error'), err.message || 'No se pudo limpiar el historial.');
+  }
+});
+
+window.addEventListener('ag-cargar-tema-extractor', async ev => {
+  const theme = ev.detail?.theme;
+  if (!theme) return;
+  if (!state.authenticated) {
+    openAuthModal('Desbloquea el clonador para editar temas personalizados.');
+    return;
+  }
+  state.canvasMetrics = theme.dnaPalette ? { palette: theme.dnaPalette } : null;
+  renderPaletteSwatches(state.canvasMetrics);
+  populateEditor(theme, `Editando tema guardado «${theme.nombre || theme.id}».`);
+  $('ce-result-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+window.addEventListener('ag-eliminar-tema-custom', async ev => {
+  const id = ev.detail?.id;
+  if (!id) return;
+  if (!state.authenticated) {
+    openAuthModal('Inicia sesión para eliminar un tema del Centro.');
+    return;
+  }
+  const ok = await askConfirm('Eliminar estilo guardado', `¿Eliminar permanentemente el tema «${id}» del Centro de Estilos y sus apps?`);
+  if (!ok) return;
+  try {
+    const res = await fetchJson('temas.php?action=delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    });
+    if (res.status === 401) {
+      await syncAuthState();
+      openAuthModal('Sesión expirada. Inicia sesión para eliminar este tema.');
+      return;
+    }
+    if (!res.ok || !res.json?.success) {
+      showAlert($('ce-form-error'), res.json?.error || `No se pudo eliminar el tema «${id}» del servidor.`, 'error');
+      $('ce-form-error').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    await sistema.recargar(true);
+    if (state.theme?.id === id) {
+      showAlert($('ce-save-status'), `Tema «${id}» eliminado del Centro de Estilos.`, 'ok');
+    }
+  } catch {
+    showAlert($('ce-form-error'), 'Error de conexión al intentar eliminar el tema.', 'error');
+    $('ce-form-error').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+});
+
+await syncAuthState();

@@ -1,0 +1,29 @@
+html[data-ag-tema]{--text-dim:var(--ag-muted);--cyan:var(--ag-accent);--cian:var(--ag-accent);--card-bg:#8b9db523}
+html[data-ag-tema] :is(.cookie-card,.glass,.drop-zone,.modal-card,.history-card,.image-slot,.history-item,.chip,.btn-manage-cats,.btn-enhance,.btn-clear,.ar-option,.model-toggle,textarea,.btn-edit-cookie,.modal-prompt-box,.modal-settings-box){
+ background:var(--ag-panel);border:1px solid var(--ag-line);box-shadow:var(--ag-shadow);color:var(--ag-ink);text-shadow:none
+}
+html[data-ag-tema] :is(.modal-card,.cookie-card,.glass,.drop-zone){border-radius:var(--ag-radio)}
+html[data-ag-tema] :is(.cookie-title,.cookie-desc,.cookie-footer,.subtitle,.modal-desc,.flow-status,.section-block,.app-header,.drop-zone,.text-gray-400,.text-gray-300,.text-white,.modal-category,.placeholder-text,h1,h2,h3,label){
+ color:var(--ag-ink);text-shadow:none;-webkit-text-fill-color:currentColor
+}
+html[data-ag-tema] :is(.btn-add-cookie,.chip.active,.ar-option.active,.model-toggle.active,.btn-generate,.btn-surprise,.btn-download,.cookie-category-tag){
+ background:var(--ag-action);color:white;box-shadow:var(--ag-shadow);border-color:transparent
+}
+html[data-ag-tema] :is(.cookie-card,.chip,.image-slot,.ar-option,.drop-zone):hover{outline:1px solid var(--ag-accent);outline-offset:2px}
+html[data-ag-tema] textarea::placeholder{color:var(--ag-muted);opacity:1}
+html[data-ag-tema] .history-grid:empty{display:none}
+html[data-ag-tema] .model-toggle-group{flex-wrap:wrap}
+html[data-ag-tema] :is(.control-panel,.result-panel,.app-container,.section-block,.cookie-card){min-width:0}
+html[data-ag-app=vestir] :is(main,#main-content,.model-provider-column){min-width:0;max-width:100%}
+html[data-ag-app=vestir] .model-toggle-group{flex-wrap:wrap;justify-content:center}
+html[data-ag-tema] :is(.modal-subject-box,.toggle-btn,.ar-selector button,.res-selector button){
+ background:var(--ag-panel);color:var(--ag-ink);box-shadow:var(--ag-shadow)
+}
+html[data-ag-tema] :is(.toggle-btn.active,.ar-selector button.active,.res-selector button.active){
+ background:var(--ag-action);color:white;-webkit-text-fill-color:white
+}
+html[data-ag-tema] .modal-settings-box .model-toggle-group{gap:6px;justify-content:center}
+html[data-ag-tema] .modal-settings-box button.model-toggle{padding:7px;border-radius:12px}
+html[data-ag-tema] #modal-close{color:var(--ag-ink);background:var(--ag-panel)}
+html[data-ag-tema] .modal-subject-box label{color:var(--ag-ink)}
+html[data-ag-tema] .modal-card .toggle-btn.active{color:white!important;-webkit-text-fill-color:white}

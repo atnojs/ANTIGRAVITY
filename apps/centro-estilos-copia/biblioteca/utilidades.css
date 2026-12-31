@@ -1,0 +1,38 @@
+html[data-ag-tema]{
+ --text-dim:var(--ag-muted);--text-faint:var(--ag-muted);--cyan:var(--ag-accent);
+ --cyan-border:var(--ag-line);--cyan-soft:#849cba24;--green:var(--ag-accent);
+ --card-bg:#8b9db522;--panel:#809ab428;--control:#8392a924;--shadow:var(--ag-shadow);
+ --radius-panel:var(--ag-radio);--border-soft:var(--ag-line)
+}
+html[data-ag-tema] :is(.panel,.glass-panel,.landing-card,.drop-zone,.history-panel,.history-card,.help-dialog,.dialog-card,.modal-content,.empty-state,.app-container,.result-card){
+ background:var(--ag-panel);border:1px solid var(--ag-line);color:var(--ag-ink);box-shadow:var(--ag-shadow);border-radius:var(--ag-radio)
+}
+html[data-ag-tema] :is(.app-header,.app-shell,.main-layout,.workspace){background:transparent}
+html[data-ag-tema] :is(.app-title,.section-title,.eyebrow,.landing-card,.hint,.ayuda,.muted-text,.app-footer,.field-status,.pasos,.opcional,.empty-state,.drop-zone,.panel-heading,.brand-block,.app-subtitle,.field-label,.tool-label){
+ color:var(--ag-ink);text-shadow:none
+}
+html[data-ag-tema] :is(.button,.btn,.intent-chip,.icon-button,.task-chip,.tool-btn,.btn-secondary,.detection-switch,.search-field,textarea,input[type=url],input[type=search],select){
+ background:var(--ag-panel);color:var(--ag-ink);box-shadow:var(--ag-shadow);border:1px solid var(--ag-line);text-shadow:none
+}
+html[data-ag-tema] :is(.button-primary,.btn-primary,.task-chip.is-active,.intent-chip.active,.intent-chip[aria-pressed=true],.tool-btn.active,.brand-mark){
+ background:var(--ag-action);color:white;border-color:transparent;text-shadow:none;box-shadow:var(--ag-shadow)
+}
+html[data-ag-tema] :is(.button,.btn,.task-chip,.landing-card,.drop-zone,.tool-btn,.intent-chip):hover:not(:disabled){outline:1px solid var(--ag-accent);outline-offset:2px}
+html[data-ag-tema] :is(.main-col,.main-column,.history-col,.workspace,.panel,.glass-panel){min-width:0}
+html[data-ag-tema] textarea::placeholder{color:var(--ag-muted);opacity:1}
+html[data-ag-tema] select option{background:white;color:#142635}
+html[data-ag-tema] .history-col:empty{display:none}
+html[data-ag-tema] :is(.mode-card,.example-chip,.advanced-panel,.task-type-row,.search-field,.landing-card,.detection-banner){
+ background:var(--ag-panel);color:var(--ag-ink);box-shadow:var(--ag-shadow)
+}
+html[data-ag-tema] :is(.mode-card.is-selected,.example-chip:hover,.example-chip.is-active,.task-chip.is-active){
+ background:var(--ag-action);color:white
+}
+html[data-ag-tema] :is(.mode-card,.landing-card,.example-chip) :is(span,strong,small,b,p){color:inherit}
+html[data-ag-tema] :is(.advanced-panel,.task-type-row) :is(summary,.task-type-label,small){color:var(--ag-ink)}
+html[data-ag-tema] .search-field input{background:transparent;box-shadow:none}
+html[data-ag-tema] .mode-card.is-selected .mode-icon{color:white}
+html[data-ag-tema] .mode-card:not(.is-selected) .mode-icon{color:var(--ag-accent)}
+html[data-ag-tema] .mode-card.is-selected .mode-copy small{color:white}
+html[data-ag-tema] .mode-card.is-selected .mode-copy strong::after{color:var(--ag-ink);background:var(--ag-panel)}
+html[data-ag-tema] .landing-card :is(.landing-title,.landing-desc){color:var(--ag-ink)}

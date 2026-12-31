@@ -1,0 +1,6 @@
+[data-ag-tema="nacar"]{
+ --ag-bg:linear-gradient(135deg,#e1e0e6,#c4c5d0);
+ --ag-panel:linear-gradient(145deg,#e6e6ef,#c7ccdc);--ag-ink:#242339;--ag-muted:#46465e;--ag-accent:#493aca;
+ --ag-action:#493aca;--ag-line:#ffffff94;--ag-radio:18px;--ag-shadow:inset 1px 1px 3px #fffa,5px 8px 14px #45446a30;
+}
+[data-ag-tema="nacar"] .ag-tarjeta{background:linear-gradient(130deg,#d9e3ff 40%,#ffcbe9 55%,#fff5ce 60%,#9ef4e2 65%,#b4c6ff 78%)}

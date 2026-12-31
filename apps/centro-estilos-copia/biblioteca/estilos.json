@@ -1,0 +1,427 @@
+{
+  "temas": [
+    {
+      "id": "original",
+      "nombre": "Original",
+      "detalle": "Diseño propio"
+    },
+    {
+      "id": "aurora",
+      "nombre": "Aurora",
+      "detalle": "Luces polares"
+    },
+    {
+      "id": "orbita",
+      "nombre": "Órbita",
+      "detalle": "Metal y neón"
+    },
+    {
+      "id": "bruma",
+      "nombre": "Bruma",
+      "detalle": "Relieve suave"
+    },
+    {
+      "id": "nacar",
+      "nombre": "Nácar",
+      "detalle": "Cristal iridiscente"
+    }
+  ],
+  "apps": [
+    {
+      "id": "centro",
+      "nombre": "Centro de Estilos (Copia)",
+      "ruta": "/apps/centro-estilos-copia/"
+    },
+    {
+      "id": "piloto",
+      "nombre": "App Piloto (Copia)",
+      "ruta": "/apps/centro-estilos-copia/piloto/"
+    },
+    {
+      "id": "comandos",
+      "nombre": "Comandos de Windows",
+      "ruta": "/webs/comandos-windows/"
+    },
+    {
+      "id": "flow",
+      "nombre": "Flow Studio",
+      "ruta": "/apps/flow_studio_hoola_v2/",
+      "legacy": "flow_studio_hoola_v2.estilo",
+      "inicial": "aurora"
+    },
+    {
+      "id": "codigos",
+      "nombre": "Códigos Secretos IA",
+      "ruta": "/apps/codigos_secretos_ia/"
+    },
+    {
+      "id": "nano",
+      "nombre": "Nano Banana 3",
+      "ruta": "/webs/nano-banana-3/"
+    },
+    {
+      "id": "promptbox",
+      "nombre": "PromptBox",
+      "ruta": "/apps/promptbox/"
+    },
+    {
+      "id": "infografix",
+      "nombre": "Infografix",
+      "ruta": "/apps/infografia_editor/"
+    },
+    {
+      "id": "pliego",
+      "nombre": "Pliego",
+      "ruta": "/apps/pliego/"
+    },
+    {
+      "id": "imagenes-ia",
+      "nombre": "Imágenes IA",
+      "ruta": "/apps/imagenes_ia/"
+    },
+    {
+      "id": "color",
+      "nombre": "Crea Paletas",
+      "ruta": "/apps/color/"
+    },
+    {
+      "id": "lineales",
+      "nombre": "Imágenes a Lineales",
+      "ruta": "/apps/dibujo_lineas/"
+    },
+    {
+      "id": "memes",
+      "nombre": "Creador de Memes IA",
+      "ruta": "/apps/creador_memes/"
+    },
+    {
+      "id": "outfit",
+      "nombre": "Cambio de Outfit",
+      "ruta": "/apps/outfit/"
+    },
+    {
+      "id": "escenario",
+      "nombre": "Composición Escenario",
+      "ruta": "/apps/escenario_modelo/"
+    },
+    {
+      "id": "angulos",
+      "nombre": "Ángulos de Cámara",
+      "ruta": "/apps/angulos_de_camara/"
+    },
+    {
+      "id": "json",
+      "nombre": "Imagen a JSON",
+      "ruta": "/apps/json/"
+    },
+    {
+      "id": "estilizador",
+      "nombre": "Estilizador de Prompts",
+      "ruta": "/apps/estilizador_prompt/"
+    },
+    {
+      "id": "replica",
+      "nombre": "Réplica Infográfica",
+      "ruta": "/apps/infografia-referencia/"
+    },
+    {
+      "id": "fusion",
+      "nombre": "Fusión Triple IA",
+      "ruta": "/apps/fusion_triple/"
+    },
+    {
+      "id": "fusion-pro",
+      "nombre": "Fusión Triple PRO",
+      "ruta": "/apps/fusion_triple_pro/"
+    },
+    {
+      "id": "analista",
+      "nombre": "Analista de URL",
+      "ruta": "/apps/analista-url/"
+    },
+    {
+      "id": "inmobiliario",
+      "nombre": "Asistente Inmobiliario",
+      "ruta": "/apps/asistente_inmoviliario/"
+    },
+    {
+      "id": "neonshot",
+      "nombre": "NeonShot",
+      "ruta": "/apps/neonshot/"
+    },
+    {
+      "id": "copilot",
+      "nombre": "Prompt Copilot Premium",
+      "ruta": "/apps/prompt_copilot_premium/"
+    },
+    {
+      "id": "prompt-estudio",
+      "nombre": "Prompt Studio Premium",
+      "ruta": "/apps/prompt_estudio/"
+    },
+    {
+      "id": "generador",
+      "nombre": "Generador de Imágenes IA",
+      "ruta": "/apps/generador_ia/"
+    },
+    {
+      "id": "generador-flux",
+      "nombre": "Generador IA Flux",
+      "ruta": "/apps/generador_ia_flux/"
+    },
+    {
+      "id": "estudio",
+      "nombre": "Estudio de Imágenes IA",
+      "ruta": "/apps/estudio_imagenes/"
+    },
+    {
+      "id": "vestir",
+      "nombre": "Vestir Modelo",
+      "ruta": "/apps/vestir_modelo/"
+    },
+    {
+      "id": "galletas",
+      "nombre": "Galletas de Infografías",
+      "ruta": "/apps/galletas_infografias/"
+    },
+    {
+      "id": "combinar",
+      "nombre": "Combinar Imágenes",
+      "ruta": "/apps/imagenes_ia/combinar_imagenes/"
+    },
+    {
+      "id": "ajustes",
+      "nombre": "Ajustar Imágenes",
+      "ruta": "/apps/imagenes_ia/ajustes_imagen/"
+    },
+    {
+      "id": "decorar",
+      "nombre": "Decorar Habitación",
+      "ruta": "/apps/decorar_habitacion/"
+    },
+    {
+      "id": "ilusion",
+      "nombre": "Illusion Diffusion",
+      "ruta": "/apps/imagenes_ia/illusion_diffusion/"
+    },
+    {
+      "id": "banco",
+      "nombre": "Banco de Imágenes AI Pro",
+      "ruta": "/apps/banco_de_imagenes/"
+    },
+    {
+      "id": "ficha",
+      "nombre": "Ficha de Producto",
+      "ruta": "/apps/ficha_producto/"
+    },
+    {
+      "id": "publicidad",
+      "nombre": "Publicidad de Producto",
+      "ruta": "/apps/publicidad_producto/"
+    },
+    {
+      "id": "disena",
+      "nombre": "Diseña como un Pro",
+      "ruta": "/apps/editar_generar/"
+    },
+    {
+      "id": "image-studio",
+      "nombre": "Image Studio Pro",
+      "ruta": "/apps/editar_generar_1/"
+    },
+    {
+      "id": "flow-clasico",
+      "nombre": "Flow Studio Clásico",
+      "ruta": "/apps/flow_studio/"
+    },
+    {
+      "id": "flow-hoola",
+      "nombre": "Flow Studio Hoola",
+      "ruta": "/apps/flow_studio_hoola/"
+    },
+    {
+      "id": "flow-nb3",
+      "nombre": "Flow Studio NB3",
+      "ruta": "/apps/flow_studio_hoola_nb3/"
+    },
+    {
+      "id": "clonador",
+      "nombre": "Clonado Pro",
+      "ruta": "/apps/clonador/"
+    },
+    {
+      "id": "protocolo",
+      "nombre": "Protocolo Gemini",
+      "ruta": "/apps/protocolo_gemini_web/"
+    },
+    {
+      "id": "aurastudio",
+      "nombre": "AuraStudio",
+      "ruta": "/apps/generar_ai_studio/"
+    },
+    {
+      "id": "viaje",
+      "nombre": "Viaje en el Tiempo",
+      "ruta": "/apps/viaje_tiempo/"
+    },
+    {
+      "id": "lumina",
+      "nombre": "LuminaDownloader",
+      "ruta": "/apps/rrss/"
+    },
+    {
+      "id": "conversor",
+      "nombre": "Conversor multimedia",
+      "ruta": "/apps/conversor_multimedia/",
+      "inicial": "aurora",
+      "legacy": "conversor_multimedia.estilo"
+    },
+    {
+      "id": "descargas",
+      "nombre": "Descargas",
+      "ruta": "/apps/descargas/",
+      "inicial": "aurora",
+      "legacy": "descargas.estilo"
+    },
+    {
+      "id": "galeria-codigos",
+      "nombre": "Códigos de Imagen",
+      "ruta": "/apps/codigos_imagen/"
+    },
+    {
+      "id": "galeria-prompts",
+      "nombre": "Galería de Prompts",
+      "ruta": "/apps/generar_imagene_personalizadas/"
+    },
+    {
+      "id": "mando",
+      "nombre": "Centro de Mando",
+      "ruta": "/apps/centro-mando/",
+      "inicial": "aurora",
+      "legacy": "centro-mando.estilo"
+    },
+    {
+      "id": "mando-hoola",
+      "nombre": "Centro de Mando Hoola",
+      "ruta": "/apps/centro-mando-hoola/"
+    },
+    {
+      "id": "unified",
+      "nombre": "Unified Image Studio",
+      "ruta": "/apps/unified-image-studio/",
+      "legacy": "uis.estilo",
+      "inicial": "aurora"
+    },
+    {
+      "id": "unified-hoola",
+      "nombre": "Unified Image Studio Hoola",
+      "ruta": "/apps/unified-image-studio-hoola/"
+    },
+    {
+      "id": "fotos-antonio",
+      "nombre": "Director de Arte",
+      "ruta": "/apps/fotos_antonio/"
+    },
+    {
+      "id": "pasatiempos",
+      "nombre": "Pasatiempos",
+      "ruta": "/apps/pasatiempos/"
+    },
+    {
+      "id": "hermes-academy",
+      "nombre": "Academia de Agentes IA",
+      "ruta": "/apps/hermes_academy/"
+    },
+    {
+      "id": "anadir-enlaces",
+      "nombre": "Añadir enlaces",
+      "ruta": "/apps/anadir_enlaces/"
+    },
+    {
+      "id": "enlaces-varios",
+      "nombre": "Mis vídeos guardados",
+      "ruta": "/apps/enlaces_varios/"
+    },
+    {
+      "id": "unified-app",
+      "nombre": "Unified Studio",
+      "ruta": "/apps/unified-app/"
+    },
+    {
+      "id": "prompt",
+      "nombre": "PromptBox · Biblioteca de prompts",
+      "ruta": "/apps/prompt/"
+    },
+    {
+      "id": "out",
+      "nombre": "Cambio de Outfit · Out",
+      "ruta": "/apps/out/"
+    },
+    {
+      "id": "trickvault",
+      "nombre": "TrickVault",
+      "ruta": "/apps/trickvault/",
+      "legacy": "trickvault.estilo",
+      "inicial": "aurora"
+    },
+    {
+      "id": "video-vault",
+      "nombre": "VideoVault",
+      "ruta": "/apps/video-vault/"
+    },
+    {
+      "id": "boveda",
+      "nombre": "Bóveda Privada",
+      "ruta": "/apps/boveda_privada/"
+    },
+    {
+      "id": "prompts-predeterminados",
+      "nombre": "Galería de Prompts",
+      "ruta": "/apps/prompts_predeterminados/"
+    },
+    {
+      "id": "brisa",
+      "nombre": "Brisa",
+      "ruta": "/apps/brisa/"
+    },
+    {
+      "id": "generar-imagenes",
+      "nombre": "Generar Imágenes",
+      "ruta": "/apps/generar_imagenes/"
+    },
+    {
+      "id": "folio",
+      "nombre": "Folio",
+      "ruta": "/apps/infografia/"
+    },
+    {
+      "id": "editor-local",
+      "nombre": "Editor de Imágenes Local",
+      "ruta": "/apps/imagenes_ia/ajustes_imagen/editor_local/"
+    }
+  ],
+  "appsEspeciales": [
+    {
+      "id": "flow-atelier",
+      "nombre": "Flow Atelier",
+      "ruta": "/apps/Flow Studio Antigravity/"
+    },
+    {
+      "id": "flow-chatgpt",
+      "nombre": "Flow Studio NB3 · ChatGPT",
+      "ruta": "/apps/Flow Studio Chatgpt/"
+    },
+    {
+      "id": "flow-lumen",
+      "nombre": "Flow Studio Lumen",
+      "ruta": "/apps/Flow studio Deepseek/"
+    }
+  ],
+  "appsUnicode": [
+    {
+      "id": "nueva-pestana",
+      "nombre": "Nueva Pestaña",
+      "ruta": "/apps/nueva_pestaña/"
+    }
+  ]
+}
