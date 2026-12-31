@@ -2,13 +2,13 @@
    TRICKVAULT — AURORA «Estilo Enlaces Varios» (2026-12-20)
    - Dibuja una sola vez las dos cintas de luz (semilla 879) y las
      estrellas del panel de referencia, dentro de #aurora-bg.
-   - Conmuta la hoja #aurora-theme y recuerda la preferencia con
-     una clave propia de TrickVault. No toca datos ni lógica.
+   - Conmuta la hoja #aurora-theme y recibe la preferencia desde
+     el Centro de Estilos. No toca datos ni lógica.
    ============================================================ */
 (() => {
     'use strict';
 
-    const KEY = 'trickvault.estilo';
+
     const root = document.documentElement;
 
     // Cintas de luz en capas. Se dibujan una vez y las anima el CSS.
@@ -61,52 +61,14 @@
         }
     }
 
-    function initThemeToggle() {
-        const button = document.getElementById('cambiar-estilo');
-        const css = document.getElementById('aurora-theme');
-        const bg = document.getElementById('aurora-bg');
-        if (!button || !css || !bg) return false;
-        if (button.dataset.themeReady === '1') return true;
-        button.dataset.themeReady = '1';
-
-        paintAurora();
-
-        function apply(aurora) {
-            css.media = aurora ? 'all' : 'not all';
-            bg.hidden = !aurora;
-            root.dataset.estilo = aurora ? 'aurora' : 'original';
-            button.textContent = aurora ? 'Ver original' : 'Ver aurora';
-            button.hidden = false;
-        }
-
-        // La cabecera decide el estado inicial antes del primer render.
-        apply(root.dataset.estilo !== 'original');
-
-        button.addEventListener('click', () => {
-            const aurora = bg.hidden; // oculto = ahora mismo se ve el original
-            apply(aurora);
-            try {
-                localStorage.setItem(KEY, aurora ? 'aurora' : 'original');
-            } catch { /* almacenamiento bloqueado: vale para esta sesión */ }
-        });
-
-        // Si otra pestaña cambia la preferencia, esta se mantiene en sintonía.
-        window.addEventListener('storage', (event) => {
-            if (event.key !== KEY) return;
-            apply(event.newValue !== 'original');
-        });
-
-        return true;
+    const css = document.getElementById('aurora-theme');
+    const bg = document.getElementById('aurora-bg');
+    function apply(aurora) {
+        css.media = aurora ? 'all' : 'not all';
+        bg.hidden = !aurora;
+        root.dataset.estilo = aurora ? 'aurora' : 'original';
+        if (aurora) paintAurora();
     }
-
-    // React monta #root más tarde: esperamos al botón sin tocar su estado.
-    if (!initThemeToggle()) {
-        const host = document.getElementById('root');
-        if (host) {
-            const observer = new MutationObserver(() => {
-                if (initThemeToggle()) observer.disconnect();
-            });
-            observer.observe(host, { childList: true, subtree: true });
-        }
-    }
+    apply(root.dataset.agTema ? root.dataset.agTema === 'aurora' : root.dataset.estilo !== 'original');
+    window.addEventListener('ag-estilo', ({detail}) => apply(detail.current === 'aurora'));
 })();

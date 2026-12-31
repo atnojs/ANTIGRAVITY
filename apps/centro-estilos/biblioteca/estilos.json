@@ -351,6 +351,18 @@
       "id": "out",
       "nombre": "Cambio de Outfit · Out",
       "ruta": "/apps/out/"
+    },
+    {
+      "id": "trickvault",
+      "nombre": "TrickVault",
+      "ruta": "/apps/trickvault/",
+      "legacy": "trickvault.estilo",
+      "inicial": "aurora"
+    },
+    {
+      "id": "video-vault",
+      "nombre": "VideoVault",
+      "ruta": "/apps/video-vault/"
     }
   ],
   "appsEspeciales": [

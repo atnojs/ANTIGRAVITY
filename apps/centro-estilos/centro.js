@@ -273,6 +273,17 @@ async function simular(target,id){
           mock.querySelector('.games-grid').append(card);
         }
       }
+      if(['trickvault','video-vault'].includes(target)){
+        const mock=doc.getElementById('root');
+        mock.innerHTML='<div class="app-container home-mode"><div class="app-title"></div><div class="category-grid"></div></div>';
+        mock.querySelector('.app-title').textContent=app.nombre;
+        for(const titulo of ['Favoritos','Naturaleza','Retratos','Viajes']){
+          const tarjeta=doc.createElement('div');
+          tarjeta.className='category-card';
+          tarjeta.textContent=titulo;
+          mock.querySelector('.category-grid').append(tarjeta);
+        }
+      }
       if(target==='nueva-pestana'){
         doc.getElementById('tiles-grid').innerHTML='<div class="panel"><div class="panel-header">Herramientas</div></div><div class="tile-card">Biblioteca</div>';
       }
@@ -314,7 +325,7 @@ async function simular(target,id){
         }
       }
       doc.querySelectorAll('script,link[href^="https"]').forEach(el=>el.remove());
-      if(['descargas','conversor','mando','unified'].includes(target)){
+      if(['descargas','conversor','mando','unified','trickvault'].includes(target)){
         doc.documentElement.dataset.estilo=id==='aurora'?'aurora':'original';
         doc.getElementById('aurora-theme').media=id==='aurora'?'all':'not all';
         doc.getElementById('aurora-bg').hidden=id!=='aurora';
@@ -342,7 +353,7 @@ async function simular(target,id){
   doc.head.append(Object.assign(document.createElement('style'),{textContent:'html{overflow:auto} body{pointer-events:none} *{animation:none!important}'}));
   marco.onload=()=>{
     if(serie===peticion&&id==='aurora'){
-      if(flow||['descargas','conversor','mando','unified'].includes(target)){pintarAurora(marco.contentDocument.querySelector('#aurora-bg .aurora'));return}
+      if(flow||['descargas','conversor','mando','unified','trickvault'].includes(target)){pintarAurora(marco.contentDocument.querySelector('#aurora-bg .aurora'));return}
       const sky=document.createElement('div');sky.className='ag-cielo';
       marco.contentDocument.body.prepend(sky);pintarAurora(sky);
     }
