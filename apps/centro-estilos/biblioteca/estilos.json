@@ -380,7 +380,9 @@
       "id": "flow-lumen",
       "nombre": "Flow Studio Lumen",
       "ruta": "/apps/Flow studio Deepseek/"
-    },
+    }
+  ],
+  "appsUnicode": [
     {
       "id": "nueva-pestana",
       "nombre": "Nueva Pestaña",
