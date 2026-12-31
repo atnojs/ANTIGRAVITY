@@ -363,6 +363,11 @@
       "id": "video-vault",
       "nombre": "VideoVault",
       "ruta": "/apps/video-vault/"
+    },
+    {
+      "id": "boveda",
+      "nombre": "Bóveda Privada",
+      "ruta": "/apps/boveda_privada/"
     }
   ],
   "appsEspeciales": [
