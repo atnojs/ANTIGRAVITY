@@ -7,7 +7,7 @@
   background:var(--ag-panel);color:var(--ag-ink);border:1px solid var(--ag-line);
   border-radius:var(--ag-radio);box-shadow:var(--ag-shadow);
 }
-[data-ag-tema] .ag-accion {background:var(--ag-action);color:white;border-color:transparent}
+[data-ag-tema] .ag-accion {background:var(--ag-action);color:var(--ag-action-ink,white);border-color:transparent}
 [data-ag-tema] .ag-campo {background:var(--ag-panel);color:var(--ag-ink);border:1px solid var(--ag-line)}
 [data-ag-tema] :focus-visible{outline:3px solid var(--ag-accent);outline-offset:3px}
 [data-ag-selector] {display:inline-flex;align-items:center;gap:8px;font:14px system-ui}

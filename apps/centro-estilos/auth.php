@@ -1,6 +1,6 @@
 <?php
 /**
- * Endpoint de autenticación centralizada para Centro de Estilos (copia aislada).
+ * Endpoint de autenticación centralizada para Centro de Estilos.
  * Delega completamente en /auth/lib.php usando el tipo 'edicion' (PW_EDIT / PW_EDIT_SHA256).
  */
 declare(strict_types=1);

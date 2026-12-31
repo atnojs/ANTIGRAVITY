@@ -33,6 +33,11 @@
       "ruta": "/apps/centro-estilos/"
     },
     {
+      "id": "piloto",
+      "nombre": "App Piloto",
+      "ruta": "/apps/centro-estilos/piloto/"
+    },
+    {
       "id": "comandos",
       "nombre": "Comandos de Windows",
       "ruta": "/webs/comandos-windows/"

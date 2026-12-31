@@ -1,6 +1,6 @@
 <?php
 /**
- * Proxy seguro para el extractor de estilos del Centro de Estilos (copia aislada).
+ * Proxy seguro para el extractor de estilos del Centro de Estilos.
  *
  * Acciones:
  *   health        — estado de configuración sin gastar API ni exponer secretos.

@@ -1,8 +1,8 @@
 /**
  * Módulo del clonador de estilos (captura/URL + Design DNA + DeepSeek + editor + exportador + historial).
- * Aislado en apps/centro-estilos-copia/.
+ * Integrado en apps/centro-estilos/.
  */
-import { sistema, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=20261231';
+import { sistema, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=20261231b';
 
 const $ = id => document.getElementById(id);
 const RESERVED_IDS = new Set(['original', 'aurora', 'orbita', 'bruma', 'nacar', 'global', 'auto', 'default']);

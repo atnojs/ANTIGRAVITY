@@ -1,8 +1,0 @@
-[data-ag-tema="bruma"]{
- --ag-bg:linear-gradient(215deg,#b4c5ce,#8aa3b0 48%,#748b9b);
- --ag-panel:linear-gradient(220deg,#c8dae4,#94acba);--ag-ink:#101d2b;--ag-muted:#24384a;--ag-accent:#073f4b;
- --ag-action:linear-gradient(220deg,#326e7a,#174957);--ag-line:#cee2eb88;--ag-radio:20px;
- --ag-shadow:inset -1px 1px 3px #ffffff60,-2px 3px 4px #142b4052,-6px 9px 16px #132a4038;
-}
-[data-ag-tema="bruma"] .ag-accion{box-shadow:var(--ag-shadow)}
-[data-ag-tema="bruma"] .ag-accion:active{box-shadow:inset -3px 4px 7px #12263970}

@@ -1,6 +1,6 @@
 <?php
 /**
- * Historial persistente en servidor para Centro de Estilos (copia aislada).
+ * Historial persistente en servidor para Centro de Estilos.
  * Basado en skills/history.php con protección por contraseña centralizada ('edicion').
  *
  * GET  ?action=list&app=nombre
