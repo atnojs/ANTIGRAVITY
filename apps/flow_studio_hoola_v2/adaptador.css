@@ -63,30 +63,32 @@ html[data-estilo=nacar] #grid {
  --resultado-fondo:#f5f4fc; --resultado-borde:#d6d3ec; --resultado-foco:#5746b0;
  --resultado-texto:#262342; --resultado-meta:#524d73;
 }
-html:is([data-estilo=bruma],[data-estilo=nacar]) body #grid {
- & .card {
+html:is([data-estilo=bruma],[data-estilo=nacar]) body #grid .card {
    background:var(--resultado-fondo)!important;
    border-color:var(--resultado-borde);
    box-shadow:0 4px 12px #24364e1a,inset 0 1px #fff;
  }
- & .card:is(:hover,:focus-within){border-color:var(--resultado-foco);box-shadow:0 7px 18px #24364e29}
- & .card.is-error{border-color:#ad3450}
- & .card .card-body{background:transparent!important;padding:4px 6px 6px}
- & .card .card-prompt{
-   color:var(--resultado-texto)!important;
+ html:is([data-estilo=bruma],[data-estilo=nacar]) body #grid .card:is(:hover,:focus-within){border-color:var(--resultado-foco);box-shadow:0 7px 18px #24364e29}
+ html:is([data-estilo=bruma],[data-estilo=nacar]) body #grid .card.is-error{border-color:#ad3450}
+ html:is([data-estilo=bruma],[data-estilo=nacar]) body #grid .card .card-body{background:var(--resultado-fondo)!important;padding:4px 6px 6px}
+ html:is([data-estilo=bruma],[data-estilo=nacar]) body #grid .card .card-prompt{
+   color:var(--resultado-texto)!important;-webkit-text-fill-color:currentColor!important;
    font:500 16px/1.45 "Instrument Sans","Segoe UI",sans-serif;
    letter-spacing:normal;overflow-wrap:anywhere;margin:9px 0 7px;
  }
- & .card :is(.card-meta,.card-meta span,.card-narration){
-   color:var(--resultado-meta)!important;font:500 13px/1.45 "Instrument Sans","Segoe UI",sans-serif;
+ html:is([data-estilo=bruma],[data-estilo=nacar]) body #grid .card :is(.card-meta,.card-meta span,.card-narration){
+   color:var(--resultado-meta)!important;-webkit-text-fill-color:currentColor!important;font:500 13px/1.45 "Instrument Sans","Segoe UI",sans-serif;
    opacity:1;letter-spacing:normal;
  }
- & .card .card-meta{gap:4px 12px;margin:0}
- & .card::before,& .card .card-actions button{
-   color:var(--resultado-texto)!important;background:var(--resultado-fondo)!important;
+ html:is([data-estilo=bruma],[data-estilo=nacar]) body #grid .card .card-meta{gap:4px 12px;margin:0}
+ html:is([data-estilo=bruma],[data-estilo=nacar]) body #grid .card::before,html:is([data-estilo=bruma],[data-estilo=nacar]) body #grid .card .card-actions button{
+   color:var(--resultado-texto)!important;-webkit-text-fill-color:currentColor!important;background:var(--resultado-fondo)!important;
    border:1px solid var(--resultado-borde)!important;box-shadow:0 1px 5px #12203336!important;
  }
- & .card::before{font:650 12px/1.25 "Segoe UI",sans-serif}
- & .card .card-actions button:is(:hover,:focus-visible){background:var(--resultado-foco)!important;color:white!important}
- & .card :is(.card-wait,.card-error){background:var(--resultado-fondo)!important;color:var(--resultado-texto)!important}
-}
+ html:is([data-estilo=bruma],[data-estilo=nacar]) body #grid .card::before{font:650 12px/1.25 "Segoe UI",sans-serif}
+ html:is([data-estilo=bruma],[data-estilo=nacar]) body #grid .card .card-actions button:is(:hover,:focus-visible){background:var(--resultado-foco)!important;color:white!important}
+ html:is([data-estilo=bruma],[data-estilo=nacar]) body #grid .card :is(.card-wait,.card-error){background:var(--resultado-fondo)!important;color:var(--resultado-texto)!important}
+/* Evitar que cambie el objetivo bajo el puntero al previsualizar. */
+html body #estiloPicker #estiloMenu{width:min(252px,calc(100vw - 24px))!important;padding:6px!important;gap:3px!important;transition:none!important}
+html body #estiloPicker #estiloMenu .estilo-opcion{box-sizing:border-box;height:52px!important;min-height:52px!important;margin:0!important;transform:none!important;transition:none!important}
+html body #estiloPicker #estiloMenu .estilo-opcion[hidden]{display:none!important}

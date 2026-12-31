@@ -2,6 +2,12 @@ import {pintarAurora} from './cielo.js';
 
 const root = document.documentElement;
 const app = root.dataset.agApp;
+if(app!=='flow'){
+  const skin=document.createElement('link');
+  skin.rel='stylesheet';
+  skin.href=new URL('orbita.css?v=40',import.meta.url).href;
+  document.head.append(skin);
+}
 const prefix = 'ag.estilos.v1.';
 const memory = new Map();
 let temporary = false;
@@ -77,6 +83,7 @@ function refresh(){
   window.dispatchEvent(new CustomEvent('ag-estilo',{detail:{current,temporary}}));
 }
 export const sistema={
+  previsualizar(id){pintar(id??config(app).current)},
   config,
   get temporal(){return temporary},
   elegir(id,value){
@@ -128,7 +135,7 @@ export const listo=fetch(new URL('estilos.json',import.meta.url)).then(r=>{
 let cerrarVista;
 export function vistaRapida(input,probar){
   input.addEventListener('pointerenter',e=>{
-    if(e.pointerType!=='mouse'||innerWidth<900)return;
+    if(e.pointerType!=='mouse')return;
     cerrarVista?.();
     const menu=document.createElement('div');
     menu.className='ag-lista-rapida';
@@ -141,10 +148,11 @@ export function vistaRapida(input,probar){
       window.removeEventListener('resize',cerrar);
       window.removeEventListener('keydown',tecla);
       input.removeEventListener('pointerleave',salir);
-      input.removeEventListener('pointerdown',cerrar);
+      input.removeEventListener('mousedown',mantener);
       cerrarVista=null;
       if(activo)probar(null);
     }
+    function mantener(ev){ev.preventDefault();input.focus({preventScroll:true})}
     function tecla(ev){if(ev.key==='Escape')cerrar()}
     function salir(){timer=setTimeout(cerrar,170)}
     cerrarVista=cerrar;
@@ -164,9 +172,9 @@ export function vistaRapida(input,probar){
     document.body.append(menu);
     const r=input.getBoundingClientRect();
     menu.style.left=Math.max(4,Math.min(r.left,innerWidth-menu.offsetWidth-8))+'px';
-    menu.style.top=(r.bottom+menu.offsetHeight<innerHeight?r.bottom:r.top-menu.offsetHeight)+'px';
+    menu.style.top=Math.max(2,r.bottom+menu.offsetHeight<innerHeight?r.bottom:r.top-menu.offsetHeight)+'px';
     input.addEventListener('pointerleave',salir);
-    input.addEventListener('pointerdown',cerrar);
+    input.addEventListener('mousedown',mantener);
     menu.onpointerenter=()=>clearTimeout(timer);
     menu.onpointerleave=salir;
     window.addEventListener('scroll',cerrar);

@@ -85,7 +85,15 @@
 
     const visibleOptions = () => [...options.filter((option) => !option.hidden),document.getElementById('irCentro')];
 
+    let preview=false, closeTimer;
+    function restore(){
+        if(!preview)return;
+        preview=false;
+        applyTheme(current,false,true);
+    }
     function setOpen(open, focusOption) {
+        clearTimeout(closeTimer);
+        if(!open)restore();
         isOpen = open;
         menu.hidden = !open;
         button.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -95,9 +103,11 @@
         }
     }
 
-    function applyTheme(theme, persist) {
+    function applyTheme(theme, persist, transient=false) {
         const next = normalize(theme);
-        current = next;
+        if(!transient){current=next;preview=false}
+        if(next==='original')delete root.dataset.agTema;
+        else root.dataset.agTema=next;
         root.dataset.estilo = next;
         if (auroraCss) auroraCss.media = next === 'aurora' ? 'all' : 'not all';
         if (auroraBg) auroraBg.hidden = next !== 'aurora';
@@ -108,6 +118,7 @@
         // El nombre accesible incluye el texto visible («Estilo Aurora») para
         // cumplir label-content-name-mismatch; el resto anuncia la acción.
         button.setAttribute('aria-label', 'Estilo ' + meta.label + ' · cambiar estilo');
+        if(transient)return;
         options.forEach((option) => {
             const id=option.dataset.estiloOpcion;
             const config=shared?.config('flow');
@@ -121,7 +132,7 @@
         }
     }
 
-    import('/apps/centro-estilos/biblioteca/selector.js').then(async ({listo,sistema})=>{
+    import('/apps/centro-estilos/biblioteca/selector.js?v=40').then(async ({listo,sistema})=>{
         if(!await listo)return;
         shared=sistema;
         const sync=()=>applyTheme(sistema.config('flow').current,false);
@@ -132,8 +143,15 @@
     applyTheme(current, false);
     button.hidden = false;
 
-    button.addEventListener('click', () => {
-        setOpen(!isOpen, false);
+    picker.addEventListener('pointerenter',e=>{
+        if(e.pointerType==='mouse')setOpen(true,false);
+    });
+    picker.addEventListener('pointerleave',e=>{
+        if(e.pointerType==='mouse')closeTimer=setTimeout(()=>setOpen(false,false),180);
+    });
+    menu.addEventListener('pointerenter',()=>clearTimeout(closeTimer));
+    button.addEventListener('click', e=>{
+        setOpen(e.pointerType==='mouse'||!isOpen,false);
     });
     button.addEventListener('keydown', (event) => {
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -143,6 +161,13 @@
     });
 
     options.forEach((option) => {
+        option.addEventListener('pointerenter',e=>{
+            if(e.pointerType!=='mouse'||option.hidden)return;
+            const id=option.dataset.estiloOpcion;
+            preview=true;
+            applyTheme(id==='auto'?shared.config('flow').global:id,false,true);
+        });
+        option.addEventListener('pointerleave',restore);
         option.addEventListener('click', () => {
             if(shared)shared.elegir('flow',option.dataset.estiloOpcion);
             else applyTheme(option.dataset.estiloOpcion, true);

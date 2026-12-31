@@ -1,4 +1,4 @@
-import {sistema,listo,vistaRapida} from '/apps/centro-estilos/biblioteca/selector.js?v=38';
+import {sistema,listo,vistaRapida} from '/apps/centro-estilos/biblioteca/selector.js?v=40';
 import {pintarAurora} from '/apps/centro-estilos/biblioteca/cielo.js';
 const $=id=>document.getElementById(id);
 const catalog=await listo;
@@ -29,9 +29,9 @@ function iniciar({apps,temas}){
     btn.append(art(t.id),name,sub);
     let anterior;
     btn.onpointerenter=e=>{
-      if(e.pointerType==='mouse'){anterior=preview;mostrar(t.id)}
+      if(e.pointerType==='mouse'){anterior=preview;sistema.previsualizar(t.id);mostrar(t.id)}
     };
-    btn.onpointerleave=()=>{if(anterior){mostrar(anterior);anterior=null}};
+    btn.onpointerleave=()=>{sistema.previsualizar(null);if(anterior){mostrar(anterior);anterior=null}};
     btn.onclick=()=>{anterior=null;mostrar(t.id)};
     $('galeria').append(btn);
   }
@@ -87,7 +87,7 @@ function iniciar({apps,temas}){
       input.type='checkbox';input.value=t.id;
       input.setAttribute('aria-label','Ofrecer '+t.nombre+' en '+app.nombre);
       input.onchange=()=>sistema.permitir(app.id,t.id,input.checked);
-      label.onpointerenter=e=>{if(e.pointerType==='mouse'&&innerWidth>=900)probar(t.id)};
+      label.onpointerenter=e=>{if(e.pointerType==='mouse')probar(t.id)};
       label.onpointerleave=()=>{if(marco.parentElement.classList.contains('flotante'))probar(null)};
       label.append(input,t.nombre);checks.append(label);
     }
@@ -359,6 +359,7 @@ async function simular(target,id){
     }
   };
   doc.body.setAttribute('inert','');
+  if(id==='orbita'&&!flow)doc.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:'/apps/centro-estilos/biblioteca/orbita.css?v=40'}));
   marco.srcdoc='<!doctype html>'+doc.documentElement.outerHTML;
 }
 if(catalog) iniciar(catalog);
