@@ -154,6 +154,35 @@ body.edit-mode .space:hover .space__card{transform:none}
   <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/mando.css">
   <script type="module" src="/apps/centro-estilos/biblioteca/selector.js?v=43"></script>
 <style>
+/* Contraste de las carpetas en los dos temas claros. */
+html:is([data-ag-tema="bruma"],[data-ag-tema="nacar"]) .space {
+  --letra-carpeta: #073f4b;
+  --fondo-inicial: #e5f6fa;
+}
+html[data-ag-tema="nacar"] .space {
+  --letra-carpeta: #40358c;
+  --fondo-inicial: #f7f5ff;
+}
+html:is([data-ag-tema="bruma"],[data-ag-tema="nacar"]) .space .avatar {
+  background: var(--fondo-inicial);
+  color: var(--letra-carpeta);
+  border-color: var(--letra-carpeta);
+  text-shadow: none;
+  -webkit-text-fill-color: currentColor;
+}
+html:is([data-ag-tema="bruma"],[data-ag-tema="nacar"]) .space .avatar--more {
+  background: var(--letra-carpeta);
+  color: white;
+}
+html:is([data-ag-tema="bruma"],[data-ag-tema="nacar"]) .space .space__monogram {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--letra-carpeta);
+}
+html:is([data-ag-tema="bruma"],[data-ag-tema="nacar"]) .space :is(.space__index,.space__title,.space__meta,.space__meta b,.space__body-title,.space__body-title b,.space__body-close) {
+  color: var(--ag-ink);
+  text-shadow: none;
+  -webkit-text-fill-color: currentColor;
+}
 .topbar__meta .barra-estilos{width:auto;padding:0;flex:none}
 .topbar__meta .barra-estilos select{width:128px;min-height:36px}
 .topbar__meta .barra-estilos a{white-space:nowrap}
