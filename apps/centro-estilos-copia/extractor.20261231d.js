@@ -659,6 +659,7 @@ async function fetchJson(url, opts = {}, timeoutMs = 60000) {
       controller.abort();
     }, timeoutMs);
   }
+  const timeoutSec = Math.max(1, Math.round((timeoutMs || 60000) / 1000));
   try {
     const res = await fetch(url, {
       cache: 'no-store',
@@ -669,10 +670,10 @@ async function fetchJson(url, opts = {}, timeoutMs = 60000) {
     const text = await res.text();
     let json = null;
     try { json = JSON.parse(text); } catch {}
-    return { ok: res.ok, status: res.status, json, text, timedOut: false };
+    return { ok: res.ok, status: res.status, json, text, timedOut: false, timeoutSec };
   } catch (err) {
     if (timedOut || err?.name === 'AbortError') {
-      return { ok: false, status: 0, json: null, text: '', timedOut: true };
+      return { ok: false, status: 0, json: null, text: '', timedOut: true, timeoutSec };
     }
     throw err;
   } finally {
@@ -683,7 +684,7 @@ async function fetchJson(url, opts = {}, timeoutMs = 60000) {
 function describeHttpFailure(res, defaultMsg) {
   if (res?.json?.error) return res.json.error;
   if (res?.timedOut) {
-    return 'La solicitud superó el tiempo máximo de espera en el navegador (60 s). Inténtalo de nuevo o usa «Cargar plantilla base editable».';
+    return `La solicitud superó el tiempo máximo de espera en el navegador (${res.timeoutSec || 60} s). Inténtalo de nuevo o usa «Cargar plantilla base editable».`;
   }
   const st = Number(res?.status || 0);
   if (st === 403) {
@@ -947,7 +948,7 @@ function loadImageFile(file) {
     const rawUrl = String(reader.result || '');
     const img = new Image();
     img.onload = () => {
-      // Mide Design DNA exacto sobre la resolución original y optimiza payload para DeepSeek Vision
+      // Mide Design DNA exacto sobre la resolución original y envía JPEG compacto compatible con todos los proveedores VLM
       const dna = measureImageDesignDna(img, isJpeg);
       const maxEdge = 1280;
       const sc = Math.min(1, maxEdge / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
@@ -957,19 +958,10 @@ function loadImageFile(file) {
         c.width = Math.max(1, Math.round(img.naturalWidth * sc));
         c.height = Math.max(1, Math.round(img.naturalHeight * sc));
         const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
         ctx.drawImage(img, 0, 0, c.width, c.height);
-        const targetMime = isJpeg ? 'image/jpeg' : 'image/webp';
-        let compact = c.toDataURL(targetMime, 0.86);
-        if (!compact.startsWith(`data:${targetMime}`)) {
-          const fallbackCanvas = document.createElement('canvas');
-          fallbackCanvas.width = c.width;
-          fallbackCanvas.height = c.height;
-          const fCtx = fallbackCanvas.getContext('2d');
-          fCtx.fillStyle = '#ffffff';
-          fCtx.fillRect(0, 0, c.width, c.height);
-          fCtx.drawImage(img, 0, 0, c.width, c.height);
-          compact = fallbackCanvas.toDataURL('image/jpeg', 0.86);
-        }
+        const compact = c.toDataURL('image/jpeg', 0.88);
         if (compact && compact.length > 64 && (sc < 1 || compact.length < rawUrl.length)) {
           sendUrl = compact;
         }

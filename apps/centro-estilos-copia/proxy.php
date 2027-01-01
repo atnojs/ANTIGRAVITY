@@ -15,7 +15,7 @@ ini_set('display_errors', '0');
 error_reporting(E_ALL);
 set_time_limit(95);
 
-const CE_PROXY_VERSION = '20261231b';
+const CE_PROXY_VERSION = '20261231c';
 const CE_MAX_REQ_BYTES = 18 * 1024 * 1024;
 const CE_MAX_WEB_BYTES = 1572864;
 const CE_MAX_CSS_BYTES = 307200;
@@ -391,8 +391,30 @@ function ce_extract_provider_error(mixed $respJson, int $httpCode, string $rawRe
         if (is_array($err)) {
             $msg = ce_scalar_string($err['message'] ?? $err['error'] ?? '');
             $code = ce_scalar_string($err['code'] ?? '');
+            $provider = is_array($err['metadata'] ?? null) ? ce_scalar_string($err['metadata']['provider_name'] ?? '') : '';
+            $metaRaw = is_array($err['metadata'] ?? null) ? ce_scalar_string($err['metadata']['raw'] ?? '') : '';
+            if ($metaRaw !== '') {
+                $rawDecoded = json_decode($metaRaw, true);
+                if (is_array($rawDecoded)) {
+                    $inner = ce_scalar_string($rawDecoded['error']['message'] ?? $rawDecoded['message'] ?? $rawDecoded['detail'] ?? '');
+                    if ($inner !== '') {
+                        $metaRaw = $inner;
+                    }
+                }
+            }
+            $parts = [];
             if ($msg !== '') {
-                return ce_clean_text($msg . ($code !== '' ? " [{$code}]" : ''), 240);
+                $parts[] = $msg;
+            }
+            if ($provider !== '') {
+                $parts[] = "proveedor: {$provider}";
+            }
+            if ($metaRaw !== '' && stripos($msg, $metaRaw) === false) {
+                $parts[] = ce_clean_text($metaRaw, 120);
+            }
+            if ($parts !== []) {
+                $out = implode(' · ', $parts) . ($code !== '' ? " [{$code}]" : '');
+                return ce_clean_text($out, 260);
             }
         } else {
             $msg = ce_clean_text(ce_scalar_string($err), 240);
@@ -409,6 +431,197 @@ function ce_extract_provider_error(mixed $respJson, int $httpCode, string $rawRe
     }
     $plain = ce_clean_text($rawResp, 180);
     return $plain !== '' ? ('HTTP ' . $httpCode . ': ' . $plain) : ('HTTP ' . $httpCode);
+}
+
+/** Extrae bloques JSON `{...}` equilibrados ignorando llaves dentro de comillas. */
+function ce_extract_json_objects(string $text): array
+{
+    $objects = [];
+    $len = strlen($text);
+    $depth = 0;
+    $start = -1;
+    $inStr = false;
+    $escape = false;
+
+    for ($i = 0; $i < $len; $i++) {
+        $ch = $text[$i];
+        if ($inStr) {
+            if ($escape) {
+                $escape = false;
+            } elseif ($ch === '\\') {
+                $escape = true;
+            } elseif ($ch === '"') {
+                $inStr = false;
+            }
+            continue;
+        }
+        if ($ch === '"') {
+            $inStr = true;
+            continue;
+        }
+        if ($ch === '{') {
+            if ($depth === 0) {
+                $start = $i;
+            }
+            $depth++;
+        } elseif ($ch === '}' && $depth > 0) {
+            $depth--;
+            if ($depth === 0 && $start >= 0) {
+                $objects[] = substr($text, $start, $i - $start + 1);
+                $start = -1;
+            }
+        }
+    }
+    return $objects;
+}
+
+function ce_normalize_ai_theme_shape(mixed $decoded): ?array
+{
+    if (!is_array($decoded)) {
+        return null;
+    }
+    if (isset($decoded[0]) && is_array($decoded[0])) {
+        $decoded = $decoded[0];
+    }
+    foreach (['theme', 'tema', 'style', 'estilo', 'data', 'result'] as $wrapper) {
+        if (isset($decoded[$wrapper]) && is_array($decoded[$wrapper])) {
+            $inner = $decoded[$wrapper];
+            if (isset($inner['tokens']) || isset($inner['--ag-bg']) || isset($inner['palette']) || isset($inner['colors'])) {
+                $decoded = $inner;
+                break;
+            }
+        }
+    }
+
+    $tokensRaw = null;
+    foreach (['tokens', 'cssTokens', 'variables', 'cssVars', 'palette', 'colors'] as $tk) {
+        if (!empty($decoded[$tk]) && is_array($decoded[$tk])) {
+            $tokensRaw = $decoded[$tk];
+            break;
+        }
+    }
+    if ($tokensRaw === null) {
+        $tokensRaw = [];
+        foreach ($decoded as $k => $v) {
+            if (is_string($k) && str_starts_with($k, '--ag-')) {
+                $tokensRaw[$k] = $v;
+            }
+        }
+    }
+    if (!is_array($tokensRaw) || $tokensRaw === []) {
+        return null;
+    }
+
+    $aliasMap = [
+        'bg' => '--ag-bg',
+        'background' => '--ag-bg',
+        'ag-bg' => '--ag-bg',
+        'panel' => '--ag-panel',
+        'surface' => '--ag-panel',
+        'ag-panel' => '--ag-panel',
+        'ink' => '--ag-ink',
+        'text' => '--ag-ink',
+        'ag-ink' => '--ag-ink',
+        'muted' => '--ag-muted',
+        'textmuted' => '--ag-muted',
+        'ag-muted' => '--ag-muted',
+        'accent' => '--ag-accent',
+        'ag-accent' => '--ag-accent',
+        'action' => '--ag-action',
+        'primary' => '--ag-action',
+        'ag-action' => '--ag-action',
+        'actionink' => '--ag-action-ink',
+        'action-ink' => '--ag-action-ink',
+        'action_ink' => '--ag-action-ink',
+        'ag-action-ink' => '--ag-action-ink',
+        'line' => '--ag-line',
+        'border' => '--ag-line',
+        'ag-line' => '--ag-line',
+        'radio' => '--ag-radio',
+        'radius' => '--ag-radio',
+        'borderradius' => '--ag-radio',
+        'ag-radio' => '--ag-radio',
+        'shadow' => '--ag-shadow',
+        'boxshadow' => '--ag-shadow',
+        'ag-shadow' => '--ag-shadow',
+    ];
+
+    $normTokens = [];
+    foreach ($tokensRaw as $k => $v) {
+        if (is_string($k)) {
+            $lk = strtolower(trim($k));
+            $targetKey = str_starts_with($lk, '--ag-') ? $lk : ($aliasMap[str_replace('_', '', $lk)] ?? $aliasMap[$lk] ?? $k);
+            $normTokens[$targetKey] = $v;
+        }
+    }
+    if ($normTokens === []) {
+        return null;
+    }
+    $decoded['tokens'] = $normTokens;
+    return $decoded;
+}
+
+function ce_parse_style_response(string $content): array
+{
+    $cleaned = preg_replace('/<think\b[^>]*>[\s\S]*?<\/think>/is', '', $content) ?? $content;
+    if (stripos($cleaned, '<think>') !== false && preg_match('/<\/think>\s*([\s\S]+)$/is', $cleaned, $tm)) {
+        $cleaned = $tm[1];
+    }
+    $cleaned = trim($cleaned);
+    if (preg_match('/```(?:json)?\s*([\s\S]*?)\s*```/i', $cleaned, $fm)) {
+        $cleaned = trim($fm[1]);
+    }
+
+    $lastJsonErr = 'JSON vacío';
+    $direct = json_decode($cleaned, true);
+    $lastJsonErr = json_last_error() !== JSON_ERROR_NONE ? json_last_error_msg() : '';
+    $norm = ce_normalize_ai_theme_shape($direct);
+    if ($norm !== null) {
+        return ['theme' => $norm, 'jsonError' => ''];
+    }
+
+    $candidates = ce_extract_json_objects($cleaned);
+    if ($candidates === [] && $cleaned !== $content) {
+        $candidates = ce_extract_json_objects($content);
+    }
+    // Evalúa desde el más completo al más corto por si hubiera objetos accesorios previos
+    usort($candidates, static fn(string $a, string $b): int => strlen($b) <=> strlen($a));
+    foreach ($candidates as $cand) {
+        $dec = json_decode($cand, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            $lastJsonErr = json_last_error_msg();
+            continue;
+        }
+        $norm = ce_normalize_ai_theme_shape($dec);
+        if ($norm !== null) {
+            return ['theme' => $norm, 'jsonError' => ''];
+        }
+    }
+
+    // Rescate si la respuesta se cortó tras completar `"tokens": { ... }`
+    if (preg_match('/"tokens"\s*:\s*(\{[\s\S]*)/i', $cleaned, $tokMatch)) {
+        $tokObjs = ce_extract_json_objects($tokMatch[1]);
+        if ($tokObjs !== []) {
+            $tokDec = json_decode($tokObjs[0], true);
+            if (is_array($tokDec) && $tokDec !== []) {
+                $partial = ['tokens' => $tokDec];
+                foreach (['id', 'nombre', 'detalle', 'descripcion', 'esquema'] as $field) {
+                    if (preg_match('/"' . $field . '"\s*:\s*"((?:[^"\\\\]|\\\\.)*)"/s', $cleaned, $fm2)) {
+                        $val = json_decode('"' . $fm2[1] . '"');
+                        if (is_string($val)) {
+                            $partial[$field] = $val;
+                        }
+                    }
+                }
+                $norm = ce_normalize_ai_theme_shape($partial);
+                if ($norm !== null) {
+                    return ['theme' => $norm, 'jsonError' => ''];
+                }
+            }
+        }
+    }
+
+    return ['theme' => null, 'jsonError' => $lastJsonErr !== '' ? $lastJsonErr : 'sin bloque tokens'];
 }
 
 function ce_extract_chat_content(array $respJson): string
@@ -616,12 +829,11 @@ if ($action === 'extract_style') {
         $contextParts[] = 'Señales CSS/DOM extraídas de la URL: ' . json_encode($urlData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
-    $schemaInstruction = "Devuelve EXCLUSIVAMENTE este JSON:\n"
+    $schemaInstruction = "Devuelve EXCLUSIVAMENTE un único objeto JSON plano con esta estructura exacta (sin markdown ni texto extra):\n"
         . "{\n"
         . "  \"id\": \"slug-en-minusculas-sin-espacios\",\n"
         . "  \"nombre\": \"Nombre corto evocador en español\",\n"
         . "  \"detalle\": \"Subtítulo de 2 a 4 palabras en español\",\n"
-        . "  \"descripcion\": \"Descripción breve de 1 frase sobre superficies, luz, color y controles en español\",\n"
         . "  \"esquema\": \"dark\" o \"light\",\n"
         . "  \"tokens\": {\n"
         . "    \"--ag-bg\": \"color o radial/linear-gradient de fondo\",\n"
@@ -635,6 +847,7 @@ if ($action === 'extract_style') {
         . "    \"--ag-radio\": \"ej. 16px\",\n"
         . "    \"--ag-shadow\": \"sombra o relieve CSS sin puntos y coma\"\n"
         . "  },\n"
+        . "  \"descripcion\": \"Descripción breve de 1 frase sobre superficies, luz, color y controles en español\",\n"
         . "  \"extras\": {\n"
         . "    \"fontFamily\": \"pila tipográfica CSS segura\",\n"
         . "    \"googleFontUrl\": \"https://fonts.googleapis.com/css2?family=... o cadena vacía\",\n"
@@ -642,7 +855,7 @@ if ($action === 'extract_style') {
         . "    \"cardCss\": \"declaraciones CSS para .ag-tarjeta\",\n"
         . "    \"hoverCss\": \"declaraciones CSS para :hover (solo transform, box-shadow, border-color, background)\",\n"
         . "    \"actionCss\": \"declaraciones CSS extra para .ag-accion\",\n"
-        . "    \"bgDecorSvg\": \"SVG geométrico abstracto opcional (<svg viewBox='0 0 900 900' ...>) SIN texto ni logos ajenos, o cadena vacía\",\n"
+        . "    \"bgDecorSvg\": \"cadena vacía (solo pon un SVG geométrico mínimo <= 400 caracteres si aporta textura clave, nunca logos)\",\n"
         . "    \"thumbBaseCss\": \"declaraciones CSS para la miniatura .art.<id>\",\n"
         . "    \"thumbBeforeCss\": \"declaraciones CSS para .art.<id>:before\",\n"
         . "    \"thumbAfterCss\": \"declaraciones CSS para .art.<id>:after\",\n"
@@ -654,7 +867,7 @@ if ($action === 'extract_style') {
         . "    \"resumenVisual\": \"resumen objetivo de paleta, atmósfera, tipografía, radios y profundidad en español\"\n"
         . "  }\n"
         . "}\n"
-        . "Reglas obligatorias: 1) No copies logotipos, imágenes ni URLs externas en CSS o SVG. 2) Usa el contraste real medido para que texto e inputs sean legibles (AA >= 4.5:1). 3) No uses ninguno de los ids reservados: original, aurora, orbita, bruma, nacar.";
+        . "Reglas obligatorias: 1) Respuesta JSON directa y compacta. 2) No copies logotipos, imágenes ni URLs externas en CSS o SVG. 3) Usa el contraste real medido para AA >= 4.5:1. 4) Prohibidos ids reservados: original, aurora, orbita, bruma, nacar.";
 
     $userText = ($contextParts !== [] ? implode("\n\n", $contextParts) . "\n\n" : '') . $schemaInstruction;
     $userContent = $imageData !== ''
@@ -670,14 +883,15 @@ if ($action === 'extract_style') {
             ['role' => 'system', 'content' => $systemPrompt],
             ['role' => 'user', 'content' => $userContent],
         ],
-        'temperature' => 0.3,
-        'max_tokens' => 2600,
+        'temperature' => 0.25,
+        'max_tokens' => 3600,
         'response_format' => ['type' => 'json_object'],
     ];
     if ($cfg['backend'] === 'openrouter') {
         $payload['reasoning'] = ['effort' => 'minimal', 'exclude' => true];
     }
 
+    $tStart = microtime(true);
     $call = ce_call_chat_completion($cfg, $payload);
 
     // Si algún proveedor de OpenRouter rechaza el parámetro `reasoning`, reintentar una vez sin él
@@ -707,23 +921,53 @@ if ($action === 'extract_style') {
     }
 
     $content = trim(ce_extract_chat_content($respJson));
+    $finish = ce_clean_text(ce_scalar_string($respJson['choices'][0]['finish_reason'] ?? ''), 40);
+    $parsedOut = $content !== '' ? ce_parse_style_response($content) : ['theme' => null, 'jsonError' => 'contenido vacío'];
+
+    // Si el modelo respondió 200 sin tokens válidos y aún queda margen de tiempo, reintentar sin reasoning/json_object estricto
+    if ($parsedOut['theme'] === null && $cfg['backend'] === 'openrouter' && (microtime(true) - $tStart) < 22.0) {
+        unset($payload['reasoning'], $payload['response_format']);
+        $retryCall = ce_call_chat_completion($cfg, $payload);
+        if ($retryCall['raw'] !== false && $retryCall['httpCode'] < 400 && is_array($retryCall['json']) && !isset($retryCall['json']['error'])) {
+            $retryContent = trim(ce_extract_chat_content($retryCall['json']));
+            $retryFinish = ce_clean_text(ce_scalar_string($retryCall['json']['choices'][0]['finish_reason'] ?? ''), 40);
+            $retryParsed = $retryContent !== '' ? ce_parse_style_response($retryContent) : ['theme' => null, 'jsonError' => 'contenido vacío'];
+            if ($retryParsed['theme'] !== null) {
+                $respJson = $retryCall['json'];
+                $content = $retryContent;
+                $finish = $retryFinish;
+                $parsedOut = $retryParsed;
+            }
+        }
+    }
+
     if ($content === '') {
-        $finish = ce_clean_text(ce_scalar_string($respJson['choices'][0]['finish_reason'] ?? ''), 40);
         ce_respond(502, [
             'success' => false,
             'error' => 'DeepSeek devolvió una respuesta vacía' . ($finish !== '' ? " (motivo: {$finish})" : '') . '. Reintenta con otra captura o nota más breve.',
         ]);
     }
 
-    $parsed = json_decode($content, true);
-    if (!is_array($parsed) && preg_match('/\{[\s\S]*\}/', $content, $jm)) {
-        $parsed = json_decode($jm[0], true);
-    }
-    if (!is_array($parsed) || empty($parsed['tokens']) || !is_array($parsed['tokens'])) {
-        ce_respond(502, ['success' => false, 'error' => 'La respuesta de DeepSeek no trajo tokens de estilo válidos.']);
+    if (!is_array($parsedOut['theme'])) {
+        $usedModel = ce_clean_text(ce_scalar_string($respJson['model'] ?? $cfg['model']), 60);
+        $sample = ce_clean_text($content, 160);
+        $diagParts = ["modelo: {$usedModel}"];
+        if ($finish !== '') {
+            $diagParts[] = "motivo: {$finish}";
+        }
+        if ($parsedOut['jsonError'] !== '') {
+            $diagParts[] = "JSON: {$parsedOut['jsonError']}";
+        }
+        if ($sample !== '') {
+            $diagParts[] = 'inicio: "' . $sample . '"';
+        }
+        ce_respond(502, [
+            'success' => false,
+            'error' => 'La respuesta de DeepSeek no trajo tokens de estilo válidos (' . implode(' · ', $diagParts) . ').',
+        ]);
     }
 
-    $theme = ce_sanitize_theme_payload($parsed, true);
+    $theme = ce_sanitize_theme_payload($parsedOut['theme'], true);
     ce_respond(200, [
         'success' => true,
         'backend' => $cfg['backend'],
