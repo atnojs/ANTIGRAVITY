@@ -6,9 +6,9 @@
   <meta name="description" content="Controla los estilos de tus aplicaciones Antigravity y clona diseños desde capturas de pantalla o URLs con DeepSeek.">
   <title>Centro de Estilos (Copia) · Antigravity</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="centro.css?v=20261231e">
-  <link rel="stylesheet" href="biblioteca/base.css?v=20261231e">
-  <link rel="stylesheet" href="extractor.css?v=20261231e">
+  <link rel="stylesheet" href="centro.css?v=20261231f">
+  <link rel="stylesheet" href="biblioteca/base.css?v=20261231f">
+  <link rel="stylesheet" href="extractor.css?v=20261231f">
 </head>
 <body>
   <header>
@@ -138,11 +138,10 @@
                 <div id="ce-form-error" class="ce-alert ce-alert-error" role="alert" hidden></div>
 
                 <div class="ce-submit-row">
-                  <div class="ce-primary-actions">
-                    <button type="submit" id="ce-extract-btn" class="ag-accion">Extraer estilo con DeepSeek</button>
-                    <button type="button" id="ce-save-live-btn" class="ag-accion ce-save-action" disabled title="Extrae o carga un estilo antes de guardarlo en vivo">Guardar en Centro (En vivo)</button>
-                  </div>
+                  <button type="submit" id="ce-extract-btn" class="ag-accion">Extraer estilo con DeepSeek</button>
+                  <button type="button" id="ce-save-live-btn" class="ag-accion ce-save-action" disabled title="Extrae o carga un estilo antes de guardarlo en vivo">Guardar en Centro (En vivo)</button>
                   <button type="button" id="ce-sample-btn" class="btn-secundario">Cargar plantilla base editable</button>
+                  <button type="button" id="ce-simular-btn" class="btn-secundario" disabled title="Extrae o carga un estilo para probarlo en el simulador arriba">Probar en simulador ↑</button>
                 </div>
                 <div id="ce-save-status" class="ce-alert ce-alert-ok" role="status" hidden></div>
               </div>
@@ -157,7 +156,6 @@
                 <p id="ce-result-meta" class="ce-ayuda"></p>
               </div>
               <div class="ce-result-actions">
-                <button type="button" id="ce-simular-btn" class="btn-secundario">Probar en simulador ↑</button>
                 <button type="button" id="ce-delete-live-btn" class="btn-peligro-sm" hidden>Eliminar del Centro</button>
               </div>
             </div>
@@ -312,9 +310,9 @@
     <img id="ce-lightbox-img" src="data:," alt="Captura ampliada" draggable="false">
   </div>
 
-  <script src="history-manager.js?v=20261231e" defer></script>
-  <script src="lightbox-zoom.js?v=20261231e" defer></script>
-  <script type="module" src="centro.js?v=20261231e"></script>
-  <script type="module" src="extractor.20261231e.js"></script>
+  <script src="history-manager.js?v=20261231f" defer></script>
+  <script src="lightbox-zoom.js?v=20261231f" defer></script>
+  <script type="module" src="centro.js?v=20261231f"></script>
+  <script type="module" src="extractor.20261231f.js"></script>
 </body>
 </html>

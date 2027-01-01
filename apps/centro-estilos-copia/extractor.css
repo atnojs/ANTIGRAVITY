@@ -345,18 +345,13 @@ textarea.ag-campo {
 
 .ce-submit-row {
   display: grid;
-  gap: 10px;
-  margin-top: 4px;
-}
-
-.ce-primary-actions {
-  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  margin-top: 4px;
   align-items: stretch;
 }
 
-.ce-primary-actions button {
+.ce-submit-row button {
   min-width: 0;
   min-height: 46px;
   padding: 8px 10px;
@@ -1130,7 +1125,7 @@ html[data-ag-esquema="dark"] .ce-wcag-badge.is-warn {
   .ce-history-col {
     padding: 12px;
   }
-  .ce-primary-actions {
+  .ce-submit-row {
     grid-template-columns: 1fr;
   }
   .ce-submit-row button,

@@ -1,4 +1,4 @@
-import { sistema, listo, vistaRapida, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=20261231e';
+import { sistema, listo, vistaRapida, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=20261231f';
 import { pintarAurora } from './biblioteca/cielo.js';
 
 const $ = id => document.getElementById(id);
@@ -537,7 +537,7 @@ async function simular(target, id, draft = null) {
       for (const link of doc.querySelectorAll('link[rel="stylesheet"]')) {
         const href = link.getAttribute('href') || '';
         if (href.includes('/apps/centro-estilos-copia/biblioteca/base.css') || href.includes('/apps/centro-estilos/biblioteca/base.css')) {
-          link.href = new URL('biblioteca/base.css?v=20261231e', location.href).href;
+          link.href = new URL('biblioteca/base.css?v=20261231f', location.href).href;
         }
       }
 
@@ -623,7 +623,7 @@ async function simular(target, id, draft = null) {
   if (id === 'orbita' && !flow) {
     doc.head.append(Object.assign(document.createElement('link'), {
       rel: 'stylesheet',
-      href: new URL('biblioteca/orbita.css?v=20261231e', location.href).href,
+      href: new URL('biblioteca/orbita.css?v=20261231f', location.href).href,
     }));
   }
   marco.srcdoc = '<!doctype html>' + doc.documentElement.outerHTML;

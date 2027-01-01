@@ -2,7 +2,7 @@
  * Módulo del clonador de estilos (captura/URL + Design DNA + DeepSeek + editor + exportador + historial).
  * Integrado en apps/centro-estilos-copia/.
  */
-import { sistema, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=20261231e';
+import { sistema, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=20261231f';
 
 const $ = id => document.getElementById(id);
 const RESERVED_IDS = new Set(['original', 'aurora', 'orbita', 'bruma', 'nacar', 'global', 'auto', 'default']);
@@ -1070,10 +1070,11 @@ function syncStyleInfoSummary() {
 }
 
 function syncActionButtons() {
+  const disableDraftActions = !state.theme || state.extracting || state.savingLive;
   const saveBtn = $('ce-save-live-btn');
-  if (saveBtn) {
-    saveBtn.disabled = !state.theme || state.extracting || state.savingLive;
-  }
+  if (saveBtn) saveBtn.disabled = disableDraftActions;
+  const simBtn = $('ce-simular-btn');
+  if (simBtn) simBtn.disabled = disableDraftActions;
   const delBtn = $('ce-delete-live-btn');
   if (delBtn) {
     const currentId = state.theme ? normalizeThemeId(state.theme.id || '') : '';
@@ -1560,9 +1561,11 @@ $('ce-extract-form').addEventListener('submit', async e => {
   const submitBtn = $('ce-extract-btn');
   const sampleBtn = $('ce-sample-btn');
   const saveBtn = $('ce-save-live-btn');
+  const simBtn = $('ce-simular-btn');
   submitBtn.disabled = true;
   sampleBtn.disabled = true;
   if (saveBtn) saveBtn.disabled = true;
+  if (simBtn) simBtn.disabled = true;
   setLoading(true, 'Midiendo píxeles Design DNA e inspeccionando referencia...');
   try {
     // Si escribió una URL nueva sin pulsar "Leer CSS", la leemos primero automáticamente
