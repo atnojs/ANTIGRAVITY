@@ -5,6 +5,17 @@ Una entrada por sesión de trabajo relevante.
 
 ---
 
+## 2027-01-01 (2) — `apps/centro-estilos`: cuadrícula 2×2 de acciones, ficha desplegable y borrado directo en galería (`R5`)
+
+- **Petición:** mover **Guardar en Centro (En vivo)** junto a **Extraer estilo con DeepSeek**, agrupar metadatos y tokens editables del estilo en un desplegable, añadir botón claro para eliminar estilos añadidos y colocar **Probar en simulador ↑** junto a **Cargar plantilla base editable**. Probado y auditado primero en `apps/centro-estilos-copia/` (`R3 PASS 96,6/100`, `UI-COPIA-SCORECARD.md`), aprobado expresamente por Antonio (`«SI»`) y promovido al original.
+- **Cambio publicado en producción (`4e6aaf0a`, más retirada de copia temporal):**
+  - Actualizados `index.html`, `extractor.css`, `extractor.20261231f.js` (sustituye a `extractor.20261231d.js`), `centro.js`, `centro.css`, `biblioteca/selector.js` y `piloto/index.html` (`?v=20261231f` uniforme, `0` fugas de marcadores `-copia`, preservadas claves `ag.estilos.v1.*` y canal `ag-estilos-sync`).
+  - Cuadrícula 2×2 en `.ce-submit-row` (`Extraer` + `Guardar`, `Cargar plantilla` + `Probar en simulador ↑`) con estados `disabled` hasta cargar/extraer estilo y aviso `#ce-save-status` inmediato debajo; `<details id="ce-style-info-details">` colapsado por defecto y abierto al pulsar o desde **Editar en clonador**; botón `.tema-del-btn` hermano fuera de `button.tema` en tarjetas `custom` de `#galeria` (manteniendo `aria-pressed="true"` y `✓` en `button.tema`) más `#ce-delete-live-btn` en `.ce-result-actions` y `#btn-borrar-tema-custom` bajo `#muestra`.
+- **Gate y evidencias (`PROMOCION-R5-AUTOEVAL.md`, `ACTA-AUDITORIA-FINAL-R5.md`):**
+  - Respaldo previo verificado en `tools/evidencias/2026-12-31-centro-estilos-extractor/respaldo-original-20270101/` (`53` archivos).
+  - Auditoría independiente R5 (`autocalidad-90`): **`PASS` `97,5 / 100,0`** (`0` defectos B/M/Med, `MANIFEST_SHA256`: `04A7BB2F02643401761F770BC44286A126CB6D17AAAF024A75A7CFAEBA2AE69F`). `verify_prod_promotion.py` → `PHP_PROMO_R2_OK` y `PROMOCION ORIGINAL VERIFICADA OK`; `php -l` (`5/5`), `node --check` (`6/6`), `JSON_OK`, `53` archivos, `0` secretos.
+- **Producción comprobada (`PROD_VERIFICADA_OK`):** `https://atnojs.es/apps/centro-estilos/` y `/piloto/` sirven `exact_norm=True` (`?v=20261231f` y `extractor.20261231f.js`), `proxy.php?action=health` y `auth.php` en HTTP 200, smoke test Playwright en vivo sin errores de consola y copia temporal `apps/centro-estilos-copia/` retirada (`404`).
+
 ## 2027-01-01 — `apps/centro-estilos`: clonador híbrido con Design DNA, DeepSeek Vision y temas dinámicos (`PW_EDIT`)
 
 - **Petición:** incorporar en `apps/centro-estilos/` un clonador desde captura o URL que devuelva copia de estilo integrable por el Centro de Estilos (sistema híbrido: piel + extras, diseño consistente con la app, motor mixto con DeepSeek multimodal, sección integrada + historial persistente + `PW_EDIT` centralizada). Tras probar la copia aislada `apps/centro-estilos-copia/` en Hostinger (incluyendo extracción viva `Cristal IA` desde `Screenshot_292.png` y corrección R2), Antonio aprobó expresamente pasarla al original (`«lo apruebo.»`).
