@@ -849,6 +849,8 @@ if ($action === 'extract_style') {
         . "  },\n"
         . "  \"descripcion\": \"Descripción breve de 1 frase sobre superficies, luz, color y controles en español\",\n"
         . "  \"extras\": {\n"
+        . "    \"tipoPar\": \"Devuelve solo el índice numérico del 0 al 4 según la tipografía, colores y materiales medidos en la captura o las fuentes y CSS de la URL. 0 Tech Plus Jakarta Sans + Inter, 1 Editorial Playfair Display + DM Sans, 2 Geométrico Space Grotesk + DM Sans, 3 Amigable Nunito + Open Sans, 4 Brutalista Space Mono + IBM Plex Sans\",\n"
+        . "    \"motivoTipo\": \"Explica en una frase breve en español qué señales concretas justifican la elección. No afirmes reconocer una fuente sin evidencia.\",\n"
         . "    \"fontFamily\": \"pila tipográfica CSS segura\",\n"
         . "    \"googleFontUrl\": \"https://fonts.googleapis.com/css2?family=... o cadena vacía\",\n"
         . "    \"panelCss\": \"declaraciones CSS seguras separadas por ; (ej. backdrop-filter:blur(12px))\",\n"
@@ -972,6 +974,10 @@ if ($action === 'extract_style') {
         'success' => true,
         'backend' => $cfg['backend'],
         'model' => $cfg['model'],
+        'recomendacion' => [
+            'indice' => $theme['extras']['tipoPar'] ?? -1,
+            'motivo' => ce_clean_text(ce_scalar_string($parsedOut['theme']['extras']['motivoTipo'] ?? ''), 200),
+        ],
         'theme' => $theme,
         'css' => ce_compile_theme_css($theme, true),
     ]);

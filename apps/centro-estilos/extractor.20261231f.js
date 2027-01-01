@@ -1,3 +1,4 @@
+import { enlazarFlow } from './centro.js?v=57';
 /**
  * Módulo del clonador de estilos (captura/URL + Design DNA + DeepSeek + editor + exportador + historial).
  * Integrado en apps/centro-estilos/.
@@ -518,6 +519,8 @@ function getSanitizedTheme(rawTheme) {
     esquema: rawTheme?.esquema === 'light' ? 'light' : 'dark',
     tokens,
     extras: {
+      tipoPar: Number.isInteger(eRaw.tipoPar)&&familias[eRaw.tipoPar]?eRaw.tipoPar:-1,
+      pesoTitulo:eRaw.pesoTitulo===600?600:700,
       fontFamily: sanitizeTokenCssValue(eRaw.fontFamily, '"Segoe UI", system-ui, sans-serif'),
       googleFontUrl: isValidGoogleFontUrl(gfont) ? gfont : '',
       panelCss: sanitizeCssDeclarations(eRaw.panelCss, ALLOWED_PANEL_PROPS),
@@ -564,6 +567,7 @@ function compileThemeCssClient(theme) {
   ];
   lines.push(`${sel} {\n  ${vars.join(';\n  ')};\n}`);
 
+  lines.push(reglasTipo(sel,e));
   if (e.panelCss) lines.push(`${sel} .ag-panel, ${sel} .ag-tarjeta {\n  ${e.panelCss}\n}`);
   if (e.cardCss) lines.push(`${sel} .ag-tarjeta {\n  ${e.cardCss}\n}`);
   if (e.hoverCss) lines.push(`${sel} .ag-tarjeta:hover, ${sel} .ag-panel:has(> .ag-accion):hover {\n  ${e.hoverCss}\n}`);
@@ -929,7 +933,7 @@ function clearImage() {
   $('ce-preview-img').src = 'data:,';
   $('ce-drop-preview').hidden = true;
   $('ce-pick-img-btn').hidden = false;
-  renderPaletteSwatches(null);
+  renderPaletteSwatches(null); muestraNueva();
   if (state.theme) refreshWcagAndPreview();
 }
 
@@ -976,7 +980,7 @@ function loadImageFile(file) {
       $('ce-img-info').textContent = `${state.imageFileName} · ${dna.sourceWidth}×${dna.sourceHeight} px · Design DNA listo`;
       $('ce-pick-img-btn').hidden = true;
       $('ce-drop-preview').hidden = false;
-      renderPaletteSwatches(dna);
+      renderPaletteSwatches(dna); muestraNueva();
       if (state.theme) refreshWcagAndPreview();
     };
     img.onerror = () => showAlert($('ce-form-error'), 'No se pudo decodificar la imagen seleccionada.');
@@ -1084,6 +1088,11 @@ function syncActionButtons() {
 
 function populateEditor(theme, metaText = '', options = {}) {
   $('ce-deshacer').hidden=true; $('ce-consejo').textContent='';
+  pendiente=false;
+  originalEstilo=structuredClone(theme);
+  anteriorEstilo=acabado(originalEstilo);
+  if(options.matices)theme=structuredClone(anteriorEstilo);
+  $('mt-estado').textContent='Se actualiza el borrador sin guardar.';
   state.theme = JSON.parse(JSON.stringify(theme));
   state.theme.id = normalizeThemeId(state.theme.id || state.theme.nombre || 'estilo-clonado');
   state.theme.tokens = { ...state.theme.tokens };
@@ -1131,6 +1140,7 @@ function refreshWcagAndPreview() {
   if (!state.theme) return;
   readEditorMetaIntoTheme();
   const cleanTheme = getSanitizedTheme(state.theme);
+  if(!pendiente)miniatura(cleanTheme);
   const t = cleanTheme.tokens;
   const e = cleanTheme.extras;
 
@@ -1498,6 +1508,7 @@ $('ce-inspect-url-btn').addEventListener('click', async () => {
       fb.textContent = res.json.notice || 'Esta URL limita la lectura automática; combina con una captura de pantalla para fidelidad completa.';
     } else {
       const varsCount = Object.keys(res.json.cssVars || {}).length;
+      recomendacion=-1;motivo="";pendiente=true;actualizarMatices(false);
       const fontsCount = (res.json.googleFonts || []).length + (res.json.fontFamilies || []).length;
       const colorsCount = (res.json.topColors || []).length;
       fb.textContent = `Lectura completada (${res.json.title || res.json.finalUrl}): ${varsCount} variables CSS, ${colorsCount} colores y ${fontsCount} señales tipográficas.`;
@@ -1513,6 +1524,7 @@ $('ce-inspect-url-btn').addEventListener('click', async () => {
 // Plantilla editable directa con Design DNA si hay captura cargada
 function plantillaLocal() {
   showAlert($('ce-form-error'), '');
+  recomendacion=-1;motivo="";
   const desired = $('ce-target-name').value.trim();
   const baseName = desired || (state.canvasMetrics ? 'Clon Design DNA' : 'Pizarra Editorial');
   const dna = state.canvasMetrics;
@@ -1535,7 +1547,7 @@ function plantillaLocal() {
       bgDecorSvg: '',
     },
     dnaPalette: dna?.palette || null,
-  }, dna ? 'Precargado desde tu captura con Design DNA CIE ΔE.' : 'Plantilla editable cargada. Ajusta cualquier token o guarda en vivo.');
+  }, dna ? 'Precargado desde tu captura con Design DNA CIE ΔE.' : 'Plantilla editable cargada. Ajusta cualquier token o guarda en vivo.', {matices:true});
 }
 $('ce-sample-btn').addEventListener('click', plantillaLocal);
 
@@ -1636,22 +1648,15 @@ $('ce-extract-form').addEventListener('submit', async e => {
 
     etapa = 'editor';
     const theme = res.json.theme;
+    const par=res.json.recomendacion;
+    recomendacion=Number.isInteger(par?.indice)&&familias[par.indice]?par.indice:-1;
+    motivo=recomendacion>=0?String(par.motivo||''):'';
     if (typeof theme !== 'object' || !theme.tokens || typeof theme.tokens !== 'object') {
       recuperarCaptura('El proveedor no devolvió un estilo válido.');
       return;
     }
     if (state.canvasMetrics?.palette) theme.dnaPalette = state.canvasMetrics.palette;
-    const flags=[...document.querySelectorAll('#ce-componentes input')].map(el=>el.checked);
-    const ex=theme.extras ||= {}, tokens=theme.tokens ||= {};
-    if(!flags[0]){
-      const oscuro=theme.esquema==='dark';
-      Object.assign(tokens,{'--ag-bg':oscuro?'#151a22':'#f3f5f8','--ag-panel':oscuro?'#222936':'#ffffff','--ag-ink':oscuro?'#ffffff':'#17202a','--ag-muted':oscuro?'#dce4ef':'#374557','--ag-accent':oscuro?'#a9caff':'#244c91','--ag-action':'#244c91','--ag-action-ink':'#ffffff','--ag-line':oscuro?'#778898':'#bbc4cf'});
-    }
-    if(!flags[1]){ex.fontFamily='system-ui';ex.googleFontUrl='';}
-    if(!flags[2]){tokens['--ag-shadow']='none';tokens['--ag-radio']='10px';}
-    if(!flags[0]||!flags[2])for(const k of ['panelCss','cardCss','hoverCss','actionCss','thumbBaseCss','thumbBeforeCss','thumbAfterCss'])ex[k]='';
-    if(!flags[3])ex.bgDecorSvg='';
-    populateEditor(theme, `Extraído con ${res.json.model || 'DeepSeek'} (${res.json.backend || 'mixto'}).`);
+    populateEditor(theme, `Extraído con ${res.json.model || 'DeepSeek'} (${res.json.backend || 'mixto'}).`, {matices:true});
 
     // Guarda entrada en el historial persistente del servidor avisando si falla
     if (historyMgr) {
@@ -1664,7 +1669,7 @@ $('ce-extract-form').addEventListener('submit', async e => {
           imageData: thumbUrl,
           data: {
             nombre: theme.nombre,
-            theme,
+            theme: state.theme,
             canvasMetrics: state.canvasMetrics || null,
           },
         });
@@ -1867,27 +1872,297 @@ window.addEventListener('ag-eliminar-tema-custom', async ev => {
   }
 });
 
-await syncAuthState();
 // Referencias múltiples sin aumentar el número de solicitudes al motor.
-$('ce-form-error').insertAdjacentHTML('beforebegin',`
-  <details class="ce-opciones"><summary>Fidelidad y elementos de la referencia</summary>
-  <p>Selecciona hasta cuatro imágenes a la vez. Se combinan en una única referencia.</p>
-  <label>Interpretación <select id="ce-fidelidad"><option>Máxima fidelidad</option><option>Aproximada</option><option>Libre</option></select></label>
-  <div id="ce-componentes">
-    <label><input type="checkbox" checked value="colores y degradados"> Colores y degradados</label>
-    <label><input type="checkbox" checked value="tipografía"> Tipografía</label>
-    <label><input type="checkbox" checked value="sombras y bordes"> Sombras y bordes</label>
-    <label><input type="checkbox" checked value="decoración de fondo"> Decoración de fondo</label>
-  </div></details>`);
+// Cada ajuste parte del mismo original para que subir y bajar una barra sea reversible.
+const familias=[["Tech / SaaS","Plus Jakarta Sans","Inter"],["Editorial / Lujo","Playfair Display","DM Sans"],["Geométrico","Space Grotesk","DM Sans"],["Amigable","Nunito","Open Sans"],["Brutalista","Space Mono","IBM Plex Sans"]];
+const tituloCss=i=>'"'+familias[i][1]+'", '+(['sans-serif','Georgia, serif','sans-serif','sans-serif','monospace'][i]);
+let eleccion=-1, recomendacion=-1, motivo='';
+function sugerencia(){
+  const url=state.urlData;
+  const fonts=[...(url?.fontFamilies||[]),...(url?.googleFonts||[])].join(' ').replaceAll('+',' ').toLowerCase();
+  const encontrada=familias.findIndex(par=>par.slice(1).some(f=>fonts.includes(f.toLowerCase())));
+  if(encontrada>=0)return encontrada;
+  if(/serif(?!-)|georgia|times/.test(fonts.replaceAll('sans-serif','')))return 1;
+  if(/mono/.test(fonts))return 4;
+  const c=destacado(state.canvasMetrics);
+  if(c && c[0]>c[1] && c[1]>c[2]+20 && state.canvasMetrics.scheme==='dark')return 1;
+  return 0;
+}
+function opcionesTipo(){
+  const i=recomendacion>=0?recomendacion:sugerencia();
+  return [i,...[[2,1],[0,2],[0,4],[0,2],[2,0]][i]];
+}
+function actualizarFuentes(){
+  const opciones=opcionesTipo();
+  const i=opciones[0];
+  $('mt-razon').textContent=(recomendacion>=0?'Modelo · ':'Sugerencia local · ')+familias[i][0]+(motivo?' — '+motivo:'');
+  $('mt-amigable').checked=eleccion===3;
+  panel.querySelectorAll('[data-opcion]').forEach((b,j)=>{
+    const par=familias[opciones[j]];
+    b.textContent=j?par[0]:'Recomendada';
+    b.title=par.slice(1).join(' + ');
+    b.setAttribute('aria-pressed',String(eleccion!==3 && j===opcion));
+  });
+}
+let opcion=0;
+function aplicarFamilias(e,v){
+  const i=eleccion===3?3:opcionesTipo()[opcion];
+  const [,h,b]=familias[i];
+  e.tipoPar=i;
+  e.pesoTitulo=v.fuente>=.5?700:600;
+  e.fontFamily='"'+b+'", system-ui, sans-serif';
+  const fuente=(f,p)=>'family='+f.replaceAll(' ','+')+':wght@'+p;
+  e.googleFontUrl='https://fonts.googleapis.com/css2?'+fuente(h,i===4?'400;700':'600;700')+'&'+fuente(b,'400;500;600;700')+'&display=swap';
+}
+function reglasTipo(sel,e){
+  if(!familias[e.tipoPar])return '';
+  return "@S body,@S :is(input,textarea,select,p,button,.ag-accion){font-family:var(--ag-font)!important}\n@S :is(p,input,textarea,select){font-size:16px;line-height:1.55}\n@S :is(h1,h2,h3,#emptyTitle,.ag-titulo){font-family:@H!important;font-weight:@W!important;line-height:1.16!important;letter-spacing:-.02em!important}\n@S :is(.subtitle,.overline,.eyebrow,.ag-etiqueta,.kicker,legend){font-family:var(--ag-font)!important;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}\n@S :is(button,.ag-secundario,.btn-secundario){font-weight:500}\n@S :is(.ag-accion,.btn-primary,.primary,button[type=submit],.generate,.btn-generate){font-size:15px;font-weight:700}\n@S :is(table,code,pre,output,.price,.precio,.counter,.count,button,input[type=number]){font-variant-numeric:tabular-nums}".replaceAll('@S',sel).replaceAll('@H',tituloCss(e.tipoPar)).replaceAll('@W',String(e.pesoTitulo));
+}
+const gruposAcabado = [
+  ['Paleta', [['saturacion','Saturación',70],['tono','Intensidad del acento',88],['contraste','Contraste del texto',80],['gradiente','Degradados',64]]],
+  ['Material', [['metal','Acabado metálico',50],['luz','Reflejos',55],['bisel','Relieve',55],['sombra','Profundidad de sombra',60]]],
+  ['Detalles', [['borde','Bordes',55],['radio','Redondez',50],['textura','Textura del fondo',25],['decor','Decoración',40]]]
+];
+const controles=gruposAcabado.flatMap(g=>g[1]);
+const modos=['Máxima fidelidad','Aproximada','Libre'];
+let pendiente=false;
+let modo=0, originalEstilo=null, anteriorEstilo=null, acentoManual=null;
+const panel=document.createElement('section');
+panel.className='ce-matices';
+panel.setAttribute('aria-labelledby','ce-matices-titulo');
+panel.innerHTML=`
+ <div class="mt-cab"><h3 id="ce-matices-titulo">Fidelidad y elementos de la referencia</h3>
+ <button type="button" class="btn-secundario" id="mt-reset">Restablecer</button></div>
+ <div class="mt-modos" role="group" aria-label="Interpretación">${modos.map((m,i)=>`<button type="button" data-modo="${i}" aria-pressed="${i===0}">${m}</button>`).join('')}</div>
+ <p class="ce-ayuda" id="mt-nota"></p>
+ <div class="mt-cuerpo">
+  <div class="mt-lateral">
+   <div id="mt-mini" aria-label="Muestra del acabado">
+    <div class="mt-placa"><div class="mt-orbita"><i></i></div><small>Colección 01</small><strong>Estudio</strong><p>Tu espacio creativo.</p>
+    <div class="mt-linea"></div><span class="mt-accion">Continuar</span><span class="mt-sec">Ver detalles</span></div>
+   </div>
+   <div class="mt-acento"><label for="mt-color">Color de acento</label><input id="mt-color" type="color" value="#4542ca"></div>
+   <div id="mt-paleta" role="group" aria-label="Elegir acento de la captura"></div>
+   <button id="mt-auto" type="button" class="btn-secundario">Usar acento automático</button>
+   <p class="ce-ayuda" id="mt-estado"></p>
+  </div>
+  <div class="mt-grupos">${gruposAcabado.map(([nombre,items])=>`
+   <fieldset><legend>${nombre}</legend><div class="mt-barras">${items.map(([id,texto,valor])=>`
+    <div><label for="mt-${id}">${texto}<output for="mt-${id}" id="v-${id}">${valor}%</output></label>
+    <input id="mt-${id}" type="range" min="0" max="100" step="1" value="${valor}"></div>`).join('')}</div></fieldset>`).join('')}
+   <h4>Tipografía</h4>
+   <div class="mt-modos" role="group" aria-label="Parejas tipográficas">
+    <button type="button" data-opcion="0"></button><button type="button" data-opcion="1"></button><button type="button" data-opcion="2"></button>
+    <label><input id="mt-amigable" type="checkbox"> Amigable</label></div>
+   <p id="mt-razon" aria-live="polite"></p>
+   <label class="mt-fuente" for="mt-fuente">Énfasis del título <output for="mt-fuente" id="v-fuente">100%</output></label>
+   <input id="mt-fuente" type="range" min="0" max="100" value="100" step="1">
+   <small id="mt-familia"></small>
+  </div>
+ </div>
+ <div class="mt-pie"><span>Hasta cuatro capturas en una referencia.</span><button type="button" class="btn-secundario" id="mt-probar">Probar en Flow Studio ↑</button></div>`;
+$('ce-extract-form').after(panel);
+const lado=document.createElement('div');
+lado.className='mt-ajustes';
+lado.append(...panel.childNodes);
+const vista=document.createElement('div');
+vista.className='mt-vista';
+vista.innerHTML=`<div class="mt-cab"><h3>Flow Studio</h3><button type="button" class="btn-secundario" id="mt-cambiar">Ver muestra de materiales</button></div>
+<div class="mt-marco"><iframe id="mt-flow" sandbox="allow-same-origin" tabindex="-1" title="Simulación en directo de Flow Studio"></iframe></div>`;
+panel.append(lado,vista);
+vista.append($('mt-probar'),$('mt-estado'));
+$('mt-probar').textContent='Ampliar en el simulador ↑';
+lado.querySelector('.mt-pie').remove();
+vista.insertBefore($('mt-mini'),$('mt-probar'));
+$('mt-mini').hidden=true;
+$('mt-cambiar').onclick=()=>{
+  const mini=$('mt-mini');
+  mini.hidden=!mini.hidden;
+  vista.querySelector('.mt-marco').hidden=!mini.hidden;
+  vista.querySelector('h3').textContent=mini.hidden?'Flow Studio · En directo':'Materiales · En directo';
+  $('mt-cambiar').textContent=mini.hidden?'Ver muestra de materiales':'Ver Flow Studio';
+};
+vista.querySelector('h3').textContent='Flow Studio · En directo';
+lado.querySelector('.mt-grupos').after(lado.querySelector('.mt-lateral'));
+
+function mezcla(a,b,k){return a.map((v,i)=>Math.round(v+(b[i]-v)*k));}
+const negro=[0,0,0], blanco=[255,255,255];
+function destacado(dna){
+  const candidatos=(dna?.palette||[]).map(x=>parseHexColor(x.hex)).filter(Boolean);
+  return candidatos.sort((a,b)=>fuerza(b)-fuerza(a))[0];
+  function fuerza(c){return (Math.max(...c)-Math.min(...c))*Math.sqrt(Math.max(...c)/255);}
+}
+function valores(){
+  return Object.fromEntries([...controles,['fuente']].map(([key])=>[key,Number($('mt-'+key).value)/100]));
+}
+function directrices(){
+  const v=valores();
+  return modos[modo]+'. '+Object.entries(v).map(([k,x])=>k+' '+Math.round(x*100)).join(', ')+
+    (acentoManual?' Acento '+acentoManual:'')+'. Mantén la distribución. '+$('ce-hints-input').value.trim();
+}
+function legible(rgb,bg,minimo){
+  const extremo=contrastRatio(blanco,bg)>contrastRatio(negro,bg)?blanco:negro;
+  for(let i=0;i<=100;i+=2){
+    const c=mezcla(rgb,extremo,i/100);
+    if(contrastRatio(c,bg)>=minimo)return c;
+  }
+  return extremo;
+}
+function acabado(base){
+  const out=structuredClone(base);
+  delete out.skillMarkdown;
+  const t=out.tokens={...TOKEN_DEFAULTS,...out.tokens};
+  const e=out.extras={...out.extras};
+  const v=valores(), dna=base.dnaPalette?{palette:base.dnaPalette}:null;
+  const color=(key,fallback)=>extractFirstRgb(t['--ag-'+key])||fallback;
+  const dark=out.esquema!=='light';
+  const bajo=dark?negro:blanco, alto=dark?blanco:negro;
+  const sat=c=>{
+    const gris=Math.round(c[0]*.299+c[1]*.587+c[2]*.114);
+    return mezcla([gris,gris,gris],c,v.saturacion/.7).map(x=>Math.max(0,Math.min(255,x)));
+  };
+  const rgba=(c,a)=>'rgba('+c.join(',')+','+a.toFixed(3)+')';
+  const hex=rgbToHex;
+  const bg=sat(color('bg',bajo));
+  let cara=sat(color('panel',mezcla(bg,alto,.09)));
+  const visible=destacado(dna);
+  const original=color('accent',[85,100,190]);
+  const metal=parseHexColor(acentoManual)||((visible&&Math.max(...visible)-Math.min(...visible)>28)?mezcla(original,visible,[.95,.58,.22][modo]):original);
+  const acento=mezcla(mezcla(cara,alto,.43),sat(metal),v.tono);
+  const detalle=legible(acento,cara,3);
+  const brillo=mezcla(acento,blanco,.15+.6*v.luz);
+  const line=mezcla(cara,detalle,.09+.91*v.borde);
+  const capas=[];
+  const fondo=capas;
+  const intensidad=x=>x*(.3+.7*x);
+  const tex=intensidad(v.textura), d=intensidad(v.decor);
+  if(tex)fondo.push('repeating-linear-gradient(124deg,'+rgba(alto,.32*tex)+' 0 1.5px,transparent 1.5px 6px)','repeating-linear-gradient(34deg,'+rgba(bajo,.55*tex)+' 0 2px,transparent 2px 6px)');
+  if(d)fondo.push('linear-gradient(145deg,transparent 55%,'+rgba(acento,d*.68)+' 55.2%,'+rgba(brillo,d)+' 58%,transparent 58.2% 63%,'+rgba(detalle,d)+' 63.2%,transparent 64%)','radial-gradient(ellipse at 5% 5%,'+rgba(detalle,d*.85)+',transparent 65%)');
+  fondo.push(hex(bg));
+  const g=intensidad(v.gradiente);
+  const top=mezcla(cara,blanco,g*(dark ? .29 : .92));
+  const bottom=mezcla(cara,negro,g*(dark ? .99 : .27));
+  const panel=g?'linear-gradient(142deg,'+hex(top)+','+hex(cara)+' 48%,'+hex(bottom)+')':hex(cara);
+  const peor=dark?top:bottom;
+  const minimo=legible(peor,peor,4.55);
+  const texto=mezcla(minimo,alto,v.contraste);
+  const apagado=mezcla(minimo,alto,v.contraste*.64);
+  const tinta=contrastRatio(negro,acento)>=contrastRatio(blanco,acento)?negro:blanco;
+  const stop=c=>hex(legible(c,tinta,4.55));
+  const m=v.metal, l=intensidad(v.luz), r=intensidad(v.bisel), s=intensidad(v.sombra);
+  const claro=stop(mezcla(acento,blanco,m)), profundo=stop(mezcla(acento,negro,.95*m));
+  const accion=m?'linear-gradient(162deg,'+claro+','+stop(acento)+' 17%,'+profundo+' 35%,'+claro+' 44%,'+stop(acento)+' 53%,'+profundo+' 79%,'+claro+')':stop(acento);
+  const sombras=[];
+  const px=x=>x.toFixed(1)+'px ';
+  if(r)sombras.push('inset '+px(3*r)+px(5*r)+px(4*r)+rgba(brillo,r),'inset '+px(-4*r)+px(-8*r)+px(7*r)+rgba(negro,r*.92),'0 '+px(8*r)+'0 '+rgba(bajo,r));
+  if(l)sombras.push('inset 0 2px 1px '+rgba(blanco,l),'inset 0 '+px(9*l)+px(18*l)+px(2*l)+rgba(brillo,l*.76),'0 0 '+px(20*l)+rgba(acento,l*.65));
+  if(s)sombras.push('0 '+px(3*s)+px(5*s)+rgba(acento,s*.35),'0 '+px(24*s)+px(42*s)+px(8*s)+rgba(negro,s*.98),'0 '+px(9*s)+px(13*s)+rgba(negro,s*.94));
+  Object.assign(t,{'--ag-bg':capas.join(','),'--ag-panel':panel,'--ag-ink':hex(texto),'--ag-muted':hex(apagado),'--ag-accent':hex(detalle),'--ag-action':accion,'--ag-action-ink':hex(tinta),'--ag-line':hex(line),'--ag-radio':Math.round(32*v.radio)+'px','--ag-shadow':sombras.join(',')||'none'});
+  if(!v.decor)e.bgDecorSvg='';
+  for(const key of ['panelCss','actionCss','cardCss','thumbBaseCss','thumbBeforeCss','thumbAfterCss'])e[key]='';
+  aplicarFamilias(e,v);
+  return out;
+}
+const fuentesMini=document.createElement('link');
+fuentesMini.rel='stylesheet';
+document.head.append(fuentesMini);
+panel.querySelectorAll('[data-opcion]').forEach((b,j)=>b.onclick=()=>{opcion=j;eleccion=-1;actualizarMatices();});
+$('mt-amigable').onchange=e=>{eleccion=e.target.checked?3:-1;actualizarMatices();};
+const visor=$('mt-flow');
+enlazarFlow();
+new ResizeObserver(()=>{
+  const w=visor.parentElement.clientWidth;
+  if(w)visor.style.transform='scale('+w/1440+')';
+}).observe(visor.parentElement);
+let inicializando=true;
+function pintarFlow(tema){
+  if(inicializando)return;
+  const copia=getSanitizedTheme({...tema,id:tema.id||'mt-live',nombre:tema.nombre||'Clon Design DNA'});
+  window.__ceSimularBorrador?.(copia,compileThemeCssClient(copia),false);
+}
+function miniatura(tema){
+  pintarFlow(tema);
+  const t=tema.tokens, mini=$('mt-mini');
+  for(const [k,v] of Object.entries(t))mini.style.setProperty(k.replace('--ag-','--mt-'),v);
+  mini.style.fontFamily=tema.extras?.fontFamily||'system-ui';
+  actualizarFuentes();
+  const i=tema.extras?.tipoPar;
+  const h=mini.querySelector('strong');
+  h.style.fontFamily=familias[i]?tituloCss(i):'inherit';
+  h.style.fontWeight=tema.extras?.pesoTitulo||700;
+  h.style.fontSize=(24+12*valores().fuente)+'px';
+  $('mt-familia').textContent=familias[i]?familias[i].slice(1).join(' + '):mini.style.fontFamily;
+  const url=tema.extras?.googleFontUrl;
+  if((state.canvasMetrics||state.theme||state.urlData||eleccion>=0)&&isValidGoogleFontUrl(url)&&fuentesMini.href!==url)fuentesMini.href=url;
+
+}
+function fuentePrevia(){
+  const dna=state.canvasMetrics;
+  return {tokens:dna?.suggestedTokens||TOKEN_DEFAULTS,esquema:dna?.scheme||'dark',dnaPalette:dna?.palette,extras:{}};
+}
+function muestraNueva(){
+  pendiente=true;
+  recomendacion=-1;motivo='';
+  acentoManual=null;
+  $('mt-paleta').replaceChildren();
+  for(const item of state.canvasMetrics?.palette||[]){
+    const b=document.createElement('button');
+    b.type='button';b.style.background=item.hex;b.title=item.hex;
+    b.setAttribute('aria-label','Acento '+item.hex);
+    b.onclick=()=>{acentoManual=item.hex;actualizarMatices();};
+    $('mt-paleta').append(b);
+  }
+  actualizarMatices(false);
+}
+function actualizarMatices(aplicar=true){
+  const origen=!pendiente&&originalEstilo&&state.theme?originalEstilo:fuentePrevia();
+  const resultado=acabado(origen);
+  $('mt-color').value=acentoManual||resultado.tokens['--ag-accent'];
+  $('mt-estado').textContent=!pendiente&&state.theme?'Se actualiza el borrador sin guardar.':'Muestra local. Carga la plantilla o extrae el estilo para editarlo.';
+  if(pendiente||!aplicar||!state.theme){miniatura(resultado);return;}
+  readEditorMetaIntoTheme();
+  // No sustituir los campos editados manualmente que no dependen de la barra modificada.
+  for(const key of ['tokens','extras'])for(const [k,v] of Object.entries(resultado[key])){
+    if(!anteriorEstilo||anteriorEstilo[key]?.[k]!==v)state.theme[key][k]=v;
+  }
+  anteriorEstilo=resultado;
+  delete state.theme.skillMarkdown;
+  $('ce-ed-font').value=state.theme.extras.fontFamily||'system-ui';
+  $('ce-ed-gfont').value=state.theme.extras.googleFontUrl||'';
+  $('ce-ed-panel-css').value=state.theme.extras.panelCss||'';
+  $('ce-ed-svg').value=state.theme.extras.bgDecorSvg||'';
+  renderTokenControls();
+  refreshWcagAndPreview();
+}
+function elegirModo(i){
+  modo=i;
+  panel.querySelectorAll('[data-modo]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  $('mt-nota').textContent=['Prioriza los tonos y el acabado de la imagen.','Equilibra la referencia con el diseño de la aplicación.','Admite variaciones creativas en la interpretación.'][i];
+}
+function pintarBarras(){
+  for(const el of panel.querySelectorAll('input[type=range]')){
+    $('v-'+el.id.slice(3)).value=el.value+'%';
+    el.setAttribute('aria-valuetext',el.value+'%');
+  }
+}
+panel.querySelectorAll('[data-modo]').forEach((b,i)=>b.onclick=()=>{elegirModo(i);actualizarMatices();});
+panel.querySelectorAll('input[type=range]').forEach(el=>el.oninput=()=>{pintarBarras();actualizarMatices();});
+$('mt-color').oninput=e=>{acentoManual=e.target.value;actualizarMatices();};
+$('mt-auto').onclick=()=>{acentoManual=null;actualizarMatices();};
+$('mt-reset').onclick=()=>{
+  panel.querySelectorAll('input[type=range]').forEach(el=>el.value=el.defaultValue);
+  opcion=0;eleccion=-1;acentoManual=null;elegirModo(0);pintarBarras();actualizarMatices();
+};
+$('mt-probar').onclick=()=>{
+  if(pendiente||!state.theme)plantillaLocal();
+  $('ce-simular-btn').click();
+};
+elegirModo(0);pintarBarras();muestraNueva();inicializando=false;
 $('ce-pick-img-btn').title='Seleccionar hasta cuatro capturas';
 $('ce-style-info-details').insertAdjacentHTML('beforebegin',`
   <div class="ce-linea"><button type="button" id="ce-duplicar">Duplicar estilo</button>
   <button type="button" id="ce-corregir">Corregir contraste</button><button type="button" id="ce-deshacer" hidden>Deshacer corrección</button></div>
   <p class="ce-ayuda" id="ce-consejo" role="status"></p>`);
-function directrices(){
-  const parts=[...document.querySelectorAll('#ce-componentes input:checked')].map(e=>e.value);
-  return [$('ce-fidelidad').value+'. Copiar únicamente '+(parts.join(', ')||'una paleta neutra')+'. Sin alterar tamaños ni distribución.', $('ce-hints-input').value.trim()].join(' ');
-}
 let carga=0;
 async function referencias(files){
   const n=++carga;
@@ -1937,3 +2212,5 @@ $('ce-corregir').onclick=()=>{
   $('ce-consejo').textContent=cambios+' colores ajustados. Comprueba los degradados, transparencias e imágenes en el comparador.';
 };
 $('ce-deshacer').onclick=()=>{if(copiaContraste)populateEditor(copiaContraste,'Corrección deshecha.',{expandInfo:true});};
+
+await syncAuthState();

@@ -179,7 +179,7 @@ function iniciar(initialCatalog) {
     if (!id) {
       visor.classList.remove('flotante', 'derecha');
       delete visor.dataset.titulo;
-      simular(destino.value, preview);
+      mostrar(preview);
       return;
     }
     const tObj = activeCatalog.temas.find(t => t.id === id);
@@ -289,6 +289,7 @@ function iniciar(initialCatalog) {
   renderGallery(activeCatalog.temas, mostrar);
   renderApps(activeCatalog.apps, activeCatalog.temas, probar);
 
+  if(activeCatalog.apps.some(a=>a.id==='flow'))destino.value='flow';
   destino.onchange = () => {
     draftPreview = null;
     actualizar();
@@ -319,7 +320,9 @@ function iniciar(initialCatalog) {
     }
   });
 
-  window.__ceSimularBorrador = (themeObj, cssText) => {
+  window.__ceSimularBorrador = (themeObj, cssText, desplazar=true) => {
+    const mismo=destino.value==='flow' && draftPreview?.id===themeObj.id && preview===themeObj.id
+      && draftPreview.nombre===themeObj.nombre && !$('muestra').parentElement.classList.contains('flotante');
     if (activeCatalog.apps.some(a => a.id === 'flow')) destino.value = 'flow';
     draftPreview = {
       id: themeObj.id || 'borrador',
@@ -330,8 +333,11 @@ function iniciar(initialCatalog) {
       css: cssText,
       googleFontUrl: themeObj?.extras?.googleFontUrl || themeObj?.googleFontUrl || '',
     };
-    mostrar(draftPreview.id);
-    document.querySelector('.estudio').scrollIntoView({ behavior: 'smooth' });
+    if(mismo){
+      for(const frame of [$('muestra'),$('mt-flow')]) refrescarBorrador(frame);
+      $('detalle').textContent=draftPreview.descripcion||draftPreview.detalle||'Vista previa del estilo extraído.';
+    }else mostrar(draftPreview.id);
+    if(desplazar)document.querySelector('.estudio').scrollIntoView({ behavior: 'smooth' });
   };
 
   actualizar();
@@ -357,6 +363,33 @@ function ajustar() {
 window.addEventListener('ce-ajustar',ajustar);
 new ResizeObserver(ajustar).observe(marco.parentElement);
 
+// Ambas vistas de Flow comparten la plantilla y la última versión del borrador.
+function refrescarBorrador(frame){
+  const doc=frame?.contentDocument;
+  const css=doc?.getElementById('ag-tema-borrador-css');
+  if(!css||!draftPreview||doc.documentElement.dataset.agTema!==draftPreview.id)return;
+  css.textContent=sanitizeCssText(draftPreview.css);
+  doc.documentElement.dataset.agEsquema=draftPreview.esquema;
+  let link=doc.getElementById('ag-tema-font');
+  const url=draftPreview.googleFontUrl;
+  if(isValidGoogleFontUrl(url)){
+    if(!link){
+      link=doc.createElement('link');link.id='ag-tema-font';link.rel='stylesheet';doc.head.append(link);
+    }
+    if(link.href!==url)link.href=url;
+  }else link?.remove();
+}
+export function enlazarFlow(){
+  const lado=$('mt-flow'), superior=$('muestra');
+  lado.onload=()=>{
+    refrescarBorrador(lado);
+    if(lado.contentDocument?.documentElement.dataset.agTema==='aurora'){
+      const canvas=lado.contentDocument.querySelector('#aurora-bg .aurora');
+      if(canvas)pintarAurora(canvas);
+    }
+  };
+  if(superior.dataset.plantilla==='flow'&&superior.srcdoc)lado.srcdoc=superior.srcdoc;
+}
 async function simular(target, id, draft = null, marco = $('muestra')) {
   const principal = marco.id === 'muestra';
   const serie = principal ? ++peticion : peticion;
@@ -665,6 +698,7 @@ async function simular(target, id, draft = null, marco = $('muestra')) {
 
   const saved = principal ? estadoVisor(marco, target) : null;
   marco.onload = () => {
+    if(principal && flow && serie===peticion)refrescarBorrador(marco);
     if (principal && serie === peticion) restaurarVisor(marco, target, saved);
     if (serie === peticion && id === 'aurora') {
       if (flow || ['descargas', 'conversor', 'mando', 'unified', 'trickvault'].includes(target)) {
@@ -691,6 +725,9 @@ async function simular(target, id, draft = null, marco = $('muestra')) {
   }
   if (serie !== peticion) return;
   marco.srcdoc = '<!doctype html>' + doc.documentElement.outerHTML;
+  if(principal && flow && $('mt-flow') && !marco.parentElement.classList.contains('flotante')){
+    $('mt-flow').srcdoc=marco.srcdoc;
+  }
 }
 
 if (catalog) iniciar(catalog);

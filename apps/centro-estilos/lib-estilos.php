@@ -596,6 +596,8 @@ function ce_sanitize_theme_payload(array $raw, bool $allowAutoId = false): array
     $allowedThumbProps = ['background', 'background-image', 'box-shadow', 'border', 'border-radius', 'transform', 'opacity', 'width', 'height', 'top', 'left', 'right', 'bottom', 'aspect-ratio'];
 
     $extras = [
+        'tipoPar' => in_array($ex['tipoPar'] ?? null, [0,1,2,3,4,'0','1','2','3','4'], true) ? (int)$ex['tipoPar'] : -1,
+        'pesoTitulo' => ($ex['pesoTitulo'] ?? null) === 600 ? 600 : 700,
         'fontFamily' => ce_sanitize_font_family(ce_scalar_string($ex['fontFamily'] ?? '')),
         'googleFontUrl' => ce_sanitize_google_font_url(ce_scalar_string($ex['googleFontUrl'] ?? '')),
         'panelCss' => ce_sanitize_declarations(ce_scalar_string($ex['panelCss'] ?? ''), $allowedPanelProps),
@@ -663,6 +665,20 @@ function ce_compile_theme_css(array $theme, bool $includeThumb = true): string
 
     if (!empty($ex['fontFamily'])) {
         $lines[] = $sel . ' body{' . 'font-family:var(--ag-font);}';
+    }
+    $titles = ['"Plus Jakarta Sans", sans-serif','"Playfair Display", Georgia, serif','"Space Grotesk", sans-serif','"Nunito", sans-serif','"Space Mono", monospace'];
+    $pair = $ex['tipoPar'] ?? -1;
+    if (is_int($pair) && isset($titles[$pair])) {
+        $rules = <<<'CSS'
+@S body,@S :is(input,textarea,select,p,button,.ag-accion){font-family:var(--ag-font)!important}
+@S :is(p,input,textarea,select){font-size:16px;line-height:1.55}
+@S :is(h1,h2,h3,#emptyTitle,.ag-titulo){font-family:@H!important;font-weight:@W!important;line-height:1.16!important;letter-spacing:-.02em!important}
+@S :is(.subtitle,.overline,.eyebrow,.ag-etiqueta,.kicker,legend){font-family:var(--ag-font)!important;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+@S :is(button,.ag-secundario,.btn-secundario){font-weight:500}
+@S :is(.ag-accion,.btn-primary,.primary,button[type=submit],.generate,.btn-generate){font-size:15px;font-weight:700}
+@S :is(table,code,pre,output,.price,.precio,.counter,.count,button,input[type=number]){font-variant-numeric:tabular-nums}
+CSS;
+        $lines[] = str_replace(['@S','@H','@W'], [$sel,$titles[$pair],($ex['pesoTitulo'] ?? 700) === 600 ? '600':'700'], $rules);
     }
     if (!empty($ex['panelCss'])) {
         $lines[] = $sel . ' :is(.ag-panel,.ag-tarjeta,.vista,article.ag-panel){' . $ex['panelCss'] . ';}';
