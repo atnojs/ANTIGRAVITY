@@ -47,3 +47,14 @@ html[data-ag-esquema="light"] :is(.mode-btn.is-active,.tool-btn.is-active,.model
 html[data-ag-esquema="light"] :is(.topbar .icon-btn,.save-state,.flow-status-text,.model-quality-hint,.model-provider-title,.zoom-widget button,.panel-foot,.btn-ghost,#flowCreate,textarea::placeholder){color:#173556!important}
 html[data-ag-esquema="light"] textarea::placeholder{color:#42536b!important;opacity:1}
 html[data-ag-esquema="light"] .topbar [data-ag-selector] select{border:1px solid #72859c}
+
+/* El relieve queda limitado a la interfaz, sin tocar el lienzo. */
+html[data-ag-app="unified"][data-ag-relieve] :is(.model-provider-column,.frame-empty,.toolbar-float,.zoom-widget,.gen-footer,.panel-head,.panel-footer,.flow-status,.project-chip){
+ box-shadow:var(--ag-saliente)!important;
+}
+html[data-ag-app="unified"][data-ag-relieve] :is(.mode-nav,.btn-group,.model-toggle-group){
+ box-shadow:var(--ag-hundido)!important;
+}
+html[data-ag-app="unified"][data-ag-tema="bruma"][data-ag-relieve] body :is(.btn-primary,.rail-btn.is-active,.mode-btn.is-active,.model-toggle.is-active,.tool-btn.is-active){
+ background:var(--ag-action)!important;color:#fff!important;text-shadow:none!important;
+}
