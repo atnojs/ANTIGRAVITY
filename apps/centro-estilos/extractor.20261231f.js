@@ -2,7 +2,7 @@
  * Módulo del clonador de estilos (captura/URL + Design DNA + DeepSeek + editor + exportador + historial).
  * Integrado en apps/centro-estilos/.
  */
-import { sistema, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=20261231d';
+import { sistema, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=20261231f';
 
 const $ = id => document.getElementById(id);
 const RESERVED_IDS = new Set(['original', 'aurora', 'orbita', 'bruma', 'nacar', 'global', 'auto', 'default']);
@@ -1051,7 +1051,38 @@ function renderTokenControls() {
   }
 }
 
-function populateEditor(theme, metaText = '') {
+function isSavedCustomTheme(id) {
+  if (!id || typeof CSS === 'undefined' || typeof CSS.escape !== 'function') return false;
+  return Boolean(document.querySelector(`#galeria button.tema[data-id="${CSS.escape(id)}"][data-custom="true"]`));
+}
+
+function syncStyleInfoSummary() {
+  if (!state.theme) return;
+  const cleanId = normalizeThemeId(state.theme.id || 'tema-clonado');
+  const titleEl = $('ce-result-title');
+  if (titleEl) titleEl.textContent = `Estilo: ${state.theme.nombre || cleanId}`;
+  const pill = $('ce-style-info-meta');
+  if (pill) {
+    const schemeLabel = state.theme.esquema === 'light' ? 'Claro' : 'Oscuro';
+    const tokenCount = Object.keys(state.theme.tokens || {}).length;
+    pill.textContent = `${cleanId} · ${schemeLabel} · ${tokenCount} tokens`;
+  }
+}
+
+function syncActionButtons() {
+  const disableDraftActions = !state.theme || state.extracting || state.savingLive;
+  const saveBtn = $('ce-save-live-btn');
+  if (saveBtn) saveBtn.disabled = disableDraftActions;
+  const simBtn = $('ce-simular-btn');
+  if (simBtn) simBtn.disabled = disableDraftActions;
+  const delBtn = $('ce-delete-live-btn');
+  if (delBtn) {
+    const currentId = state.theme ? normalizeThemeId(state.theme.id || '') : '';
+    delBtn.hidden = !(state.theme && isSavedCustomTheme(currentId));
+  }
+}
+
+function populateEditor(theme, metaText = '', options = {}) {
   state.theme = JSON.parse(JSON.stringify(theme));
   state.theme.id = normalizeThemeId(state.theme.id || state.theme.nombre || 'estilo-clonado');
   state.theme.tokens = { ...state.theme.tokens };
@@ -1074,6 +1105,8 @@ function populateEditor(theme, metaText = '') {
 
   renderTokenControls();
   showAlert($('ce-save-status'), '');
+  const infoDetails = $('ce-style-info-details');
+  if (infoDetails) infoDetails.open = Boolean(options.expandInfo);
   $('ce-result-panel').hidden = false;
   refreshWcagAndPreview();
 }
@@ -1116,6 +1149,8 @@ function refreshWcagAndPreview() {
 
   $('ce-lp-name').textContent = cleanTheme.nombre;
   $('ce-lp-desc').textContent = cleanTheme.descripcion || 'Texto principal legible y equilibrado sobre la superficie del panel.';
+  syncStyleInfoSummary();
+  syncActionButtons();
 
   // Calcula contraste WCAG 2.1 y deriva Design DNA ΔE en tiempo real
   const panelRgb = extractFirstRgb(t['--ag-panel']) || extractFirstRgb(t['--ag-bg']);
@@ -1525,8 +1560,12 @@ $('ce-extract-form').addEventListener('submit', async e => {
   state.extracting = true;
   const submitBtn = $('ce-extract-btn');
   const sampleBtn = $('ce-sample-btn');
+  const saveBtn = $('ce-save-live-btn');
+  const simBtn = $('ce-simular-btn');
   submitBtn.disabled = true;
   sampleBtn.disabled = true;
+  if (saveBtn) saveBtn.disabled = true;
+  if (simBtn) simBtn.disabled = true;
   setLoading(true, 'Midiendo píxeles Design DNA e inspeccionando referencia...');
   try {
     // Si escribió una URL nueva sin pulsar "Leer CSS", la leemos primero automáticamente
@@ -1609,6 +1648,7 @@ $('ce-extract-form').addEventListener('submit', async e => {
     state.extracting = false;
     submitBtn.disabled = false;
     sampleBtn.disabled = false;
+    syncActionButtons();
     setLoading(false);
   }
 });
@@ -1636,7 +1676,10 @@ $('ce-save-live-btn').addEventListener('click', async () => {
   showAlert($('ce-save-status'), '');
   readEditorMetaIntoTheme();
   if (!ID_REGEX.test(state.theme.id) || RESERVED_IDS.has(state.theme.id)) {
+    const infoDetails = $('ce-style-info-details');
+    if (infoDetails) infoDetails.open = true;
     showAlert($('ce-save-status'), 'El ID debe empezar por letra minúscula (2-28 caracteres) y no coincidir con un ID reservado.', 'error');
+    $('ce-ed-id')?.focus();
     return;
   }
 
@@ -1670,8 +1713,20 @@ $('ce-save-live-btn').addEventListener('click', async () => {
     showAlert($('ce-save-status'), 'Error de red al guardar el estilo en el servidor.', 'error');
   } finally {
     state.savingLive = false;
-    btn.disabled = false;
+    syncActionButtons();
   }
+});
+
+$('ce-delete-live-btn')?.addEventListener('click', () => {
+  if (!state.theme) return;
+  readEditorMetaIntoTheme();
+  const id = normalizeThemeId(state.theme.id || '');
+  if (!id || !isSavedCustomTheme(id)) return;
+  window.dispatchEvent(new CustomEvent('ag-eliminar-tema-custom', { detail: { id } }));
+});
+
+window.addEventListener('ag-catalogo-actualizado', () => {
+  syncActionButtons();
 });
 
 // Exportación de archivos reales al disco (siempre sanitizados)
@@ -1738,7 +1793,7 @@ window.addEventListener('ag-cargar-tema-extractor', async ev => {
   }
   state.canvasMetrics = theme.dnaPalette ? { palette: theme.dnaPalette } : null;
   renderPaletteSwatches(state.canvasMetrics);
-  populateEditor(theme, `Editando tema guardado «${theme.nombre || theme.id}».`);
+  populateEditor(theme, `Editando tema guardado «${theme.nombre || theme.id}».`, { expandInfo: true });
   $('ce-result-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 
@@ -1768,9 +1823,8 @@ window.addEventListener('ag-eliminar-tema-custom', async ev => {
       return;
     }
     await sistema.recargar(true);
-    if (state.theme?.id === id) {
-      showAlert($('ce-save-status'), `Tema «${id}» eliminado del Centro de Estilos.`, 'ok');
-    }
+    syncActionButtons();
+    showAlert($('ce-save-status'), `Tema «${id}» eliminado del Centro de Estilos.`, 'ok');
   } catch {
     showAlert($('ce-form-error'), 'Error de conexión al intentar eliminar el tema.', 'error');
     $('ce-form-error').scrollIntoView({ behavior: 'smooth', block: 'center' });

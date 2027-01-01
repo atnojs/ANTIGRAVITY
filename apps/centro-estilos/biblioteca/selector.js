@@ -7,7 +7,7 @@ const centroBaseUrl = new URL('../', import.meta.url);
 if (app !== 'flow') {
   const skin = document.createElement('link');
   skin.rel = 'stylesheet';
-  skin.href = new URL('orbita.css?v=20261231d', import.meta.url).href;
+  skin.href = new URL('orbita.css?v=20261231f', import.meta.url).href;
   document.head.append(skin);
 }
 

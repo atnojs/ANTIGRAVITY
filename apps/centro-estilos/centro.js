@@ -1,4 +1,4 @@
-import { sistema, listo, vistaRapida, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=20261231d';
+import { sistema, listo, vistaRapida, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=20261231f';
 import { pintarAurora } from './biblioteca/cielo.js';
 
 const $ = id => document.getElementById(id);
@@ -30,21 +30,19 @@ function renderGallery(temas, mostrarFn) {
   galeria.replaceChildren();
   let anterior = null;
   for (const t of temas) {
+    const card = document.createElement('div');
+    card.className = 'tema-card';
+
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'tema';
     btn.dataset.id = t.id;
+    if (t.custom) btn.dataset.custom = 'true';
     const name = document.createElement('b');
     const sub = document.createElement('span');
     name.textContent = t.nombre;
     sub.textContent = t.detalle;
     btn.append(art(t.id), name, sub);
-    if (t.custom) {
-      const tag = document.createElement('span');
-      tag.className = 'tema-tag';
-      tag.textContent = 'Clonado';
-      btn.append(tag);
-    }
     btn.onpointerenter = e => {
       if (e.pointerType === 'mouse') {
         anterior ??= preview;
@@ -56,7 +54,28 @@ function renderGallery(temas, mostrarFn) {
       draftPreview = null;
       mostrarFn(t.id);
     };
-    galeria.append(btn);
+    card.append(btn);
+
+    if (t.custom) {
+      const foot = document.createElement('div');
+      foot.className = 'tema-card-foot';
+      const tag = document.createElement('span');
+      tag.className = 'tema-tag';
+      tag.textContent = 'Clonado';
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'tema-del-btn btn-peligro-sm';
+      delBtn.dataset.delId = t.id;
+      delBtn.setAttribute('aria-label', `Eliminar estilo ${t.nombre}`);
+      delBtn.textContent = 'Eliminar';
+      delBtn.onclick = () => {
+        window.dispatchEvent(new CustomEvent('ag-eliminar-tema-custom', { detail: { id: t.id } }));
+      };
+      foot.append(tag, delBtn);
+      card.append(foot);
+    }
+
+    galeria.append(card);
   }
   galeria.onpointerleave = () => {
     if (anterior) {
@@ -64,6 +83,7 @@ function renderGallery(temas, mostrarFn) {
       anterior = null;
     }
   };
+  window.dispatchEvent(new CustomEvent('ag-catalogo-actualizado'));
 }
 
 function renderApps(apps, temas, probarFn) {
@@ -172,7 +192,7 @@ function iniciar(initialCatalog) {
     const active = !isDraft && choice === id;
     const available = !isDraft && options.some(t => t.id === id);
 
-    for (const b of $('galeria').children) {
+    for (const b of $('galeria').querySelectorAll('button.tema')) {
       b.setAttribute('aria-pressed', String(!isDraft && b.dataset.id === id));
     }
 
@@ -517,7 +537,7 @@ async function simular(target, id, draft = null) {
       for (const link of doc.querySelectorAll('link[rel="stylesheet"]')) {
         const href = link.getAttribute('href') || '';
         if (href.includes('/apps/centro-estilos/biblioteca/base.css')) {
-          link.href = new URL('biblioteca/base.css?v=20261231d', location.href).href;
+          link.href = new URL('biblioteca/base.css?v=20261231f', location.href).href;
         }
       }
 
@@ -603,7 +623,7 @@ async function simular(target, id, draft = null) {
   if (id === 'orbita' && !flow) {
     doc.head.append(Object.assign(document.createElement('link'), {
       rel: 'stylesheet',
-      href: new URL('biblioteca/orbita.css?v=20261231d', location.href).href,
+      href: new URL('biblioteca/orbita.css?v=20261231f', location.href).href,
     }));
   }
   marco.srcdoc = '<!doctype html>' + doc.documentElement.outerHTML;
