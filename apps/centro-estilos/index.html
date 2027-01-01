@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="centro.css?v=20261231f">
   <link rel="stylesheet" href="biblioteca/base.css?v=20261231f">
   <link rel="stylesheet" href="extractor.css?v=20261231f">
+<link rel="stylesheet" href="taller.css?v=52">
 </head>
 <body>
   <header>
@@ -60,6 +61,7 @@
           <button type="button" id="aplicar" class="ag-accion" disabled>Aplicar estilo</button>
           <div id="tema-custom-actions" class="tema-custom-actions" hidden>
             <button type="button" id="btn-editar-tema-custom" class="btn-secundario">Editar en clonador</button>
+            <button type="button" id="renombrar" class="btn-secundario">Renombrar</button>
             <button type="button" id="btn-borrar-tema-custom" class="btn-peligro">Eliminar tema</button>
           </div>
           <p id="estado" data-ag-estado role="status">Cargando catálogo…</p>
@@ -91,7 +93,7 @@
             <div class="ce-inputs-grid">
               <div class="ce-field-card">
                 <span class="ce-label" id="ce-capture-label">1. Captura de pantalla (arrastrar, subir o Ctrl+V)</span>
-                <input id="ce-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="sr-only" tabindex="-1" aria-hidden="true">
+                <input id="ce-file-input" multiple type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="sr-only" tabindex="-1" aria-hidden="true">
                 <div id="ce-dropzone" class="ce-dropzone">
                   <button type="button" id="ce-pick-img-btn" class="ce-drop-trigger" aria-labelledby="ce-capture-label ce-pick-img-btn">
                     <span id="ce-drop-empty" class="ce-drop-empty">
@@ -312,7 +314,7 @@
 
   <script src="history-manager.js?v=20261231f" defer></script>
   <script src="lightbox-zoom.js?v=20261231f" defer></script>
-  <script type="module" src="centro.js?v=20261231f"></script>
-  <script type="module" src="extractor.20261231f.js"></script>
+  <script type="module" src="centro.js?v=52"></script>
+  <script type="module" src="extractor.20261231f.js?v=52"></script>
 </body>
 </html>

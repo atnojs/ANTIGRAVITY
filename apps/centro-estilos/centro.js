@@ -1,4 +1,5 @@
-import { sistema, listo, vistaRapida, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=20261231f';
+import { sistema, listo, vistaRapida, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=52';
+import { iniciarTaller, actualizarTaller, estadoVisor, restaurarVisor } from './taller.js?v=52';
 import { pintarAurora } from './biblioteca/cielo.js';
 
 const $ = id => document.getElementById(id);
@@ -15,7 +16,7 @@ const baseInfo = {
 let activeCatalog = catalog;
 let preview = 'original';
 let draftPreview = null; // { id, nombre, detalle, descripcion, esquema, css, googleFontUrl }
-let simCssSeq = 0;
+let simCssSeq = Date.now();
 
 function art(id) {
   const box = document.createElement('div');
@@ -71,7 +72,13 @@ function renderGallery(temas, mostrarFn) {
       delBtn.onclick = () => {
         window.dispatchEvent(new CustomEvent('ag-eliminar-tema-custom', { detail: { id: t.id } }));
       };
-      foot.append(tag, delBtn);
+      const rename = document.createElement('button');
+      rename.type = 'button';
+      rename.className = 'btn-secundario ce-rename';
+      rename.textContent = 'Renombrar';
+      rename.setAttribute('aria-label', 'Renombrar estilo ' + t.nombre);
+      rename.onclick = () => window.dispatchEvent(new CustomEvent('ce-renombrar', {detail:t}));
+      foot.append(tag, rename, delBtn);
       card.append(foot);
     }
 
@@ -99,6 +106,7 @@ function renderApps(apps, temas, probarFn) {
 
     const row = document.createElement('article');
     row.className = 'ag-panel';
+    row.dataset.app = app.id;
     const head = document.createElement('div');
     head.className = 'fila';
     const title = document.createElement('strong');
@@ -122,7 +130,7 @@ function renderApps(apps, temas, probarFn) {
     const probarApp = id => probarFn(app, row, select, id);
     vistaRapida(select, id => probarApp(
       id === 'auto'
-        ? select.options[0].textContent.split(' · ').map(n => temas.find(t => t.nombre === n)?.id).pop()
+        ? sistema.config(app.id).global
         : id
     ));
 
@@ -184,6 +192,14 @@ function iniciar(initialCatalog) {
 
   function mostrar(id) {
     preview = id;
+    if ($('tema-actual')) {
+      const current = $('tema-actual');
+      current.querySelector('[data-draft]')?.remove();
+      if(draftPreview?.id===id){
+        const draft=new Option(draftPreview.nombre+' (borrador)','__draft');
+        draft.dataset.draft='1';current.add(draft);current.value='__draft';
+      }else current.value=id;
+    }
     const target = destino.value;
     const isDraft = draftPreview && draftPreview.id === id;
     const themeObj = isDraft ? draftPreview : activeCatalog.temas.find(t => t.id === id);
@@ -243,10 +259,11 @@ function iniciar(initialCatalog) {
       } else {
         select.value = choice;
       }
-      for (const check of row.querySelectorAll('input')) {
+      for (const check of row.querySelectorAll('.checks input')) {
         check.checked = options.some(t => t.id === check.value);
       }
     });
+    actualizarTaller(activeCatalog);
     if (draftPreview) {
       mostrar(draftPreview.id);
     } else {
@@ -261,6 +278,14 @@ function iniciar(initialCatalog) {
     actualizar();
   }
 
+  iniciarTaller(() => activeCatalog, () => preview);
+  window.addEventListener('ce-repintar',()=>mostrar(preview));
+  $('tema-actual').onchange=()=>{
+    if($('tema-actual').value!=='__draft'){
+      draftPreview=null;
+      mostrar($('tema-actual').value);
+    }
+  };
   renderGallery(activeCatalog.temas, mostrar);
   renderApps(activeCatalog.apps, activeCatalog.temas, probar);
 
@@ -289,6 +314,7 @@ function iniciar(initialCatalog) {
   window.addEventListener('ag-temas-actualizados', ev => {
     if (ev.detail?.catalog) {
       draftPreview = null;
+      simCssSeq=Date.now();
       reconstruir(ev.detail.catalog);
     }
   });
@@ -317,15 +343,25 @@ const plantillas = new Map();
 
 function ajustar() {
   const { clientWidth: w, clientHeight: h } = marco.parentElement;
-  const escala = Math.min(1, w / (w < 480 ? 530 : marco.dataset.plantilla === 'flow' ? 1440 : 1080));
-  marco.style.width = w / escala + 'px';
+  const device = Number($('dispositivo')?.value);
+  const width = device || Math.max(w, w < 480 ? 530 : marco.dataset.plantilla === 'flow' ? 1440 : 1080);
+  const escala = Math.min(1, w / width);
+  marco.style.width = width + 'px';
+  marco.style.left = (w-width*escala)/2+'px';
   marco.style.height = h / escala + 'px';
   marco.style.transform = 'scale(' + escala + ')';
+  const otro=$('antes');
+  if(otro)otro.style.cssText=marco.style.cssText;
 }
+window.addEventListener('ce-ajustar',ajustar);
 new ResizeObserver(ajustar).observe(marco.parentElement);
 
-async function simular(target, id, draft = null) {
-  const serie = ++peticion;
+async function simular(target, id, draft = null, marco = $('muestra')) {
+  const principal = marco.id === 'muestra';
+  const serie = principal ? ++peticion : peticion;
+  if (principal && $('comparar')?.checked && !marco.parentElement.classList.contains('flotante')) {
+    simular(target, $('tema-base').value, null, $('antes'));
+  }
   const centro = target === 'centro', flow = target === 'flow';
   marco.dataset.plantilla = target;
   ajustar();
@@ -575,7 +611,7 @@ async function simular(target, id, draft = null) {
     doc.head.append(Object.assign(document.createElement('link'), {
       id: 'ag-temas-dinamicos-css',
       rel: 'stylesheet',
-      href: new URL(`temas.php?action=css&v=${Date.now()}-${++simCssSeq}`, location.href).href,
+      href: new URL(`temas.php?action=css&v=${simCssSeq}`, location.href).href,
     }));
   }
   const safeDraftCss = sanitizeCssText(draft?.css || '');
@@ -604,10 +640,12 @@ async function simular(target, id, draft = null) {
   }
 
   doc.head.append(Object.assign(document.createElement('style'), {
-    textContent: 'html{overflow:auto} body{pointer-events:none} *{animation:none!important}',
+    textContent: 'html{overflow:auto} body{pointer-events:none} input[data-prueba]{pointer-events:auto} *{animation:none!important}',
   }));
 
+  const saved = principal ? estadoVisor(marco, target) : null;
   marco.onload = () => {
+    if (principal && serie === peticion) restaurarVisor(marco, target, saved);
     if (serie === peticion && id === 'aurora') {
       if (flow || ['descargas', 'conversor', 'mando', 'unified', 'trickvault'].includes(target)) {
         pintarAurora(marco.contentDocument.querySelector('#aurora-bg .aurora'));
@@ -620,12 +658,18 @@ async function simular(target, id, draft = null) {
     }
   };
   doc.body.setAttribute('inert', '');
+  if (principal && app.id === 'piloto') {
+    doc.body.removeAttribute('inert');
+    doc.querySelectorAll('input:not([type=password])').forEach(el => {el.dataset.prueba='';el.disabled=false});
+    doc.querySelectorAll('a,button,select').forEach(el=>el.inert=true);
+  }
   if (id === 'orbita' && !flow) {
     doc.head.append(Object.assign(document.createElement('link'), {
       rel: 'stylesheet',
       href: new URL('biblioteca/orbita.css?v=20261231f', location.href).href,
     }));
   }
+  if (serie !== peticion) return;
   marco.srcdoc = '<!doctype html>' + doc.documentElement.outerHTML;
 }
 

@@ -33,20 +33,67 @@ function ce_load_temas_unlocked(): array
     if (!is_file($file)) {
         return [];
     }
-    $raw = file_get_contents($file);
-    if ($raw === false || $raw === '') {
-        return [];
-    }
-    $data = json_decode($raw, true);
-    return is_array($data) ? $data : [];
+    return ce_read_archive('temas');
 }
 
 function ce_save_temas_unlocked(array $temas): void
 {
-    $json = json_encode(array_values($temas), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
-    if ($json === false || file_put_contents(ce_temas_file(), $json, LOCK_EX) === false) {
-        ce_respond(500, ['success' => false, 'error' => 'No se pudieron guardar los temas en el servidor.']);
+    ce_replace_file(ce_temas_file(), array_values($temas));
+}
+
+function ce_read_archive(string $name): array
+{
+    $path = ce_ensure_store_dir() . '/' . $name . '.json';
+    if (!is_file($path)) return [];
+    $data = json_decode((string)file_get_contents($path), true);
+    if (!is_array($data)) ce_respond(500, ['success'=>false,'error'=>'Copia ilegible. Se ha conservado el archivo.']);
+    return $data;
+}
+
+function ce_replace_file(string $file, array $data): void
+{
+    $text = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $temp = $file . '.tmp.json';
+    if (file_put_contents($temp, $text, LOCK_EX) !== strlen($text) || !rename($temp, $file)) {
+        ce_respond(500, ['success'=>false,'error'=>'No se ha podido guardar la copia.']);
     }
+}
+
+function ce_archive_theme(array $theme): void
+{
+    $all = ce_read_archive('versiones');
+    array_unshift($all, ['key'=>bin2hex(random_bytes(12)), 'fecha'=>gmdate('c'), 'tema'=>$theme]);
+    ce_replace_file(ce_ensure_store_dir().'/versiones.json', array_slice($all,0,60));
+}
+
+function ce_check_theme_name(array $themes, array $theme): void
+{
+    $name = trim($theme['nombre']);
+    if ($name === '' || in_array(strtolower($name), ['original','aurora','órbita','Órbita','orbita','bruma','nácar','nacar'], true))
+        ce_respond(400,['success'=>false,'error'=>'Elige otro nombre para el estilo.']);
+    foreach ($themes as $other) {
+        if ($other['id'] !== $theme['id'] && strcasecmp($other['nombre'], $name) === 0)
+            ce_respond(409,['success'=>false,'error'=>'Ya hay un estilo con ese nombre.']);
+    }
+}
+
+function ce_preferences(array $raw): array
+{
+    $invalid = static function (): never {ce_respond(400, ['success'=>false,'error'=>'Preferencias no válidas.']);};
+    $id = static function ($s) use ($invalid): string {
+        if (!is_string($s) || !preg_match('/^[a-z0-9_-]{1,80}$/D',$s)) $invalid();
+        return $s;
+    };
+    $ids = static function ($v) use ($id,$invalid): array {
+        if (!is_array($v) || !array_is_list($v) || count($v)>500) $invalid();
+        return array_map($id,$v);
+    };
+    if (($raw['version']??0)!==1 || !is_array($raw['apps']??null) || !$raw['apps'] || count($raw['apps'])>500) $invalid();
+    $apps=[];
+    foreach ($raw['apps'] as $key=>$v) {
+        $apps[$id((string)$key)]=['tema'=>$id($v['tema']??null),'off'=>$ids($v['off']??null)];
+    }
+    return ['version'=>1,'apps'=>$apps,'global'=>$id($raw['global']??null),'favoritos'=>$ids($raw['favoritos']??[])];
 }
 
 ce_install_json_error_handlers();
@@ -124,15 +171,57 @@ if (!flock($lock, LOCK_EX)) {
 }
 $temas = ce_load_temas_unlocked();
 
+if ($action === 'push') {
+    $prefs=ce_preferences((array)($body['prefs']??[]));
+    ce_replace_file(ce_ensure_store_dir().'/preferencias.json',$prefs);
+    ce_respond(200,['success'=>true]);
+}
+if ($action === 'pull') {
+    $prefs=ce_read_archive('preferencias');
+    if (!$prefs) ce_respond(404,['success'=>false,'error'=>'Aún no existe una copia compartida.']);
+    ce_respond(200,['success'=>true,'prefs'=>$prefs]);
+}
+if ($action === 'versions') {
+    $versions=array_map(static fn($v)=>['key'=>$v['key'],'fecha'=>$v['fecha'],'nombre'=>$v['tema']['nombre']],ce_read_archive('versiones'));
+    ce_respond(200,['success'=>true,'versions'=>$versions]);
+}
+if ($action === 'rename') {
+    foreach ($temas as $i=>$t) {
+        if ($t['id']!==($body['id']??'')) continue;
+        if ($t['nombre']!==($body['previo']??'')) ce_respond(409,['success'=>false,'error'=>'El estilo cambió. Actualiza la página.']);
+        $next=$t;
+        $next['nombre']=ce_clean_text(ce_scalar_string($body['nombre']??''),40);
+        ce_check_theme_name($temas,$next);
+        $next['updatedAt']=gmdate('c');
+        $next['skillMarkdown']=ce_build_skill_markdown($next);
+        ce_archive_theme($t);
+        $temas[$i]=$next;
+        ce_save_temas_unlocked($temas);
+        ce_respond(200,['success'=>true,'nombre'=>$next['nombre']]);
+    }
+    ce_respond(404,['success'=>false,'error'=>'Estilo no encontrado.']);
+}
+if ($action === 'restore') {
+    $found=null;
+    foreach (ce_read_archive('versiones') as $v) {
+        if ($v['key']===($body['key']??null)) { $found=$v['tema']; break; }
+    }
+    if (!$found) ce_respond(404,['success'=>false,'error'=>'Versión no disponible.']);
+    $body=['tema'=>$found];
+    $action='save';
+}
+
 if ($action === 'save') {
     $candidate = is_array($body['tema'] ?? null) ? $body['tema'] : $body;
     $tema = ce_sanitize_theme_payload($candidate);
 
+    ce_check_theme_name($temas,$tema);
+    $existing = array_search($tema['id'],array_column($temas,'id'),true);
+    if ($existing!==false) ce_archive_theme($temas[$existing]);
+    elseif (count($temas)>=40) ce_respond(409,['success'=>false,'error'=>'Hay 40 temas. Elimina uno antes de añadir otro.']);
     $temas = array_values(array_filter($temas, static fn(array $item): bool => ($item['id'] ?? '') !== $tema['id']));
     array_unshift($temas, $tema);
-    if (count($temas) > 40) {
-        $temas = array_slice($temas, 0, 40);
-    }
+
 
     ce_save_temas_unlocked($temas);
     flock($lock, LOCK_UN);
@@ -158,6 +247,7 @@ if ($action === 'delete') {
     $deleted = false;
     foreach ($temas as $item) {
         if (($item['id'] ?? '') === $id) {
+            ce_archive_theme($item);
             $deleted = true;
             continue;
         }

@@ -590,9 +590,9 @@ function ce_sanitize_theme_payload(array $raw, bool $allowAutoId = false): array
     ];
 
     $ex = is_array($raw['extras'] ?? null) ? $raw['extras'] : [];
-    $allowedPanelProps = ['backdrop-filter', '-webkit-backdrop-filter', 'background', 'border', 'border-color', 'box-shadow', 'outline'];
-    $allowedCardProps = ['background', 'border', 'box-shadow', 'backdrop-filter', '-webkit-backdrop-filter', 'transition', 'transform'];
-    $allowedActionProps = ['background', 'color', 'border', 'box-shadow', 'text-shadow', 'border-radius'];
+    $allowedPanelProps = ['backdrop-filter', '-webkit-backdrop-filter', 'background', 'border-color', 'box-shadow', 'outline'];
+    $allowedCardProps = ['background', 'border-color', 'box-shadow', 'backdrop-filter', '-webkit-backdrop-filter'];
+    $allowedActionProps = ['background', 'color', 'border-color', 'box-shadow', 'text-shadow', 'border-radius'];
     $allowedThumbProps = ['background', 'background-image', 'box-shadow', 'border', 'border-radius', 'transform', 'opacity', 'width', 'height', 'top', 'left', 'right', 'bottom', 'aspect-ratio'];
 
     $extras = [

@@ -2,7 +2,7 @@
  * Módulo del clonador de estilos (captura/URL + Design DNA + DeepSeek + editor + exportador + historial).
  * Integrado en apps/centro-estilos/.
  */
-import { sistema, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=20261231f';
+import { sistema, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=52';
 
 const $ = id => document.getElementById(id);
 const RESERVED_IDS = new Set(['original', 'aurora', 'orbita', 'bruma', 'nacar', 'global', 'auto', 'default']);
@@ -20,9 +20,9 @@ const SVG_ALLOWED_ATTRS = new Set([
   'stop-opacity', 'gradientunits', 'gradienttransform', 'preserveaspectratio',
   'aria-hidden', 'focusable',
 ]);
-const ALLOWED_PANEL_PROPS = new Set(['backdrop-filter', '-webkit-backdrop-filter', 'background', 'border', 'border-color', 'box-shadow', 'outline']);
-const ALLOWED_HOVER_PROPS = new Set(['background', 'border', 'box-shadow', 'backdrop-filter', '-webkit-backdrop-filter', 'transition', 'transform']);
-const ALLOWED_ACTION_PROPS = new Set(['background', 'color', 'border', 'box-shadow', 'text-shadow', 'border-radius']);
+const ALLOWED_PANEL_PROPS = new Set(['backdrop-filter', '-webkit-backdrop-filter', 'background', 'border-color', 'box-shadow', 'outline']);
+const ALLOWED_HOVER_PROPS = new Set(['background', 'border-color', 'box-shadow', 'backdrop-filter', '-webkit-backdrop-filter']);
+const ALLOWED_ACTION_PROPS = new Set(['background', 'color', 'border-color', 'box-shadow', 'text-shadow', 'border-radius']);
 const ALLOWED_THUMB_PROPS = new Set(['background', 'background-image', 'box-shadow', 'border', 'border-radius', 'transform', 'opacity', 'width', 'height', 'top', 'left', 'right', 'bottom', 'aspect-ratio']);
 
 const TOKEN_DEFAULTS = {
@@ -1083,6 +1083,7 @@ function syncActionButtons() {
 }
 
 function populateEditor(theme, metaText = '', options = {}) {
+  $('ce-deshacer').hidden=true; $('ce-consejo').textContent='';
   state.theme = JSON.parse(JSON.stringify(theme));
   state.theme.id = normalizeThemeId(state.theme.id || state.theme.nombre || 'estilo-clonado');
   state.theme.tokens = { ...state.theme.tokens };
@@ -1164,7 +1165,7 @@ function refreshWcagAndPreview() {
   const rBtn = contrastRatio(actionInkRgb, actionRgb);
   const dnaDrift = computeTokenDeltaE(state.canvasMetrics?.palette || state.theme.dnaPalette, t);
 
-  const wcagOk = (rText === null || rText >= 4.5) && (rMuted === null || rMuted >= 4.5) && (rBtn === null || rBtn >= 4.5);
+  const wcagOk = [rText,rMuted,rBtn].every(n=>n!==null && n>=4.5);
   const parts = [];
   if (rText !== null) parts.push(`Texto ${rText.toFixed(1).replace('.', ',')}:1`);
   if (rMuted !== null) parts.push(`Secundario ${rMuted.toFixed(1).replace('.', ',')}:1`);
@@ -1173,7 +1174,7 @@ function refreshWcagAndPreview() {
 
   const badge = $('ce-wcag-badge');
   badge.classList.toggle('is-warn', !wcagOk);
-  badge.textContent = (wcagOk ? 'WCAG AA correcto · ' : 'Revisar contraste (< 4,5:1) · ') + (parts.join(' · ') || 'Tokens listos');
+  badge.textContent = (wcagOk ? 'Muestras ≥ 4,5:1 · ' : 'Contraste bajo o sin medir · ') + (parts.join(' · ') || 'Tokens listos');
 
   const existingFont = document.getElementById('ce-preview-gfont');
   if (e.googleFontUrl) {
@@ -1383,7 +1384,7 @@ $('ce-auth-form').addEventListener('submit', async e => {
 // Dropzone accesible + pegado Ctrl+V + input archivo
 $('ce-pick-img-btn').addEventListener('click', () => $('ce-file-input').click());
 $('ce-file-input').addEventListener('change', e => {
-  if (e.target.files?.[0]) loadImageFile(e.target.files[0]);
+  if (e.target.files?.[0]) referencias(e.target.files);
 });
 $('ce-clear-img-btn').addEventListener('click', clearImage);
 $('ce-zoom-img-btn').addEventListener('click', () => openLightbox($('ce-preview-img').src, state.imageFileName || 'Captura subida'));
@@ -1394,7 +1395,7 @@ dz.addEventListener('dragleave', () => dz.classList.remove('is-dragover'));
 dz.addEventListener('drop', e => {
   e.preventDefault();
   dz.classList.remove('is-dragover');
-  if (e.dataTransfer?.files?.[0]) loadImageFile(e.dataTransfer.files[0]);
+  if (e.dataTransfer?.files?.[0]) referencias(e.dataTransfer.files);
 });
 
 document.addEventListener('paste', e => {
@@ -1605,7 +1606,7 @@ $('ce-extract-form').addEventListener('submit', async e => {
         canvasMetrics: state.canvasMetrics || undefined,
         urlData: state.urlData || undefined,
         targetName: $('ce-target-name').value.trim(),
-        hints: $('ce-hints-input').value.trim(),
+        hints: directrices(),
       }),
     }, 60000);
 
@@ -1621,6 +1622,16 @@ $('ce-extract-form').addEventListener('submit', async e => {
 
     const theme = res.json.theme;
     if (state.canvasMetrics?.palette) theme.dnaPalette = state.canvasMetrics.palette;
+    const flags=[...document.querySelectorAll('#ce-componentes input')].map(el=>el.checked);
+    const ex=theme.extras ||= {}, tokens=theme.tokens ||= {};
+    if(!flags[0]){
+      const oscuro=theme.esquema==='dark';
+      Object.assign(tokens,{'--ag-bg':oscuro?'#151a22':'#f3f5f8','--ag-panel':oscuro?'#222936':'#ffffff','--ag-ink':oscuro?'#ffffff':'#17202a','--ag-muted':oscuro?'#dce4ef':'#374557','--ag-accent':oscuro?'#a9caff':'#244c91','--ag-action':'#244c91','--ag-action-ink':'#ffffff','--ag-line':oscuro?'#778898':'#bbc4cf'});
+    }
+    if(!flags[1]){ex.fontFamily='system-ui';ex.googleFontUrl='';}
+    if(!flags[2]){tokens['--ag-shadow']='none';tokens['--ag-radio']='10px';}
+    if(!flags[0]||!flags[2])for(const k of ['panelCss','cardCss','hoverCss','actionCss','thumbBaseCss','thumbBeforeCss','thumbAfterCss'])ex[k]='';
+    if(!flags[3])ex.bgDecorSvg='';
     populateEditor(theme, `Extraído con ${res.json.model || 'DeepSeek'} (${res.json.backend || 'mixto'}).`);
 
     // Guarda entrada en el historial persistente del servidor avisando si falla
@@ -1683,6 +1694,8 @@ $('ce-save-live-btn').addEventListener('click', async () => {
     return;
   }
 
+  if ($('ce-wcag-badge').classList.contains('is-warn') && !confirm('Hay contrastes bajos o sin medir. ¿Guardar de todos modos?')) return;
+  if ([...document.querySelectorAll('#galeria .tema')].some(b=>b.dataset.id===state.theme.id) && !confirm('¿Guardar una nueva versión de este estilo?')) return;
   state.savingLive = true;
   const btn = $('ce-save-live-btn');
   btn.disabled = true;
@@ -1832,3 +1845,72 @@ window.addEventListener('ag-eliminar-tema-custom', async ev => {
 });
 
 await syncAuthState();
+// Referencias múltiples sin aumentar el número de solicitudes al motor.
+$('ce-form-error').insertAdjacentHTML('beforebegin',`
+  <details class="ce-opciones"><summary>Fidelidad y elementos de la referencia</summary>
+  <p>Selecciona hasta cuatro imágenes a la vez. Se combinan en una única referencia.</p>
+  <label>Interpretación <select id="ce-fidelidad"><option>Máxima fidelidad</option><option>Aproximada</option><option>Libre</option></select></label>
+  <div id="ce-componentes">
+    <label><input type="checkbox" checked value="colores y degradados"> Colores y degradados</label>
+    <label><input type="checkbox" checked value="tipografía"> Tipografía</label>
+    <label><input type="checkbox" checked value="sombras y bordes"> Sombras y bordes</label>
+    <label><input type="checkbox" checked value="decoración de fondo"> Decoración de fondo</label>
+  </div></details>`);
+$('ce-pick-img-btn').title='Seleccionar hasta cuatro capturas';
+$('ce-style-info-details').insertAdjacentHTML('beforebegin',`
+  <div class="ce-linea"><button type="button" id="ce-duplicar">Duplicar estilo</button>
+  <button type="button" id="ce-corregir">Corregir contraste</button><button type="button" id="ce-deshacer" hidden>Deshacer corrección</button></div>
+  <p class="ce-ayuda" id="ce-consejo" role="status"></p>`);
+function directrices(){
+  const parts=[...document.querySelectorAll('#ce-componentes input:checked')].map(e=>e.value);
+  return [$('ce-fidelidad').value+'. Copiar únicamente '+(parts.join(', ')||'una paleta neutra')+'. Sin alterar tamaños ni distribución.', $('ce-hints-input').value.trim()].join(' ');
+}
+let carga=0;
+async function referencias(files){
+  const n=++carga;
+  const items=Array.from(files);
+  if(items.length===1)return loadImageFile(items[0]);
+  if(items.length>4||!items.length||items.some(f=>!/^image\/(png|jpeg|webp|gif)$/.test(f.type)||f.size>12*1024*1024))
+    return showAlert($('ce-form-error'),'Selecciona de una a cuatro imágenes válidas de hasta 12 MB cada una.');
+  const canvas=document.createElement('canvas'), ctx=canvas.getContext('2d');
+  canvas.width=1600;canvas.height=items.length===2?800:1600;
+  ctx.fillStyle='#eeeeee';ctx.fillRect(0,0,canvas.width,canvas.height);
+  try{
+    for(const [i,file] of items.entries()){
+      const bmp=await createImageBitmap(file);
+      const scale=800/Math.max(bmp.width,bmp.height);
+      const w=bmp.width*scale,h=bmp.height*scale;
+      ctx.drawImage(bmp,(i%2)*800+(800-w)/2,Math.floor(i/2)*800+(800-h)/2,w,h);
+      bmp.close();
+    }
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92));
+    if(n===carga&&blob)loadImageFile(new File([blob],items.length+' referencias.jpg',{type:blob.type}));
+  }catch{showAlert($('ce-form-error'),'No se pudo leer alguna de las capturas.');}
+}
+let copiaContraste;
+$('ce-duplicar').onclick=()=>{
+  if(!state.theme)return;
+  readEditorMetaIntoTheme();
+  const t=structuredClone(state.theme);
+  t.id='copia-'+Date.now().toString(36);
+  t.nombre=(t.nombre||'Estilo').slice(0,31)+' · Copia';
+  populateEditor(t,'Copia independiente sin guardar.',{expandInfo:true});
+};
+$('ce-corregir').onclick=()=>{
+  if(!state.theme)return;
+  readEditorMetaIntoTheme();
+  const original=structuredClone(state.theme);
+  const t=state.theme.tokens;
+  let cambios=0;
+  for(const [key,fondo] of [['--ag-ink','--ag-panel'],['--ag-muted','--ag-panel'],['--ag-action-ink','--ag-action']]){
+    const bg=extractFirstRgb(t[fondo]),fg=extractFirstRgb(t[key]);
+    if(!bg||!fg||contrastRatio(fg,bg)>=4.5)continue;
+    t[key]=contrastRatio([0,0,0],bg)>contrastRatio([255,255,255],bg)?'#000000':'#ffffff';
+    cambios++;
+  }
+  if(cambios){
+    renderTokenControls();refreshWcagAndPreview();copiaContraste=original;$('ce-deshacer').hidden=false;
+  }
+  $('ce-consejo').textContent=cambios+' colores ajustados. Comprueba los degradados, transparencias e imágenes en el comparador.';
+};
+$('ce-deshacer').onclick=()=>{if(copiaContraste)populateEditor(copiaContraste,'Corrección deshecha.',{expandInfo:true});};

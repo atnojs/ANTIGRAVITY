@@ -22,10 +22,11 @@ function read(key) {
   catch { temporary = true; return null; }
 }
 
+let batching = false;
 function save(key, value) {
   try { localStorage.setItem(prefix + key, value); memory.delete(key); }
   catch { memory.set(key, value); temporary = true; }
-  refresh();
+  if (!batching) refresh();
 }
 
 function select(label, values, selected, onchange) {
@@ -201,18 +202,21 @@ function refresh() {
   window.dispatchEvent(new CustomEvent('ag-estilo', { detail: { current, temporary } }));
 }
 
+let lastCustom = [];
 async function fetchCustomThemes() {
   try {
     const url = new URL(`temas.php?action=list&_=${Date.now()}`, centroBaseUrl).href;
     const res = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
-    if (!res.ok) return [];
+    if (!res.ok) throw Error('Catálogo no disponible');
     const payload = await res.json();
-    if (!payload?.success || !Array.isArray(payload.temas)) return [];
-    return payload.temas.filter(t =>
+    if (!payload?.success || !Array.isArray(payload.temas)) throw Error('Catálogo incompleto');
+    delete root.dataset.catalogoIncompleto;
+    return lastCustom = payload.temas.filter(t =>
       t && typeof t.id === 'string' && /^[a-z][a-z0-9-]{1,27}$/.test(t.id) && typeof t.nombre === 'string'
     );
   } catch {
-    return [];
+    root.dataset.catalogoIncompleto = 'true';
+    return lastCustom;
   }
 }
 
@@ -238,6 +242,10 @@ export const sistema = {
     pintar(id ?? config(app).current);
   },
   config,
+  lote(fn) {
+    batching = true;
+    try { fn(); } finally { batching = false; refresh(); }
+  },
   get temporal() { return temporary; },
   get baseUrl() { return centroBaseUrl.href; },
   elegir(id, value) {
