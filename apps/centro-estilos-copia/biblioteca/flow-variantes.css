@@ -1,0 +1,9 @@
+[data-ag-tema] :is(.prompt-dock,.rail,.topbar){background:var(--ag-panel);color:var(--ag-ink)}
+html[data-ag-tema] :is(#composerSub,.empty p,legend,.section-eyebrow,#btnAccess,.jump a,.rail-kicker,#refsLegendText){color:var(--ag-ink)!important;text-shadow:none;-webkit-text-fill-color:currentColor}
+html[data-ag-tema] :is(.jump,#nb3RatioTrigger,#btnAccess,.rail-footer){background:var(--ag-panel)!important;color:var(--ag-ink)!important}
+html[data-ag-tema] :is(#nb3RatioTrigger,.jump) *{color:var(--ag-ink)!important}
+@media(max-width:540px){
+ :is([data-ag-app="flow-atelier"],[data-ag-app="flow-lumen"]) .topbar .brand-mark{display:none}
+ :is([data-ag-app="flow-atelier"],[data-ag-app="flow-lumen"]) .topbar .brand-copy *{font-size:12px!important;letter-spacing:0}
+ :is([data-ag-app="flow-atelier"],[data-ag-app="flow-lumen"]) .topbar #workerStatus{max-width:80px;overflow:hidden}
+}
