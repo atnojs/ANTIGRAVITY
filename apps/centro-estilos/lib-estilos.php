@@ -596,6 +596,7 @@ function ce_sanitize_theme_payload(array $raw, bool $allowAutoId = false): array
     $allowedThumbProps = ['background', 'background-image', 'box-shadow', 'border', 'border-radius', 'transform', 'opacity', 'width', 'height', 'top', 'left', 'right', 'bottom', 'aspect-ratio'];
 
     $extras = [
+        'baseVisual' => in_array($ex['baseVisual'] ?? null,['original','aurora','orbita','bruma','nacar'],true)?$ex['baseVisual']:'',
         'volumen' => in_array($ex['volumen'] ?? null,[1,2],true) ? $ex['volumen'] : 0,
         'saliente' => ce_sanitize_css_value(ce_scalar_string($ex['saliente'] ?? ''),'none'),
         'hundido' => ce_sanitize_css_value(ce_scalar_string($ex['hundido'] ?? ''),'none'),
@@ -634,7 +635,7 @@ function ce_sanitize_theme_payload(array $raw, bool $allowAutoId = false): array
         'updatedAt' => date(DATE_ATOM),
     ];
 
-    $theme = ce_wcag_adjust_theme($theme);
+    if (empty($extras['baseVisual'])) $theme = ce_wcag_adjust_theme($theme);
     if ($theme['skillMarkdown'] === '') {
         $theme['skillMarkdown'] = ce_build_skill_markdown($theme);
     }
@@ -683,18 +684,24 @@ function ce_compile_theme_css(array $theme, bool $includeThumb = true): string
 CSS;
         $lines[] = str_replace(['@S','@H','@W'], [$sel,$titles[$pair],($ex['pesoTitulo'] ?? 700) === 600 ? '600':'700'], $rules);
     }
+    if (!empty($ex['baseVisual'])) {
+        $sel = '[data-ag-relieve="' . $id . '"]';
+        if (empty($ex['volumen'])) return '';
+        $lines = [$sel . '{--ag-shadow:' . $t['--ag-shadow'] . ';}'];
+    }
     if (!empty($ex['volumen'])) {
         $lines[] = $sel . '{--ag-saliente:' . $ex['saliente'] . ';--ag-hundido:' . $ex['hundido'] . ';}';
         $surface = <<<'CSS'
-html@S body :is(.ag-panel,.ag-tarjeta,.panel,.topbar,.card,.mt-placa){box-shadow:var(--ag-shadow)!important}
-html@S body :is(button,.ag-accion,.ag-boton,.mt-accion,.mode-switch,.estilo-trigger,.pc){box-shadow:var(--ag-saliente)!important}
-html@S body :is(button,.ag-accion,.ag-boton):hover:not(:disabled){box-shadow:var(--ag-shadow)!important}
-html@S body :is(textarea,select,input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden],[type=color]),.ag-campo,.empty,.mode-switch,.mt-orbita),html@S body :is(button,.ag-accion,.ag-boton):is(:active,.is-active,[aria-pressed=true],[aria-selected=true]):not(:disabled){box-shadow:var(--ag-hundido)!important}
-html@S body :is(button:disabled,[aria-disabled=true]){box-shadow:none!important}
-html@S body :is(button,input,textarea,select):focus-visible{outline:2px solid var(--ag-accent)!important;outline-offset:3px}
+html@S@S@S@S body :is(.ag-panel,.ag-tarjeta,.panel,.topbar,.card,.mt-placa){box-shadow:var(--ag-shadow)!important}
+html@S@S@S@S body :is(button,.ag-accion,.ag-boton,.mt-accion,.mode-switch,.estilo-trigger,.pc){box-shadow:var(--ag-saliente)!important}
+html@S@S@S@S body :is(button,.ag-accion,.ag-boton):hover:not(:disabled){box-shadow:var(--ag-shadow)!important}
+html@S@S@S@S body :is(textarea,select,input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden],[type=color]),.ag-campo,.empty,.mode-switch,.mt-orbita),html@S@S@S@S body :is(button,.ag-accion,.ag-boton):is(:active,.is-active,[aria-pressed=true],[aria-selected=true]):not(:disabled){box-shadow:var(--ag-hundido)!important}
+html@S@S@S@S body :is(button:disabled,[aria-disabled=true]){box-shadow:none!important}
+html@S@S@S@S body :is(button,input,textarea,select):focus-visible{outline:2px solid var(--ag-accent)!important;outline-offset:3px}
 CSS;
         $lines[] = str_replace('@S', $sel, $surface);
     }
+    if (!empty($ex['baseVisual'])) return implode("\n",$lines)."\n";
     if (!empty($ex['panelCss'])) {
         $lines[] = $sel . ' :is(.ag-panel,.ag-tarjeta,.vista,article.ag-panel){' . $ex['panelCss'] . ';}';
     }

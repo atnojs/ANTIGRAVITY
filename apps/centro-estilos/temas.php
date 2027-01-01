@@ -66,6 +66,32 @@ function ce_archive_theme(array $theme): void
     ce_replace_file(ce_ensure_store_dir().'/versiones.json', array_slice($all,0,60));
 }
 
+// Asignar identidad dentro del bloqueo de escritura, incluso con dos pestañas abiertas.
+function ce_independent_theme(array $theme, array $themes): array
+{
+    $ids = array_column($themes,'id');
+    $names = array_map('strtolower',array_column($themes,'nombre'));
+    if (!in_array($theme['id'],$ids,true) && !in_array(strtolower($theme['nombre']),$names,true)) return $theme;
+    [$slug,$label] = match ($theme['extras']['volumen'] ?? 0) {
+        1 => ['color3d','3D con mis colores'],
+        2 => ['porcelana3d','Porcelana 3D'],
+        default => ['copia','Copia']
+    };
+    $base = preg_replace('/-(color3d|porcelana3d|copia)(-[0-9]+)?$/D','',$theme['id']);
+    $name = preg_replace('/ · (3D con mis colores|Porcelana 3D|Copia)( [0-9]+)?$/uD','',$theme['nombre']);
+    for ($i=1; ; $i++) {
+        $tail = '-'.$slug.($i===1?'':'-'.$i);
+        $suffix = ' · '.$label.($i===1?'':' '.$i);
+        $id = rtrim(substr($base,0,28-strlen($tail)),'-').$tail;
+        $title = rtrim(ce_utf8_substr($name,40-strlen($suffix))).$suffix;
+        if (!in_array($id,$ids,true) && !in_array(strtolower($title),$names,true)) break;
+    }
+    $theme['id']=$id;
+    $theme['nombre']=$title;
+    $theme['skillMarkdown']=ce_build_skill_markdown($theme);
+    return $theme;
+}
+
 function ce_check_theme_name(array $themes, array $theme): void
 {
     $name = trim($theme['nombre']);
@@ -182,7 +208,7 @@ if ($action === 'pull') {
     ce_respond(200,['success'=>true,'prefs'=>$prefs]);
 }
 if ($action === 'versions') {
-    $versions=array_map(static fn($v)=>['key'=>$v['key'],'fecha'=>$v['fecha'],'nombre'=>$v['tema']['nombre']],ce_read_archive('versiones'));
+    $versions=array_map(static fn($v)=>['key'=>$v['key'],'fecha'=>$v['fecha'],'nombre'=>$v['tema']['nombre'],'volumen'=>$v['tema']['extras']['volumen']??0],ce_read_archive('versiones'));
     ce_respond(200,['success'=>true,'versions'=>$versions]);
 }
 if ($action === 'rename') {
@@ -201,20 +227,24 @@ if ($action === 'rename') {
     }
     ce_respond(404,['success'=>false,'error'=>'Estilo no encontrado.']);
 }
-if ($action === 'restore') {
+$restoreOriginal = $action === 'restore';
+if ($restoreOriginal || $action === 'recover') {
     $found=null;
     foreach (ce_read_archive('versiones') as $v) {
         if ($v['key']===($body['key']??null)) { $found=$v['tema']; break; }
     }
     if (!$found) ce_respond(404,['success'=>false,'error'=>'Versión no disponible.']);
     $body=['tema'=>$found];
-    $action='save';
+    $action=$restoreOriginal?'update':'create';
 }
 
-if ($action === 'save') {
+if (in_array($action,['save','create','update'],true)) {
     $candidate = is_array($body['tema'] ?? null) ? $body['tema'] : $body;
     $tema = ce_sanitize_theme_payload($candidate);
 
+    if ($action==='create' || $action==='save') $tema=ce_independent_theme($tema,$temas);
+    if ($action==='update' && !$restoreOriginal && !in_array($tema['id'],array_column($temas,'id'),true))
+        ce_respond(409,['success'=>false,'error'=>'El estilo ya no existe. Usa Guardar como nuevo.']);
     ce_check_theme_name($temas,$tema);
     $existing = array_search($tema['id'],array_column($temas,'id'),true);
     if ($existing!==false) ce_archive_theme($temas[$existing]);

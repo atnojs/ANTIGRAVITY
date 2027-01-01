@@ -1,9 +1,9 @@
-import { enlazarFlow } from './centro.js?v=57';
+import { enlazarFlow } from './centro.js?v=62';
 /**
  * Módulo del clonador de estilos (captura/URL + Design DNA + DeepSeek + editor + exportador + historial).
  * Integrado en apps/centro-estilos/.
  */
-import { sistema, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=52';
+import { sistema, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=62';
 
 const $ = id => document.getElementById(id);
 const RESERVED_IDS = new Set(['original', 'aurora', 'orbita', 'bruma', 'nacar', 'global', 'auto', 'default']);
@@ -519,6 +519,7 @@ function getSanitizedTheme(rawTheme) {
     esquema: rawTheme?.esquema === 'light' ? 'light' : 'dark',
     tokens,
     extras: {
+      baseVisual:['original','aurora','orbita','bruma','nacar'].includes(eRaw.baseVisual)?eRaw.baseVisual:'',
       volumen:[1,2].includes(eRaw.volumen)?eRaw.volumen:0,
       saliente:sanitizeTokenCssValue(eRaw.saliente,'none'),
       hundido:sanitizeTokenCssValue(eRaw.hundido,'none'),
@@ -547,7 +548,7 @@ function compileThemeCssClient(theme) {
   const id = safeTheme.id;
   const t = safeTheme.tokens;
   const e = safeTheme.extras;
-  const sel = `[data-ag-tema="${id}"]`;
+  const sel = e.baseVisual?`[data-ag-relieve="${id}"]`:`[data-ag-tema="${id}"]`;
   const lines = [];
 
   let bgVal = t['--ag-bg'];
@@ -571,10 +572,12 @@ function compileThemeCssClient(theme) {
   lines.push(`${sel} {\n  ${vars.join(';\n  ')};\n}`);
 
   lines.push(reglasTipo(sel,e));
+  if(e.baseVisual)lines.splice(0,lines.length,e.volumen?sel+'{--ag-shadow:'+t['--ag-shadow']+';}':sel+'{}');
   if(e.volumen){
     lines.push(sel+'{--ag-saliente:'+e.saliente+';--ag-hundido:'+e.hundido+';}');
-    lines.push("html@S body :is(.ag-panel,.ag-tarjeta,.panel,.topbar,.card,.mt-placa){box-shadow:var(--ag-shadow)!important}\nhtml@S body :is(button,.ag-accion,.ag-boton,.mt-accion,.mode-switch,.estilo-trigger,.pc){box-shadow:var(--ag-saliente)!important}\nhtml@S body :is(button,.ag-accion,.ag-boton):hover:not(:disabled){box-shadow:var(--ag-shadow)!important}\nhtml@S body :is(textarea,select,input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden],[type=color]),.ag-campo,.empty,.mode-switch,.mt-orbita),html@S body :is(button,.ag-accion,.ag-boton):is(:active,.is-active,[aria-pressed=true],[aria-selected=true]):not(:disabled){box-shadow:var(--ag-hundido)!important}\nhtml@S body :is(button:disabled,[aria-disabled=true]){box-shadow:none!important}\nhtml@S body :is(button,input,textarea,select):focus-visible{outline:2px solid var(--ag-accent)!important;outline-offset:3px}".replaceAll('@S',sel));
+    lines.push("html@S@S@S@S body :is(.ag-panel,.ag-tarjeta,.panel,.topbar,.card,.mt-placa){box-shadow:var(--ag-shadow)!important}\nhtml@S@S@S@S body :is(button,.ag-accion,.ag-boton,.mt-accion,.mode-switch,.estilo-trigger,.pc){box-shadow:var(--ag-saliente)!important}\nhtml@S@S@S@S body :is(button,.ag-accion,.ag-boton):hover:not(:disabled){box-shadow:var(--ag-shadow)!important}\nhtml@S@S@S@S body :is(textarea,select,input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden],[type=color]),.ag-campo,.empty,.mode-switch,.mt-orbita),html@S@S@S@S body :is(button,.ag-accion,.ag-boton):is(:active,.is-active,[aria-pressed=true],[aria-selected=true]):not(:disabled){box-shadow:var(--ag-hundido)!important}\nhtml@S@S@S@S body :is(button:disabled,[aria-disabled=true]){box-shadow:none!important}\nhtml@S@S@S@S body :is(button,input,textarea,select):focus-visible{outline:2px solid var(--ag-accent)!important;outline-offset:3px}".replaceAll('@S',sel));
   }
+  if(e.baseVisual)return lines.join('\n');
   if (e.panelCss) lines.push(`${sel} .ag-panel, ${sel} .ag-tarjeta {\n  ${e.panelCss}\n}`);
   if (e.cardCss) lines.push(`${sel} .ag-tarjeta {\n  ${e.cardCss}\n}`);
   if (e.hoverCss) lines.push(`${sel} .ag-tarjeta:hover, ${sel} .ag-panel:has(> .ag-accion):hover {\n  ${e.hoverCss}\n}`);
@@ -1084,6 +1087,8 @@ function syncActionButtons() {
   const disableDraftActions = !state.theme || state.extracting || state.savingLive;
   const saveBtn = $('ce-save-live-btn');
   if (saveBtn) saveBtn.disabled = disableDraftActions;
+  $('ce-actualizar').hidden=!isSavedCustomTheme(state.theme?.id);
+  $('ce-actualizar').disabled=disableDraftActions;
   const simBtn = $('ce-simular-btn');
   if (simBtn) simBtn.disabled = disableDraftActions;
   const delBtn = $('ce-delete-live-btn');
@@ -1095,8 +1100,10 @@ function syncActionButtons() {
 
 function populateEditor(theme, metaText = '', options = {}) {
   $('ce-deshacer').hidden=true; $('ce-consejo').textContent='';
+  seleccion3d=null;
   pendiente=false;
-  if(!options.matices)marcarVolumen([1,2].includes(theme.extras?.volumen)?theme.extras.volumen:0);
+  if(!options.matices&&!options.desdeGaleria)marcarVolumen(0);
+  superficieInicial=null;
   originalEstilo=structuredClone(theme);
   anteriorEstilo=acabado(originalEstilo);
   if(options.matices)theme=structuredClone(anteriorEstilo);
@@ -1718,8 +1725,10 @@ $('ce-simular-btn').addEventListener('click', () => {
   window.__ceSimularBorrador?.(cleanTheme, css);
 });
 
-$('ce-save-live-btn').addEventListener('click', async () => {
-  if (!state.theme || state.savingLive) return;
+$('ce-save-live-btn').onclick=()=>guardarTema(false);
+$('ce-actualizar').onclick=()=>guardarTema(true);
+async function guardarTema(actualizar){
+  if (!state.theme || state.savingLive || state.extracting) return;
   showAlert($('ce-save-status'), '');
   readEditorMetaIntoTheme();
   if (!ID_REGEX.test(state.theme.id) || RESERVED_IDS.has(state.theme.id)) {
@@ -1731,13 +1740,15 @@ $('ce-save-live-btn').addEventListener('click', async () => {
   }
 
   if ($('ce-wcag-badge').classList.contains('is-warn') && !confirm('Hay contrastes bajos o sin medir. ¿Guardar de todos modos?')) return;
-  if ([...document.querySelectorAll('#galeria .tema')].some(b=>b.dataset.id===state.theme.id) && !confirm('¿Guardar una nueva versión de este estilo?')) return;
+  if(actualizar){
+    const previo=document.querySelector('#galeria button.tema[data-id="'+state.theme.id+'"] b');
+    if(!previo||!confirm('¿Sustituir «'+previo.textContent.trim()+'» en las apps? La versión anterior quedará en el historial.'))return;
+  }
   state.savingLive = true;
-  const btn = $('ce-save-live-btn');
-  btn.disabled = true;
+  syncActionButtons();
   try {
     const cleanTheme = getSanitizedTheme(state.theme);
-    const res = await fetchJson('temas.php?action=save', {
+    const res = await fetchJson('temas.php?action='+(actualizar?'update':'create'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tema: cleanTheme }),
@@ -1754,17 +1765,20 @@ $('ce-save-live-btn').addEventListener('click', async () => {
     const saved = res.json.tema || cleanTheme;
     state.theme = { ...cleanTheme, ...saved };
     $('ce-ed-id').value = saved.id;
+    $('ce-ed-nombre').value = saved.nombre;
+    $('ce-result-title').textContent='Estilo: '+saved.nombre;
+    syncStyleInfoSummary();
     await sistema.recargar(true);
     const savedBtn = document.querySelector(`#galeria button.tema[data-id="${saved.id}"]`);
     savedBtn?.click();
-    showAlert($('ce-save-status'), `Estilo «${saved.nombre}» guardado en vivo y disponible en el Centro de Estilos y la App Piloto.`, 'ok');
+    showAlert($('ce-save-status'), `${actualizar?'Actualizado':'Creado'} «${saved.nombre}». Ya está disponible en Aplicaciones.`, 'ok');
   } catch {
     showAlert($('ce-save-status'), 'Error de red al guardar el estilo en el servidor.', 'error');
   } finally {
     state.savingLive = false;
     syncActionButtons();
   }
-});
+}
 
 $('ce-delete-live-btn')?.addEventListener('click', () => {
   if (!state.theme) return;
@@ -1944,7 +1958,6 @@ panel.innerHTML=`
  <div class="mt-modos" role="group" aria-label="Interpretación">${modos.map((m,i)=>`<button type="button" data-modo="${i}" aria-pressed="${i===0}">${m}</button>`).join('')}</div>
  <p class="ce-ayuda" id="mt-nota"></p>
  <div class="mt-modos" role="group" aria-label="Volumen de superficies">
-  <button type="button" data-volumen="0" aria-pressed="true">Base</button>
   <button type="button" data-volumen="1" aria-pressed="false">3D con mis colores</button>
   <button type="button" data-volumen="2" aria-pressed="false">Porcelana 3D</button>
  </div>
@@ -2031,32 +2044,71 @@ function legible(rgb,bg,minimo){
   }
   return extremo;
 }
-let volumen=0;
+let volumen=0, seleccion3d=null, superficieInicial=null;
+window.addEventListener('ce-seleccion-3d',ev=>{
+  seleccion3d=ev.detail;
+  if(volumen){aplicarRelieve(volumen);return;}
+  $('mt-estado').textContent='Seleccionado: '+seleccion3d.nombre+'. Elige un relieve para crear una variante.';
+});
+function aplicarRelieve(n){
+  if(seleccion3d){
+    const t=structuredClone(seleccion3d);
+    if(!t.custom){
+      t.extras={baseVisual:t.id};
+      t.esquema=['nacar','bruma'].includes(t.id)?'light':'dark';
+      t.id=t.id+'-relieve';
+      t.nombre+=' · '+(n===2?'Porcelana 3D':'3D con mis colores');
+      t.tokens={...TOKEN_DEFAULTS};
+    }
+    populateEditor(t,'Variante de '+seleccion3d.nombre,{desdeGaleria:true});
+  }
+  if(!pendiente&&state.theme){
+    const base=state.theme.extras.baseVisual;
+    if(base&&state.theme.id===base+'-relieve'&&!isSavedCustomTheme(state.theme.id)){
+      $('ce-ed-nombre').value=state.theme.nombre.split(' · ')[0]+(n?' · '+(n===2?'Porcelana 3D':'3D con mis colores'):'');
+      $('ce-result-title').textContent='Estilo: '+$('ce-ed-nombre').value;
+    }
+    readEditorMetaIntoTheme();
+    if(!superficieInicial)superficieInicial={volumen:state.theme.extras.volumen||0,shadow:state.theme.tokens['--ag-shadow'],saliente:state.theme.extras.saliente,hundido:state.theme.extras.hundido};
+  }
+  marcarVolumen(n);
+  actualizarMatices();
+  if(!pendiente&&state.theme){
+    const t=state.theme;
+    if(n)modelar(t.tokens,t.extras,valores(),t.esquema!=='light',x=>x.toFixed(1)+'px ',(c,a)=>'rgba('+c.join(',')+','+a.toFixed(3)+')');
+    else if(superficieInicial){
+      t.tokens['--ag-shadow']=superficieInicial.shadow;
+      Object.assign(t.extras,{volumen:superficieInicial.volumen,saliente:superficieInicial.saliente,hundido:superficieInicial.hundido});
+    }
+    renderTokenControls();
+    refreshWcagAndPreview();
+  }
+}
 function marcarVolumen(n){
   volumen=n;
-  panel.querySelectorAll('[data-volumen]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+  panel.querySelectorAll('[data-volumen]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.volumen)===n)));
 }
 function modelar(t,e,v,dark,px,rgba){
   e.volumen=volumen;
   e.hundido=e.saliente='none';
   if(!volumen)return;
   // Luz diagonal superior izquierda. El borde de contacto es más nítido que la sombra proyectada.
+  const suave=volumen===2;
   const k=v.bisel, p=v.sombra;
   const luz=rgba(blanco,Math.min(1,v.luz*(dark ? .36 : 1.55)));
   const sombra=rgba(negro,Math.min(1,p*(dark?1.32:.67)));
   const filo=rgba(negro,k*.53);
   const capa=(x,y,b,c)=>px(x)+px(y)+px(b)+c;
   function elevar(n){
-    const d=n*(k*5+p*3);
-    return [capa(-d,-d,d*1.35,luz),capa(d,d*1.18,d*1.6,sombra),
-      capa(n*k*2,n*k*3,n*k*3,filo),'inset '+capa(1,1,1,luz),'inset '+capa(-1,-1,1,filo)].join(',');
+    const d=n*(k*5+p*3)*(suave?1.18:.82);
+    return [capa(-d,-d,d*(suave?1.9:.85),luz),capa(d,d*1.18,d*(suave?2.1:1.05),sombra),
+      capa(n*k*2,n*k*3,n*k*(suave?5:1.5),filo),'inset '+capa(1,1,1,luz),'inset '+capa(-1,-1,1,filo)].join(',');
   }
   t['--ag-shadow']=elevar(1.48);
   e.saliente=elevar(.78);
-  const d=1+k*4;
+  const d=1+k*(suave?5:3);
   e.hundido=['inset '+capa(d,d,d*1.55,sombra),'inset '+capa(-d,-d,d*1.5,luz),
     'inset '+capa(1,1,2,filo),capa(1,1,1,luz)].join(',');
-  e.bgDecorSvg='';
 }
 function acabado(base){
   const out=structuredClone(base);
@@ -2065,8 +2117,7 @@ function acabado(base){
   const e=out.extras={...out.extras};
   const v=valores(), dna=base.dnaPalette?{palette:base.dnaPalette}:null;
   const color=(key,fallback)=>extractFirstRgb(t['--ag-'+key])||fallback;
-  const porcelana=volumen===2;
-  if(porcelana)out.esquema='light';
+
   const dark=out.esquema!=='light';
   const bajo=dark?negro:blanco, alto=dark?blanco:negro;
   const sat=c=>{
@@ -2075,23 +2126,23 @@ function acabado(base){
   };
   const rgba=(c,a)=>'rgba('+c.join(',')+','+a.toFixed(3)+')';
   const hex=rgbToHex;
-  const bg=porcelana?[219,217,214]:sat(color('bg',bajo));
-  let cara=porcelana?[219,217,214]:sat(color('panel',mezcla(bg,alto,.09)));
+  const bg=sat(color('bg',bajo));
+  let cara=sat(color('panel',mezcla(bg,alto,.09)));
   const visible=destacado(dna);
   const original=color('accent',[85,100,190]);
   const metal=parseHexColor(acentoManual)||((visible&&Math.max(...visible)-Math.min(...visible)>28)?mezcla(original,visible,[.95,.58,.22][modo]):original);
-  const acento=mezcla(mezcla(cara,alto,.43),sat(porcelana&&!acentoManual?[145,144,149]:metal),v.tono);
+  const acento=mezcla(mezcla(cara,alto,.43),sat(metal),v.tono);
   const detalle=legible(acento,cara,3);
   const brillo=mezcla(acento,blanco,.15+.6*v.luz);
-  const line=mezcla(cara,detalle,volumen ? .20*v.borde:.09+.91*v.borde);
+  const line=mezcla(cara,detalle,.09+.91*v.borde);
   const capas=[];
   const fondo=capas;
   const intensidad=x=>x*(.3+.7*x);
-  const tex=intensidad(v.textura)*(volumen ? .06:1), d=intensidad(v.decor)*(volumen ? .04:1);
+  const tex=intensidad(v.textura), d=intensidad(v.decor);
   if(tex)fondo.push('repeating-linear-gradient(124deg,'+rgba(alto,.32*tex)+' 0 1.5px,transparent 1.5px 6px)','repeating-linear-gradient(34deg,'+rgba(bajo,.55*tex)+' 0 2px,transparent 2px 6px)');
   if(d)fondo.push('linear-gradient(145deg,transparent 55%,'+rgba(acento,d*.68)+' 55.2%,'+rgba(brillo,d)+' 58%,transparent 58.2% 63%,'+rgba(detalle,d)+' 63.2%,transparent 64%)','radial-gradient(ellipse at 5% 5%,'+rgba(detalle,d*.85)+',transparent 65%)');
   fondo.push(hex(bg));
-  const g=intensidad(v.gradiente)*(volumen ? .18 : 1);
+  const g=intensidad(v.gradiente);
   const top=mezcla(cara,blanco,g*(dark ? .29 : .92));
   const bottom=mezcla(cara,negro,g*(dark ? .99 : .27));
   const panel=g?'linear-gradient(142deg,'+hex(top)+','+hex(cara)+' 48%,'+hex(bottom)+')':hex(cara);
@@ -2101,7 +2152,7 @@ function acabado(base){
   const apagado=mezcla(minimo,alto,v.contraste*.64);
   const tinta=contrastRatio(negro,acento)>=contrastRatio(blanco,acento)?negro:blanco;
   const stop=c=>hex(legible(c,tinta,4.55));
-  const m=v.metal*(volumen ? .22 : 1), l=intensidad(v.luz), r=intensidad(v.bisel), s=intensidad(v.sombra);
+  const m=v.metal, l=intensidad(v.luz), r=intensidad(v.bisel), s=intensidad(v.sombra);
   const claro=stop(mezcla(acento,blanco,m)), profundo=stop(mezcla(acento,negro,.95*m));
   const accion=m?'linear-gradient(162deg,'+claro+','+stop(acento)+' 17%,'+profundo+' 35%,'+claro+' 44%,'+stop(acento)+' 53%,'+profundo+' 79%,'+claro+')':stop(acento);
   const sombras=[];
@@ -2204,6 +2255,7 @@ function fuentePrevia(){
   return {tokens:dna?.suggestedTokens||TOKEN_DEFAULTS,esquema:dna?.scheme||'dark',dnaPalette:dna?.palette,extras:{}};
 }
 function muestraNueva(){
+  seleccion3d=null;
   pendiente=true;
   recomendacion=-1;motivo='';
   acentoManual=null;
@@ -2254,7 +2306,11 @@ function pintarBarras(){
 }
 panel.querySelectorAll('[data-modo]').forEach((b,i)=>b.onclick=()=>{elegirModo(i);actualizarMatices();});
 panel.querySelectorAll('input[type=range]').forEach(el=>el.oninput=()=>{pintarBarras();actualizarMatices();});
-panel.querySelectorAll('[data-volumen]').forEach((b,i)=>b.onclick=()=>{marcarVolumen(i);actualizarMatices();});
+panel.querySelectorAll('[data-volumen]').forEach(b=>{
+  const modo=Number(b.dataset.volumen);
+  b.title='Se aplica al cambiar de estilo. Vuelve a pulsar para quitar el relieve.';
+  b.onclick=()=>aplicarRelieve(volumen===modo?0:modo);
+});
 $('mt-color').oninput=e=>{acentoManual=e.target.value;actualizarMatices();};
 $('mt-auto').onclick=()=>{acentoManual=null;actualizarMatices();};
 $('mt-reset').onclick=()=>{

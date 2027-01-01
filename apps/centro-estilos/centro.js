@@ -1,5 +1,5 @@
-import { sistema, listo, vistaRapida, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=52';
-import { iniciarTaller, actualizarTaller, estadoVisor, restaurarVisor } from './taller.js?v=52';
+import { sistema, listo, vistaRapida, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=62';
+import { iniciarTaller, actualizarTaller, estadoVisor, restaurarVisor } from './taller.js?v=62';
 import { pintarAurora } from './biblioteca/cielo.js';
 
 const $ = id => document.getElementById(id);
@@ -50,10 +50,11 @@ function renderGallery(temas, mostrarFn) {
         mostrarFn(t.id);
       }
     };
-    btn.onclick = () => {
+    btn.onclick = ev => {
       anterior = null;
       draftPreview = null;
       mostrarFn(t.id);
+      if(ev.isTrusted)window.dispatchEvent(new CustomEvent('ce-seleccion-3d',{detail:t}));
     };
     card.append(btn);
 
@@ -284,6 +285,8 @@ function iniciar(initialCatalog) {
     if($('tema-actual').value!=='__draft'){
       draftPreview=null;
       mostrar($('tema-actual').value);
+      const elegido=activeCatalog.temas.find(t=>t.id===preview);
+      if(elegido)window.dispatchEvent(new CustomEvent('ce-seleccion-3d',{detail:elegido}));
     }
   };
   renderGallery(activeCatalog.temas, mostrar);
@@ -330,6 +333,7 @@ function iniciar(initialCatalog) {
       detalle: themeObj.detalle || 'Vista previa',
       descripcion: themeObj.descripcion || '',
       esquema: themeObj.esquema === 'dark' ? 'dark' : 'light',
+      baseVisual:themeObj.extras?.baseVisual,
       css: cssText,
       googleFontUrl: themeObj?.extras?.googleFontUrl || themeObj?.googleFontUrl || '',
     };
@@ -367,7 +371,7 @@ new ResizeObserver(ajustar).observe(marco.parentElement);
 function refrescarBorrador(frame){
   const doc=frame?.contentDocument;
   const css=doc?.getElementById('ag-tema-borrador-css');
-  if(!css||!draftPreview||doc.documentElement.dataset.agTema!==draftPreview.id)return;
+  if(!css||!draftPreview||(doc.documentElement.dataset.agRelieve||doc.documentElement.dataset.agTema)!==draftPreview.id)return;
   css.textContent=sanitizeCssText(draftPreview.css);
   doc.documentElement.dataset.agEsquema=draftPreview.esquema;
   let link=doc.getElementById('ag-tema-font');
@@ -396,6 +400,10 @@ async function simular(target, id, draft = null, marco = $('muestra')) {
   if (principal && $('comparar')?.checked && !marco.parentElement.classList.contains('flotante')) {
     simular(target, $('tema-base').value, null, $('antes'));
   }
+  const variante=draft||activeCatalog.temas.find(t=>t.id===id);
+  const baseVisual=draft?.baseVisual||variante?.extras?.baseVisual;
+  const idVariante=id;
+  if(baseVisual)id=baseVisual;
   const centro = target === 'centro', flow = target === 'flow';
   marco.dataset.plantilla = target;
   ajustar();
@@ -623,7 +631,7 @@ async function simular(target, id, draft = null, marco = $('muestra')) {
         doc.getElementById('aurora-theme').media = id === 'aurora' ? 'all' : 'not all';
         for (const t of ['aurora', 'orbita']) doc.getElementById(t + '-bg').hidden = id !== t;
         doc.getElementById('cambiar-estilo').hidden = false;
-        const label = draft ? draft.nombre : (activeCatalog.temas.find(t => t.id === id)?.nombre || id);
+        const label = variante ? variante.nombre : (activeCatalog.temas.find(t => t.id === id)?.nombre || id);
         doc.getElementById('estiloActual').textContent = label;
         doc.getElementById('estiloActualRotulo').textContent = label + ' / 01';
         doc.querySelectorAll('.reveal').forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; });
@@ -649,7 +657,7 @@ async function simular(target, id, draft = null, marco = $('muestra')) {
     }));
   }
   // El borrador de Flow usa los colores medidos sin modificar su plantilla ni activar sus scripts.
-  if (flow && (draft || activeCatalog.temas.some(t=>t.id===id && t.custom))) {
+  if (flow && !baseVisual && (draft || activeCatalog.temas.some(t=>t.id===id && t.custom))) {
     const estilo = doc.createElement('style');
     estilo.textContent = `
       html[data-ag-tema] body{background:var(--ag-bg) fixed!important;color:var(--ag-ink);font-family:var(--ag-font,system-ui)}
@@ -683,6 +691,7 @@ async function simular(target, id, draft = null, marco = $('muestra')) {
     }));
   }
 
+  if(baseVisual)doc.documentElement.dataset.agRelieve=idVariante;
   if (id === 'original') {
     delete doc.documentElement.dataset.agTema;
     delete doc.documentElement.dataset.agEsquema;

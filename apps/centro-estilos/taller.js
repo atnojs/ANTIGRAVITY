@@ -1,4 +1,4 @@
-import { sistema } from './biblioteca/selector.js?v=52';
+import { sistema } from './biblioteca/selector.js?v=62';
 import { instalarVisor } from './visor.js?v=52';
 const $ = id => document.getElementById(id);
 let catalogo, actual;
@@ -182,12 +182,22 @@ export function iniciarTaller(get,preview){
     $('archivo').textContent=versions.length?'':'Todavía no hay versiones anteriores.';
     for(const v of versions){
       const btn=document.createElement('button');
-      btn.textContent='Restaurar '+v.nombre+' · '+new Date(v.fecha).toLocaleString('es');
+      const fila=document.createElement('div');
+      const etiqueta=document.createElement('strong');
+      etiqueta.textContent=[v.nombre,['Base','3D con mis colores','Porcelana 3D'][v.volumen]||'Base',new Date(v.fecha).toLocaleString('es')].join(' · ');
+      const copia=document.createElement('button');
+      copia.textContent='Recuperar como nuevo';
+      copia.onclick=tarea(async()=>{
+        const {tema}=await api('recover',{key:v.key});
+        await sistema.recargar(true);
+        aviso('Creado «'+tema.nombre+'». Se conserva el estilo actual.');
+      });
+      btn.textContent='Restaurar sobre el original';
       btn.onclick=tarea(async()=>{
         if(!confirm('¿Recuperar esta versión de '+v.nombre+'? La actual quedará en el historial.'))return;
         await api('restore',{key:v.key});await sistema.recargar(true);$('archivo').replaceChildren();aviso('Versión restaurada.');
       });
-      $('archivo').append(btn);
+      fila.append(etiqueta,document.createElement('br'),copia,btn);$('archivo').append(fila);
     }
   });
 }

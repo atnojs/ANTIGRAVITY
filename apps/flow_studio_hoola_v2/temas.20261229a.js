@@ -12,6 +12,22 @@
     };
     Object.assign(THEMES,{bruma:{label:'Bruma',rotulo:'Bruma'},nacar:{label:'Nácar',rotulo:'Nácar'}});
     let shared=null;
+    const estiloPersonalizado=document.createElement('style');
+    estiloPersonalizado.textContent=`
+      html[data-ag-app="flow"][data-ag-personalizado] body{background:var(--ag-bg) fixed!important;color:var(--ag-ink);font-family:var(--ag-font,system-ui)}
+      html[data-ag-app="flow"][data-ag-personalizado] body :is(.smoke-stage,.ambient-grid),html[data-ag-app="flow"][data-ag-personalizado] body::before,html[data-ag-app="flow"][data-ag-personalizado] body::after{display:none!important}
+      html[data-ag-app="flow"][data-ag-personalizado] body :is(.panel,.topbar,.glass,.mode-switch,.estilo-trigger,.composer-actions,.composer-footer,.panel-footer,.panel-head,.pc,.grid,.empty,.control,textarea,input,button,select){
+        background:var(--ag-panel)!important;border-color:var(--ag-line)!important;color:var(--ag-ink)!important}
+      html[data-ag-app="flow"][data-ag-personalizado] body :is(.panel,.topbar){box-shadow:var(--ag-shadow)!important}
+      html[data-ag-app="flow"][data-ag-personalizado] body .panel{border-radius:var(--ag-radio)!important}
+      html[data-ag-app="flow"][data-ag-personalizado] body :is(.panel,.topbar,.estilo-picker) :is(h1,h2,h3,p,label,legend,button,span,small,b,i,strong,a,div){
+        color:var(--ag-ink)!important;text-shadow:none!important;-webkit-text-fill-color:currentColor}
+      html[data-ag-app="flow"][data-ag-personalizado] body :is(input,textarea)::placeholder{color:var(--ag-muted)!important;opacity:1}
+      html[data-ag-app="flow"][data-ag-personalizado] body :is(.panel,.topbar) :is(.btn-generate,.is-active,button[aria-pressed=true]){
+        background:var(--ag-action)!important;color:var(--ag-action-ink,white)!important}
+      html[data-ag-app="flow"][data-ag-personalizado] body :is(.panel,.topbar) :is(.btn-generate,.is-active,button[aria-pressed=true]) *{color:var(--ag-action-ink,white)!important}
+    `;
+    document.head.append(estiloPersonalizado);
     const DEFAULT = 'aurora';
 
     const root = document.documentElement;
@@ -106,12 +122,16 @@
     function applyTheme(theme, persist, transient=false) {
         const next = normalize(theme);
         if(!transient){current=next;preview=false}
-        if(next==='original')delete root.dataset.agTema;
-        else root.dataset.agTema=next;
-        root.dataset.estilo = next;
-        if (auroraCss) auroraCss.media = next === 'aurora' ? 'all' : 'not all';
-        if (auroraBg) auroraBg.hidden = next !== 'aurora';
-        if (orbitaBg) orbitaBg.hidden = next !== 'orbita';
+        const visual=THEMES[next].baseVisual||next;
+        root.toggleAttribute('data-ag-personalizado',Boolean(THEMES[next].custom&&!THEMES[next].baseVisual));
+        if(visual!==next)root.dataset.agRelieve=next;
+        else delete root.dataset.agRelieve;
+        if(visual==='original')delete root.dataset.agTema;
+        else root.dataset.agTema=visual;
+        root.dataset.estilo = visual;
+        if (auroraCss) auroraCss.media = visual === 'aurora' ? 'all' : 'not all';
+        if (auroraBg) auroraBg.hidden = visual !== 'aurora';
+        if (orbitaBg) orbitaBg.hidden = visual !== 'orbita';
         const meta = THEMES[next];
         if (label) label.textContent = meta.label;
         if (rotulo) rotulo.textContent = meta.rotulo + ' / 01';
@@ -132,10 +152,25 @@
         }
     }
 
-    import('/apps/centro-estilos/biblioteca/selector.js?v=40').then(async ({listo,sistema})=>{
+    import('/apps/centro-estilos/biblioteca/selector.js?v=62').then(async ({listo,sistema})=>{
         if(!await listo)return;
         shared=sistema;
-        const sync=()=>applyTheme(sistema.config('flow').current,false);
+        const sync=()=>{
+            const config=sistema.config('flow');
+            for(const t of config.options.filter(t=>t.custom)){
+                THEMES[t.id]={custom:true,label:t.nombre,rotulo:t.nombre,baseVisual:t.extras?.baseVisual};
+                if(options.some(b=>b.dataset.estiloOpcion===t.id))continue;
+                const opcion=menu.querySelector('[data-estilo-opcion="bruma"]').cloneNode(true);
+                opcion.dataset.estiloOpcion=t.id;
+                opcion.querySelector('b').textContent=t.nombre;
+                opcion.querySelector('small').textContent=t.detalle||'Personalizado';
+                opcion.querySelector('.estilo-muestra').style.background=t.tokens?.['--ag-action']||'';
+                menu.insertBefore(opcion,document.getElementById('irCentro'));
+                options.push(opcion);
+                conectarOpcion(opcion);
+            }
+            applyTheme(config.current,false);
+        };
         window.addEventListener('ag-estilo',sync);
         sync();
     }).catch(()=>{ /* Sin catálogo se conserva el selector nativo. */ });
@@ -161,7 +196,7 @@
         }
     });
 
-    options.forEach((option) => {
+    function conectarOpcion(option){
         option.addEventListener('pointerenter',e=>{
             if(e.pointerType!=='mouse'||option.hidden)return;
             const id=option.dataset.estiloOpcion;
@@ -174,7 +209,8 @@
             else applyTheme(option.dataset.estiloOpcion, true);
             button.focus();
         });
-    });
+    }
+    options.forEach(conectarOpcion);
 
     menu.addEventListener('keydown', (event) => {
         const items = visibleOptions();

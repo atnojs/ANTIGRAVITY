@@ -146,6 +146,9 @@ function config(id) {
 }
 
 function pintar(current) {
+  const base=catalog?.temas.find(t=>t.id===current)?.extras?.baseVisual;
+  if(base){root.dataset.agRelieve=current;current=base;}
+  else delete root.dataset.agRelieve;
   if (current === 'original') {
     delete root.dataset.agTema;
     delete root.dataset.agEsquema;
