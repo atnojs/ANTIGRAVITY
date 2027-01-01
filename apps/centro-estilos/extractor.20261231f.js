@@ -519,6 +519,9 @@ function getSanitizedTheme(rawTheme) {
     esquema: rawTheme?.esquema === 'light' ? 'light' : 'dark',
     tokens,
     extras: {
+      volumen:[1,2].includes(eRaw.volumen)?eRaw.volumen:0,
+      saliente:sanitizeTokenCssValue(eRaw.saliente,'none'),
+      hundido:sanitizeTokenCssValue(eRaw.hundido,'none'),
       tipoPar: Number.isInteger(eRaw.tipoPar)&&familias[eRaw.tipoPar]?eRaw.tipoPar:-1,
       pesoTitulo:eRaw.pesoTitulo===600?600:700,
       fontFamily: sanitizeTokenCssValue(eRaw.fontFamily, '"Segoe UI", system-ui, sans-serif'),
@@ -568,6 +571,10 @@ function compileThemeCssClient(theme) {
   lines.push(`${sel} {\n  ${vars.join(';\n  ')};\n}`);
 
   lines.push(reglasTipo(sel,e));
+  if(e.volumen){
+    lines.push(sel+'{--ag-saliente:'+e.saliente+';--ag-hundido:'+e.hundido+';}');
+    lines.push("html@S body :is(.ag-panel,.ag-tarjeta,.panel,.topbar,.card,.mt-placa){box-shadow:var(--ag-shadow)!important}\nhtml@S body :is(button,.ag-accion,.ag-boton,.mt-accion,.mode-switch,.estilo-trigger,.pc){box-shadow:var(--ag-saliente)!important}\nhtml@S body :is(button,.ag-accion,.ag-boton):hover:not(:disabled){box-shadow:var(--ag-shadow)!important}\nhtml@S body :is(textarea,select,input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden],[type=color]),.ag-campo,.empty,.mode-switch,.mt-orbita),html@S body :is(button,.ag-accion,.ag-boton):is(:active,.is-active,[aria-pressed=true],[aria-selected=true]):not(:disabled){box-shadow:var(--ag-hundido)!important}\nhtml@S body :is(button:disabled,[aria-disabled=true]){box-shadow:none!important}\nhtml@S body :is(button,input,textarea,select):focus-visible{outline:2px solid var(--ag-accent)!important;outline-offset:3px}".replaceAll('@S',sel));
+  }
   if (e.panelCss) lines.push(`${sel} .ag-panel, ${sel} .ag-tarjeta {\n  ${e.panelCss}\n}`);
   if (e.cardCss) lines.push(`${sel} .ag-tarjeta {\n  ${e.cardCss}\n}`);
   if (e.hoverCss) lines.push(`${sel} .ag-tarjeta:hover, ${sel} .ag-panel:has(> .ag-accion):hover {\n  ${e.hoverCss}\n}`);
@@ -1089,6 +1096,7 @@ function syncActionButtons() {
 function populateEditor(theme, metaText = '', options = {}) {
   $('ce-deshacer').hidden=true; $('ce-consejo').textContent='';
   pendiente=false;
+  if(!options.matices)marcarVolumen([1,2].includes(theme.extras?.volumen)?theme.extras.volumen:0);
   originalEstilo=structuredClone(theme);
   anteriorEstilo=acabado(originalEstilo);
   if(options.matices)theme=structuredClone(anteriorEstilo);
@@ -1935,6 +1943,11 @@ panel.innerHTML=`
  <button type="button" class="btn-secundario" id="mt-reset">Restablecer</button></div>
  <div class="mt-modos" role="group" aria-label="Interpretación">${modos.map((m,i)=>`<button type="button" data-modo="${i}" aria-pressed="${i===0}">${m}</button>`).join('')}</div>
  <p class="ce-ayuda" id="mt-nota"></p>
+ <div class="mt-modos" role="group" aria-label="Volumen de superficies">
+  <button type="button" data-volumen="0" aria-pressed="true">Base</button>
+  <button type="button" data-volumen="1" aria-pressed="false">3D con mis colores</button>
+  <button type="button" data-volumen="2" aria-pressed="false">Porcelana 3D</button>
+ </div>
  <div class="mt-cuerpo">
   <div class="mt-lateral">
    <div id="mt-mini" aria-label="Muestra del acabado">
@@ -2018,6 +2031,33 @@ function legible(rgb,bg,minimo){
   }
   return extremo;
 }
+let volumen=0;
+function marcarVolumen(n){
+  volumen=n;
+  panel.querySelectorAll('[data-volumen]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
+}
+function modelar(t,e,v,dark,px,rgba){
+  e.volumen=volumen;
+  e.hundido=e.saliente='none';
+  if(!volumen)return;
+  // Luz diagonal superior izquierda. El borde de contacto es más nítido que la sombra proyectada.
+  const k=v.bisel, p=v.sombra;
+  const luz=rgba(blanco,Math.min(1,v.luz*(dark ? .36 : 1.55)));
+  const sombra=rgba(negro,Math.min(1,p*(dark?1.32:.67)));
+  const filo=rgba(negro,k*.53);
+  const capa=(x,y,b,c)=>px(x)+px(y)+px(b)+c;
+  function elevar(n){
+    const d=n*(k*5+p*3);
+    return [capa(-d,-d,d*1.35,luz),capa(d,d*1.18,d*1.6,sombra),
+      capa(n*k*2,n*k*3,n*k*3,filo),'inset '+capa(1,1,1,luz),'inset '+capa(-1,-1,1,filo)].join(',');
+  }
+  t['--ag-shadow']=elevar(1.48);
+  e.saliente=elevar(.78);
+  const d=1+k*4;
+  e.hundido=['inset '+capa(d,d,d*1.55,sombra),'inset '+capa(-d,-d,d*1.5,luz),
+    'inset '+capa(1,1,2,filo),capa(1,1,1,luz)].join(',');
+  e.bgDecorSvg='';
+}
 function acabado(base){
   const out=structuredClone(base);
   delete out.skillMarkdown;
@@ -2025,6 +2065,8 @@ function acabado(base){
   const e=out.extras={...out.extras};
   const v=valores(), dna=base.dnaPalette?{palette:base.dnaPalette}:null;
   const color=(key,fallback)=>extractFirstRgb(t['--ag-'+key])||fallback;
+  const porcelana=volumen===2;
+  if(porcelana)out.esquema='light';
   const dark=out.esquema!=='light';
   const bajo=dark?negro:blanco, alto=dark?blanco:negro;
   const sat=c=>{
@@ -2033,23 +2075,23 @@ function acabado(base){
   };
   const rgba=(c,a)=>'rgba('+c.join(',')+','+a.toFixed(3)+')';
   const hex=rgbToHex;
-  const bg=sat(color('bg',bajo));
-  let cara=sat(color('panel',mezcla(bg,alto,.09)));
+  const bg=porcelana?[219,217,214]:sat(color('bg',bajo));
+  let cara=porcelana?[219,217,214]:sat(color('panel',mezcla(bg,alto,.09)));
   const visible=destacado(dna);
   const original=color('accent',[85,100,190]);
   const metal=parseHexColor(acentoManual)||((visible&&Math.max(...visible)-Math.min(...visible)>28)?mezcla(original,visible,[.95,.58,.22][modo]):original);
-  const acento=mezcla(mezcla(cara,alto,.43),sat(metal),v.tono);
+  const acento=mezcla(mezcla(cara,alto,.43),sat(porcelana&&!acentoManual?[145,144,149]:metal),v.tono);
   const detalle=legible(acento,cara,3);
   const brillo=mezcla(acento,blanco,.15+.6*v.luz);
-  const line=mezcla(cara,detalle,.09+.91*v.borde);
+  const line=mezcla(cara,detalle,volumen ? .20*v.borde:.09+.91*v.borde);
   const capas=[];
   const fondo=capas;
   const intensidad=x=>x*(.3+.7*x);
-  const tex=intensidad(v.textura), d=intensidad(v.decor);
+  const tex=intensidad(v.textura)*(volumen ? .06:1), d=intensidad(v.decor)*(volumen ? .04:1);
   if(tex)fondo.push('repeating-linear-gradient(124deg,'+rgba(alto,.32*tex)+' 0 1.5px,transparent 1.5px 6px)','repeating-linear-gradient(34deg,'+rgba(bajo,.55*tex)+' 0 2px,transparent 2px 6px)');
   if(d)fondo.push('linear-gradient(145deg,transparent 55%,'+rgba(acento,d*.68)+' 55.2%,'+rgba(brillo,d)+' 58%,transparent 58.2% 63%,'+rgba(detalle,d)+' 63.2%,transparent 64%)','radial-gradient(ellipse at 5% 5%,'+rgba(detalle,d*.85)+',transparent 65%)');
   fondo.push(hex(bg));
-  const g=intensidad(v.gradiente);
+  const g=intensidad(v.gradiente)*(volumen ? .18 : 1);
   const top=mezcla(cara,blanco,g*(dark ? .29 : .92));
   const bottom=mezcla(cara,negro,g*(dark ? .99 : .27));
   const panel=g?'linear-gradient(142deg,'+hex(top)+','+hex(cara)+' 48%,'+hex(bottom)+')':hex(cara);
@@ -2059,7 +2101,7 @@ function acabado(base){
   const apagado=mezcla(minimo,alto,v.contraste*.64);
   const tinta=contrastRatio(negro,acento)>=contrastRatio(blanco,acento)?negro:blanco;
   const stop=c=>hex(legible(c,tinta,4.55));
-  const m=v.metal, l=intensidad(v.luz), r=intensidad(v.bisel), s=intensidad(v.sombra);
+  const m=v.metal*(volumen ? .22 : 1), l=intensidad(v.luz), r=intensidad(v.bisel), s=intensidad(v.sombra);
   const claro=stop(mezcla(acento,blanco,m)), profundo=stop(mezcla(acento,negro,.95*m));
   const accion=m?'linear-gradient(162deg,'+claro+','+stop(acento)+' 17%,'+profundo+' 35%,'+claro+' 44%,'+stop(acento)+' 53%,'+profundo+' 79%,'+claro+')':stop(acento);
   const sombras=[];
@@ -2070,6 +2112,7 @@ function acabado(base){
   Object.assign(t,{'--ag-bg':capas.join(','),'--ag-panel':panel,'--ag-ink':hex(texto),'--ag-muted':hex(apagado),'--ag-accent':hex(detalle),'--ag-action':accion,'--ag-action-ink':hex(tinta),'--ag-line':hex(line),'--ag-radio':Math.round(32*v.radio)+'px','--ag-shadow':sombras.join(',')||'none'});
   if(!v.decor)e.bgDecorSvg='';
   for(const key of ['panelCss','actionCss','cardCss','thumbBaseCss','thumbBeforeCss','thumbAfterCss'])e[key]='';
+  modelar(t,e,v,dark,px,rgba);
   aplicarFamilias(e,v);
   return out;
 }
@@ -2142,6 +2185,8 @@ function miniatura(tema){
   pintarFlow(tema);
   const t=tema.tokens, mini=$('mt-mini');
   for(const [k,v] of Object.entries(t))mini.style.setProperty(k.replace('--ag-','--mt-'),v);
+  mini.querySelector('.mt-accion').style.boxShadow=tema.extras?.volumen?tema.extras.saliente:'';
+  mini.querySelector('.mt-orbita').style.boxShadow=tema.extras?.volumen?tema.extras.hundido:'';
   mini.style.fontFamily=tema.extras?.fontFamily||'system-ui';
   actualizarFuentes();
   const i=tema.extras?.tipoPar;
@@ -2183,6 +2228,10 @@ function actualizarMatices(aplicar=true){
   for(const key of ['tokens','extras'])for(const [k,v] of Object.entries(resultado[key])){
     if(!anteriorEstilo||anteriorEstilo[key]?.[k]!==v)state.theme[key][k]=v;
   }
+  if(resultado.esquema!==anteriorEstilo?.esquema){
+    state.theme.esquema=resultado.esquema;
+    $('ce-ed-esquema').value=resultado.esquema;
+  }
   anteriorEstilo=resultado;
   delete state.theme.skillMarkdown;
   $('ce-ed-font').value=state.theme.extras.fontFamily||'system-ui';
@@ -2205,11 +2254,12 @@ function pintarBarras(){
 }
 panel.querySelectorAll('[data-modo]').forEach((b,i)=>b.onclick=()=>{elegirModo(i);actualizarMatices();});
 panel.querySelectorAll('input[type=range]').forEach(el=>el.oninput=()=>{pintarBarras();actualizarMatices();});
+panel.querySelectorAll('[data-volumen]').forEach((b,i)=>b.onclick=()=>{marcarVolumen(i);actualizarMatices();});
 $('mt-color').oninput=e=>{acentoManual=e.target.value;actualizarMatices();};
 $('mt-auto').onclick=()=>{acentoManual=null;actualizarMatices();};
 $('mt-reset').onclick=()=>{
   panel.querySelectorAll('input[type=range]').forEach(el=>el.value=el.defaultValue);
-  opcion=0;eleccion=-1;acentoManual=null;elegirModo(0);pintarBarras();actualizarMatices();
+  marcarVolumen(0);opcion=0;eleccion=-1;acentoManual=null;elegirModo(0);pintarBarras();actualizarMatices();
 };
 $('mt-probar').onclick=()=>{
   if(pendiente||!state.theme)plantillaLocal();

@@ -596,6 +596,9 @@ function ce_sanitize_theme_payload(array $raw, bool $allowAutoId = false): array
     $allowedThumbProps = ['background', 'background-image', 'box-shadow', 'border', 'border-radius', 'transform', 'opacity', 'width', 'height', 'top', 'left', 'right', 'bottom', 'aspect-ratio'];
 
     $extras = [
+        'volumen' => in_array($ex['volumen'] ?? null,[1,2],true) ? $ex['volumen'] : 0,
+        'saliente' => ce_sanitize_css_value(ce_scalar_string($ex['saliente'] ?? ''),'none'),
+        'hundido' => ce_sanitize_css_value(ce_scalar_string($ex['hundido'] ?? ''),'none'),
         'tipoPar' => in_array($ex['tipoPar'] ?? null, [0,1,2,3,4,'0','1','2','3','4'], true) ? (int)$ex['tipoPar'] : -1,
         'pesoTitulo' => ($ex['pesoTitulo'] ?? null) === 600 ? 600 : 700,
         'fontFamily' => ce_sanitize_font_family(ce_scalar_string($ex['fontFamily'] ?? '')),
@@ -679,6 +682,18 @@ function ce_compile_theme_css(array $theme, bool $includeThumb = true): string
 @S :is(table,code,pre,output,.price,.precio,.counter,.count,button,input[type=number]){font-variant-numeric:tabular-nums}
 CSS;
         $lines[] = str_replace(['@S','@H','@W'], [$sel,$titles[$pair],($ex['pesoTitulo'] ?? 700) === 600 ? '600':'700'], $rules);
+    }
+    if (!empty($ex['volumen'])) {
+        $lines[] = $sel . '{--ag-saliente:' . $ex['saliente'] . ';--ag-hundido:' . $ex['hundido'] . ';}';
+        $surface = <<<'CSS'
+html@S body :is(.ag-panel,.ag-tarjeta,.panel,.topbar,.card,.mt-placa){box-shadow:var(--ag-shadow)!important}
+html@S body :is(button,.ag-accion,.ag-boton,.mt-accion,.mode-switch,.estilo-trigger,.pc){box-shadow:var(--ag-saliente)!important}
+html@S body :is(button,.ag-accion,.ag-boton):hover:not(:disabled){box-shadow:var(--ag-shadow)!important}
+html@S body :is(textarea,select,input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden],[type=color]),.ag-campo,.empty,.mode-switch,.mt-orbita),html@S body :is(button,.ag-accion,.ag-boton):is(:active,.is-active,[aria-pressed=true],[aria-selected=true]):not(:disabled){box-shadow:var(--ag-hundido)!important}
+html@S body :is(button:disabled,[aria-disabled=true]){box-shadow:none!important}
+html@S body :is(button,input,textarea,select):focus-visible{outline:2px solid var(--ag-accent)!important;outline-offset:3px}
+CSS;
+        $lines[] = str_replace('@S', $sel, $surface);
     }
     if (!empty($ex['panelCss'])) {
         $lines[] = $sel . ' :is(.ag-panel,.ag-tarjeta,.vista,article.ag-panel){' . $ex['panelCss'] . ';}';
