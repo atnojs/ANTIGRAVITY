@@ -10,12 +10,98 @@ const CE_STORE_DIR = __DIR__ . '/history_store';
 
 function ce_respond(int $status, array $payload): never
 {
-    http_response_code($status);
-    header('Content-Type: application/json; charset=utf-8');
-    header('X-Content-Type-Options: nosniff');
-    header('Cache-Control: no-store');
-    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if (!headers_sent()) {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: no-store');
+    }
+    $encoded = json_encode(
+        $payload,
+        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE
+    );
+    if (!is_string($encoded) || $encoded === '') {
+        $encoded = '{"success":false,"error":"No se pudo codificar la respuesta JSON del servidor."}';
+    }
+    echo $encoded;
     exit;
+}
+
+function ce_install_json_error_handlers(): void
+{
+    static $installed = false;
+    if ($installed || PHP_SAPI === 'cli') {
+        return;
+    }
+    $installed = true;
+
+    set_exception_handler(static function (Throwable $e): never {
+        @error_log('centro-estilos uncaught ' . get_class($e) . ': ' . $e->getMessage() . ' in ' . basename($e->getFile()) . ':' . $e->getLine());
+        ce_respond(500, [
+            'success' => false,
+            'error' => 'Error interno del servidor (' . basename($e->getFile()) . ':' . $e->getLine() . ').',
+        ]);
+    });
+
+    register_shutdown_function(static function (): void {
+        $err = error_get_last();
+        if (!is_array($err)) {
+            return;
+        }
+        $fatals = E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR | E_USER_ERROR | E_RECOVERABLE_ERROR;
+        if (($err['type'] & $fatals) === 0) {
+            return;
+        }
+        @error_log('centro-estilos fatal: ' . ($err['message'] ?? '') . ' in ' . basename((string)($err['file'] ?? '')) . ':' . ($err['line'] ?? 0));
+        if (!headers_sent()) {
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            header('X-Content-Type-Options: nosniff');
+            header('Cache-Control: no-store');
+        }
+        $msg = 'Error interno de ejecución PHP (' . basename((string)($err['file'] ?? 'php')) . ':' . (int)($err['line'] ?? 0) . ').';
+        echo json_encode(['success' => false, 'error' => $msg], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    });
+}
+
+function ce_scalar_string(mixed $value): string
+{
+    if (is_string($value)) {
+        return $value;
+    }
+    if (is_int($value) || is_float($value)) {
+        return (string)$value;
+    }
+    if (is_bool($value)) {
+        return $value ? 'true' : 'false';
+    }
+    if (is_array($value)) {
+        foreach ($value as $item) {
+            $s = ce_scalar_string($item);
+            if ($s !== '') {
+                return $s;
+            }
+        }
+    }
+    return '';
+}
+
+function ce_utf8_substr(string $value, int $maxChars): string
+{
+    if ($maxChars <= 0 || $value === '') {
+        return '';
+    }
+    if (function_exists('mb_strlen') && function_exists('mb_substr')) {
+        return mb_strlen($value, 'UTF-8') > $maxChars
+            ? mb_substr($value, 0, $maxChars, 'UTF-8')
+            : $value;
+    }
+    if (strlen($value) <= $maxChars) {
+        return $value;
+    }
+    $cut = substr($value, 0, $maxChars);
+    // Retira bytes multibyte partidos al final para no invalidar UTF-8 ni romper json_encode
+    return preg_replace('/[\xC0-\xFF][\x80-\xBF]*$/', '', $cut) ?? '';
 }
 
 function ce_env_secret(string $name): string
@@ -54,7 +140,12 @@ function ce_require_access_session(): void
     if (!ce_load_auth_lib()) {
         ce_respond(500, ['success' => false, 'error' => 'Módulo de autenticación centralizada no disponible.']);
     }
-    if (!au_sesion_ok('edicion')) {
+    $ok = au_sesion_ok('edicion');
+    // Libera el candado de archivo de sesión antes de llamadas cURL largas
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        @session_write_close();
+    }
+    if (!$ok) {
         ce_respond(401, ['success' => false, 'error' => 'Sesión no autorizada. Introduce la contraseña de edición para continuar.']);
     }
 }
@@ -98,10 +189,7 @@ function ce_clean_text(string $value, int $maxLen = 120): string
     $clean = strip_tags($value);
     $clean = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $clean) ?? '';
     $clean = trim(preg_replace('/\s+/u', ' ', $clean) ?? '');
-    if (mb_strlen($clean, 'UTF-8') > $maxLen) {
-        $clean = mb_substr($clean, 0, $maxLen, 'UTF-8');
-    }
-    return $clean;
+    return ce_utf8_substr($clean, $maxLen);
 }
 
 function ce_sanitize_google_font_url(string $url): string
@@ -113,7 +201,7 @@ function ce_sanitize_google_font_url(string $url): string
     if (preg_match('/^https:\/\/fonts\.googleapis\.com\/css2\?[A-Za-z0-9_=&+:.,;%@\-]+$/', $url) !== 1) {
         return '';
     }
-    return substr($url, 0, 400);
+    return ce_utf8_substr($url, 400);
 }
 
 function ce_quotes_and_parens_balanced(string $val): bool
@@ -222,7 +310,11 @@ function ce_sanitize_svg(string $svg): string
 
     $dom = new DOMDocument();
     $prev = libxml_use_internal_errors(true);
-    $loaded = $dom->loadXML($svg, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+    try {
+        $loaded = $dom->loadXML($svg, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+    } catch (Throwable) {
+        $loaded = false;
+    }
     libxml_clear_errors();
     libxml_use_internal_errors($prev);
     if (!$loaded || !$dom->documentElement || strtolower($dom->documentElement->nodeName) !== 'svg') {
@@ -437,20 +529,25 @@ function ce_wcag_adjust_theme(array $theme): array
     return $theme;
 }
 
-function ce_sanitize_theme_payload(array $raw): array
+function ce_sanitize_theme_payload(array $raw, bool $allowAutoId = false): array
 {
-    $id = ce_sanitize_id((string)($raw['id'] ?? $raw['nombre'] ?? ''));
+    $rawId = ce_scalar_string($raw['id'] ?? $raw['nombre'] ?? '');
+    $id = ce_sanitize_id($rawId);
+    if ($id === '' && $allowAutoId) {
+        $fallbackSeed = ce_scalar_string($raw['nombre'] ?? '') ?: 'tema';
+        $id = 'tema-' . substr(hash('sha256', $fallbackSeed . microtime(true)), 0, 8);
+    }
     if ($id === '') {
         ce_respond(400, ['success' => false, 'error' => 'El identificador del tema debe tener al menos 2 letras/números válidos.']);
     }
 
-    $nombre = ce_clean_text((string)($raw['nombre'] ?? $id), 40);
+    $nombre = ce_clean_text(ce_scalar_string($raw['nombre'] ?? $id), 40);
     if ($nombre === '') {
         $nombre = ucfirst(str_replace('-', ' ', $id));
     }
-    $detalle = ce_clean_text((string)($raw['detalle'] ?? 'Estilo personalizado'), 48);
-    $descripcion = ce_clean_text((string)($raw['descripcion'] ?? 'Estilo importado para el Centro de Estilos.'), 220);
-    $esquema = strtolower(trim((string)($raw['esquema'] ?? 'dark'))) === 'light' ? 'light' : 'dark';
+    $detalle = ce_clean_text(ce_scalar_string($raw['detalle'] ?? 'Estilo personalizado'), 48);
+    $descripcion = ce_clean_text(ce_scalar_string($raw['descripcion'] ?? 'Estilo importado para el Centro de Estilos.'), 220);
+    $esquema = strtolower(trim(ce_scalar_string($raw['esquema'] ?? 'dark'))) === 'light' ? 'light' : 'dark';
 
     $t = is_array($raw['tokens'] ?? null) ? $raw['tokens'] : [];
     $defaults = $esquema === 'light'
@@ -480,16 +577,16 @@ function ce_sanitize_theme_payload(array $raw): array
         ];
 
     $tokens = [
-        '--ag-bg' => ce_sanitize_css_value((string)($t['--ag-bg'] ?? ''), $defaults['--ag-bg']),
-        '--ag-panel' => ce_sanitize_css_value((string)($t['--ag-panel'] ?? ''), $defaults['--ag-panel']),
-        '--ag-ink' => ce_sanitize_css_value((string)($t['--ag-ink'] ?? ''), $defaults['--ag-ink']),
-        '--ag-muted' => ce_sanitize_css_value((string)($t['--ag-muted'] ?? ''), $defaults['--ag-muted']),
-        '--ag-accent' => ce_sanitize_css_value((string)($t['--ag-accent'] ?? ''), $defaults['--ag-accent']),
-        '--ag-action' => ce_sanitize_css_value((string)($t['--ag-action'] ?? ''), $defaults['--ag-action']),
-        '--ag-action-ink' => ce_sanitize_css_value((string)($t['--ag-action-ink'] ?? ''), $defaults['--ag-action-ink']),
-        '--ag-line' => ce_sanitize_css_value((string)($t['--ag-line'] ?? ''), $defaults['--ag-line']),
-        '--ag-radio' => ce_sanitize_radius((string)($t['--ag-radio'] ?? $defaults['--ag-radio'])),
-        '--ag-shadow' => ce_sanitize_css_value((string)($t['--ag-shadow'] ?? ''), $defaults['--ag-shadow']),
+        '--ag-bg' => ce_sanitize_css_value(ce_scalar_string($t['--ag-bg'] ?? ''), $defaults['--ag-bg']),
+        '--ag-panel' => ce_sanitize_css_value(ce_scalar_string($t['--ag-panel'] ?? ''), $defaults['--ag-panel']),
+        '--ag-ink' => ce_sanitize_css_value(ce_scalar_string($t['--ag-ink'] ?? ''), $defaults['--ag-ink']),
+        '--ag-muted' => ce_sanitize_css_value(ce_scalar_string($t['--ag-muted'] ?? ''), $defaults['--ag-muted']),
+        '--ag-accent' => ce_sanitize_css_value(ce_scalar_string($t['--ag-accent'] ?? ''), $defaults['--ag-accent']),
+        '--ag-action' => ce_sanitize_css_value(ce_scalar_string($t['--ag-action'] ?? ''), $defaults['--ag-action']),
+        '--ag-action-ink' => ce_sanitize_css_value(ce_scalar_string($t['--ag-action-ink'] ?? ''), $defaults['--ag-action-ink']),
+        '--ag-line' => ce_sanitize_css_value(ce_scalar_string($t['--ag-line'] ?? ''), $defaults['--ag-line']),
+        '--ag-radio' => ce_sanitize_radius(ce_scalar_string($t['--ag-radio'] ?? $defaults['--ag-radio'])),
+        '--ag-shadow' => ce_sanitize_css_value(ce_scalar_string($t['--ag-shadow'] ?? ''), $defaults['--ag-shadow']),
     ];
 
     $ex = is_array($raw['extras'] ?? null) ? $raw['extras'] : [];
@@ -499,24 +596,24 @@ function ce_sanitize_theme_payload(array $raw): array
     $allowedThumbProps = ['background', 'background-image', 'box-shadow', 'border', 'border-radius', 'transform', 'opacity', 'width', 'height', 'top', 'left', 'right', 'bottom', 'aspect-ratio'];
 
     $extras = [
-        'fontFamily' => ce_sanitize_font_family((string)($ex['fontFamily'] ?? '')),
-        'googleFontUrl' => ce_sanitize_google_font_url((string)($ex['googleFontUrl'] ?? '')),
-        'panelCss' => ce_sanitize_declarations((string)($ex['panelCss'] ?? ''), $allowedPanelProps),
-        'cardCss' => ce_sanitize_declarations((string)($ex['cardCss'] ?? ''), $allowedCardProps),
-        'hoverCss' => ce_sanitize_declarations((string)($ex['hoverCss'] ?? ''), $allowedCardProps),
-        'actionCss' => ce_sanitize_declarations((string)($ex['actionCss'] ?? ''), $allowedActionProps),
-        'bgDecorSvg' => ce_sanitize_svg((string)($ex['bgDecorSvg'] ?? '')),
-        'thumbBaseCss' => ce_sanitize_declarations((string)($ex['thumbBaseCss'] ?? ''), $allowedThumbProps),
-        'thumbBeforeCss' => ce_sanitize_declarations((string)($ex['thumbBeforeCss'] ?? ''), $allowedThumbProps),
-        'thumbAfterCss' => ce_sanitize_declarations((string)($ex['thumbAfterCss'] ?? ''), $allowedThumbProps),
-        'notasAdaptacion' => ce_clean_text((string)($ex['notasAdaptacion'] ?? ''), 600),
+        'fontFamily' => ce_sanitize_font_family(ce_scalar_string($ex['fontFamily'] ?? '')),
+        'googleFontUrl' => ce_sanitize_google_font_url(ce_scalar_string($ex['googleFontUrl'] ?? '')),
+        'panelCss' => ce_sanitize_declarations(ce_scalar_string($ex['panelCss'] ?? ''), $allowedPanelProps),
+        'cardCss' => ce_sanitize_declarations(ce_scalar_string($ex['cardCss'] ?? ''), $allowedCardProps),
+        'hoverCss' => ce_sanitize_declarations(ce_scalar_string($ex['hoverCss'] ?? ''), $allowedCardProps),
+        'actionCss' => ce_sanitize_declarations(ce_scalar_string($ex['actionCss'] ?? ''), $allowedActionProps),
+        'bgDecorSvg' => ce_sanitize_svg(ce_scalar_string($ex['bgDecorSvg'] ?? '')),
+        'thumbBaseCss' => ce_sanitize_declarations(ce_scalar_string($ex['thumbBaseCss'] ?? ''), $allowedThumbProps),
+        'thumbBeforeCss' => ce_sanitize_declarations(ce_scalar_string($ex['thumbBeforeCss'] ?? ''), $allowedThumbProps),
+        'thumbAfterCss' => ce_sanitize_declarations(ce_scalar_string($ex['thumbAfterCss'] ?? ''), $allowedThumbProps),
+        'notasAdaptacion' => ce_clean_text(ce_scalar_string($ex['notasAdaptacion'] ?? ''), 600),
     ];
 
     $origenRaw = is_array($raw['origen'] ?? null) ? $raw['origen'] : [];
     $origen = [
-        'tipo' => ce_clean_text((string)($origenRaw['tipo'] ?? 'captura'), 24),
-        'url' => ce_clean_text((string)($origenRaw['url'] ?? ''), 300),
-        'resumenVisual' => ce_clean_text((string)($origenRaw['resumenVisual'] ?? ''), 400),
+        'tipo' => ce_clean_text(ce_scalar_string($origenRaw['tipo'] ?? 'captura'), 24),
+        'url' => ce_clean_text(ce_scalar_string($origenRaw['url'] ?? ''), 300),
+        'resumenVisual' => ce_clean_text(ce_scalar_string($origenRaw['resumenVisual'] ?? ''), 400),
     ];
 
     $theme = [
@@ -528,7 +625,7 @@ function ce_sanitize_theme_payload(array $raw): array
         'tokens' => $tokens,
         'extras' => $extras,
         'origen' => $origen,
-        'skillMarkdown' => trim((string)($raw['skillMarkdown'] ?? '')),
+        'skillMarkdown' => trim(ce_scalar_string($raw['skillMarkdown'] ?? '')),
         'updatedAt' => date(DATE_ATOM),
     ];
 

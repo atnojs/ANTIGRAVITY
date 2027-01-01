@@ -2,7 +2,7 @@
  * Módulo del clonador de estilos (captura/URL + Design DNA + DeepSeek + editor + exportador + historial).
  * Integrado en apps/centro-estilos/.
  */
-import { sistema, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=20261231b';
+import { sistema, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=20261231d';
 
 const $ = id => document.getElementById(id);
 const RESERVED_IDS = new Set(['original', 'aurora', 'orbita', 'bruma', 'nacar', 'global', 'auto', 'default']);
@@ -650,12 +650,58 @@ function showAlert(el, msg, type = 'error') {
   el.hidden = !msg;
 }
 
-async function fetchJson(url, opts = {}) {
-  const res = await fetch(url, { cache: 'no-store', credentials: 'same-origin', ...opts });
-  const text = await res.text();
-  let json = null;
-  try { json = JSON.parse(text); } catch {}
-  return { ok: res.ok, status: res.status, json, text };
+async function fetchJson(url, opts = {}, timeoutMs = 60000) {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  let timer = null;
+  let timedOut = false;
+  if (controller && timeoutMs > 0) {
+    timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
+  }
+  const timeoutSec = Math.max(1, Math.round((timeoutMs || 60000) / 1000));
+  try {
+    const res = await fetch(url, {
+      cache: 'no-store',
+      credentials: 'same-origin',
+      ...(controller ? { signal: controller.signal } : {}),
+      ...opts,
+    });
+    const text = await res.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch {}
+    return { ok: res.ok, status: res.status, json, text, timedOut: false, timeoutSec };
+  } catch (err) {
+    if (timedOut || err?.name === 'AbortError') {
+      return { ok: false, status: 0, json: null, text: '', timedOut: true, timeoutSec };
+    }
+    throw err;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function describeHttpFailure(res, defaultMsg) {
+  if (res?.json?.error) return res.json.error;
+  if (res?.timedOut) {
+    return `La solicitud superó el tiempo máximo de espera en el navegador (${res.timeoutSec || 60} s). Inténtalo de nuevo o usa «Cargar plantilla base editable».`;
+  }
+  const st = Number(res?.status || 0);
+  if (st === 403) {
+    return 'El firewall/CDN del servidor bloqueó temporalmente la petición (HTTP 403). Recarga la página (F5) y vuelve a intentarlo.';
+  }
+  if (st === 413) {
+    return 'La captura enviada supera el límite del servidor (HTTP 413). Prueba con una imagen más recortada.';
+  }
+  if (st === 500) {
+    return 'Error interno del servidor al procesar la extracción (HTTP 500).';
+  }
+  if ([502, 503, 504, 524].includes(st)) {
+    return `La pasarela del servidor cortó la espera o DeepSeek no respondió a tiempo (HTTP ${st}). Reintenta en unos segundos.`;
+  }
+  const detail = st > 0 ? `HTTP ${st}${res?.json === null ? ' · respuesta no JSON' : ''}` : 'sin respuesta';
+  return `${defaultMsg} (${detail}).`;
 }
 
 function renderPaletteSwatches(metrics) {
@@ -903,12 +949,12 @@ function loadImageFile(file) {
     const rawUrl = String(reader.result || '');
     const img = new Image();
     img.onload = () => {
-      // Mide Design DNA exacto sobre la resolución original y genera copia reescalada para enviar a DeepSeek si es gigante
+      // Mide Design DNA exacto sobre la resolución original y envía JPEG compacto compatible con todos los proveedores VLM
       const dna = measureImageDesignDna(img, isJpeg);
-      const maxEdge = 1600;
+      const maxEdge = 1280;
       const sc = Math.min(1, maxEdge / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
       let sendUrl = rawUrl;
-      if (sc < 1 || rawUrl.length > 4_000_000) {
+      if (sc < 1 || rawUrl.length > 140_000) {
         const c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(img.naturalWidth * sc));
         c.height = Math.max(1, Math.round(img.naturalHeight * sc));
@@ -916,14 +962,17 @@ function loadImageFile(file) {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, c.width, c.height);
         ctx.drawImage(img, 0, 0, c.width, c.height);
-        sendUrl = c.toDataURL(isJpeg ? 'image/jpeg' : 'image/png', 0.9);
+        const compact = c.toDataURL('image/jpeg', 0.88);
+        if (compact && compact.length > 64 && (sc < 1 || compact.length < rawUrl.length)) {
+          sendUrl = compact;
+        }
       }
       state.imageDataUrl = sendUrl;
       state.imageFileName = file.name || 'captura.png';
       state.imageIsJpeg = isJpeg;
       state.canvasMetrics = dna;
 
-      $('ce-preview-img').src = sendUrl;
+      $('ce-preview-img').src = rawUrl.length <= 4_500_000 ? rawUrl : sendUrl;
       $('ce-img-info').textContent = `${state.imageFileName} · ${dna.sourceWidth}×${dna.sourceHeight} px · Design DNA listo`;
       $('ce-pick-img-btn').hidden = true;
       $('ce-drop-preview').hidden = false;
@@ -1397,14 +1446,14 @@ $('ce-inspect-url-btn').addEventListener('click', async () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url }),
-    });
+    }, 22000);
     if (res.status === 401) {
       await syncAuthState();
       openAuthModal('Tu sesión caducó. Vuelve a entrar para leer URLs.');
       return;
     }
     if (!res.ok || !res.json?.success) {
-      fb.textContent = res.json?.error || 'No se pudo inspeccionar esa URL.';
+      fb.textContent = describeHttpFailure(res, 'No se pudo inspeccionar esa URL');
       return;
     }
     state.urlData = res.json;
@@ -1486,7 +1535,7 @@ $('ce-extract-form').addEventListener('submit', async e => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: rawUrl }),
-      });
+      }, 22000);
       if (urlRes.status === 401) {
         setLoading(false);
         await syncAuthState();
@@ -1495,7 +1544,7 @@ $('ce-extract-form').addEventListener('submit', async e => {
       }
       if (!urlRes.ok || !urlRes.json?.success) {
         setLoading(false);
-        showAlert($('ce-form-error'), urlRes.json?.error || 'La URL indicada no es válida o no se pudo inspeccionar.');
+        showAlert($('ce-form-error'), describeHttpFailure(urlRes, 'La URL indicada no es válida o no se pudo inspeccionar'));
         return;
       }
       state.urlData = urlRes.json;
@@ -1519,7 +1568,7 @@ $('ce-extract-form').addEventListener('submit', async e => {
         targetName: $('ce-target-name').value.trim(),
         hints: $('ce-hints-input').value.trim(),
       }),
-    });
+    }, 60000);
 
     if (res.status === 401) {
       await syncAuthState();
@@ -1527,7 +1576,7 @@ $('ce-extract-form').addEventListener('submit', async e => {
       return;
     }
     if (!res.ok || !res.json?.success || !res.json?.theme) {
-      showAlert($('ce-form-error'), res.json?.error || 'No se pudo completar la extracción con DeepSeek.');
+      showAlert($('ce-form-error'), describeHttpFailure(res, 'No se pudo completar la extracción con DeepSeek'));
       return;
     }
 
@@ -1607,7 +1656,7 @@ $('ce-save-live-btn').addEventListener('click', async () => {
       return;
     }
     if (!res.ok || !res.json?.success) {
-      showAlert($('ce-save-status'), res.json?.error || 'No se pudo guardar el tema en el servidor.', 'error');
+      showAlert($('ce-save-status'), describeHttpFailure(res, 'No se pudo guardar el tema en el servidor'), 'error');
       return;
     }
     const saved = res.json.tema || cleanTheme;

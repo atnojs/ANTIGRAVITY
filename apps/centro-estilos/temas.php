@@ -43,12 +43,13 @@ function ce_load_temas_unlocked(): array
 
 function ce_save_temas_unlocked(array $temas): void
 {
-    $json = json_encode(array_values($temas), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $json = json_encode(array_values($temas), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     if ($json === false || file_put_contents(ce_temas_file(), $json, LOCK_EX) === false) {
         ce_respond(500, ['success' => false, 'error' => 'No se pudieron guardar los temas en el servidor.']);
     }
 }
 
+ce_install_json_error_handlers();
 $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 if ($method === 'OPTIONS') {
     http_response_code(204);

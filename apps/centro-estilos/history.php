@@ -25,8 +25,11 @@ const MAX_IMAGE_BYTES = 14 * 1024 * 1024;
 const STORE_DIR = 'history_store';
 
 function respond(int $status, array $payload): never {
-    http_response_code($status);
-    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if (!headers_sent()) {
+        http_response_code($status);
+    }
+    $encoded = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    echo is_string($encoded) && $encoded !== '' ? $encoded : '{"success":false,"error":"Error al codificar el historial."}';
     exit;
 }
 
@@ -65,7 +68,7 @@ function loadHistoryUnlocked(): array {
 }
 
 function saveHistoryUnlocked(array $history): void {
-    $json = json_encode(array_values($history), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $json = json_encode(array_values($history), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     if ($json === false || file_put_contents(dataFile(), $json, LOCK_EX) === false) {
         respond(500, ['success' => false, 'error' => 'No se pudo guardar el historial.']);
     }
@@ -119,6 +122,7 @@ function persistImage(string $id, string $dataUrl): array {
     return [$baseName, './' . STORE_DIR . '/' . rawurlencode($baseName . '.' . $extension)];
 }
 
+ce_install_json_error_handlers();
 $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
 if ($method === 'OPTIONS') {
     http_response_code(204);
