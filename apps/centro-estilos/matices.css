@@ -78,3 +78,13 @@
 @media(max-width:1080px){#ce-history-section{grid-column:1/-1;grid-row:auto}}
 @media(max-width:900px){.ce-matices{grid-template-columns:minmax(0,1fr)}.mt-vista{grid-row:1}.mt-vista #mt-estado{display:none}}
 @media(max-width:490px){.ce-matices{padding:9px}.mt-grupos label{font-size:12px}.mt-barras{gap:4px 10px}.mt-grupos label{gap:3px}}
+
+.mt-marco{user-select:none;cursor:zoom-in}
+.mt-marco.ampliado{cursor:grab;touch-action:none}
+.mt-marco.moviendo{cursor:grabbing}
+.mt-barra,#mt-zoom:not([hidden]){display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mt-barra #mt-probar{margin-left:auto}
+#mt-zoom span{font-size:12px}
+#mt-zoom button{min-width:32px;font-variant-numeric:tabular-nums}
+#mt-zoom #mt-escala{min-width:68px}
+@media(max-width:1470px){#mt-zoom span{display:none}}

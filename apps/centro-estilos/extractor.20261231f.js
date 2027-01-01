@@ -1968,16 +1968,26 @@ lado.append(...panel.childNodes);
 const vista=document.createElement('div');
 vista.className='mt-vista';
 vista.innerHTML=`<div class="mt-cab"><h3>Flow Studio</h3><button type="button" class="btn-secundario" id="mt-cambiar">Ver muestra de materiales</button></div>
-<div class="mt-marco"><iframe id="mt-flow" sandbox="allow-same-origin" tabindex="-1" title="Simulación en directo de Flow Studio"></iframe></div>`;
+<div class="mt-marco" title="Zoom con la rueda · Arrastra para mover · Doble clic para restablecer"><iframe id="mt-flow" sandbox="allow-same-origin" tabindex="-1" title="Simulación en directo de Flow Studio"></iframe></div>`;
 panel.append(lado,vista);
 vista.append($('mt-probar'),$('mt-estado'));
 $('mt-probar').textContent='Ampliar en el simulador ↑';
 lado.querySelector('.mt-pie').remove();
+const barra=document.createElement('div');
+barra.className='mt-barra';
+barra.innerHTML=`<div id="mt-zoom" role="group" aria-label="Zoom de Flow Studio">
+<button type="button" class="btn-secundario" id="mt-menos" aria-label="Alejar">−</button>
+<button type="button" class="btn-secundario" id="mt-escala" title="Restablecer zoom">100 %</button>
+<button type="button" class="btn-secundario" id="mt-mas" aria-label="Acercar">+</button>
+<span>Rueda para acercar · Arrastra para mover</span></div>`;
 vista.insertBefore($('mt-mini'),$('mt-probar'));
+vista.insertBefore(barra,$('mt-probar'));
+barra.append($('mt-probar'));
 $('mt-mini').hidden=true;
 $('mt-cambiar').onclick=()=>{
   const mini=$('mt-mini');
   mini.hidden=!mini.hidden;
+  $('mt-zoom').hidden=!mini.hidden;
   vista.querySelector('.mt-marco').hidden=!mini.hidden;
   vista.querySelector('h3').textContent=mini.hidden?'Flow Studio · En directo':'Materiales · En directo';
   $('mt-cambiar').textContent=mini.hidden?'Ver muestra de materiales':'Ver Flow Studio';
@@ -2070,10 +2080,58 @@ panel.querySelectorAll('[data-opcion]').forEach((b,j)=>b.onclick=()=>{opcion=j;e
 $('mt-amigable').onchange=e=>{eleccion=e.target.checked?3:-1;actualizarMatices();};
 const visor=$('mt-flow');
 enlazarFlow();
-new ResizeObserver(()=>{
-  const w=visor.parentElement.clientWidth;
-  if(w)visor.style.transform='scale('+w/1440+')';
-}).observe(visor.parentElement);
+// Coordenadas relativas al marco para mantener el encuadre al cambiar de tamaño.
+function activarZoom(visor){
+  const marco=visor.parentElement;
+  let zoom=1, x=0, y=0, arrastre=null;
+  const limitar=n=>Math.min(0,Math.max(1-zoom,n));
+  function dibujar(){
+    const ancho=marco.getBoundingClientRect().width;
+    if(!ancho)return;
+    x=limitar(x); y=limitar(y);
+    visor.style.transform='translate('+x*ancho+'px,'+y*ancho*840/1440+'px) scale('+zoom*ancho/1440+')';
+    marco.classList.toggle('ampliado',zoom>1);
+    $('mt-escala').textContent=Math.round(zoom*100)+' %';
+    $('mt-menos').disabled=zoom===1;
+    $('mt-mas').disabled=zoom===6;
+  }
+  function ampliar(n,u=.5,v=.5){
+    const nuevo=Math.min(6,Math.max(1,n));
+    x=u-(u-x)*nuevo/zoom;
+    y=v-(v-y)*nuevo/zoom;
+    zoom=nuevo;
+    dibujar();
+  }
+  marco.addEventListener('wheel',e=>{
+    if(e.ctrlKey||e.metaKey||!e.deltaY||arrastre)return;
+    if(zoom===1&&e.deltaY>0)return;
+    e.preventDefault();
+    const r=marco.getBoundingClientRect();
+    const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?r.height:1);
+    ampliar(zoom*Math.exp(-Math.max(-240,Math.min(240,delta))*.002),
+      (e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
+  },{passive:false});
+  marco.onpointerdown=e=>{
+    if(zoom===1||e.button!==0||!e.isPrimary)return;
+    marco.setPointerCapture(e.pointerId);
+    arrastre={id:e.pointerId,x:e.clientX,y:e.clientY,ox:x,oy:y};
+    marco.classList.add('moviendo');
+  };
+  marco.onpointermove=e=>{
+    if(arrastre?.id!==e.pointerId)return;
+    const r=marco.getBoundingClientRect();
+    x=arrastre.ox+(e.clientX-arrastre.x)/r.width;
+    y=arrastre.oy+(e.clientY-arrastre.y)/r.height;
+    dibujar();
+  };
+  marco.onlostpointercapture=()=>{arrastre=null;marco.classList.remove('moviendo');};
+  marco.ondblclick=()=>ampliar(1);
+  $('mt-escala').onclick=()=>ampliar(1);
+  $('mt-mas').onclick=()=>ampliar(zoom*1.25);
+  $('mt-menos').onclick=()=>ampliar(zoom/1.25);
+  new ResizeObserver(dibujar).observe(marco);
+}
+activarZoom(visor);
 let inicializando=true;
 function pintarFlow(tema){
   if(inicializando)return;
