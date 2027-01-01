@@ -1,8 +1,11 @@
-/* El selector comparte la cabecera de herramientas sin ocupar el lienzo. */
-#leftPanel .panel-head{flex-wrap:wrap;height:auto;gap:6px;padding-block:6px}
-#leftPanel [data-ag-selector]{order:5;width:100%;justify-content:space-between;font:13px system-ui}
-#leftPanel [data-ag-selector] select{min-height:36px;width:65%}
-#leftPanel [data-ag-selector] a{color:inherit}
+/* Selector disponible con los paneles abiertos o plegados. */
+.topbar [data-ag-selector]{margin-left:auto;flex:0 1 auto;min-width:0;font:13px system-ui}
+.topbar [data-ag-selector] select{width:clamp(128px,12vw,205px);min-height:36px;color:#fff;background:#13253b}
+.topbar [data-ag-selector] a{color:inherit}
+@media(max-width:1550px){.topbar [data-ag-selector] a{display:none}}
+@media(max-width:1400px){.topbar [data-ag-selector] select{width:134px}.topbar-actions{gap:5px}}
+@media(max-width:980px){.topbar [data-ag-selector] select{width:118px}}
+@media(max-width:760px){.topbar [data-ag-selector]{position:fixed;top:calc(var(--topbar-h) + 6px);right:10px;z-index:10}.topbar [data-ag-selector] select{width:145px}}
 #cambiar-estilo[hidden]{display:none!important}
 html[data-ag-tema]:not([data-estilo="aurora"]){
  --text:var(--ag-ink);--text-dim:var(--ag-ink);--faint:var(--ag-muted);--muted:var(--ag-muted);
@@ -18,16 +21,29 @@ html[data-ag-tema]:not([data-estilo="aurora"]) :is(.canvas-area,.stage-inner){ba
 html[data-ag-tema]:not([data-estilo="aurora"]) :is(textarea,select,input:not([type=range],[type=checkbox],[type=radio],[type=color])){background:var(--surface-2)!important;color:var(--text)!important}
 html[data-ag-tema]:not([data-estilo="aurora"]) :is(.btn-primary,.rail-btn.is-active){background:var(--ag-action)!important;color:white!important}
 
-html:is([data-ag-tema="bruma"],[data-ag-tema="nacar"]){
+html[data-ag-esquema="light"]{
  color-scheme:light;
  --ok:#09553c;--warn:#794600;--danger:#992336;--amber:#743c04;
 }
-html:is([data-ag-tema="bruma"],[data-ag-tema="nacar"]) :is(.dropzone,.toast,.zoom-widget,.toolbar-float,.model-selector,.model-toggle-group,.model-toggle,.frame-empty,.btn-ghost,.panel-foot,.segmented,.modal){
+html[data-ag-esquema="light"] :is(.dropzone,.toast,.zoom-widget,.toolbar-float,.model-selector,.model-toggle-group,.model-toggle,.frame-empty,.btn-ghost,.panel-foot,.segmented,.modal){
  background:var(--surface-2)!important;color:var(--text)!important;text-shadow:none!important;
 }
-html:is([data-ag-tema="bruma"],[data-ag-tema="nacar"]) :is(.empty-state h2,.empty-state p,.empty-ico,.panel-head h2,#flowCreate,.model-provider-title,.model-quality-hint,.toast *,.zoom-widget button,.tool-btn,.brand-name,.rail-btn:not(.is-active)){
+html[data-ag-esquema="light"] :is(.empty-state h2,.empty-state p,.empty-ico,.panel-head h2,#flowCreate,.model-provider-title,.model-quality-hint,.toast *,.zoom-widget button,.tool-btn:not(.is-active),.brand-name,.rail-btn:not(.is-active)){
  color:var(--text)!important;text-shadow:none!important;
 }
 html[data-ag-tema]:not([data-estilo="aurora"]) body #leftPanel .model-toggle.is-active{background:var(--ag-action)!important;color:#fff!important}
 html[data-ag-tema] .ag-cielo{z-index:0}
 html[data-ag-tema] body:has(.ag-cielo) .app{position:relative}
+
+html[data-ag-tema][data-ag-esquema="light"]:not([data-estilo="aurora"]){
+ --surface:#e9eef6;--surface-2:#f8faff;--surface-3:#dbe4f3;
+ --text:#122039;--text-dim:#253754;--muted:#394b67;--faint:#42536b;
+ --line:#9faec2;--line-soft:#bbc6d7;--line-strong:#687991;--cyan:#1348a1;--acc:#1348a1;
+}
+html[data-ag-esquema="light"] :is(.topbar [data-ag-selector] select,.project-chip,.mode-nav,.mode-btn,.btn-group,.flow-status,.model-provider-column,.gen-footer,.panel-footer,.panel-foot,.toolbar-float,.zoom-widget,.toast,.dropzone,.btn-ghost,.model-toggle:not(.active,.is-active)){
+ background:var(--surface-2)!important;color:var(--text)!important;text-shadow:none!important;
+}
+html[data-ag-esquema="light"] :is(.mode-btn.is-active,.tool-btn.is-active,.model-toggle.active){background:#174d96!important;color:white!important}
+html[data-ag-esquema="light"] :is(.topbar .icon-btn,.save-state,.flow-status-text,.model-quality-hint,.model-provider-title,.zoom-widget button,.panel-foot,.btn-ghost,#flowCreate,textarea::placeholder){color:#173556!important}
+html[data-ag-esquema="light"] textarea::placeholder{color:#42536b!important;opacity:1}
+html[data-ag-esquema="light"] .topbar [data-ag-selector] select{border:1px solid #72859c}
