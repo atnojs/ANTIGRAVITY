@@ -136,7 +136,7 @@ function config(id) {
   let prior = null;
   if (entry?.legacy) try { prior = localStorage.getItem(entry.legacy); } catch {}
   const disabled = t => read('off.' + id + '.' + t.id) === '1';
-  const options = catalog.temas.filter(t => t.id === 'original' ? (id !== 'flow' || !disabled(t)) : !disabled(t));
+  const options = catalog.temas.filter(t=>!(t.automatico&&entry?.ruta.startsWith('/webs/'))&&!disabled(t));
   if (!options.length) options.push(catalog.temas[0]);
   const valid = value => options.some(t => t.id === value);
   const preference = id === 'global' ? global : (read('theme.' + id) ?? prior);
@@ -146,7 +146,13 @@ function config(id) {
 }
 
 function pintar(current) {
-  const base=catalog?.temas.find(t=>t.id===current)?.extras?.baseVisual;
+  const elegido=catalog?.temas.find(t=>t.id===current);
+  const base=elegido?.extras?.baseVisual;
+  let hoja=document.getElementById('ag-volumen-auto');
+  if(!hoja){
+    hoja=document.createElement('style');hoja.id='ag-volumen-auto';document.head.append(hoja);
+  }
+  hoja.textContent=cssRelieve(elegido);
   if(base){root.dataset.agRelieve=current;current=base;}
   else delete root.dataset.agRelieve;
   if (current === 'original') {
@@ -173,38 +179,104 @@ function pintar(current) {
   }
 }
 
-function refresh() {
-  if (!catalog) return;
-  cerrarVista?.();
-  const { options, choice, current } = config(app);
-  pintar(current);
-  for (const host of document.querySelectorAll('[data-ag-selector]')) {
-    const focus = host.contains(document.activeElement);
-    const global = options.find(t => t.id === config('global').current);
-    const showGlobal = global && global.id !== 'original';
-    const input = select('Estilo de esta aplicación', [
-      ...(showGlobal ? [['Global · ' + global.nombre, 'auto']] : []),
-      ...options.map(t => [t.nombre, t.id])
-    ], choice === 'auto' && !showGlobal ? current : choice, id => save('theme.' + app, id));
-    const link = document.createElement('a');
-    link.href = centroBaseUrl.pathname;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = 'Estilos ↗';
-    link.setAttribute('aria-label', 'Abrir el Centro de Estilos en otra pestaña');
-    host.replaceChildren(input, link);
-    vistaRapida(input, id => {
-      const actual = config(app);
-      const next = id === 'auto' ? (actual.options.find(t => t.id === actual.global) || actual.options[0]).id : id || actual.current;
-      pintar(next);
-      window.dispatchEvent(new CustomEvent('ag-estilo', { detail: { current: next, temporary, preview: !!id } }));
-    });
-    if (temporary) host.append(' Solo en memoria');
-    if (focus) input.focus({ preventScroll: true });
+// Las variantes automáticas solo existen en el catálogo en memoria.
+export const esRelieve=t=>!!t?.extras?.volumen;
+function conRelieves(temas){
+  const bases=temas.filter(t=>!esRelieve(t));
+  const guardados=temas.filter(esRelieve);
+  const variantes=[];
+  for(const t of bases){
+    for(const n of [1,2]){
+      const nombre=t.nombre+' · '+(n===1?'3D con mis colores':'Porcelana 3D');
+      const existente=guardados.find(g=>g.extras.volumen===n&&(g.extras.baseVisual===t.id||g.nombre===nombre));
+      if(existente){variantes.push(existente);continue;}
+      variantes.push({id:'vol_'+n+'_'+t.id,nombre,detalle:t.detalle,automatico:true,
+        esquema:t.esquema||(['bruma','nacar'].includes(t.id)?'light':'dark'),
+        extras:{baseVisual:t.id,volumen:n}});
+    }
   }
-  window.dispatchEvent(new CustomEvent('ag-estilo', { detail: { current, temporary } }));
+  return [...bases,...variantes,...guardados.filter(t=>!variantes.includes(t))];
 }
-
+// El esmalte modifica el borde óptico y el volumen sin sustituir el fondo.
+export function esmalte(sel){
+  const raiz='html'+sel.repeat(5)+' body ';
+  return [
+    [':is(.panel,.ag-panel,.ag-tarjeta,.card,.glass-hover,.model-provider-column,.frame-empty,.dialog,.modal-content)',
+     'border-radius:24px!important;box-shadow:inset 0 2px 1px #ffffffed,inset 2px 0 3px #ffffff85,inset -2px -4px 5px #13273e45,inset 0 16px 21px #ffffff38,inset 0 -9px 12px #112c4926,0 7px 0 -2px #2338495c,0 15px 26px -8px #08172775,var(--ag-shadow)!important'],
+    [':is(button,.ag-accion,.ag-boton,.btn,.btn-sm,.mode-btn,.estilo-trigger):not(:disabled,.is-active,.active,[aria-pressed=true],[aria-selected=true])',
+     'border-radius:999px!important;box-shadow:inset 0 2px 1px #fffffff0,inset 0 7px 5px #ffffff65,inset 0 -7px 6px #112c4957,0 4px 0 -1px #0f233e70,0 7px 10px -4px #10263f77,var(--ag-saliente)!important'],
+    [':is(textarea,select,input[type=text],input[type=url],input[type=search],input[type=number],.ag-campo,.empty)',
+     'border-radius:16px!important;box-shadow:0 3px 1px #ffffffde,inset 0 3px 5px #081a304d,inset 0 -4px 6px #ffffff40,var(--ag-hundido)!important'],
+    [':is(button.active,button.is-active,button[aria-pressed=true],button[aria-selected=true],button:active):not(:disabled)',
+     'border-radius:999px!important;box-shadow:0 2px 1px #ffffffe0,inset 0 3px 4px #0005,inset 0 -3px 5px #ffffff33,var(--ag-hundido)!important']
+  ].map(([selector,css])=>raiz+selector+'{'+css+'}').join('\n');
+}
+export function cssRelieve(t){
+  if(!t?.automatico){
+    if(t?.extras?.volumen!==2)return '';
+    return esmalte('['+(t.extras.baseVisual?'data-ag-relieve':'data-ag-tema')+'="'+t.id+'"]');
+  }
+  const suave=t.extras.volumen===2;
+  const claro=t.esquema==='light';
+  const luz=claro?'#ffffffdb':'#ffffff35';
+  const sombra=claro?'#00000067':'#000000ca';
+  const alto=(d,b)=>`-${d}px -${d}px ${b}px ${luz},${d}px ${d+1}px ${b+1}px ${sombra},1px 2px 2px #00000049,inset 1px 1px 1px ${luz},inset -1px -1px 1px #00000049`;
+  const d=suave?4:3,b=suave?7:4;
+  const sel='[data-ag-relieve="'+t.id+'"]';
+  return sel+'{--ag-shadow:'+alto(suave?8:6,suave?15:6)+';--ag-saliente:'+alto(d,b)+';--ag-hundido:inset '+d+'px '+d+'px '+b+'px '+sombra+',inset -'+d+'px -'+d+'px '+b+'px '+luz+',inset 1px 1px 2px #00000049;}'+
+    "html@S@S@S@S body :is(.ag-panel,.ag-tarjeta,.panel,.topbar,.card,.mt-placa){box-shadow:var(--ag-shadow)!important}\nhtml@S@S@S@S body :is(button,.ag-accion,.ag-boton,.mt-accion,.mode-switch,.estilo-trigger,.pc){box-shadow:var(--ag-saliente)!important}\nhtml@S@S@S@S body :is(button,.ag-accion,.ag-boton):hover:not(:disabled){box-shadow:var(--ag-shadow)!important}\nhtml@S@S@S@S body :is(textarea,select,input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden],[type=color]),.ag-campo,.empty,.mode-switch,.mt-orbita),html@S@S@S@S body :is(button,.ag-accion,.ag-boton):is(:active,.is-active,[aria-pressed=true],[aria-selected=true]):not(:disabled){box-shadow:var(--ag-hundido)!important}\nhtml@S@S@S@S body :is(button:disabled,[aria-disabled=true]){box-shadow:none!important}\nhtml@S@S@S@S body :is(button,input,textarea,select):focus-visible{outline:2px solid var(--ag-accent)!important;outline-offset:3px}".replaceAll('@S',sel)+(suave?esmalte(sel):'');
+}
+function desplegable(configuracion,relieve){
+  const {options,choice,current}=configuracion;
+  const nombre=relieve?'Estilos 3D':'Estilos';
+  const grupo=options.filter(t=>esRelieve(t)===relieve);
+  const global=grupo.find(t=>t.id===configuracion.global&&t.id!=='original');
+  const valores=grupo.map(t=>[relieve?t.nombre.replace(' · 3D con mis colores',' · 3D').replace(' · Porcelana 3D',' · Porcelana'):t.nombre,t.id]);
+  if(global)valores.unshift(['Global · '+global.nombre,'auto']);
+  const elegido=grupo.find(t=>t.id===current);
+  const input=select(nombre,valores,elegido?(choice==='auto'&&global?'auto':current):'',id=>{
+    if(id)save('theme.'+app,id);
+  });
+  const marcador=new Option(nombre,'');
+  marcador.disabled=true;marcador.hidden=true;
+  input.prepend(marcador);
+  for(const opt of input.options){const t=grupo.find(t=>t.id===opt.value);if(t)opt.title=t.nombre;}
+  if(!elegido)input.value='';
+  input.dataset.grupo=relieve?'3d':'base';
+  input.disabled=!grupo.length;
+  input.title=nombre+' · '+(elegido?.nombre||(grupo.length?'Elegir estilo':'Sin opciones habilitadas'));
+  if(elegido)input.setAttribute('data-activo','');
+  vistaRapida(input,id=>{
+    const real=config(app);
+    const next=id==='auto'?real.global:id||real.current;
+    pintar(next);
+    anunciar(next,!!id);
+  });
+  return input;
+}
+function anunciar(id,preview=false){
+  const base=catalog.temas.find(t=>t.id===id)?.extras?.baseVisual;
+  window.dispatchEvent(new CustomEvent('ag-estilo',{detail:{current:base||id,seleccion:id,temporary,preview}}));
+}
+function refresh(){
+  if(!catalog)return;
+  cerrarVista?.();
+  const actual=config(app);
+  pintar(actual.current);
+  for(const host of document.querySelectorAll('[data-ag-selector]')){
+    const focus=host.contains(document.activeElement)?document.activeElement.dataset.grupo:null;
+    const normal=desplegable(actual,false), relieve=desplegable(actual,true);
+    const link=document.createElement('a');
+    link.href=centroBaseUrl.pathname;
+    link.target='_blank';link.rel='noopener noreferrer';
+    link.textContent='↗';link.title='Centro de Estilos';
+    link.setAttribute('aria-label','Abrir el Centro de Estilos en otra pestaña');
+    host.replaceChildren(normal,relieve,link);
+    if(temporary)host.append(' Solo en memoria');
+    if(focus)(focus==='3d'?relieve:normal).focus({preventScroll:true});
+  }
+  anunciar(actual.current);
+}
 let lastCustom = [];
 async function fetchCustomThemes() {
   try {
@@ -231,7 +303,7 @@ function mergeCatalog(customThemes) {
   ];
   catalog = {
     ...baseCatalog,
-    temas: mergedTemas,
+    temas: app==='comandos'||app==='nano'?mergedTemas:conRelieves(mergedTemas),
     apps: [...baseCatalog.apps],
   };
   dynamicStyleVersion = `${Date.now()}-${++dynamicStyleSeq}`;
@@ -240,6 +312,7 @@ function mergeCatalog(customThemes) {
 }
 
 export const sistema = {
+  actualizarSelectores: refresh,
   previsualizar(id, draftCss = '') {
     applyDraftCss(draftCss);
     pintar(id ?? config(app).current);
@@ -256,9 +329,9 @@ export const sistema = {
     save(id === 'global' ? 'global' : 'theme.' + id, value);
   },
   permitir(id, theme, enabled) {
-    if ((theme === 'original' && id !== 'flow') || id === 'global') return;
-    if (id === 'flow' && !enabled && config(id).options.length === 1) {
-      save('off.flow.original', '0');
+    if (id === 'global') return;
+    if (!enabled && config(id).options.length === 1 && config(id).options[0].id===theme) {
+      save('off.'+id+'.original', '0');
       if (theme === 'original') return;
     }
     save('off.' + id + '.' + theme, enabled ? '0' : '1');
@@ -293,6 +366,23 @@ export const listo = fetch(new URL('estilos.json', import.meta.url)).then(r => {
   data.apps.push(...extras);
   if (!data.apps.some(a => a.id === app)) throw Error('Aplicación desconocida');
 
+  const estilos=document.createElement('style');
+  estilos.textContent=`
+    html body [data-ag-selector]{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-width:0}
+    html body [data-ag-selector] select[data-grupo]{box-sizing:border-box;min-width:0;width:99px!important;max-width:44vw;padding-inline:6px!important;font:500 13px system-ui;flex:0 1 99px}
+    html body [data-ag-selector] select[data-activo]{width:164px!important;flex-basis:164px;font-weight:700}
+    html body [data-ag-selector] select[data-grupo]:disabled{opacity:.55}
+    html body [data-ag-selector] a{min-width:15px}
+    @media(max-width:800px){
+      html[data-ag-app=flow] .section-rule:has([data-ag-selector]) #estiloActualRotulo{display:none!important}
+      html[data-ag-app=flow] .section-rule [data-ag-selector]{flex:none}
+      html body [data-ag-selector] select[data-grupo]{width:92px!important;flex-basis:92px;font-size:12px}
+      html body [data-ag-selector] select[data-grupo][data-activo]{width:142px!important;flex-basis:142px}
+      html[data-ag-app=flow] .section-rule:has([data-ag-selector]){flex-wrap:wrap}
+      html[data-ag-app=flow] .section-rule [data-ag-selector]{margin-left:auto}
+    }
+  `;
+  document.head.append(estilos);
   baseCatalog = data;
   const custom = await fetchCustomThemes();
   mergeCatalog(custom);
@@ -325,6 +415,7 @@ export const listo = fetch(new URL('estilos.json', import.meta.url)).then(r => {
 let cerrarVista;
 export function vistaRapida(input, probar) {
   input.addEventListener('pointerenter', e => {
+    if(input.disabled)return;
     if (e.pointerType !== 'mouse') return;
     cerrarVista?.();
     const menu = document.createElement('div');
@@ -349,10 +440,11 @@ export function vistaRapida(input, probar) {
     function salir() { timer = setTimeout(cerrar, 170); }
     cerrarVista = cerrar;
     for (const o of input.options) {
+      if(o.disabled||o.hidden)continue;
       const b = document.createElement('button');
       b.type = 'button';
       b.tabIndex = -1;
-      b.textContent = o.textContent;
+      b.textContent = o.title||o.textContent;
       b.style.cssText = 'font:500 14px system-ui;text-align:left;padding:9px 14px;color:white;background:#253952;border:0;border-radius:9px;cursor:pointer;min-width:155px';
       b.onpointerenter = () => { b.style.background = '#345ac2'; activo = true; probar(o.value); };
       b.onpointerleave = () => { b.style.background = '#253952'; };
@@ -372,6 +464,7 @@ export function vistaRapida(input, probar) {
     document.body.append(menu);
     menu.showPopover?.();
     const r = input.getBoundingClientRect();
+    menu.style.maxWidth='calc(100vw - 12px)';
     menu.style.width = menu.offsetWidth + 'px';
     menu.style.boxSizing = 'border-box';
     menu.style.left = Math.max(4, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + 'px';

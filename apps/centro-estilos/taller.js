@@ -1,4 +1,4 @@
-import { sistema } from './biblioteca/selector.js?v=62';
+import { sistema } from './biblioteca/selector.js?v=64';
 import { instalarVisor } from './visor.js?v=52';
 const $ = id => document.getElementById(id);
 let catalogo, actual;

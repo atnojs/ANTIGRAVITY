@@ -123,7 +123,7 @@
         const next = normalize(theme);
         if(!transient){current=next;preview=false}
         const visual=THEMES[next].baseVisual||next;
-        root.toggleAttribute('data-ag-personalizado',Boolean(THEMES[next].custom&&!THEMES[next].baseVisual));
+        root.toggleAttribute('data-ag-personalizado',Boolean(THEMES[next].personalizado));
         if(visual!==next)root.dataset.agRelieve=next;
         else delete root.dataset.agRelieve;
         if(visual==='original')delete root.dataset.agTema;
@@ -152,25 +152,23 @@
         }
     }
 
-    import('/apps/centro-estilos/biblioteca/selector.js?v=62').then(async ({listo,sistema})=>{
+    import('/apps/centro-estilos/biblioteca/selector.js?v=64').then(async ({listo,sistema})=>{
         if(!await listo)return;
         shared=sistema;
-        const sync=()=>{
+        const host=document.createElement('div');
+        host.dataset.agSelector='';
+        picker.after(host);
+        const sync=ev=>{
             const config=sistema.config('flow');
-            for(const t of config.options.filter(t=>t.custom)){
-                THEMES[t.id]={custom:true,label:t.nombre,rotulo:t.nombre,baseVisual:t.extras?.baseVisual};
-                if(options.some(b=>b.dataset.estiloOpcion===t.id))continue;
-                const opcion=menu.querySelector('[data-estilo-opcion="bruma"]').cloneNode(true);
-                opcion.dataset.estiloOpcion=t.id;
-                opcion.querySelector('b').textContent=t.nombre;
-                opcion.querySelector('small').textContent=t.detalle||'Personalizado';
-                opcion.querySelector('.estilo-muestra').style.background=t.tokens?.['--ag-action']||'';
-                menu.insertBefore(opcion,document.getElementById('irCentro'));
-                options.push(opcion);
-                conectarOpcion(opcion);
+            for(const t of config.options){
+                const base=t.extras?.baseVisual;
+                THEMES[t.id]={label:t.nombre,rotulo:t.nombre,baseVisual:base,custom:t.custom||t.automatico,
+                    personalizado:base?!['aurora','orbita','bruma','nacar','original'].includes(base):!!t.custom};
             }
-            applyTheme(config.current,false);
+            applyTheme(ev?.detail?.seleccion||config.current,false,!!ev?.detail?.preview);
         };
+        picker.style.display='none';
+        sistema.actualizarSelectores();
         window.addEventListener('ag-estilo',sync);
         sync();
     }).catch(()=>{ /* Sin catálogo se conserva el selector nativo. */ });

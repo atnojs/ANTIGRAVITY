@@ -37,7 +37,7 @@ header("X-Content-Security-Policy: default-src * 'unsafe-inline' 'unsafe-eval' d
   <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/base.css">
   <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/estudio-imagen.css">
   <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/accesos.css">
-  <script type="module" src="/apps/centro-estilos/biblioteca/selector.js?v=43"></script>
+  <script type="module" src="/apps/centro-estilos/biblioteca/selector.js?v=64"></script>
 </head>
 
 <body>

@@ -1,5 +1,5 @@
-import { sistema, listo, vistaRapida, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=62';
-import { iniciarTaller, actualizarTaller, estadoVisor, restaurarVisor } from './taller.js?v=62';
+import { sistema, listo, esRelieve, cssRelieve, vistaRapida, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=64';
+import { iniciarTaller, actualizarTaller, estadoVisor, restaurarVisor } from './taller.js?v=64';
 import { pintarAurora } from './biblioteca/cielo.js';
 
 const $ = id => document.getElementById(id);
@@ -31,6 +31,7 @@ function renderGallery(temas, mostrarFn) {
   galeria.replaceChildren();
   let anterior = null;
   for (const t of temas) {
+    if(t.automatico)continue;
     const card = document.createElement('div');
     card.className = 'tema-card';
 
@@ -43,7 +44,18 @@ function renderGallery(temas, mostrarFn) {
     const sub = document.createElement('span');
     name.textContent = t.nombre;
     sub.textContent = t.detalle;
-    btn.append(art(t.id), name, sub);
+    const thumb = art(t.extras?.baseVisual || t.id);
+    if (t.extras?.baseVisual && t.extras.volumen) {
+      const glazed = t.extras.volumen === 2;
+      thumb.style.boxShadow = glazed
+        ? 'inset 0 4px 5px white, inset 0 -7px 8px #13223870'
+        : 'inset 3px 3px 6px #ffffff90, inset -4px -4px 7px #13223860';
+      const badge = document.createElement('small');
+      badge.textContent = glazed ? 'Porcelana' : '3D';
+      badge.style.cssText = 'position:absolute;bottom:7px;right:7px;z-index:1;background:#152338;color:white;padding:2px 8px;border-radius:12px;font:600 12px/1.5 system-ui';
+      thumb.append(badge);
+    }
+    btn.append(thumb, name, sub);
     btn.onpointerenter = e => {
       if (e.pointerType === 'mouse') {
         anterior ??= preview;
@@ -150,7 +162,16 @@ function renderApps(apps, temas, probarFn) {
     head.append(title, select, link, view);
     const checks = document.createElement('div');
     checks.className = 'checks';
-    for (const t of temas.slice(app.id === 'flow' ? 0 : 1)) {
+    let grupoAnterior=null;
+    for (const t of temas.slice(app.ruta.startsWith('/webs/') ? 1 : 0)) {
+      if(t.automatico&&app.ruta.startsWith('/webs/'))continue;
+      if(esRelieve(t)!==grupoAnterior){
+        grupoAnterior=esRelieve(t);
+        const titulo=document.createElement('b');
+        titulo.textContent=grupoAnterior?'Estilos 3D':'Estilos';
+        titulo.style.cssText='grid-column:1/-1;font-size:13px;margin:9px 0 4px';
+        checks.append(titulo);
+      }
       const label = document.createElement('label');
       const input = document.createElement('input');
       input.type = 'checkbox';
@@ -159,7 +180,8 @@ function renderApps(apps, temas, probarFn) {
       input.onchange = () => sistema.permitir(app.id, t.id, input.checked);
       label.onpointerenter = e => { if (e.pointerType === 'mouse') probarApp(t.id); };
       checks.onpointerleave = () => { if (marco.parentElement.classList.contains('flotante')) probarApp(null); };
-      label.append(input, t.nombre);
+      label.append(input,t.nombre.replace(' · 3D con mis colores',' · 3D').replace(' · Porcelana 3D',' · Porcelana'));
+      label.title=t.nombre;
       checks.append(label);
     }
     row.append(head, checks);
@@ -657,7 +679,7 @@ async function simular(target, id, draft = null, marco = $('muestra')) {
     }));
   }
   // El borrador de Flow usa los colores medidos sin modificar su plantilla ni activar sus scripts.
-  if (flow && !baseVisual && (draft || activeCatalog.temas.some(t=>t.id===id && t.custom))) {
+  if (flow && (!baseVisual||activeCatalog.temas.some(t=>t.id===baseVisual&&t.custom)) && (draft || activeCatalog.temas.some(t=>t.id===id && t.custom))) {
     const estilo = doc.createElement('style');
     estilo.textContent = `
       html[data-ag-tema] body{background:var(--ag-bg) fixed!important;color:var(--ag-ink);font-family:var(--ag-font,system-ui)}
@@ -674,6 +696,11 @@ async function simular(target, id, draft = null, marco = $('muestra')) {
       html[data-ag-tema] body :is(.panel,.topbar) :is(.btn-generate,.is-active,button[aria-pressed=true]) *{color:var(--ag-action-ink,white)!important}
     `;
     doc.head.append(estilo);
+  }
+  if(variante?.automatico||variante?.extras?.volumen===2){
+    const volumen=doc.createElement('style');
+    volumen.textContent=cssRelieve(variante);
+    doc.head.append(volumen);
   }
   const safeDraftCss = sanitizeCssText(draft?.css || '');
   if (safeDraftCss) {

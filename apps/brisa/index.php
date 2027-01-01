@@ -14,7 +14,7 @@ header('Permissions-Policy: microphone=(self), camera=()');
   <script type="module" src="assets/app.js?v=2"></script>
   <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/base.css">
   <link rel="stylesheet" href="/apps/centro-estilos/biblioteca/accesos.css">
-  <script type="module" src="/apps/centro-estilos/biblioteca/selector.js?v=43"></script>
+  <script type="module" src="/apps/centro-estilos/biblioteca/selector.js?v=64"></script>
 </head>
 <body>
   <div class="barra-estilos"><span data-ag-selector></span></div>
