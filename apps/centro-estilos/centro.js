@@ -320,6 +320,7 @@ function iniciar(initialCatalog) {
   });
 
   window.__ceSimularBorrador = (themeObj, cssText) => {
+    if (activeCatalog.apps.some(a => a.id === 'flow')) destino.value = 'flow';
     draftPreview = {
       id: themeObj.id || 'borrador',
       nombre: themeObj.nombre || 'Borrador',
@@ -613,6 +614,25 @@ async function simular(target, id, draft = null, marco = $('muestra')) {
       rel: 'stylesheet',
       href: new URL(`temas.php?action=css&v=${simCssSeq}`, location.href).href,
     }));
+  }
+  // El borrador de Flow usa los colores medidos sin modificar su plantilla ni activar sus scripts.
+  if (flow && (draft || activeCatalog.temas.some(t=>t.id===id && t.custom))) {
+    const estilo = doc.createElement('style');
+    estilo.textContent = `
+      html[data-ag-tema] body{background:var(--ag-bg) fixed!important;color:var(--ag-ink);font-family:var(--ag-font,system-ui)}
+      html[data-ag-tema] body :is(.smoke-stage,.ambient-grid),html[data-ag-tema] body::before,html[data-ag-tema] body::after{display:none!important}
+      html[data-ag-tema] body :is(.panel,.topbar,.glass,.mode-switch,.estilo-trigger,.composer-actions,.composer-footer,.panel-footer,.panel-head,.pc,.grid,.empty,.control,textarea,input,button,select){
+        background:var(--ag-panel)!important;border-color:var(--ag-line)!important;color:var(--ag-ink)!important}
+      html[data-ag-tema] body :is(.panel,.topbar){box-shadow:var(--ag-shadow)!important}
+      html[data-ag-tema] body .panel{border-radius:var(--ag-radio)!important}
+      html[data-ag-tema] body :is(.panel,.topbar,.estilo-picker) :is(h1,h2,h3,p,label,legend,button,span,small,b,i,strong,a,div){
+        color:var(--ag-ink)!important;text-shadow:none!important;-webkit-text-fill-color:currentColor}
+      html[data-ag-tema] body :is(input,textarea)::placeholder{color:var(--ag-muted)!important;opacity:1}
+      html[data-ag-tema] body :is(.panel,.topbar) :is(.btn-generate,.is-active,button[aria-pressed=true]){
+        background:var(--ag-action)!important;color:var(--ag-action-ink,white)!important}
+      html[data-ag-tema] body :is(.panel,.topbar) :is(.btn-generate,.is-active,button[aria-pressed=true]) *{color:var(--ag-action-ink,white)!important}
+    `;
+    doc.head.append(estilo);
   }
   const safeDraftCss = sanitizeCssText(draft?.css || '');
   if (safeDraftCss) {

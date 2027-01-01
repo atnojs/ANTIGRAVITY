@@ -1511,7 +1511,7 @@ $('ce-inspect-url-btn').addEventListener('click', async () => {
 });
 
 // Plantilla editable directa con Design DNA si hay captura cargada
-$('ce-sample-btn').addEventListener('click', () => {
+function plantillaLocal() {
   showAlert($('ce-form-error'), '');
   const desired = $('ce-target-name').value.trim();
   const baseName = desired || (state.canvasMetrics ? 'Clon Design DNA' : 'Pizarra Editorial');
@@ -1536,7 +1536,17 @@ $('ce-sample-btn').addEventListener('click', () => {
     },
     dnaPalette: dna?.palette || null,
   }, dna ? 'Precargado desde tu captura con Design DNA CIE ΔE.' : 'Plantilla editable cargada. Ajusta cualquier token o guarda en vivo.');
-});
+}
+$('ce-sample-btn').addEventListener('click', plantillaLocal);
+
+function recuperarCaptura(mensaje) {
+  if (!state.canvasMetrics?.suggestedTokens) {
+    showAlert($('ce-form-error'), mensaje + ' Conservamos los datos para reintentar.');
+    return;
+  }
+  plantillaLocal();
+  showAlert($('ce-form-error'), mensaje + ' Se ha preparado un borrador local con los colores de tu captura, sin respuesta de IA. Puedes editarlo, probarlo en Flow Studio o reintentar.', 'warn');
+}
 
 // Envío al extractor mixto (Design DNA + DeepSeek Vision API)
 $('ce-extract-form').addEventListener('submit', async e => {
@@ -1558,6 +1568,7 @@ $('ce-extract-form').addEventListener('submit', async e => {
     return;
   }
 
+  let etapa = 'preparación';
   state.extracting = true;
   const submitBtn = $('ce-extract-btn');
   const sampleBtn = $('ce-sample-btn');
@@ -1598,6 +1609,7 @@ $('ce-extract-form').addEventListener('submit', async e => {
     }
 
     setLoading(true, 'Consultando a DeepSeek para sintetizar tokens y estilos CSS...');
+    etapa = 'conexión';
     const res = await fetchJson('proxy.php?action=extract_style', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1608,7 +1620,7 @@ $('ce-extract-form').addEventListener('submit', async e => {
         targetName: $('ce-target-name').value.trim(),
         hints: directrices(),
       }),
-    }, 60000);
+    }, 105000);
 
     if (res.status === 401) {
       await syncAuthState();
@@ -1616,11 +1628,18 @@ $('ce-extract-form').addEventListener('submit', async e => {
       return;
     }
     if (!res.ok || !res.json?.success || !res.json?.theme) {
-      showAlert($('ce-form-error'), describeHttpFailure(res, 'No se pudo completar la extracción con DeepSeek'));
+      const mensaje = describeHttpFailure(res, 'No se pudo completar la extracción con DeepSeek');
+      if (res.timedOut || res.status >= 500 || res.status === 429 || res.status === 413 || res.ok) recuperarCaptura(mensaje);
+      else showAlert($('ce-form-error'), mensaje);
       return;
     }
 
+    etapa = 'editor';
     const theme = res.json.theme;
+    if (typeof theme !== 'object' || !theme.tokens || typeof theme.tokens !== 'object') {
+      recuperarCaptura('El proveedor no devolvió un estilo válido.');
+      return;
+    }
     if (state.canvasMetrics?.palette) theme.dnaPalette = state.canvasMetrics.palette;
     const flags=[...document.querySelectorAll('#ce-componentes input')].map(el=>el.checked);
     const ex=theme.extras ||= {}, tokens=theme.tokens ||= {};
@@ -1653,8 +1672,12 @@ $('ce-extract-form').addEventListener('submit', async e => {
         showAlert($('ce-form-error'), `El estilo se generó, pero falló el guardado en historial: ${histErr.message || 'error de servidor'}`, 'warn');
       }
     }
-  } catch {
-    showAlert($('ce-form-error'), 'Error de red durante la extracción. Tus datos de entrada se mantienen intactos.');
+  } catch (error) {
+    const mensaje = etapa === 'conexión' && error instanceof TypeError
+      ? 'No se pudo conectar con el servicio de extracción.'
+      : 'No se pudo completar la fase de ' + etapa + '.';
+    try { recuperarCaptura(mensaje); }
+    catch { showAlert($('ce-form-error'), 'No se pudo preparar el borrador local. Se conserva la captura.'); }
   } finally {
     state.extracting = false;
     submitBtn.disabled = false;
