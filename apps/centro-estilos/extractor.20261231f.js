@@ -55,7 +55,7 @@ const TOKEN_DEFS = [
 const ROLE_LABELS = {
   background: 'Fondo',
   text: 'Texto',
-  accent: 'Acento',
+  accent: 'Acento', detalle: 'Matiz',
   unassigned: 'Muestra',
 };
 
@@ -242,6 +242,29 @@ function mergeSimilarClusters(clusters, maxDE = 2.5) {
   return merged.sort((a, b) => b.share - a.share);
 }
 
+// Segunda pasada: rescata familias pequeñas que k-means agrupa con superficies neutras.
+function maticesLocales(pixels) {
+  const bins = new Map();
+  for (const rgb of pixels) {
+    const [h,s,l] = hsv(rgb);
+    if (s < .19 || l < .17 || l > .9 || Math.max(...rgb)-Math.min(...rgb)<30) continue;
+    const key = Math.floor((h+9)%360/18);
+    const bin = bins.get(key) || {sum:[0,0,0], n:0, weight:0};
+    const w = (Math.max(...rgb)-Math.min(...rgb))**2 * l;
+    bin.n++;
+    bin.weight += w;
+    rgb.forEach((v,i)=>bin.sum[i]+=v*w);
+    bins.set(key,bin);
+  }
+  const picked=[];
+  for(const bin of [...bins.values()].sort((a,b)=>b.weight-a.weight)){
+    if(bin.n<Math.max(8,pixels.length*.001))continue;
+    const rgb=bin.sum.map(x=>Math.round(x/bin.weight));
+    if(picked.every(c=>deltaE(c,rgb)>10))picked.push(rgb);
+    if(picked.length===8)break;
+  }
+  return picked.map(c=>({hex:rgbToHex(c),role:'detalle',coverage:0}));
+}
 function assignDesignDnaRoles(clusters) {
   const entries = clusters.map(({ center, share }) => {
     const [h, s, l] = hsv(center);
@@ -364,7 +387,7 @@ function measureImageDesignDna(imgEl, isJpeg = false) {
       hex: rgbToHex(p.center),
       coverage: Number(p.share.toFixed(4)),
       role: p.role,
-    })),
+    })).concat(maticesLocales(pixels)),
     suggestedTokens: derived.tokens,
   };
 }
@@ -519,6 +542,7 @@ function getSanitizedTheme(rawTheme) {
     esquema: rawTheme?.esquema === 'light' ? 'light' : 'dark',
     tokens,
     extras: {
+      zonas:Array.isArray(eRaw.zonas)?eRaw.zonas.slice(0,9).map(x=>sanitizeTokenCssValue(x,'')):[],
       baseVisual:['original','aurora','orbita','bruma','nacar'].includes(eRaw.baseVisual)?eRaw.baseVisual:'',
       volumen:[1,2].includes(eRaw.volumen)?eRaw.volumen:0,
       saliente:sanitizeTokenCssValue(eRaw.saliente,'none'),
@@ -571,6 +595,10 @@ function compileThemeCssClient(theme) {
   ];
   lines.push(`${sel} {\n  ${vars.join(';\n  ')};\n}`);
 
+  const zonas=[".topbar,.panel-head,.ag-cabecera", ".empty,.ag-tarjeta,.card", ".composer-footer,.panel-footer,.composer-actions", "textarea,.control,.mode-switch,.pc", ":where(button:not(.is-active):not(.btn-generate):not(.ag-accion):not([aria-pressed=true]))", ".examples button:nth-child(3n+1)", ".examples button:nth-child(3n+2)", ".examples button:nth-child(3n)", ".studio.panel-canvas:has(.empty)"];
+  e.zonas.forEach((value,i)=>{
+    if(value)lines.push(sel+' body :is('+zonas[i]+'){--ag-panel:'+value+';}');
+  });
   lines.push(reglasTipo(sel,e));
   if(e.baseVisual)lines.splice(0,lines.length,e.volumen?sel+'{--ag-shadow:'+t['--ag-shadow']+';}':sel+'{}');
   if(e.volumen){
@@ -735,7 +763,7 @@ function renderPaletteSwatches(metrics) {
     dot.className = 'ce-swatch-dot';
     dot.style.backgroundColor = item.hex;
     const hexEl = document.createElement('span');
-    hexEl.textContent = `${item.hex} · ${(item.coverage * 100).toFixed(1).replace('.', ',')}%`;
+    hexEl.textContent = item.role==='detalle' ? item.hex : `${item.hex} · ${(item.coverage * 100).toFixed(1).replace('.', ',')}%`;
     const roleEl = document.createElement('span');
     roleEl.className = 'ce-swatch-role';
     roleEl.textContent = ROLE_LABELS[item.role] || 'Muestra';
@@ -2133,6 +2161,69 @@ function acabado(base){
   Object.assign(t,{'--ag-bg':capas.join(','),'--ag-panel':panel,'--ag-ink':hex(texto),'--ag-muted':hex(apagado),'--ag-accent':hex(detalle),'--ag-action':accion,'--ag-action-ink':hex(tinta),'--ag-line':hex(line),'--ag-radio':Math.round(32*v.radio)+'px','--ag-shadow':sombras.join(',')||'none'});
   if(!v.decor)e.bgDecorSvg='';
   for(const key of ['panelCss','actionCss','cardCss','thumbBaseCss','thumbBeforeCss','thumbAfterCss'])e[key]='';
+  // Distribuye los acentos entre superficies sin teñir el texto ni sustituir la base.
+  if(dna?.palette.some(p=>p.role==='detalle'))e.zonas=[];
+  const muestras=(dna?.palette||[]).filter(p=>p.role==='detalle').map(p=>parseHexColor(p.hex)).filter(Boolean);
+  if(muestras.length>=2 && v.saturacion && v.tono && !e.baseVisual){
+    const fuerza=[1,.72,.44][modo]*v.tono;
+    const colores=muestras.map(c=>mezcla(cara,sat(c),fuerza));
+    const intenso=c=>{
+      const gris=c.reduce((a,b)=>a+b)/3;
+      return c.map(x=>Math.max(0,Math.min(255,Math.round(gris+(x-gris)*1.6))));
+    };
+    const distinto=(ref,lista)=>lista.reduce((a,b)=>deltaE(ref,a)>deltaE(ref,b)?a:b);
+    const sol=colores.reduce((a,b)=>Math.max(...a)>Math.max(...b)?a:b);
+    const mar=distinto(sol,colores);
+    const agua=colores.reduce((a,b)=>hsv(a)[1]*deltaE(a,sol)>hsv(b)[1]*deltaE(b,sol)?a:b);
+    const coral=colores.reduce((a,b)=>hsv(a)[1]*deltaE(a,mar)>hsv(b)[1]*deltaE(b,mar)?a:b);
+    const flor=colores.reduce((a,b)=>Math.min(deltaE(a,sol),deltaE(a,mar))>Math.min(deltaE(b,sol),deltaE(b,mar))?a:b);
+    const tintaBase=dark?blanco:negro;
+    const superficie=c=>hex(legible(c,tintaBase,6.8));
+    const tinte=(c,n)=>superficie(mezcla(cara,intenso(c),n));
+    const mezclaPanel=(a,b)=>v.gradiente?'linear-gradient(125deg,'+tinte(a,v.gradiente)+','+superficie(cara)+' 55%,'+tinte(b,v.gradiente*.86)+')':tinte(a,.36);
+    e.zonas=[mezclaPanel(agua,flor),mezclaPanel(flor,sol),mezclaPanel(sol,mar),mezclaPanel(mar,mar),mezclaPanel(flor,mar)];
+    const ondas=[];
+    // En el lienzo vacío la zona inferior puede mostrar la paleta sin texto encima.
+    const superficieBase=mezcla(cara,bg,.95);
+    const fondoLienzo='linear-gradient(124deg,'+hex(superficieBase)+' 12%,'+superficie(mezcla(cara,alto,.32*v.gradiente))+' 62%,'+tinte(sol,v.gradiente)+')';
+    if(v.decor && v.gradiente && v.tono){
+      const nivel=Math.round(3+50*v.decor);
+      const secundarios=colores.filter(x=>x!==sol && x!==mar);
+      const ocaso=secundarios.find(x=>hsv(x)[2]>.5)||coral;
+      const aguaViva=colores.reduce((a,b)=>a[1]-a[0]>b[1]-b[0]?a:b);
+      const neutros=dna.palette.filter(p=>p.role==='unassigned').map(p=>parseHexColor(p.hex)).filter(Boolean);
+      const medio=neutros.filter(c=>hsv(c)[1]<.28).sort((a,b)=>hsv(b)[2]-hsv(a)[2]);
+      const tierra=neutros.find(c=>hsv(c)[1]>.28&&deltaE(c,sol)<42)||coral;
+      const oro=parseHexColor(dna.palette.find(p=>p.role==='text')?.hex||'')||sol;
+      const armonia=[aguaViva,flor,tierra,ocaso,oro];
+      if(medio.length>1){
+        ondas.push('radial-gradient(ellipse 75% '+(nivel+19)+'% at 87% 109%,'+hex(sat(medio[1]))+' 40%,'+hex(sat(medio[0]))+' 62%,transparent 62.6%)');
+      }
+      armonia.forEach((c,i)=>{
+        const x=[5,102,22,82,46][i];
+        const fin=mezcla(superficieBase,c,Math.min(1,v.gradiente*1.65));
+        const ini=mezcla(fin,cara,i<2?.45:.10);
+        ondas.push('radial-gradient(ellipse '+(82+i*4)+'% '+(nivel+14+i*6)+'% at '+x+'% 118%,'+hex(ini)+' 60%,'+hex(fin)+' 75%,transparent 75.5%)');
+      });
+    }
+    t['--ag-panel']=mezclaPanel(mar,sol);
+    e.zonas.push(mezclaPanel(sol,coral),mezclaPanel(agua,agua),mezclaPanel(flor,coral),[...ondas,fondoLienzo].join(','));
+    const minimoZona=dark?[215,215,215]:[35,35,35];
+    const textoRef=parseHexColor(dna.palette.find(p=>p.role==='text')?.hex||'')||tintaBase;
+    const textoCalido=legible(textoRef,dark?[85,85,85]:[215,215,215],4.7);
+    t['--ag-ink']=hex(mezcla(textoCalido,tintaBase,v.contraste**9));
+    t['--ag-muted']=hex(mezcla(minimoZona,tintaBase,v.contraste*.55));
+    t['--ag-line']=hex(mezcla(cara,flor,v.borde));
+    t['--ag-accent']=hex(legible(acentoManual?acento:sol,cara,4.6));
+    if(!acentoManual && v.gradiente){
+      const inicio=legible(sol,tinta,4.6), fin=legible(flor,tinta,4.6);
+      t['--ag-action']='linear-gradient(120deg,'+hex(inicio)+','+stop(mezcla(inicio,alto,v.metal*.45))+' 32%,'+stop(acento)+' 65%,'+hex(fin)+')';
+    }
+    if(v.decor){
+      const luz=(c,pos)=>'radial-gradient(ellipse at '+pos+','+hex(mezcla(bg,c,v.decor*.95))+',transparent 60%)';
+      t['--ag-bg']=[...capas.slice(0,tex?2:0),luz(flor,'0 0'),luz(sol,'32% 0'),luz(mar,'94% 80%'),hex(bg)].join(',');
+    }
+  }
   modelar(t,e,v,dark,px,rgba);
   aplicarFamilias(e,v);
   return out;

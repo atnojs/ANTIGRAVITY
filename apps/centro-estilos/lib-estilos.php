@@ -595,7 +595,9 @@ function ce_sanitize_theme_payload(array $raw, bool $allowAutoId = false): array
     $allowedActionProps = ['background', 'color', 'border-color', 'box-shadow', 'text-shadow', 'border-radius'];
     $allowedThumbProps = ['background', 'background-image', 'box-shadow', 'border', 'border-radius', 'transform', 'opacity', 'width', 'height', 'top', 'left', 'right', 'bottom', 'aspect-ratio'];
 
+    $zonas = is_array($ex['zonas'] ?? null) ? array_values(array_slice($ex['zonas'],0,9)) : [];
     $extras = [
+        'zonas' => array_map(static fn($v) => ce_sanitize_css_value(ce_scalar_string($v), ''), $zonas),
         'baseVisual' => in_array($ex['baseVisual'] ?? null,['original','aurora','orbita','bruma','nacar'],true)?$ex['baseVisual']:'',
         'volumen' => in_array($ex['volumen'] ?? null,[1,2],true) ? $ex['volumen'] : 0,
         'saliente' => ce_sanitize_css_value(ce_scalar_string($ex['saliente'] ?? ''),'none'),
@@ -669,6 +671,11 @@ function ce_compile_theme_css(array $theme, bool $includeThumb = true): string
 
     if (!empty($ex['fontFamily'])) {
         $lines[] = $sel . ' body{' . 'font-family:var(--ag-font);}';
+    }
+    $zonas = [".topbar,.panel-head,.ag-cabecera", ".empty,.ag-tarjeta,.card", ".composer-footer,.panel-footer,.composer-actions", "textarea,.control,.mode-switch,.pc", ":where(button:not(.is-active):not(.btn-generate):not(.ag-accion):not([aria-pressed=true]))", ".examples button:nth-child(3n+1)", ".examples button:nth-child(3n+2)", ".examples button:nth-child(3n)", ".studio.panel-canvas:has(.empty)"];
+    foreach ($zonas as $i => $selector) {
+        $value = $ex['zonas'][$i] ?? '';
+        if ($value !== '') $lines[] = $sel . ' body :is(' . $selector . '){--ag-panel:' . $value . ';}';
     }
     $titles = ['"Plus Jakarta Sans", sans-serif','"Playfair Display", Georgia, serif','"Space Grotesk", sans-serif','"Nunito", sans-serif','"Space Mono", monospace'];
     $pair = $ex['tipoPar'] ?? -1;
