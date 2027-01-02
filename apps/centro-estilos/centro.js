@@ -361,6 +361,7 @@ function iniciar(initialCatalog) {
     };
     if(mismo){
       for(const frame of [$('muestra'),$('mt-flow')]) refrescarBorrador(frame);
+      requestAnimationFrame(actualizarComposicionFlow);
       $('detalle').textContent=draftPreview.descripcion||draftPreview.detalle||'Vista previa del estilo extraído.';
     }else mostrar(draftPreview.id);
     if(desplazar)document.querySelector('.estudio').scrollIntoView({ behavior: 'smooth' });
@@ -407,6 +408,120 @@ function refrescarBorrador(frame){
 }
 // En las simulaciones de Flow, medir la plantilla original al ancho real del iframe.
 // No se toca la aplicación ni se sustituyen los campos o sus valores.
+// La composición viene de la referencia. Solo se trasladan capas visuales,
+// sin copiar campos, contenido de usuario ni estilos de distribución.
+function componerFlow(frame){
+  const antes=$('antes'), principal=$('muestra');
+  if(!$('comparar')?.checked || principal.dataset.plantilla!=='flow' ||
+    principal.parentElement.classList.contains('flotante'))return;
+  const ref=antes.contentDocument, destino=frame?.contentDocument;
+  if(!ref?.querySelector('.orb-ring') || !destino?.querySelector('.orb-ring') ||
+    ref.readyState!=='complete'||destino.readyState!=='complete')return;
+  const estilo=el=>el.ownerDocument.defaultView.getComputedStyle(el);
+  const origen=ref.documentElement, raiz=destino.documentElement;
+  const identidad=el=>el.dataset.agRelieve||el.dataset.agTema||'original';
+  if(identidad(origen)===identidad(raiz))return;
+  const anterior=destino.getElementById('ce-composicion');
+  anterior?.remove();
+  const hoja=destino.createElement('style');
+  hoja.id='ce-composicion';
+  const reglas=[];
+  const poner=(selector,css)=>reglas.push(selector+'{'+css+'}');
+  const copiar=(cs,props)=>props.map(k=>k+':'+cs.getPropertyValue(k)+'!important;').join('');
+  const base=estilo(destino.querySelector('.panel-canvas'));
+  const referenciaClara=origen.dataset.agEsquema==='light';
+  const claro=raiz.dataset.agEsquema==='light';
+  const acento=estilo(raiz).getPropertyValue('--ag-accent').trim()||'#45ccdb';
+  const tonos=(base.backgroundImage+' '+base.backgroundColor).match(/rgb[a]?\([^)]+\)/g)||[];
+  const color=tonos.find(c=>!c.endsWith(', 0)'))|| (claro?'#e4edf3':'#101b25');
+  // Conservar la posición y el alfa de cada parada, incluidos los reflejos.
+  const matizar=(valor,fondo=false)=>valor.replace(/rgba?\(([^)]+)\)/g,(original,lista)=>{
+    const [r,g,b,a=1]=lista.split(',').map(Number);
+    if(!a)return original;
+    const nivel=(Math.min(r,g,b)+Math.max(r,g,b))/510;
+    const luz=referenciaClara?1-nivel:nivel;
+    const intensidad=Math.min(.65,luz*1.65);
+    const mezcla=fondo?'color-mix(in srgb,'+color+' '+(100-65*intensidad)+'%,'+acento+')':color;
+    const tono='color-mix(in srgb,'+mezcla+' '+(100-Math.min(32,62*luz))+'%,'+(claro?'black':'white')+')';
+    return 'rgb(from '+tono+' r g b / '+a+')';
+  });
+  const pintar=(selector,cs,fondo)=>{
+    const imagen=cs.backgroundImage;
+    const fondoPlano=cs.backgroundColor;
+    const fondoCss='background-color:'+matizar(fondoPlano,fondo)+'!important;'+
+      'background-image:'+matizar(imagen,fondo)+'!important;';
+    poner(selector,fondoCss+copiar(cs,['background-size','background-repeat','background-position','background-blend-mode','backdrop-filter']));
+  };
+  // El aro conserva el dibujo y sus luces metálicas con el acento nuevo.
+  if(origen.dataset.estilo==='orbita'){
+    for(const node of ref.querySelectorAll('#orbita-bg stop, .brand-ring stop')){
+      const id=node.parentElement.id;
+      if(!id)continue;
+      const i=Array.from(node.parentElement.children).indexOf(node)+1;
+      const colorBase=estilo(node).stopColor;
+      const rgb=colorBase.match(/[\d.]+/g)?.slice(0,3).map(Number);
+      if(!rgb)continue;
+      const luz=(Math.min(...rgb)+Math.max(...rgb))/5.1;
+      poner('#'+CSS.escape(id)+' stop:nth-child('+i+')','stop-color:hsl(from '+acento+' h s '+luz+'%)!important');
+    }
+  }
+  const props=['display','position','inset','width','height','opacity','transform','transform-origin','filter',
+    'border-radius','overflow','z-index','mix-blend-mode','mask-image','isolation','pointer-events'];
+  const capa=['#orbita-bg','#aurora-bg','.smoke-stage','.grain','.ambient-grid','.veil','.vignette'];
+  for(const selector of capa){
+    const src=ref.querySelector(selector), dst=destino.querySelector(selector);
+    if(!src||!dst)continue;
+    dst.hidden=src.hidden;
+    const cs=estilo(src);
+    if(cs.display==='none'||src.hidden){poner(selector,'display:none!important');continue;}
+    if(selector==='#aurora-bg'){
+      const sky=dst.querySelector('.aurora');
+      if(sky&&!sky.querySelector('canvas'))pintarAurora(sky);
+    }
+    const hijos=[dst,...dst.querySelectorAll('*')];
+    [src,...src.querySelectorAll('*')].forEach((el,i)=>{
+      const nodo=hijos[i];
+      if(!nodo || el.localName!==nodo.localName || el.closest('svg')&&el.localName!=='svg')return;
+      const clave=selector.slice(1)+'-'+i;
+      nodo.dataset.ceCapa=clave;
+      const sel='[data-ce-capa="'+clave+'"]', estiloBase=estilo(el);
+      poner(sel,copiar(estiloBase,props));
+      pintar(sel,estiloBase,true);
+    });
+  }
+  // Las capas fijas usan el tamaño del visor de destino, también en el clonador.
+  poner('#aurora-bg .aurora canvas','inset:-5%!important;width:110%!important;height:110%!important');
+  for(const sel of ['#aurora-bg .aurora','#aurora-bg .stars','#orbita-bg']){
+    poner(sel,'inset:0!important;width:auto!important;height:auto!important');
+  }
+  for(const sel of ['.brand-mark>svg','.brand-ring']){
+    const el=ref.querySelector(sel);
+    if(el)poner(sel,copiar(estilo(el),['display','width','height','position','inset','opacity']));
+  }
+  for(const sel of ['body','.topbar','.panel-create','.panel-canvas','.empty']){
+    const el=ref.querySelector(sel);
+    if(!el)continue;
+    const cs=estilo(el);
+    if(sel==='body'){
+      poner(sel,copiar(cs,['isolation','position']));
+      for(const pseudo of ['::before','::after']){
+        const ps=ref.defaultView.getComputedStyle(el,pseudo);
+        if(ps.content==='none'||ps.display==='none')poner(sel+pseudo,'display:none!important');
+        else{
+          poner(sel+pseudo,'content:""!important;'+copiar(ps,props));
+          pintar(sel+pseudo,ps,true);
+        }
+      }
+    }
+    pintar(sel,cs,sel==='body');
+  }
+  hoja.textContent='@layer composicionFlow{'+reglas.join('\n')+'}';
+  destino.head.prepend(hoja);
+}
+function actualizarComposicionFlow(){
+  componerFlow($('muestra'));
+  componerFlow($('mt-flow'));
+}
 function fijarPlantillaFlow(frame){
   const doc=frame.contentDocument, raiz=doc?.documentElement;
   if(!raiz?.dataset.agTema || !doc.getElementById('estiloActual'))return;
@@ -472,7 +587,7 @@ function fijarPlantillaFlow(frame){
     if(ajustes.length)hoja.textContent+='@layer plantillaFlow{'+ajustes.join('')+'}';
   }
   medir();
-  ventana.addEventListener('resize',medir);
+  ventana.addEventListener('resize',()=>{medir();requestAnimationFrame(actualizarComposicionFlow);});
   doc.fonts.ready.then(medir);
 }
 export function enlazarFlow(){
@@ -480,6 +595,7 @@ export function enlazarFlow(){
   lado.onload=()=>{
     refrescarBorrador(lado);
     fijarPlantillaFlow(lado);
+    requestAnimationFrame(actualizarComposicionFlow);
     if(lado.contentDocument?.documentElement.dataset.agTema==='aurora'){
       const canvas=lado.contentDocument.querySelector('#aurora-bg .aurora');
       if(canvas)pintarAurora(canvas);
@@ -806,7 +922,7 @@ async function simular(target, id, draft = null, marco = $('muestra')) {
   const saved = principal ? estadoVisor(marco, target) : null;
   marco.onload = () => {
     if(principal && flow && serie===peticion)refrescarBorrador(marco);
-    if(flow)fijarPlantillaFlow(marco);
+    if(flow){fijarPlantillaFlow(marco);requestAnimationFrame(actualizarComposicionFlow);}
     if (principal && serie === peticion) restaurarVisor(marco, target, saved);
     if (serie === peticion && id === 'aurora') {
       if (flow || ['descargas', 'conversor', 'mando', 'unified', 'trickvault'].includes(target)) {

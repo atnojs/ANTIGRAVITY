@@ -1,4 +1,4 @@
-import { enlazarFlow } from './centro.js?v=69';
+import { enlazarFlow } from './centro.js?v=70';
 /**
  * Módulo del clonador de estilos (captura/URL + Design DNA + DeepSeek + editor + exportador + historial).
  * Integrado en apps/centro-estilos/.
