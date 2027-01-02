@@ -15,7 +15,7 @@ ini_set('display_errors', '0');
 error_reporting(E_ALL);
 set_time_limit(95);
 
-const CE_PROXY_VERSION = '66';
+const CE_PROXY_VERSION = '68';
 const CE_MAX_REQ_BYTES = 18 * 1024 * 1024;
 const CE_MAX_WEB_BYTES = 1572864;
 const CE_MAX_CSS_BYTES = 307200;
@@ -915,11 +915,11 @@ if ($action === 'extract_style') {
     $payload = [
         'model' => $cfg['model'],
         'messages' => [
-            ['role' => 'system', 'content' => $systemPrompt],
+            ['role' => 'system', 'content' => $systemPrompt . ' Devuelve JSON compacto sin explicaciones. Limita la descripción a una frase y omite SVG y CSS decorativo largo.'],
             ['role' => 'user', 'content' => $userContent],
         ],
         'temperature' => 0.25,
-        'max_tokens' => 3600,
+        'max_tokens' => 6144,
         'response_format' => ['type' => 'json_object'],
     ];
     if ($cfg['backend'] === 'openrouter') {
@@ -959,9 +959,21 @@ if ($action === 'extract_style') {
     $finish = ce_clean_text(ce_scalar_string($respJson['choices'][0]['finish_reason'] ?? ''), 40);
     $parsedOut = $content !== '' ? ce_parse_style_response($content) : ['theme' => null, 'jsonError' => 'contenido vacío'];
 
-    // Si el modelo respondió 200 sin tokens válidos y aún queda margen de tiempo, reintentar sin reasoning/json_object estricto
-    if ($parsedOut['theme'] === null && $cfg['backend'] === 'openrouter' && (microtime(true) - $tStart) < 22.0) {
-        unset($payload['reasoning'], $payload['response_format']);
+    // Un intento de recuperación dentro del presupuesto de tiempo y del cupo compartido.
+    if ($parsedOut['theme'] === null && ($finish === 'length' || $cfg['backend'] === 'openrouter')
+        && (microtime(true) - $tStart) < 40.0) {
+        if ($finish === 'length') {
+            $payload['max_tokens'] = 8192;
+            $brief = implode("\n", $contextParts) . "\nDevuelve solo los campos solicitados por el sistema.";
+            if (is_array($userContent)) {
+                $payload['messages'][1]['content'][0]['text'] = $brief;
+            } else {
+                $payload['messages'][1]['content'] = $brief;
+            }
+            $payload['messages'][0]['content'] = 'Diseña un tema desde la referencia. Responde solo con un objeto JSON compacto con id, nombre, esquema (dark o light), tokens y extras vacío. Usa colores hexadecimales. Tokens requeridos: --ag-bg, --ag-panel, --ag-ink, --ag-muted, --ag-accent, --ag-action, --ag-action-ink y --ag-line. Sin SVG ni explicaciones.';
+        } else {
+            unset($payload['reasoning'], $payload['response_format']);
+        }
         $retryCall = ce_call_chat_completion($cfg, $payload);
         if ($retryCall['raw'] !== false && $retryCall['httpCode'] < 400 && is_array($retryCall['json']) && !isset($retryCall['json']['error'])) {
             $retryContent = trim(ce_extract_chat_content($retryCall['json']));
@@ -976,6 +988,9 @@ if ($action === 'extract_style') {
         }
     }
 
+    if ($finish === 'length' && $parsedOut['theme'] === null) {
+        ce_respond(502, ['success'=>false, 'error'=>'La IA alcanzó el límite de respuesta sin completar el estilo.']);
+    }
     if ($content === '') {
         ce_respond(502, [
             'success' => false,

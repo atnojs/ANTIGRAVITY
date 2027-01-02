@@ -785,10 +785,10 @@ async function syncAuthState(restoreFocus = false) {
     state.authConfigured = Boolean(healthJson.configured?.auth_edicion);
     if (healthJson.active_backend === 'deepseek_direct') {
       badge.className = 'engine-badge is-ready';
-      badge.textContent = `Motor: DeepSeek (${healthJson.model}) + Design DNA`;
+      badge.textContent = `Disponible · DeepSeek (${healthJson.model}) + Design DNA`;
     } else if (healthJson.active_backend === 'openrouter') {
       badge.className = 'engine-badge is-ready';
-      badge.textContent = `Motor: OpenRouter (${healthJson.model}) + Design DNA`;
+      badge.textContent = `Disponible · OpenRouter (${healthJson.model}) + Design DNA`;
     } else {
       badge.className = 'engine-badge is-warn';
       badge.textContent = 'Design DNA activo · DeepSeek sin clave en servidor';
@@ -1121,7 +1121,13 @@ function syncActionButtons() {
   }
 }
 
+function indicarOrigen(texto) {
+  const aviso=$('ce-origen');
+  aviso.hidden=!texto;
+  aviso.textContent=texto;
+}
 function populateEditor(theme, metaText = '', options = {}) {
+  indicarOrigen(options.motor || 'Estilo cargado · Sin nueva extracción');
   $('ce-deshacer').hidden=true; $('ce-consejo').textContent='';
   seleccion3d=null;
   pendiente=false;
@@ -1554,7 +1560,7 @@ $('ce-inspect-url-btn').addEventListener('click', async () => {
 });
 
 // Plantilla editable directa con Design DNA si hay captura cargada
-function plantillaLocal() {
+function plantillaLocal(respaldo=false) {
   showAlert($('ce-form-error'), '');
   recomendacion=-1;motivo="";
   const desired = $('ce-target-name').value.trim();
@@ -1579,7 +1585,7 @@ function plantillaLocal() {
       bgDecorSvg: '',
     },
     dnaPalette: dna?.palette || null,
-  }, dna ? 'Precargado desde tu captura con Design DNA CIE ΔE.' : 'Plantilla editable cargada. Ajusta cualquier token o guarda en vivo.', {matices:true});
+  }, dna ? 'Precargado desde tu captura con Design DNA CIE ΔE.' : 'Plantilla editable cargada. Ajusta cualquier token o guarda en vivo.', {matices:true,motor:dna ? (respaldo===true?'Borrador local · Design DNA · Sin respuesta de IA':'Design DNA local · Sin IA'):'Plantilla local · Sin IA'});
 }
 $('ce-sample-btn').addEventListener('click', plantillaLocal);
 
@@ -1588,8 +1594,8 @@ function recuperarCaptura(mensaje) {
     showAlert($('ce-form-error'), mensaje + ' Conservamos los datos para reintentar.');
     return;
   }
-  plantillaLocal();
-  showAlert($('ce-form-error'), mensaje + ' Se ha preparado un borrador local con los colores de tu captura, sin respuesta de IA. Puedes editarlo, probarlo en Flow Studio o reintentar.', 'warn');
+  plantillaLocal(true);
+  showAlert($('ce-form-error'), mensaje + ' Puedes editar el borrador local o reintentar.', 'warn');
 }
 
 // Envío al extractor mixto (Design DNA + DeepSeek Vision API)
@@ -1672,7 +1678,7 @@ $('ce-extract-form').addEventListener('submit', async e => {
       return;
     }
     if (state.canvasMetrics?.palette) theme.dnaPalette = state.canvasMetrics.palette;
-    populateEditor(theme, `Extraído con ${res.json.model || 'DeepSeek'} (${res.json.backend || 'mixto'}).`, {matices:true});
+    populateEditor(theme, `Extraído con ${res.json.model || 'DeepSeek'} (${res.json.backend || 'mixto'}).`, {matices:true,motor:'Generado con IA · '+(res.json.model || 'DeepSeek')+(state.canvasMetrics?' + Design DNA':'')});
 
     // Guarda entrada en el historial persistente del servidor avisando si falla
     if (historyMgr && state.authenticated) {
@@ -2116,6 +2122,12 @@ function acabado(base){
   const v=valores(), dna=base.dnaPalette?{palette:base.dnaPalette}:null;
   const color=(key,fallback)=>extractFirstRgb(t['--ag-'+key])||fallback;
 
+  // Las muestras de detalle solo aportan matices, no superficie adicional.
+  const medidas=(dna?.palette||[]).filter(p=>p.coverage>0 && parseHexColor(p.hex));
+  const dominante=medidas.find(p=>p.role==='background')||medidas[0];
+  const principal=dominante && parseHexColor(dominante.hex);
+  const peso=dominante ? Math.min(1,Math.max(0,(dominante.coverage-.32)/.4))*[1,.74,.38][modo] : 0;
+  if(peso>.5)out.esquema=contrastRatio(principal,blanco)>contrastRatio(principal,negro)?'dark':'light';
   const dark=out.esquema!=='light';
   const bajo=dark?negro:blanco, alto=dark?blanco:negro;
   const sat=c=>{
@@ -2224,6 +2236,31 @@ function acabado(base){
       t['--ag-bg']=[...capas.slice(0,tex?2:0),luz(flor,'0 0'),luz(sol,'32% 0'),luz(mar,'94% 80%'),hex(bg)].join(',');
     }
   }
+  if(peso && !e.baseVisual){
+    const baseReal=sat(principal);
+    const secundarios=medidas.filter(p=>p!==dominante).map(p=>({...p,rgb:sat(parseHexColor(p.hex))}));
+    const segundo=secundarios.find(p=>contrastRatio(p.rgb,alto)>=5)?.rgb||baseReal;
+    const area=dominante.coverage;
+    const basePanel=mezcla(cara,baseReal,peso);
+    const principalPanel=legible(basePanel,alto,6);
+    const suave=legible(mezcla(segundo,baseReal,peso*.4),alto,6);
+    const tramo=Math.round(area*100);
+    const plano=hex(principalPanel);
+    const superficie=(fin,angulo)=>v.gradiente?'linear-gradient('+angulo+'deg,'+plano+' '+tramo+'%,'+hex(mezcla(principalPanel,fin,v.gradiente))+')':plano;
+    const neutro=superficie(suave,120);
+    const fondoReal=hex(mezcla(bg,baseReal,peso));
+    const intensidadDetalle=Math.min(.65,(1-area)*v.decor);
+    t['--ag-bg']=[...capas.slice(0,tex?2:0),...(intensidadDetalle?['radial-gradient(ellipse at 93% 0,'+rgba(acento,intensidadDetalle)+',transparent 36%)']:[]),fondoReal].join(',');
+    t['--ag-panel']=neutro;
+    t['--ag-ink']=hex(mezcla(legible(principalPanel,principalPanel,5.5),alto,v.contraste));
+    t['--ag-muted']=hex(mezcla(legible(suave,suave,5),alto,v.contraste*.55));
+    const acentoVisible=legible(acento,principalPanel,4.6);
+    t['--ag-accent']=hex(acentoVisible);
+    t['--ag-line']=hex(mezcla(suave,acentoVisible,v.borde*(1-area)));
+    const detalleZona=superficie(legible(mezcla(suave,acento,(1-area)*v.tono),alto,6),140);
+    const campo=superficie(suave,310);
+    e.zonas=[detalleZona,neutro,campo,campo,neutro,detalleZona,campo,neutro,superficie(suave,155)];
+  }
   modelar(t,e,v,dark,px,rgba);
   aplicarFamilias(e,v);
   return out;
@@ -2316,6 +2353,7 @@ function fuentePrevia(){
   return {tokens:dna?.suggestedTokens||TOKEN_DEFAULTS,esquema:dna?.scheme||'dark',dnaPalette:dna?.palette,extras:{}};
 }
 function muestraNueva(){
+  indicarOrigen('Vista previa · Design DNA local · Sin IA');
   seleccion3d=null;
   pendiente=true;
   recomendacion=-1;motivo='';
