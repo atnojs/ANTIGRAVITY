@@ -52,3 +52,9 @@
 @media(min-width:701px) and (max-width:1000px){#galeria .tema-card-foot{flex-wrap:wrap}#galeria .tema-card-foot button{flex-basis:100%!important}}
 
 #tema-actual{max-width:min(100%,185px)}
+
+#deslizar label{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:600}
+#corte{flex:1;min-width:60px;height:26px;cursor:ew-resize}
+#division{pointer-events:auto;touch-action:none;cursor:ew-resize;z-index:3}
+#division::before,#division::after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:32px;inset-block:0}
+#division::after{content:"↔";top:50%;bottom:auto;transform:translate(-50%,-50%);border-radius:50%;background:#4338ca;color:white;border:2px solid white;text-align:center;font:700 20px/32px system-ui;box-shadow:0 2px 8px #0005}

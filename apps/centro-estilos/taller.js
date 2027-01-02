@@ -1,5 +1,5 @@
 import { sistema } from './biblioteca/selector.js?v=64';
-import { instalarVisor } from './visor.js?v=52';
+import { instalarVisor } from './visor.js?v=65';
 const $ = id => document.getElementById(id);
 let catalogo, actual;
 const seleccion = new Set();

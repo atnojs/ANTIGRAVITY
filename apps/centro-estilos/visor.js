@@ -48,16 +48,16 @@ function analizar(frame){
 }
 export function instalarVisor(get,preview,aviso){
   const principal=$('muestra'),visor=principal.parentElement;
-  visor.insertAdjacentHTML('beforeend','<iframe id="antes" title="Referencia" sandbox="allow-same-origin" tabindex="-1" hidden></iframe><div id="division" hidden></div>');
+  visor.insertAdjacentHTML('beforeend','<iframe id="antes" title="Referencia" sandbox="allow-same-origin" tabindex="-1"></iframe><div id="division" aria-hidden="true"></div>');
   const vista=visor.closest('.vista');
   vista.insertAdjacentHTML('afterbegin',`
     <div class="ce-linea ce-visor-tools">
       <select id="dispositivo" aria-label="Ancho de simulación"><option value="0">Adaptable</option><option value="1440">Escritorio</option><option value="768">Tableta</option><option value="390">Móvil</option></select>
-      <label><input id="comparar" type="checkbox"> Comparar</label>
-      <select id="tema-base" aria-label="Estilo a la izquierda" hidden></select>
+      <label><input id="comparar" type="checkbox" checked> Comparar</label>
+      <select id="tema-base" aria-label="Estilo a la izquierda"></select>
       <select id="tema-actual" aria-label="Estilo a la derecha"></select><button id="ampliar">Ampliar</button><button id="verificar">Verificar</button>
     </div>
-    <div id="deslizar" hidden><label>Referencia <input type="range" min="0" max="100" value="50" id="corte" aria-label="Separación entre estilos"> Vista actual</label></div>
+    <div id="deslizar"><label>Antes <input type="range" min="0" max="100" value="50" id="corte" aria-label="Separación entre estilos"> Después</label></div>
     <div id="informe" hidden role="status"></div>`);
   const actualizar=()=>window.dispatchEvent(new Event('ce-repintar'));
   function dividir(){
@@ -67,6 +67,21 @@ export function instalarVisor(get,preview,aviso){
     $('division').style.left=(rect.left-visor.getBoundingClientRect().left+rect.width*n/100)+'px';
   }
   new ResizeObserver(dividir).observe(principal);$('corte').oninput=dividir;dividir();
+  const linea=$('division');
+  function mover(e){
+    const rect=principal.getBoundingClientRect();
+    if(!rect.width)return;
+    $('corte').value=100*(e.clientX-rect.left)/rect.width;
+    dividir();
+  }
+  linea.onpointerdown=e=>{
+    if(e.button!==0)return;
+    linea.setPointerCapture(e.pointerId);
+    mover(e);
+  };
+  linea.onpointermove=e=>{if(linea.hasPointerCapture(e.pointerId))mover(e);};
+  new ResizeObserver(dividir).observe(visor);
+  principal.addEventListener('ce-listo',dividir);
   $('comparar').onchange=()=>{
     for(const id of ['antes','deslizar','tema-base','division'])$(id).hidden=!$('comparar').checked;
     actualizar();

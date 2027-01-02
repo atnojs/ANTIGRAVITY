@@ -1,5 +1,5 @@
 import { sistema, listo, esRelieve, cssRelieve, vistaRapida, sanitizeCssText, isValidGoogleFontUrl } from './biblioteca/selector.js?v=64';
-import { iniciarTaller, actualizarTaller, estadoVisor, restaurarVisor } from './taller.js?v=64';
+import { iniciarTaller, actualizarTaller, estadoVisor, restaurarVisor } from './taller.js?v=65';
 import { pintarAurora } from './biblioteca/cielo.js';
 
 const $ = id => document.getElementById(id);
