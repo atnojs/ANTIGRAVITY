@@ -405,10 +405,81 @@ function refrescarBorrador(frame){
     if(link.href!==url)link.href=url;
   }else link?.remove();
 }
+// En las simulaciones de Flow, medir la plantilla original al ancho real del iframe.
+// No se toca la aplicación ni se sustituyen los campos o sus valores.
+function fijarPlantillaFlow(frame){
+  const doc=frame.contentDocument, raiz=doc?.documentElement;
+  if(!raiz?.dataset.agTema || !doc.getElementById('estiloActual'))return;
+  const ventana=doc.defaultView;
+  const hoja=doc.createElement('style');
+  doc.head.prepend(hoja);
+  const nodos=[...doc.querySelectorAll('html,body,.skip-link,.page, .page *')].filter(el=>el instanceof ventana.HTMLElement);
+  const campos=['position','box-sizing','display','width','height','min-width','min-height','max-width','max-height',
+    'padding','margin','border-width','font-size','line-height','letter-spacing','text-transform',
+    'flex','gap','align-items','align-self','justify-content',
+    'transform','white-space','vertical-align'];
+  function medir(){
+    if(frame.contentDocument!==doc)return;
+    hoja.disabled=true;
+    const attrs=['data-estilo','data-ag-tema','data-ag-relieve','data-ag-esquema'];
+    const valores=attrs.map(k=>raiz.getAttribute(k));
+    const aurora=doc.getElementById('aurora-theme'), media=aurora.media;
+    const etiquetas=[doc.getElementById('estiloActual'),doc.getElementById('estiloActualRotulo')];
+    const nombres=etiquetas.map(n=>n.textContent);
+    const reglas=[], cajas=new Map();
+    try{
+      attrs.forEach(k=>raiz.removeAttribute(k));
+      raiz.dataset.estilo='original';
+      aurora.media='not all';
+      etiquetas[0].textContent='Original';
+      etiquetas[1].textContent='Original / 01';
+      nodos.forEach((el,i)=>{
+        const cs=ventana.getComputedStyle(el);
+        if(!el.getClientRects().length && !el.matches('.estilo-dot,.estilo-trigger-kicker'))return;
+        cajas.set(el,el.getBoundingClientRect());
+        const tipografia=cs.display==='inline'||el.matches(':has(> i),.skip-link,legend,legend *, .legend-hint,#countHint')?['font-family','font-weight','font-style']:[];
+        const css=campos.concat(tipografia).map(k=>{
+          const caja=cajas.get(el);
+          const dimension=k==='width'||k==='height';
+          const v=dimension && cs.boxSizing==='border-box' && cs.transform==='none' && caja[k]
+            ? caja[k]+'px' : cs.getPropertyValue(k);
+          return v?k+':'+v+'!important;':'';
+        }).join('');
+        reglas.push('[data-ce-caja="'+i+'"]{'+css+'}');
+      });
+    }finally{
+      nodos.forEach((el,i)=>el.dataset.ceCaja=i);
+      attrs.forEach((k,i)=>valores[i]==null?raiz.removeAttribute(k):raiz.setAttribute(k,valores[i]));
+      aurora.media=media;
+      etiquetas.forEach((n,i)=>n.textContent=nombres[i]);
+      hoja.textContent='@layer plantillaFlow{'+reglas.join('\n')+'}'+'#estiloActual,#estiloActualRotulo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
+      hoja.disabled=false;
+    }
+    // Ajustar el redondeo de líneas y baselines una sola vez por contenedor.
+    const ajustes=[], desplazamientos=new Map();
+    for(const [el,rect] of cajas){
+      const nuevo=el.getBoundingClientRect();
+      const dx=rect.x-nuevo.x,dy=rect.y-nuevo.y;
+      const padre=desplazamientos.get(el.parentElement)||[0,0];
+      desplazamientos.set(el,[dx,dy]);
+      const x=dx-padre[0],y=dy-padre[1];
+      if(!x&&!y)continue;
+      const ajuste=ventana.getComputedStyle(el).display==='inline'
+        ? 'position:relative!important;left:'+x+'px!important;top:'+y+'px!important'
+        : 'translate:'+x+'px '+y+'px!important';
+      ajustes.push('[data-ce-caja="'+el.dataset.ceCaja+'"]{'+ajuste+'}');
+    }
+    if(ajustes.length)hoja.textContent+='@layer plantillaFlow{'+ajustes.join('')+'}';
+  }
+  medir();
+  ventana.addEventListener('resize',medir);
+  doc.fonts.ready.then(medir);
+}
 export function enlazarFlow(){
   const lado=$('mt-flow'), superior=$('muestra');
   lado.onload=()=>{
     refrescarBorrador(lado);
+    fijarPlantillaFlow(lado);
     if(lado.contentDocument?.documentElement.dataset.agTema==='aurora'){
       const canvas=lado.contentDocument.querySelector('#aurora-bg .aurora');
       if(canvas)pintarAurora(canvas);
@@ -735,6 +806,7 @@ async function simular(target, id, draft = null, marco = $('muestra')) {
   const saved = principal ? estadoVisor(marco, target) : null;
   marco.onload = () => {
     if(principal && flow && serie===peticion)refrescarBorrador(marco);
+    if(flow)fijarPlantillaFlow(marco);
     if (principal && serie === peticion) restaurarVisor(marco, target, saved);
     if (serie === peticion && id === 'aurora') {
       if (flow || ['descargas', 'conversor', 'mando', 'unified', 'trickvault'].includes(target)) {
