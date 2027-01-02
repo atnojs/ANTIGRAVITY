@@ -700,7 +700,7 @@ async function fetchJson(url, opts = {}, timeoutMs = 60000) {
 function describeHttpFailure(res, defaultMsg) {
   if (res?.json?.error) return res.json.error;
   if (res?.timedOut) {
-    return `La solicitud superó el tiempo máximo de espera en el navegador (${res.timeoutSec || 60} s). Inténtalo de nuevo o usa «Cargar plantilla base editable».`;
+    return `La solicitud superó el tiempo máximo de espera en el navegador (${res.timeoutSec || 60} s). Inténtalo de nuevo o usa «Usar captura o plantilla local».`;
   }
   const st = Number(res?.status || 0);
   if (st === 403) {
@@ -777,23 +777,17 @@ async function syncAuthState(restoreFocus = false) {
 
   const statusPill = $('ce-auth-status');
   const authBtn = $('ce-auth-btn');
-  const lockedBanner = $('ce-locked-banner');
-  const workspace = $('ce-workspace');
 
   if (state.authenticated) {
     statusPill.textContent = 'Sesión activa';
     statusPill.classList.add('is-ok');
     authBtn.textContent = 'Cerrar sesión';
-    lockedBanner.hidden = true;
-    workspace.hidden = false;
     if (restoreFocus) restoreModalFocus();
     await loadHistorySafely();
   } else {
-    statusPill.textContent = 'Edición bloqueada';
+    statusPill.textContent = 'Clonador abierto';
     statusPill.classList.remove('is-ok');
-    authBtn.textContent = 'Desbloquear';
-    lockedBanner.hidden = false;
-    workspace.hidden = true;
+    authBtn.textContent = 'Administrar';
     renderHistory([]);
     if (restoreFocus) restoreModalFocus();
   }
@@ -1366,7 +1360,6 @@ $('ce-auth-btn').addEventListener('click', async () => {
   await syncAuthState();
 });
 
-$('ce-unlock-cta').addEventListener('click', () => openAuthModal());
 $('ce-auth-close').addEventListener('click', closeAuthModal);
 $('ce-auth-cancel').addEventListener('click', closeAuthModal);
 $('ce-auth-modal').addEventListener('click', e => {
@@ -1425,7 +1418,7 @@ dz.addEventListener('drop', e => {
 });
 
 document.addEventListener('paste', e => {
-  if (!state.authenticated || $('ce-auth-modal').hidden === false) return;
+  if ($('ce-auth-modal').hidden === false) return;
   const items = [...(e.clipboardData?.items || [])];
   const imgItem = items.find(it => it.type.startsWith('image/'));
   if (!imgItem) return;
@@ -1509,11 +1502,6 @@ $('ce-inspect-url-btn').addEventListener('click', async () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url }),
     }, 22000);
-    if (res.status === 401) {
-      await syncAuthState();
-      openAuthModal('Tu sesión caducó. Vuelve a entrar para leer URLs.');
-      return;
-    }
     if (!res.ok || !res.json?.success) {
       fb.textContent = describeHttpFailure(res, 'No se pudo inspeccionar esa URL');
       return;
@@ -1581,11 +1569,6 @@ $('ce-extract-form').addEventListener('submit', async e => {
   e.preventDefault();
   if (state.extracting) return;
   showAlert($('ce-form-error'), '');
-  if (!state.authenticated) {
-    openAuthModal();
-    return;
-  }
-
   const rawUrl = $('ce-url-input').value.trim();
   if (!rawUrl) {
     state.urlData = null;
@@ -1615,12 +1598,6 @@ $('ce-extract-form').addEventListener('submit', async e => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: rawUrl }),
       }, 22000);
-      if (urlRes.status === 401) {
-        setLoading(false);
-        await syncAuthState();
-        openAuthModal('Sesión expirada. Inicia sesión para continuar.');
-        return;
-      }
       if (!urlRes.ok || !urlRes.json?.success) {
         setLoading(false);
         showAlert($('ce-form-error'), describeHttpFailure(urlRes, 'La URL indicada no es válida o no se pudo inspeccionar'));
@@ -1650,11 +1627,6 @@ $('ce-extract-form').addEventListener('submit', async e => {
       }),
     }, 105000);
 
-    if (res.status === 401) {
-      await syncAuthState();
-      openAuthModal('Inicia sesión para completar la extracción.');
-      return;
-    }
     if (!res.ok || !res.json?.success || !res.json?.theme) {
       const mensaje = describeHttpFailure(res, 'No se pudo completar la extracción con DeepSeek');
       if (res.timedOut || res.status >= 500 || res.status === 429 || res.status === 413 || res.ok) recuperarCaptura(mensaje);
@@ -1675,7 +1647,7 @@ $('ce-extract-form').addEventListener('submit', async e => {
     populateEditor(theme, `Extraído con ${res.json.model || 'DeepSeek'} (${res.json.backend || 'mixto'}).`, {matices:true});
 
     // Guarda entrada en el historial persistente del servidor avisando si falla
-    if (historyMgr) {
+    if (historyMgr && state.authenticated) {
       try {
         const thumbUrl = state.imageDataUrl || buildThumbnailFromTheme(theme);
         await historyMgr.save({
@@ -1729,6 +1701,7 @@ $('ce-simular-btn').addEventListener('click', () => {
 $('ce-save-live-btn').onclick=()=>guardarTema(false);
 $('ce-actualizar').onclick=()=>guardarTema(true);
 async function guardarTema(actualizar){
+  if (!state.authenticated) return openAuthModal('Inicia sesión para guardar en el Centro.');
   if (!state.theme || state.savingLive || state.extracting) return;
   showAlert($('ce-save-status'), '');
   readEditorMetaIntoTheme();
@@ -1851,10 +1824,6 @@ $('ce-history-clear-btn').addEventListener('click', async () => {
 window.addEventListener('ag-cargar-tema-extractor', async ev => {
   const theme = ev.detail?.theme;
   if (!theme) return;
-  if (!state.authenticated) {
-    openAuthModal('Desbloquea el clonador para editar temas personalizados.');
-    return;
-  }
   state.canvasMetrics = theme.dnaPalette ? { palette: theme.dnaPalette } : null;
   renderPaletteSwatches(state.canvasMetrics);
   populateEditor(theme, `Editando tema guardado «${theme.nombre || theme.id}».`, { expandInfo: true });

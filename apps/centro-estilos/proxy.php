@@ -15,7 +15,7 @@ ini_set('display_errors', '0');
 error_reporting(E_ALL);
 set_time_limit(95);
 
-const CE_PROXY_VERSION = '20261231c';
+const CE_PROXY_VERSION = '66';
 const CE_MAX_REQ_BYTES = 18 * 1024 * 1024;
 const CE_MAX_WEB_BYTES = 1572864;
 const CE_MAX_CSS_BYTES = 307200;
@@ -649,6 +649,7 @@ function ce_extract_chat_content(array $respJson): string
 
 function ce_call_chat_completion(array $cfg, array $payload): array
 {
+    ce_reserve_request();
     $encodedPayload = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     if (!is_string($encodedPayload) || $encodedPayload === '') {
         ce_respond(400, ['success' => false, 'error' => 'No se pudo serializar la petición para DeepSeek.']);
@@ -691,6 +692,34 @@ function ce_call_chat_completion(array $cfg, array $payload): array
         'curlErrno' => $curlErrno,
         'json' => is_string($rawResp) ? json_decode($rawResp, true) : null,
     ];
+}
+
+// Cupo único para todas las sesiones. Cada intento facturable reserva su plaza antes de salir.
+const CE_DAILY_LIMIT = 20;
+function ce_reserve_request(): void
+{
+    $file = fopen(ce_ensure_store_dir() . '/cupo-clonador.lock', 'c+');
+    if (!$file || !flock($file, LOCK_EX)) {
+        ce_respond(503, ['success'=>false, 'error'=>'No se pudo comprobar el cupo.']);
+    }
+    try {
+        $today = (new DateTimeImmutable('now', new DateTimeZone('Europe/Madrid')))->format('Y-m-d');
+        $raw = stream_get_contents($file);
+        if ($raw === false || ($raw !== '' && !preg_match('/^([0-9]{4}-[0-9]{2}-[0-9]{2}) ([0-9]+)$/D', $raw, $m))) {
+            ce_respond(503, ['success'=>false, 'error'=>'Cupo temporalmente no disponible.']);
+        }
+        $used = $raw !== '' && $m[1] === $today ? (int)$m[2] : 0;
+        if ($used >= CE_DAILY_LIMIT) {
+            ce_respond(429, ['success'=>false, 'error'=>'Se agotaron las 20 solicitudes compartidas. El cupo se renueva a medianoche en Madrid. Puedes seguir usando capturas en modo local.']);
+        }
+        $next = $today . ' ' . ($used + 1);
+        if (!rewind($file) || fwrite($file, $next) !== strlen($next) || !ftruncate($file, strlen($next)) || !fflush($file)) {
+            ce_respond(503, ['success'=>false, 'error'=>'No se pudo reservar el cupo.']);
+        }
+    } finally {
+        flock($file, LOCK_UN);
+        fclose($file);
+    }
 }
 
 function ce_dispatch_proxy(): void
@@ -738,11 +767,15 @@ if ($method !== 'POST') {
     ce_respond(405, ['success' => false, 'error' => 'Método no permitido.']);
 }
 
-ce_require_access_session();
+if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') !== 'same-origin' ||
+    strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0])) !== 'application/json') {
+    ce_respond(403, ['success'=>false,'error'=>'Usa el clonador desde el Centro de Estilos.']);
+}
 
 if ($action === 'inspect_url') {
     $url = trim((string)($req['url'] ?? ''));
     try {
+        ce_reserve_request();
         $res = ce_safe_fetch($url, CE_MAX_WEB_BYTES, 12);
     } catch (InvalidArgumentException $e) {
         ce_respond(400, ['success' => false, 'error' => $e->getMessage()]);
